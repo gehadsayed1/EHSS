@@ -27,6 +27,8 @@ import { departmentSchema } from '@/types/smss/companyDataModule/departmentsSite
 import { departmentsService } from '@/services/(companyDataModule)/departmentsSitesService'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
 import { getUsersPaged } from '@/services/userService'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   open: boolean
@@ -250,9 +252,11 @@ export default function DepartmentRegisterDialog({ open, setOpen, refetch, depar
             <Button variant='outlined' onClick={handleClose}>
               {dictionary['shared'].Cancel}
             </Button>
-            <Button variant='contained' type='submit' disabled={isSubmitting}>
-              {isSubmitting ? dictionary['shared'].Saving : dictionary['shared'].save}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.DEPARTMENTS.EDIT}>
+              <Button variant='contained' type='submit' disabled={isSubmitting}>
+                {isSubmitting ? dictionary['shared'].Saving : dictionary['shared'].save}
+              </Button>
+            </PermissionGate>
           </div>
         </form>
       </div>

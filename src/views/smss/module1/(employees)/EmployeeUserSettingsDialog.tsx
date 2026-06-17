@@ -53,6 +53,8 @@ import { getSites } from '@/services/sitesService'
 import { formatDatesForInput } from '../(contracts)/ContractRegisterDialog'
 import { getUsersPaged, getUserWithId } from '@/services/userService'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
 
 type EmployeesUserProps = {
@@ -286,24 +288,26 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
                       alignItems: 'center'
                     }}
                   >
-                    <OpenDialogOnElementClick
-                      element={Button}
-                      elementProps={{
-                        size: 'small',
-                        variant: 'text',
-                        color: 'error',
-                        startIcon: <i className='ri-link-unlink-m' />,
-                        children: t.unLinkUser.unLinkUser || 'Unlink User'
-                      }}
-                      dialog={GlobalConfirmationDialog}
-                      dialogProps={{
-                        title: t.unLinkUser.unLinkUser || 'Unlink User',
-                        description: t.unLinkUser.confirmationMessage || 'Are you sure you want to unlink this user?',
-                        refetch: refetch,
-                        type: 'delete',
-                        actionService: () => employeesService.unlinkEmployee(employeeData.id)
-                      }}
-                    />
+                    <PermissionGate permission={PERMISSIONS.EMPLOYEES.EDIT}>
+                      <OpenDialogOnElementClick
+                        element={Button}
+                        elementProps={{
+                          size: 'small',
+                          variant: 'text',
+                          color: 'error',
+                          startIcon: <i className='ri-link-unlink-m' />,
+                          children: t.unLinkUser.unLinkUser || 'Unlink User'
+                        }}
+                        dialog={GlobalConfirmationDialog}
+                        dialogProps={{
+                          title: t.unLinkUser.unLinkUser || 'Unlink User',
+                          description: t.unLinkUser.confirmationMessage || 'Are you sure you want to unlink this user?',
+                          refetch: refetch,
+                          type: 'delete',
+                          actionService: () => employeesService.unlinkEmployee(employeeData.id)
+                        }}
+                      />
+                    </PermissionGate>
                   </Box>
 
                   {/* عنوان تفاصيل المستخدم */}
@@ -512,21 +516,23 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
               {shared?.Cancel || 'Cancel'}
             </Button>
 
-            <Button
-              variant='contained'
-              color='primary'
-              type='button'
-              onClick={handleSave}
-              disabled={
-                isSubmitting ||
-                ((tabValue === 'createUser' || tabValue === 'linkToUser') && Object.keys(RelatedUser.user).length > 0)
-              }
-              startIcon={isSubmitting ? <CircularProgress size={20} color='inherit' /> : null}
-            >
-              {tabValue === 'createUser' && t.createUser.createUser}
-              {tabValue === 'linkToUser' && t.linkToUser.linkToUser}
-              {tabValue === 'unLinkUser' && t.unLinkUser.unLinkUser}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.EMPLOYEES.EDIT}>
+              <Button
+                variant='contained'
+                color='primary'
+                type='button'
+                onClick={handleSave}
+                disabled={
+                  isSubmitting ||
+                  ((tabValue === 'createUser' || tabValue === 'linkToUser') && Object.keys(RelatedUser.user).length > 0)
+                }
+                startIcon={isSubmitting ? <CircularProgress size={20} color='inherit' /> : null}
+              >
+                {tabValue === 'createUser' && t.createUser.createUser}
+                {tabValue === 'linkToUser' && t.linkToUser.linkToUser}
+                {tabValue === 'unLinkUser' && t.unLinkUser.unLinkUser}
+              </Button>
+            </PermissionGate>
           </DialogActions>
         </form>
       </DialogContent>

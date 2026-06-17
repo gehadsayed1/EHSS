@@ -26,6 +26,8 @@ import { getProgramsList } from '@/services/training/programs'
 import { getSessionsPaged } from '@/services/training/sessions'
 import { createCertificate, updateCertificate, type TrainingCertificate } from '@/services/training/certificates'
 import type { TrainingProgram, TrainingSession } from '@/types/training'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface EmployeeOption { id: string; label: string }
 interface SessionOption { id: string; label: string }
@@ -396,15 +398,17 @@ const CertificateFormDrawer = ({ open, onClose, onRefresh, initialData }: Props)
           <Button onClick={handleClose} disabled={saving} variant='outlined' color='secondary'>
             {shared.cancel || (locale === 'ar' ? 'إلغاء' : 'Cancel')}
           </Button>
-          <Button type='submit' disabled={saving} variant='contained'>
-            {saving ? (
-              <CircularProgress size={22} color='inherit' />
-            ) : initialData?.id ? (
-              t.save || (locale === 'ar' ? 'حفظ' : 'Save')
-            ) : (
-              t.issue || (locale === 'ar' ? 'إصدار' : 'Issue')
-            )}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.TRAINING_CERTIFICATES.CREATE}>
+            <Button type='submit' disabled={saving} variant='contained'>
+              {saving ? (
+                <CircularProgress size={22} color='inherit' />
+              ) : initialData?.id ? (
+                t.save || (locale === 'ar' ? 'حفظ' : 'Save')
+              ) : (
+                t.issue || (locale === 'ar' ? 'إصدار' : 'Issue')
+              )}
+            </Button>
+          </PermissionGate>
         </Box>
       </form>
     </Drawer>

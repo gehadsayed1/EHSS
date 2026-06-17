@@ -16,6 +16,9 @@ import { safetyRolesService } from '@/services/(companyDataModule)/safetyStructu
 import type { CreateSafetyRoleDto } from '@/types/smss/companyDataModule/safetyStructureTypes'
 import { createSafetyRoleSchemaFn } from '@/types/smss/companyDataModule/safetyStructureTypes'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 // ================= Schema =================
 
 // ================= Props =================
@@ -229,13 +232,15 @@ export default function AddSafetyRoleDialog({ open, setOpen, roleId, refetch }: 
             />
 
             {/* Submit */}
-            <Button fullWidth variant='contained' type='submit' disabled={loading} className='mt-4'>
-              {loading
-                ? dictionary['module_1'].safetyRoles.saving
-                : isEdit
-                  ? dictionary['module_1'].safetyRoles.updateRole
-                  : dictionary['module_1'].safetyRoles.saveRole}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.SAFETY_ROLES.MANAGE}>
+              <Button fullWidth variant='contained' type='submit' disabled={loading} className='mt-4'>
+                {loading
+                  ? dictionary['module_1'].safetyRoles.saving
+                  : isEdit
+                    ? dictionary['module_1'].safetyRoles.updateRole
+                    : dictionary['module_1'].safetyRoles.saveRole}
+              </Button>
+            </PermissionGate>
           </form>
         </div>
       </div>

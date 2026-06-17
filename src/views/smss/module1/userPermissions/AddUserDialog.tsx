@@ -31,6 +31,8 @@ import { toast } from 'react-toastify'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { adminCreateUser } from '@/services/userService'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const fieldSx = {
   '& .MuiOutlinedInput-root': {
@@ -534,20 +536,22 @@ const AddUserDialog = ({ open, setOpen, options, refetch }: AddUserDialogProps) 
               <Button variant='outlined' color='secondary' onClick={handleClose} disabled={isSubmitting}>
                 {t.cancel || 'Cancel'}
               </Button>
-              <Button
-                variant='contained'
-                type='submit'
-                disabled={isSubmitting}
-                startIcon={
-                  isSubmitting ? (
-                    <CircularProgress size={16} color='inherit' />
-                  ) : (
-                    <i className='ri-user-add-line' />
-                  )
-                }
-              >
-                {isSubmitting ? (t.creating || 'Creating...') : (shared.addUser || 'Add User')}
-              </Button>
+              <PermissionGate permission={PERMISSIONS.USERS.CREATE}>
+                <Button
+                  variant='contained'
+                  type='submit'
+                  disabled={isSubmitting}
+                  startIcon={
+                    isSubmitting ? (
+                      <CircularProgress size={16} color='inherit' />
+                    ) : (
+                      <i className='ri-user-add-line' />
+                    )
+                  }
+                >
+                  {isSubmitting ? (t.creating || 'Creating...') : (shared.addUser || 'Add User')}
+                </Button>
+              </PermissionGate>
             </DialogActions>
           </form>
         </Box>

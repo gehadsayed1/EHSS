@@ -1,11 +1,13 @@
 import { Chip } from '@mui/material'
+
 import { JSATaskStatus } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 const getStatusColor = (status: number): 'default' | 'success' | 'error' => {
   if (status === JSATaskStatus.Approved) return 'success'
   if (status === JSATaskStatus.Expired) return 'error'
-  return 'default'
+  
+return 'default'
 }
 
 type Props = { status: JSATaskStatus; size?: 'small' | 'medium' }

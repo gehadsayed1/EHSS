@@ -76,6 +76,8 @@ import DepartmentViewDialog from './DepartmentViewDialog'
 import SiteViewDialog from './SiteViewDialog'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
 import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -230,29 +232,33 @@ const DepartmentsSitesTableList = () => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             {/* View */}
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-info',
-                title: t.departments.actions.view,
-                children: <i className='ri-file-info-line text-[22px]' />
-              }}
-              dialog={DepartmentViewDialog}
-              dialogProps={{
-                departmentData: row.original
-              }}
-            />
+            <PermissionGate permission={PERMISSIONS.DEPARTMENTS.VIEW}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-info',
+                  title: t.departments.actions.view,
+                  children: <i className='ri-file-info-line text-[22px]' />
+                }}
+                dialog={DepartmentViewDialog}
+                dialogProps={{
+                  departmentData: row.original
+                }}
+              />
+            </PermissionGate>
             {/* Edit */}
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-primary',
-                title: t.edit,
-                children: <i className='ri-edit-box-line text-[22px]' />
-              }}
-              dialogProps={{ mode: 'edit', departmentData: row.original, refetch: refetchDepts }}
-              dialog={DepartmentRegisterDialog}
-            />
+            <PermissionGate permission={PERMISSIONS.DEPARTMENTS.EDIT}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-primary',
+                  title: t.edit,
+                  children: <i className='ri-edit-box-line text-[22px]' />
+                }}
+                dialogProps={{ mode: 'edit', departmentData: row.original, refetch: refetchDepts }}
+                dialog={DepartmentRegisterDialog}
+              />
+            </PermissionGate>
             <OpenDialogOnElementClick
               element={IconButton}
               elementProps={{
@@ -268,24 +274,26 @@ const DepartmentsSitesTableList = () => {
               }}
             />
             {/* Delete */}
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-error',
-                title: t.delete,
-                children: <Trash2 />
-              }}
-              dialog={GlobalConfirmationDialog}
-              dialogProps={{
-                title: t.departments.actions.deleteTitle,
-                description: t.departments.actions.deleteDescription,
-                actionService: () => departmentsService.deleteDepartment(row.original.id!),
-                icon: Trash2,
-                btnColor: 'error',
-                type: 'delete',
-                refetch: refetchDepts
-              }}
-            />
+            <PermissionGate permission={PERMISSIONS.DEPARTMENTS.DELETE}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-error',
+                  title: t.delete,
+                  children: <Trash2 />
+                }}
+                dialog={GlobalConfirmationDialog}
+                dialogProps={{
+                  title: t.departments.actions.deleteTitle,
+                  description: t.departments.actions.deleteDescription,
+                  actionService: () => departmentsService.deleteDepartment(row.original.id!),
+                  icon: Trash2,
+                  btnColor: 'error',
+                  type: 'delete',
+                  refetch: refetchDepts
+                }}
+              />
+            </PermissionGate>
           </div>
         )
       })
@@ -331,29 +339,33 @@ const DepartmentsSitesTableList = () => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             {/* View */}
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-info',
-                title: t.sites.actions.view,
-                children: <i className='ri-file-info-line text-[22px]' />
-              }}
-              dialog={SiteViewDialog}
-              dialogProps={{
-                siteData: row.original
-              }}
-            />
+            <PermissionGate permission={PERMISSIONS.SITES.VIEW}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-info',
+                  title: t.sites.actions.view,
+                  children: <i className='ri-file-info-line text-[22px]' />
+                }}
+                dialog={SiteViewDialog}
+                dialogProps={{
+                  siteData: row.original
+                }}
+              />
+            </PermissionGate>
             {/* Edit */}
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-primary',
-                title: t.edit,
-                children: <i className='ri-edit-box-line text-[22px]' />
-              }}
-              dialogProps={{ mode: 'edit', siteData: row.original, refetch: refetchSites }}
-              dialog={SiteRegisterDialog}
-            />
+            <PermissionGate permission={PERMISSIONS.SITES.EDIT}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-primary',
+                  title: t.edit,
+                  children: <i className='ri-edit-box-line text-[22px]' />
+                }}
+                dialogProps={{ mode: 'edit', siteData: row.original, refetch: refetchSites }}
+                dialog={SiteRegisterDialog}
+              />
+            </PermissionGate>
             <OpenDialogOnElementClick
               element={IconButton}
               elementProps={{
@@ -369,23 +381,25 @@ const DepartmentsSitesTableList = () => {
               }}
             />
             {/* Delete */}
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-error',
-                title: dictionary['shared'].Delete,
-                children: <Trash2 />
-              }}
-              dialog={GlobalConfirmationDialog}
-              dialogProps={{
-                title: t.sites.actions.deleteTitle,
-                description: t.sites.actions.deleteDescription,
-                actionService: () => sitesService.deleteSite(row.original.id!),
-                icon: Trash2,
-                btnColor: 'error',
-                refetch: refetchSites
-              }}
-            />
+            <PermissionGate permission={PERMISSIONS.SITES.DELETE}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-error',
+                  title: dictionary['shared'].Delete,
+                  children: <Trash2 />
+                }}
+                dialog={GlobalConfirmationDialog}
+                dialogProps={{
+                  title: t.sites.actions.deleteTitle,
+                  description: t.sites.actions.deleteDescription,
+                  actionService: () => sitesService.deleteSite(row.original.id!),
+                  icon: Trash2,
+                  btnColor: 'error',
+                  refetch: refetchSites
+                }}
+              />
+            </PermissionGate>
           </div>
         )
       })
@@ -660,33 +674,37 @@ const DepartmentsSitesTableList = () => {
                     /> */}
 
                         <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-                          <OpenDialogOnElementClick
-                            element={Button}
-                            elementProps={{
-                              ...buttonProps(t.departments.register_department, 'primary', 'contained'),
-                              className: 'h-full min-w-[140px]'
-                            }}
-                            dialog={DepartmentRegisterDialog}
-                            dialogProps={{ refetch: refetchDepts }}
-                          />
-                          <OpenDialogOnElementClick
-                            element={Button}
-                            elementProps={{
-                              ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                              startIcon: <i className='ri-upload-2-line' />,
-                              className: 'h-full min-w-[140px]'
-                            }}
-                            dialog={ExporTableModal}
-                            dialogProps={{
-                              data: null,
-                              dataFn: () => departmentsService.getPagedDepartments({ PageSize: 1000 }),
-                              columns: useMemo(() => {
-                                return columns.filter(col => col.id !== 'actions')
-                              }, [columns]),
-                              title: locale == 'ar' ? 'تقرير الإدارات' : 'Departments Report',
-                              isRtl: locale == 'ar' ? true : false
-                            }}
-                          />
+                          <PermissionGate permission={PERMISSIONS.DEPARTMENTS.CREATE}>
+                            <OpenDialogOnElementClick
+                              element={Button}
+                              elementProps={{
+                                ...buttonProps(t.departments.register_department, 'primary', 'contained'),
+                                className: 'h-full min-w-[140px]'
+                              }}
+                              dialog={DepartmentRegisterDialog}
+                              dialogProps={{ refetch: refetchDepts }}
+                            />
+                          </PermissionGate>
+                          <PermissionGate permission={PERMISSIONS.DEPARTMENTS.VIEW}>
+                            <OpenDialogOnElementClick
+                              element={Button}
+                              elementProps={{
+                                ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                                startIcon: <i className='ri-upload-2-line' />,
+                                className: 'h-full min-w-[140px]'
+                              }}
+                              dialog={ExporTableModal}
+                              dialogProps={{
+                                data: null,
+                                dataFn: () => departmentsService.getPagedDepartments({ PageSize: 1000 }),
+                                columns: useMemo(() => {
+                                  return columns.filter(col => col.id !== 'actions')
+                                }, [columns]),
+                                title: locale == 'ar' ? 'تقرير الإدارات' : 'Departments Report',
+                                isRtl: locale == 'ar' ? true : false
+                              }}
+                            />
+                          </PermissionGate>
                         </div>
                       </div>
                     }
@@ -809,33 +827,37 @@ const DepartmentsSitesTableList = () => {
                     /> */}
 
                         <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-                          <OpenDialogOnElementClick
-                            element={Button}
-                            elementProps={{
-                              ...buttonProps(t.sites.register_site, 'primary', 'contained'),
-                              className: 'h-full min-w-[140px]'
-                            }}
-                            dialog={SiteRegisterDialog}
-                            dialogProps={{ refetch: refetchSites }}
-                          />
-                          <OpenDialogOnElementClick
-                            element={Button}
-                            elementProps={{
-                              ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                              startIcon: <i className='ri-upload-2-line' />,
-                              className: 'h-full min-w-[140px]'
-                            }}
-                            dialog={ExporTableModal}
-                            dialogProps={{
-                              data: null,
-                              dataFn: () => sitesService.getPagedSites({ PageSize: 1000 }),
-                              columns: useMemo(() => {
-                                return columnsSites.filter(col => col.id !== 'actions')
-                              }, [columnsSites]),
-                              title: locale == 'ar' ? 'تقرير المواقع' : 'Sites Report',
-                              isRtl: locale == 'ar' ? true : false
-                            }}
-                          />
+                          <PermissionGate permission={PERMISSIONS.SITES.CREATE}>
+                            <OpenDialogOnElementClick
+                              element={Button}
+                              elementProps={{
+                                ...buttonProps(t.sites.register_site, 'primary', 'contained'),
+                                className: 'h-full min-w-[140px]'
+                              }}
+                              dialog={SiteRegisterDialog}
+                              dialogProps={{ refetch: refetchSites }}
+                            />
+                          </PermissionGate>
+                          <PermissionGate permission={PERMISSIONS.SITES.VIEW}>
+                            <OpenDialogOnElementClick
+                              element={Button}
+                              elementProps={{
+                                ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                                startIcon: <i className='ri-upload-2-line' />,
+                                className: 'h-full min-w-[140px]'
+                              }}
+                              dialog={ExporTableModal}
+                              dialogProps={{
+                                data: null,
+                                dataFn: () => sitesService.getPagedSites({ PageSize: 1000 }),
+                                columns: useMemo(() => {
+                                  return columnsSites.filter(col => col.id !== 'actions')
+                                }, [columnsSites]),
+                                title: locale == 'ar' ? 'تقرير المواقع' : 'Sites Report',
+                                isRtl: locale == 'ar' ? true : false
+                              }}
+                            />
+                          </PermissionGate>
                         </div>
                       </div>
                     }

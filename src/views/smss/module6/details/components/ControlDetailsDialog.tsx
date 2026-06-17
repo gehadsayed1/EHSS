@@ -1,6 +1,7 @@
 ﻿'use client'
 
 import { useState } from 'react'
+
 import {
   Dialog,
   DialogContent,
@@ -18,6 +19,7 @@ import {
   Paper,
   CircularProgress
 } from '@mui/material'
+
 import { getControlTypeName } from '@/constants/controlTypes'
 import { VerificationStatus } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -237,22 +239,30 @@ const ControlDetailsDialog = ({
   const resolveUser = (id: string | null | undefined, fallback: string | null | undefined) => {
     if (id) {
       const u = users.find(u => u.id === id)
+
       if (u) return isAr ? u.fullNameAr || u.fullName : u.fullName
     }
-    return fallback ?? null
+
+    
+return fallback ?? null
   }
+
   const resolveDept = (id: string | null | undefined, fallback: string | null | undefined) => {
     if (id) {
       const d = departments.find(d => d.id === id)
+
       if (d) return isAr ? (d as any).nameAr || d.name : d.name
     }
-    return fallback ?? null
+
+    
+return fallback ?? null
   }
 
   const [showAddForm, setShowAddForm] = useState(false)
   const [showEditForm, setShowEditForm] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [loading, setLoading] = useState(false)
+
   const [notification, setNotification] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -264,12 +274,14 @@ const ControlDetailsDialog = ({
   const controlTypeName = control.controlTypeName || getControlTypeName(control.controlType, isAr ? 'ar' : 'en')
   const vStatus = control.verificationStatus ?? VerificationStatus.NotVerified
   const vLabel = t?.enums?.verificationStatus?.[String(vStatus)] ?? ''
+
   const vColor: 'success' | 'warning' | 'error' =
     vStatus === VerificationStatus.Verified
       ? 'success'
       : vStatus === VerificationStatus.InProgress
         ? 'warning'
         : 'error'
+
   const vIcon =
     vStatus === VerificationStatus.Verified
       ? 'ri-checkbox-circle-line'
@@ -279,8 +291,10 @@ const ControlDetailsDialog = ({
 
   const handleDeleteControl = async () => {
     setLoading(true)
+
     try {
       const result = await deleteControlAction(control.id)
+
       if (!result.success) throw new Error(result.error ?? 'Failed to delete control')
       setConfirmOpen(false)
       setNotification({ open: true, message: c?.snackbar?.deleted ?? 'Control deleted.', severity: 'success' })

@@ -50,6 +50,8 @@ import { exportIncidentsToExcel, getIncidentReportData } from '@/services/incide
 import { exportToPdf } from '@/utils/exportToPdf'
 import SharedTable from '@components/table/SharedTable'
 import IncidentReportTemplate from '@/components/reports/IncidentReportTemplate'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -497,24 +499,26 @@ const IncidentList = () => {
             {dictionary['shared'].ExportExcel || (locale === 'ar' ? 'تصدير Excel' : 'Export Excel')}
           </Button> */}
 
-          <Button
-            variant='contained'
-            size='large'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => setOpenReportDialog(true)}
-            suppressHydrationWarning
-            sx={{
-              borderRadius: 0.5,
-              px: 4,
-              py: 2,
-              fontSize: '1rem',
-              textTransform: 'none',
-              fontWeight: 600,
-              boxShadow: '0 4px 14px rgba(var(--mui-palette-primary-mainChannel) / 0.4)'
-            }}
-          >
-            {dictionary['navigation'].module3_services.report_incident}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.INCIDENTS.CREATE}>
+            <Button
+              variant='contained'
+              size='large'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => setOpenReportDialog(true)}
+              suppressHydrationWarning
+              sx={{
+                borderRadius: 0.5,
+                px: 4,
+                py: 2,
+                fontSize: '1rem',
+                textTransform: 'none',
+                fontWeight: 600,
+                boxShadow: '0 4px 14px rgba(var(--mui-palette-primary-mainChannel) / 0.4)'
+              }}
+            >
+              {dictionary['navigation'].module3_services.report_incident}
+            </Button>
+          </PermissionGate>
         </Box>
       </Box>
 

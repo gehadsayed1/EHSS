@@ -49,6 +49,9 @@ import { SafetyPolicySchemaFn } from '@/types/smss/companyDataModule/safetyPolic
 import { getRoles } from '@/services/rolesService'
 import GlobalFileUploader from '../GlobalFileUploader'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type SafetyPolicyFormTabsProps = {
   open: boolean
   setOpen: (open: boolean) => void
@@ -1234,19 +1237,21 @@ const AddSafetyPolicy = ({
 
               <Divider />
               <CardActions sx={{ justifyContent: 'end' }}>
-                <Button
-                  type='button'
-                  variant='contained'
-                  onClick={handleSaveAndNext}
-                  disabled={isSubmitting}
-                  startIcon={isSubmitting ? <CircularProgress size={20} color='inherit' /> : null}
-                >
-                  {isSubmitting
-                    ? dictionary['shared']?.Loading || 'جاري الحفظ...'
-                    : tabValue === 'signatures'
-                      ? dictionary['module_1'].safetyPolicy.buttons.savePolicy
-                      : dictionary['shared'].next}
-                </Button>
+                <PermissionGate permission={PERMISSIONS.SAFETY_POLICY.EDIT}>
+                  <Button
+                    type='button'
+                    variant='contained'
+                    onClick={handleSaveAndNext}
+                    disabled={isSubmitting}
+                    startIcon={isSubmitting ? <CircularProgress size={20} color='inherit' /> : null}
+                  >
+                    {isSubmitting
+                      ? dictionary['shared']?.Loading || 'جاري الحفظ...'
+                      : tabValue === 'signatures'
+                        ? dictionary['module_1'].safetyPolicy.buttons.savePolicy
+                        : dictionary['shared'].next}
+                  </Button>
+                </PermissionGate>
                 <Button type='button' variant='outlined' color='secondary' onClick={() => reset()}>
                   {dictionary['module_1'].safetyPolicy.buttons.reset}
                 </Button>
@@ -1785,15 +1790,17 @@ const EditSafetyPolicy = ({
                           className='p-4 border rounded-lg bg-[var(--mui-palette-action-hover)] grid grid-cols-1 md:grid-cols-2 gap-4 relative group'
                         >
                           {/* زر حذف القسم */}
-                          <Button
-                            variant='text'
-                            color='error'
-                            size='small'
-                            className='absolute top-2 left-2 min-w-fit p-1'
-                            onClick={() => handleDeleteSection(index)}
-                          >
-                            <i className='ri-delete-bin-line text-lg' />
-                          </Button>
+                          <PermissionGate permission={PERMISSIONS.SAFETY_POLICY.EDIT}>
+                            <Button
+                              variant='text'
+                              color='error'
+                              size='small'
+                              className='absolute top-2 left-2 min-w-fit p-1'
+                              onClick={() => handleDeleteSection(index)}
+                            >
+                              <i className='ri-delete-bin-line text-lg' />
+                            </Button>
+                          </PermissionGate>
 
                           <div className='md:col-span-2 font-bold text-[var(--mui-palette-primary-main)] pl-8'>
                             {dictionary['module_1']?.safetyPolicy?.fields[
@@ -1920,15 +1927,17 @@ const EditSafetyPolicy = ({
                       return (
                         <div key={keyId} className='p-4 border border-dashed rounded-lg space-y-4 relative group'>
                           {/* زر حذف الموافقة */}
-                          <Button
-                            variant='text'
-                            color='error'
-                            size='small'
-                            className='absolute top-2 left-2 min-w-fit p-1'
-                            onClick={() => handleDeleteApproval(index)}
-                          >
-                            <i className='ri-delete-bin-line text-lg' />
-                          </Button>
+                          <PermissionGate permission={PERMISSIONS.SAFETY_POLICY.EDIT}>
+                            <Button
+                              variant='text'
+                              color='error'
+                              size='small'
+                              className='absolute top-2 left-2 min-w-fit p-1'
+                              onClick={() => handleDeleteApproval(index)}
+                            >
+                              <i className='ri-delete-bin-line text-lg' />
+                            </Button>
+                          </PermissionGate>
 
                           {/* عنوان القسم */}
                           <Typography variant='h6' color='primary' className='mb-2 pl-8'>
@@ -2047,9 +2056,11 @@ const EditSafetyPolicy = ({
                 <Button variant='outlined' onClick={handleClose}>
                   إلغاء
                 </Button>
-                <Button variant='contained' type='submit' disabled={isSubmitting}>
-                  {isSubmitting ? 'جاري الحفظ...' : 'حفظ التعديلات'}
-                </Button>
+                <PermissionGate permission={PERMISSIONS.SAFETY_POLICY.EDIT}>
+                  <Button variant='contained' type='submit' disabled={isSubmitting}>
+                    {isSubmitting ? 'جاري الحفظ...' : 'حفظ التعديلات'}
+                  </Button>
+                </PermissionGate>
               </div>
             </form>
           </TabContext>

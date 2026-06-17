@@ -43,6 +43,7 @@ import AttachmentList from './AttachmentList'
 
 type Props = {
   sourceType: AttachmentSourceType
+
   /** The hazard or control ID. Null when creating a new record (attachments not yet possible). */
   sourceId: string | null
   isEdit: boolean
@@ -74,9 +75,11 @@ const AttachmentStep = ({ sourceType, sourceId, isEdit }: Props) => {
     if (!sourceId) return
     setLoading(true)
     setLoadError(null)
+
     try {
       const data =
         sourceType === 'Hazard' ? await getHazardAttachments(sourceId) : await getControlAttachments(sourceId)
+
       setAttachments(data)
     } catch {
       setLoadError(at?.loadFailed ?? 'Failed to load attachments.')
@@ -96,11 +99,13 @@ const AttachmentStep = ({ sourceType, sourceId, isEdit }: Props) => {
   const handleUpload = async (file: File, description: string, descriptionAr: string) => {
     if (!sourceId) return
     setUploading(true)
+
     try {
       const uploaded =
         sourceType === 'Hazard'
           ? await uploadHazardAttachment(sourceId, { file, description, descriptionAr })
           : await uploadControlAttachment(sourceId, { file, description, descriptionAr })
+
       setAttachments(prev => [uploaded, ...prev])
       showSnackbar(at?.uploadSuccess ?? 'File uploaded successfully.', 'success')
     } catch {
@@ -115,12 +120,14 @@ const AttachmentStep = ({ sourceType, sourceId, isEdit }: Props) => {
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return
     setDeleting(true)
+
     try {
       if (sourceType === 'Hazard') {
         await deleteHazardAttachment(deleteTarget.id)
       } else {
         await deleteControlAttachment(deleteTarget.id)
       }
+
       setAttachments(prev => prev.filter(a => a.id !== deleteTarget.id))
       showSnackbar(at?.deleteSuccess ?? 'Attachment deleted.', 'success')
     } catch {

@@ -12,7 +12,9 @@
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react'
+
 import { Box, Button, Alert, CircularProgress, Divider, Snackbar } from '@mui/material'
+
 import JSAWizard from './JSAWizard'
 import { getHazardsList } from '@/services/jsaService'
 import type { JSAResponse, HazardListItem } from '@/services/jsaService'
@@ -25,6 +27,8 @@ import { linkHazardToRiskAction } from '@/server/actions/hazardActions'
 import type { Site } from '@/services/sitesService'
 import { ControlType } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import JSAFormGeneralInfo from './components/JSAFormGeneralInfo'
 import JSAFormStepsHazards from './components/JSAFormStepsHazards'
 import JSAFormControls from './components/JSAFormControls'
@@ -153,6 +157,7 @@ type Props = {
   onCancel: () => void
   useWizard?: boolean
   open?: boolean
+
   /** SSR-provided lookups — avoids client-side fetch on open */
   ssrDepartments?: { id: string; name: string }[]
   ssrSites?: Site[]
@@ -213,11 +218,13 @@ const JSAForm = ({
   // Fetch hazards always; departments/sites only if SSR props are empty
   useEffect(() => {
     setLoadingLookups(true)
+
     const fetches: Promise<void>[] = [
       getHazardsList()
         .then(h => setHazardsList(h ?? []))
         .catch(() => {})
     ]
+
     if (ssrDepartments.length === 0) {
       fetches.push(
         getDepartmentsCached().then(d => {
@@ -225,6 +232,7 @@ const JSAForm = ({
         })
       )
     }
+
     if (ssrSites.length === 0) {
       fetches.push(
         import('@/services/sitesService')
@@ -235,6 +243,7 @@ const JSAForm = ({
           .catch(() => {})
       )
     }
+
     Promise.all(fetches).finally(() => setLoadingLookups(false))
   }, [])
 
@@ -254,11 +263,15 @@ const JSAForm = ({
         riskLoading: false,
         riskError: false
       })
-      return
+      
+return
     }
+
     updateHazardInner(stepKey, hazardKey, { riskLoading: true, riskError: false, linkedRisk: null })
+
     try {
       const risk = await getRiskById(riskId)
+
       riskCache.current[riskId] = risk
       updateHazardInner(stepKey, hazardKey, { linkedRisk: risk, riskLoading: false, riskError: false })
     } catch {
@@ -307,8 +320,10 @@ const JSAForm = ({
         riskError: false,
         controls: []
       })
-      return
+      
+return
     }
+
     updateHazardInner(stepKey, hazardKey, {
       hazardId: hazard.id,
       riskRegisterId: hazard.riskRegisterId ?? null,
@@ -320,6 +335,7 @@ const JSAForm = ({
       riskLoading: false,
       riskError: false
     })
+
     if (hazard.riskRegisterId) {
       fetchRiskForHazard(stepKey, hazardKey, hazard.riskRegisterId)
     }
@@ -327,7 +343,9 @@ const JSAForm = ({
 
   const suggestControlsFromRisk = (stepKey: string, hazardKey: string, risk: RiskDataType) => {
     const measures: any[] = risk.controlMeasures ?? []
+
     if (measures.length === 0) return
+
     const suggested: FormControl[] = measures.map(m =>
       newControl({
         controlType: m.controlType ?? ControlType.AdministrativeControls,
@@ -336,6 +354,7 @@ const JSAForm = ({
         requiredPPE: m.requiredPPE ?? []
       })
     )
+
     setSteps(prev =>
       prev.map(s =>
         s._key !== stepKey
@@ -358,10 +377,13 @@ const JSAForm = ({
 
   const openRiskLinker = async (stepKey: string, hazardKey: string) => {
     setLinkingHazardKey(`${stepKey}::${hazardKey}`)
+
     if (risksList.length === 0) {
       setRisksLoading(true)
+
       try {
         const items = await getRiskLookup()
+
         setRisksList(items as any)
       } catch {
         /* silent */
@@ -374,6 +396,7 @@ const JSAForm = ({
   const handleManualRiskLink = async (stepKey: string, hazardKey: string, hazardId: string, risk: RiskDataType) => {
     try {
       const result = await linkHazardToRiskAction(hazardId, risk.id)
+
       if (!result.success) throw new Error(result.error)
       riskCache.current[risk.id] = risk
       updateHazardInner(stepKey, hazardKey, {
@@ -445,6 +468,7 @@ const JSAForm = ({
 
   const addPPETag = (stepKey: string, hazardKey: string, ctrlKey: string, value: string) => {
     const trimmed = value.trim()
+
     if (!trimmed) return
     setSteps(prev =>
       prev.map(s =>
@@ -495,14 +519,20 @@ const JSAForm = ({
   const validate = (): string | null => {
     if (!taskName.trim()) return f.taskNameEn ? `${f.taskNameEn} is required.` : 'Task name (EN) is required.'
     if (steps.length === 0) return f.noStepsYet ?? 'At least one step is required.'
+
     for (let si = 0; si < steps.length; si++) {
       const s = steps[si]
+
       if (!s.description.trim()) return `Step ${si + 1}: description is required.`
+
       for (let hi = 0; hi < s.hazards.length; hi++) {
         const h = s.hazards[hi]
+
         if (!h.description.trim()) return `Step ${si + 1} › Hazard ${hi + 1}: description is required.`
+
         for (let ci = 0; ci < h.controls.length; ci++) {
           const c = h.controls[ci]
+
           if (!c.description.trim())
             return `Step ${si + 1} › Hazard ${hi + 1} › Control ${ci + 1}: description is required.`
           if (c.controlType === undefined || c.controlType === null || isNaN(Number(c.controlType)))
@@ -510,15 +540,19 @@ const JSAForm = ({
         }
       }
     }
-    return null
+
+    
+return null
   }
 
   const handleSubmit = async () => {
     setError(null)
     const ve = validate()
+
     if (ve) {
       setError(ve)
-      return
+      
+return
     }
 
     const payload = {
@@ -549,6 +583,7 @@ const JSAForm = ({
     }
 
     setSaving(true)
+
     try {
       const actionResult = editJSA
         ? await updateJSAAction(editJSA.id, {
@@ -569,6 +604,7 @@ const JSAForm = ({
             updatedAt: editJSA.updatedAt
           })
         : await createJSAAction(payload)
+
       if (!actionResult.success || !actionResult.data) throw new Error(actionResult.error ?? 'Failed to save JSA.')
       onSuccess(actionResult.data)
     } catch (err: any) {
@@ -583,15 +619,21 @@ const JSAForm = ({
   const validateStep = (step: number): string | null => {
     if (step === 0) {
       if (!taskName.trim()) return f.taskNameEn ? `${f.taskNameEn} is required.` : 'Task name (EN) is required.'
-      return null
+      
+return null
     }
+
     if (step === 1) {
       if (steps.length === 0) return f.noStepsYet ?? 'At least one step is required.'
+
       for (let si = 0; si < steps.length; si++) {
         if (!steps[si].description.trim()) return `Step ${si + 1}: description is required.`
       }
-      return null
+
+      
+return null
     }
+
     if (step === 2) {
       for (let si = 0; si < steps.length; si++) {
         for (let hi = 0; hi < steps[si].hazards.length; hi++) {
@@ -599,13 +641,17 @@ const JSAForm = ({
             return `Step ${si + 1} › Hazard ${hi + 1}: description is required.`
         }
       }
-      return null
+
+      
+return null
     }
+
     if (step === 3) {
       for (let si = 0; si < steps.length; si++) {
         for (let hi = 0; hi < steps[si].hazards.length; hi++) {
           for (let ci = 0; ci < steps[si].hazards[hi].controls.length; ci++) {
             const c = steps[si].hazards[hi].controls[ci]
+
             if (!c.description.trim())
               return `Step ${si + 1} › Hazard ${hi + 1} › Control ${ci + 1}: description is required.`
             if (c.controlType === undefined || c.controlType === null || isNaN(Number(c.controlType)))
@@ -613,17 +659,23 @@ const JSAForm = ({
           }
         }
       }
-      return null
+
+      
+return null
     }
-    return null
+
+    
+return null
   }
 
   const handleWizardSubmit = async () => {
     const ve = validate()
+
     if (ve) {
       setError(ve)
       throw new Error(ve)
     }
+
     await handleSubmit()
   }
 
@@ -635,6 +687,8 @@ const JSAForm = ({
     borderRadius: '14px',
     overflow: 'hidden'
   }
+
+
   // hdr uses theme-aware background — works in both light and dark mode
   const hdr = (_bg: string) => ({
     px: 2.5,
@@ -770,6 +824,7 @@ const JSAForm = ({
         <Button variant='outlined' onClick={onCancel} disabled={saving}>
           {f.cancel ?? 'Cancel'}
         </Button>
+        <PermissionGate permission={PERMISSIONS.JSA.EDIT}>
         <Button
           variant='contained'
           onClick={handleSubmit}
@@ -778,6 +833,7 @@ const JSAForm = ({
         >
           {editJSA ? (f.updateJsa ?? 'Update JSA') : (f.createJsa ?? 'Create JSA')}
         </Button>
+        </PermissionGate>
       </Box>
 
       <Snackbar open={toast.open} autoHideDuration={4000} onClose={() => setToast(t => ({ ...t, open: false }))}>

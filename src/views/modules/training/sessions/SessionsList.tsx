@@ -39,6 +39,8 @@ import {
 import { deleteSession } from '@/services/training/sessions'
 import { getSessionTrainerDisplayName, type TrainingSession } from '@/types/training'
 import SharedTable from '@/components/table/SharedTable'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -327,24 +329,30 @@ return (
       header: t.hdrActions || shared.actions || (locale === 'ar' ? 'الإجراءات' : 'Actions'),
       cell: info => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Tooltip title={shared.view || 'View'}>
-            <IconButton
-              size='small'
-              onClick={() => router.push(`/${locale}/training/sessions/${info.row.original.id}`)}
-            >
-              <i className='ri-eye-line' />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title={shared.edit || 'Edit'}>
-            <IconButton size='small' onClick={() => openEditDrawer(info.row.original)}>
-              <i className='ri-edit-box-line' />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title={shared.delete || 'Delete'}>
-            <IconButton size='small' color='error' onClick={() => handleDeleteClick(info.row.original)}>
-              <i className='ri-delete-bin-7-line' />
-            </IconButton>
-          </Tooltip>
+          <PermissionGate permission={PERMISSIONS.TRAINING_SESSIONS.VIEW}>
+            <Tooltip title={shared.view || 'View'}>
+              <IconButton
+                size='small'
+                onClick={() => router.push(`/${locale}/training/sessions/${info.row.original.id}`)}
+              >
+                <i className='ri-eye-line' />
+              </IconButton>
+            </Tooltip>
+          </PermissionGate>
+          <PermissionGate permission={PERMISSIONS.TRAINING_SESSIONS.EDIT}>
+            <Tooltip title={shared.edit || 'Edit'}>
+              <IconButton size='small' onClick={() => openEditDrawer(info.row.original)}>
+                <i className='ri-edit-box-line' />
+              </IconButton>
+            </Tooltip>
+          </PermissionGate>
+          <PermissionGate permission={PERMISSIONS.TRAINING_SESSIONS.DELETE}>
+            <Tooltip title={shared.delete || 'Delete'}>
+              <IconButton size='small' color='error' onClick={() => handleDeleteClick(info.row.original)}>
+                <i className='ri-delete-bin-7-line' />
+              </IconButton>
+            </Tooltip>
+          </PermissionGate>
         </Box>
       )
     })
@@ -564,25 +572,27 @@ return (
           </MenuItem>
         </TextField>
 
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={openCreateDrawer}
-          sx={{
-            flexShrink: 0,
-            marginInlineStart: 'auto',
-            marginInlineEnd: 1.5,
-            borderRadius: '8px',
-            px: { xs: 4, sm: 7 },
-            py: 2.4,
-            fontWeight: 700,
-            whiteSpace: 'nowrap',
-            boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)'
-          }}
-          suppressHydrationWarning
-        >
-          {t.addNew || 'Add Session'}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.TRAINING_SESSIONS.CREATE}>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={openCreateDrawer}
+            sx={{
+              flexShrink: 0,
+              marginInlineStart: 'auto',
+              marginInlineEnd: 1.5,
+              borderRadius: '8px',
+              px: { xs: 4, sm: 7 },
+              py: 2.4,
+              fontWeight: 700,
+              whiteSpace: 'nowrap',
+              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)'
+            }}
+            suppressHydrationWarning
+          >
+            {t.addNew || 'Add Session'}
+          </Button>
+        </PermissionGate>
       </Box>
 
       <SharedTable

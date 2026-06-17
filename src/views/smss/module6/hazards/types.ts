@@ -24,6 +24,7 @@ export interface HazardFormState {
   sourceId: string
   riskRegisterId: string | null
   status: number
+
   /** Runtime only — full Risk object fetched after linking. Never sent to API. */
   linkedRisk: RiskDataType | null
   controls: HazardFormControl[]

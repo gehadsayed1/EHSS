@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+
 import Modal from '@mui/material/Modal'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -15,6 +16,7 @@ import Chip from '@mui/material/Chip'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import { useTheme } from '@mui/material/styles'
+
 import { getRiskLookup } from '@/services/riskLookupCache'
 import { getDepartmentsCached } from '@/services/sharedCacheUtils'
 import type { RiskListItemDTO } from '@/services/riskService'
@@ -28,6 +30,8 @@ import type { ControlItem, ControlCreatePayload, ControlUpdatePayload } from '@/
 import ModalHeader from '../list/components/ModalHeader'
 import ModalFooter from '../list/components/ModalFooter'
 import AttachmentStep from '../components/AttachmentStep'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import ControlStepReview from './ControlStepReview'
 
 // ── Shared field style ────────────────────────────────────────────────────────
@@ -147,6 +151,7 @@ type Props = {
   open: boolean
   editItem?: ControlItem | null
   defaultRiskId?: string
+
   /** When set, step 0 shows the risk as a read-only card instead of a search field */
   lockedRisk?: LockedRisk | null
   onClose: () => void
@@ -180,10 +185,13 @@ const ControlModal = ({
   const [risks, setRisks] = useState<RiskListItemDTO[]>([])
   const [risksLoading, setRisksLoading] = useState(false)
   const [ownershipType, setOwnershipType] = useState<'department' | 'user'>('user')
+
   // savedControlId: set after create/update so the Attachments step has an ID to work with
   const [savedControlId, setSavedControlId] = useState<string | null>(editItem?.id ?? null)
+
   // savedItemRef: holds the saved control so onSuccess fires when the user closes from Attachments
   const savedItemRef = useRef<ControlItem | null>(null)
+
   // onAttachmentsStepRef: true while the modal is on the Attachments step after a save,
   // prevents the open/editItem useEffect from resetting step back to 0
   const onAttachmentsStepRef = useRef(false)
@@ -191,10 +199,12 @@ const ControlModal = ({
   // handleDone: called when user closes from the Attachments step (X or Done button)
   const handleDone = useCallback(() => {
     onAttachmentsStepRef.current = false
+
     if (savedItemRef.current) {
       onSuccess(savedItemRef.current)
       savedItemRef.current = null
     }
+
     onClose()
   }, [onClose, onSuccess])
 
@@ -206,8 +216,10 @@ const ControlModal = ({
     if (!open) return
     if (ssrUsers.length > 0) setUsers(ssrUsers)
     if (ssrDepartments.length > 0) setDepartments(ssrDepartments)
+
     if (ssrUsers.length === 0 || ssrDepartments.length === 0) {
       const fetches: Promise<void>[] = []
+
       if (ssrUsers.length === 0) {
         fetches.push(
           import('@/services/usersService')
@@ -218,6 +230,7 @@ const ControlModal = ({
             .catch(() => {})
         )
       }
+
       if (ssrDepartments.length === 0) {
         fetches.push(
           getDepartmentsCached().then(d => {
@@ -237,9 +250,11 @@ const ControlModal = ({
       setError(null)
       setSavedControlId(editItem?.id ?? null)
       const base = editItem ? hydrateForm(editItem) : emptyForm()
+
       if (!editItem && defaultRiskId) base.riskRegisterId = defaultRiskId
       if (!editItem && lockedRisk) base.riskRegisterId = lockedRisk.id
       setForm(base)
+
       // Derive toggle from existing data
       setOwnershipType(base.responsibleDepartmentId ? 'department' : 'user')
     }
@@ -276,29 +291,41 @@ const ControlModal = ({
   const validateStep = (s: number): string | null => {
     if (s === 0) {
       if (!lockedRisk && !form.riskRegisterId) return m?.riskRequired ?? 'Risk Register is required.'
-      return null
+      
+return null
     }
+
     if (s === 1) {
       if (!form.description.trim()) return m?.descriptionRequired ?? 'Description (EN) is required.'
-      return null
+      
+return null
     }
-    return null
+
+    
+return null
   }
 
   const validate = (): string | null => validateStep(0) ?? validateStep(1)
 
   const handleNext = () => {
     const err = validateStep(step)
+
     if (err) {
       setError(err)
-      return
+      
+return
     }
+
     setError(null)
+
+
     // Leaving Verification (step 2) → save the control, then advance to Attachments
     if (step === STEP_VERIFICATION) {
       handleSubmit({ preventDefault: () => {} } as React.FormEvent)
-      return
+      
+return
     }
+
     setStep(s => s + 1)
   }
 
@@ -311,14 +338,19 @@ const ControlModal = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const err = validate()
+
     if (err) {
       setError(err)
-      return
+      
+return
     }
+
     setError(null)
     setSaving(true)
+
     try {
       let result: ControlItem
+
       if (isEdit && editItem) {
         // Auto-derive verificationStatus from verificationMethod:
         // - Has method + currently NotVerified (0) → promote to InProgress (1)
@@ -327,6 +359,7 @@ const ControlModal = ({
         const currentStatus = editItem.verificationStatus ?? 0
         let autoStatus: number | undefined
         const hasMethod = !!(form.verificationMethod?.trim() || form.verificationMethodAr?.trim())
+
         if (hasMethod && currentStatus === 0) autoStatus = 1
         else if (!hasMethod && currentStatus === 1) autoStatus = 0
 
@@ -341,12 +374,15 @@ const ControlModal = ({
           verificationMethodAr: form.verificationMethodAr || undefined,
           ...(autoStatus !== undefined ? { verificationStatus: autoStatus } : {})
         }
+
         const res = await updateControlAction(editItem.id, payload)
+
         if (!res.success || !res.data) throw new Error(res.error ?? 'Failed to update control')
         result = res.data
       } else {
         // For new controls: if verificationMethod is provided, start as InProgress
         const hasMethod = !!(form.verificationMethod?.trim() || form.verificationMethodAr?.trim())
+
         const payload: ControlCreatePayload = {
           riskRegisterId: form.riskRegisterId,
           controlType: form.controlType,
@@ -360,15 +396,21 @@ const ControlModal = ({
           verificationMethodAr: form.verificationMethodAr || undefined,
           ...(hasMethod ? { verificationStatus: 1 } : {})
         }
+
         const res = await createControlAction(payload)
+
         if (!res.success || !res.data) throw new Error(res.error ?? 'Failed to create control')
         result = res.data
       }
+
       invalidateControlsCache()
+
       // Store the saved item — onSuccess fires when user closes from the Review step
       savedItemRef.current = result
+
       // Mark that we're entering the Attachments step so the reset useEffect won't fire
       onAttachmentsStepRef.current = true
+
       // Advance to Attachments step — user can upload files before reviewing
       setSavedControlId(result.id)
       setStep(STEP_ATTACHMENTS)
@@ -385,11 +427,13 @@ const ControlModal = ({
 
   // Build translated control type options using enums translations
   const ct = t?.enums?.controlType
+
   const translatedControlTypes = CONTROL_TYPES.map(item => ({
     ...item,
     displayName: ct?.[String(item.index)] ?? item.englishName,
     displayNameAr: item.arabicName
   }))
+
   const selectedControlType =
     translatedControlTypes.find(ct => ct.index === form.controlType) ?? translatedControlTypes[0]
 
@@ -501,7 +545,9 @@ const ControlModal = ({
                   onChange={(_, v) => patch({ riskRegisterId: v?.id ?? '' })}
                   renderOption={(props, r) => {
                     const { key, ...rest } = props
-                    return (
+
+                    
+return (
                       <Box key={key} component='li' {...rest}>
                         <Box>
                           <Typography variant='body1' fontWeight={600}>
@@ -542,7 +588,9 @@ const ControlModal = ({
                 onChange={(_, v) => v && patch({ controlType: v.index })}
                 renderOption={(props, ct) => {
                   const { key, ...rest } = props
-                  return (
+
+                  
+return (
                     <Box key={key} component='li' {...rest}>
                       <Box>
                         <Typography variant='body1'>{ct.displayName}</Typography>
@@ -684,6 +732,7 @@ const ControlModal = ({
                       onChange={(_, newType: 'department' | 'user' | null) => {
                         if (!newType) return
                         setOwnershipType(newType)
+
                         if (newType === 'department') {
                           patch({ responsibleUserId: '' })
                         } else {
@@ -738,7 +787,9 @@ const ControlModal = ({
                         onChange={(_, v) => patch({ responsibleDepartmentId: v?.id ?? '', responsibleUserId: '' })}
                         renderOption={(props, d) => {
                           const { key, ...rest } = props
-                          return (
+
+                          
+return (
                             <Box key={key} component='li' {...rest}>
                               <Box>
                                 <Typography variant='body1'>{d.name}</Typography>
@@ -773,7 +824,9 @@ const ControlModal = ({
                         onChange={(_, v) => patch({ responsibleUserId: v?.id ?? '', responsibleDepartmentId: '' })}
                         renderOption={(props, u) => {
                           const { key: _key, ...rest } = props
-                          return (
+
+                          
+return (
                             <Box key={u.id} component='li' {...rest}>
                               <Box>
                                 <Typography variant='body1'>{(u as any).fullName ?? (u as any).userName}</Typography>
@@ -995,24 +1048,26 @@ const ControlModal = ({
           <form onSubmit={handleSubmit}>{renderStep()}</form>
         </Box>
 
-        <ModalFooter
-          currentStep={step}
-          steps={STEPS}
-          isStepValid={() => validateStep(step) === null}
-          loading={saving}
-          onBack={handleBack}
-          onNext={handleNext}
-          onClose={isReviewStep ? handleDone : onClose}
-          onSubmit={
-            isReviewStep
-              ? e => {
-                  e.preventDefault()
-                  handleDone()
-                }
-              : handleSubmit
-          }
-          isEdit={isEdit}
-        />
+        <PermissionGate permission={PERMISSIONS.CONTROLS.EDIT}>
+          <ModalFooter
+            currentStep={step}
+            steps={STEPS}
+            isStepValid={() => validateStep(step) === null}
+            loading={saving}
+            onBack={handleBack}
+            onNext={handleNext}
+            onClose={isReviewStep ? handleDone : onClose}
+            onSubmit={
+              isReviewStep
+                ? e => {
+                    e.preventDefault()
+                    handleDone()
+                  }
+                : handleSubmit
+            }
+            isEdit={isEdit}
+          />
+        </PermissionGate>
       </Box>
     </Modal>
   )

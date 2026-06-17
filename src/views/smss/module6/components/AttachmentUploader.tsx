@@ -37,6 +37,8 @@ import {
   MAX_FILE_SIZE_BYTES
 } from '@/services/attachmentService'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 // ─── Shared field style (matches ControlModal pattern) ────────────────────────
 const fieldSx = {
@@ -73,14 +75,18 @@ const AttachmentUploader = ({ uploading, uploadProgress, onUpload }: Props) => {
   const handleFileSelect = useCallback(
     (file: File) => {
       const error = validateAttachmentFile(file)
+
       if (error === 'fileTooLarge') {
         const maxMb = MAX_FILE_SIZE_BYTES / (1024 * 1024)
+
         setValidationError(
           (at?.validation?.fileTooLarge ?? 'File exceeds the maximum size of {max} MB.').replace('{max}', String(maxMb))
         )
         setSelectedFile(null)
-        return
+        
+return
       }
+
       if (error === 'fileTypeNotAllowed') {
         setValidationError(
           (at?.validation?.fileTypeNotAllowed ?? 'File type not allowed. Allowed: {types}.').replace(
@@ -89,8 +95,10 @@ const AttachmentUploader = ({ uploading, uploadProgress, onUpload }: Props) => {
           )
         )
         setSelectedFile(null)
-        return
+        
+return
       }
+
       setValidationError(null)
       setSelectedFile(file)
     },
@@ -99,7 +107,9 @@ const AttachmentUploader = ({ uploading, uploadProgress, onUpload }: Props) => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
+
     if (file) handleFileSelect(file)
+
     // Reset input so the same file can be re-selected after clearing
     e.target.value = ''
   }
@@ -108,6 +118,7 @@ const AttachmentUploader = ({ uploading, uploadProgress, onUpload }: Props) => {
     e.preventDefault()
     setIsDragOver(false)
     const file = e.dataTransfer.files?.[0]
+
     if (file) handleFileSelect(file)
   }
 
@@ -126,6 +137,7 @@ const AttachmentUploader = ({ uploading, uploadProgress, onUpload }: Props) => {
   const handleSubmit = async () => {
     if (!selectedFile) return
     await onUpload(selectedFile, description, descriptionAr)
+
     // Reset form on success (parent controls uploading state)
     setSelectedFile(null)
     setDescription('')
@@ -197,6 +209,7 @@ const AttachmentUploader = ({ uploading, uploadProgress, onUpload }: Props) => {
           />
         </Box>
       ) : (
+
         /* Selected file preview */
         <Box
           sx={{
@@ -300,21 +313,23 @@ const AttachmentUploader = ({ uploading, uploadProgress, onUpload }: Props) => {
       {/* Upload button */}
       {selectedFile && (
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <Button
-            variant='contained'
-            startIcon={
-              uploading ? (
-                <i className='ri-loader-4-line' style={{ animation: 'spin 1s linear infinite' }} />
-              ) : (
-                <i className='ri-upload-2-line' />
-              )
-            }
-            onClick={handleSubmit}
-            disabled={uploading}
-            sx={{ borderRadius: '10px' }}
-          >
-            {uploading ? (at?.uploading ?? 'Uploading…') : (at?.uploadButton ?? 'Upload File')}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.RISKS.EDIT}>
+            <Button
+              variant='contained'
+              startIcon={
+                uploading ? (
+                  <i className='ri-loader-4-line' style={{ animation: 'spin 1s linear infinite' }} />
+                ) : (
+                  <i className='ri-upload-2-line' />
+                )
+              }
+              onClick={handleSubmit}
+              disabled={uploading}
+              sx={{ borderRadius: '10px' }}
+            >
+              {uploading ? (at?.uploading ?? 'Uploading…') : (at?.uploadButton ?? 'Upload File')}
+            </Button>
+          </PermissionGate>
         </Box>
       )}
     </Box>

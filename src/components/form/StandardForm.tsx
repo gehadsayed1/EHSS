@@ -3,6 +3,7 @@
 import { ReactNode } from 'react'
 import { Box, Typography, Button, CircularProgress } from '@mui/material'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 
 interface StandardFormProps {
   title: string
@@ -14,6 +15,7 @@ interface StandardFormProps {
   children: ReactNode
   submitLabel?: string
   cancelLabel?: string
+  submitPermission?: string
 }
 
 const StandardForm = ({
@@ -25,7 +27,8 @@ const StandardForm = ({
   onSubmit,
   children,
   submitLabel,
-  cancelLabel
+  cancelLabel,
+  submitPermission
 }: StandardFormProps) => {
   const dictionary = useDictionary()
   const shared = (dictionary as any)?.shared || {}
@@ -124,24 +127,26 @@ const StandardForm = ({
         >
           {cancelLabel || shared.Cancel || 'Cancel'}
         </Button>
-        <Button 
-          variant='contained' 
-          type='submit' 
-          disabled={loading}
-          sx={{ 
-            px: 10,
-            py: 2.5,
-            borderRadius: '8px',
-            fontWeight: 700,
-            textTransform: 'none',
-            boxShadow: '0 4px 14px rgba(var(--mui-palette-primary-mainChannel) / 0.4)',
-            '&:hover': {
-              boxShadow: '0 6px 20px rgba(var(--mui-palette-primary-mainChannel) / 0.6)'
-            }
-          }}
-        >
-          {loading ? <CircularProgress size={24} color='inherit' /> : submitLabel || shared.save || 'Save'}
-        </Button>
+        <PermissionGate permission={submitPermission}>
+          <Button 
+            variant='contained' 
+            type='submit' 
+            disabled={loading}
+            sx={{ 
+              px: 10,
+              py: 2.5,
+              borderRadius: '8px',
+              fontWeight: 700,
+              textTransform: 'none',
+              boxShadow: '0 4px 14px rgba(var(--mui-palette-primary-mainChannel) / 0.4)',
+              '&:hover': {
+                boxShadow: '0 6px 20px rgba(var(--mui-palette-primary-mainChannel) / 0.6)'
+              }
+            }}
+          >
+            {loading ? <CircularProgress size={24} color='inherit' /> : submitLabel || shared.save || 'Save'}
+          </Button>
+        </PermissionGate>
       </Box>
     </form>
   )

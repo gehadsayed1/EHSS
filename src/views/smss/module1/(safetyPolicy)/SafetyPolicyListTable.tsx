@@ -65,6 +65,9 @@ import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 import type { ExternalEntitiesType } from '@/types/smss/companyDataModule/externalEntitiesTypes'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -316,30 +319,32 @@ const SafetyPolicyListTable = () => {
                 </Tooltip>
 
                 {/* 2. View  */}
-                <Tooltip
-                  title={dictionary['module_1'].safetyPolicy.tooltips.view}
-                  slotProps={{
-                    popper: {
-                      sx: {
-                        zIndex: 1000,
+                <PermissionGate permission={PERMISSIONS.SAFETY_POLICY.VIEW}>
+                  <Tooltip
+                    title={dictionary['module_1'].safetyPolicy.tooltips.view}
+                    slotProps={{
+                      popper: {
+                        sx: {
+                          zIndex: 1000,
 
-                        pointerEvents: 'none'
+                          pointerEvents: 'none'
+                        }
                       }
-                    }
-                  }}
-                >
-                  <span>
-                    <Link
-                      href={`/${locale}/master-data-compliance-management/safety-policy/${policyId}`}
-                      prefetch={false}
-                      className='inline-flex'
-                    >
-                      <IconButton className='text-primary'>
-                        <i className='ri-eye-line text-textPrimary' />
-                      </IconButton>
-                    </Link>
-                  </span>
-                </Tooltip>
+                    }}
+                  >
+                    <span>
+                      <Link
+                        href={`/${locale}/master-data-compliance-management/safety-policy/${policyId}`}
+                        prefetch={false}
+                        className='inline-flex'
+                      >
+                        <IconButton className='text-primary'>
+                          <i className='ri-eye-line text-textPrimary' />
+                        </IconButton>
+                      </Link>
+                    </span>
+                  </Tooltip>
+                </PermissionGate>
 
                 {/* 3. Toggle Activation  */}
                 <Tooltip
@@ -612,20 +617,22 @@ const SafetyPolicyListTable = () => {
             /> */}
 
             <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-              <OpenDialogOnElementClick
-                element={Button}
-                elementProps={{
-                  ...buttonProps(dictionary['module_1'].safetyPolicy.Add_New_Policy, 'primary', 'contained'),
-                  className: 'h-full min-w-[140px]'
-                }}
-                dialog={SafetyPolicyFormTabs}
-                dialogProps={{
-                  refetch: refetch,
-                  depsOptions: Options?.departments,
-                  rolesOptions: Options?.roles,
-                  mode: 'view'
-                }}
-              />
+              <PermissionGate permission={PERMISSIONS.SAFETY_POLICY.CREATE}>
+                <OpenDialogOnElementClick
+                  element={Button}
+                  elementProps={{
+                    ...buttonProps(dictionary['module_1'].safetyPolicy.Add_New_Policy, 'primary', 'contained'),
+                    className: 'h-full min-w-[140px]'
+                  }}
+                  dialog={SafetyPolicyFormTabs}
+                  dialogProps={{
+                    refetch: refetch,
+                    depsOptions: Options?.departments,
+                    rolesOptions: Options?.roles,
+                    mode: 'view'
+                  }}
+                />
+              </PermissionGate>
               {/* <OpenDialogOnElementClick
                 element={Button}
                 elementProps={{
@@ -636,22 +643,24 @@ const SafetyPolicyListTable = () => {
                 dialog={PrintTableModal}
                 dialogProps={{ tableRef: tableRef }}
               /> */}
-              <OpenDialogOnElementClick
-                element={Button}
-                elementProps={{
-                  ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                  startIcon: <i className='ri-upload-2-line' />,
-                  className: 'h-full min-w-[140px]'
-                }}
-                dialog={ExporTableModal}
-                dialogProps={{
-                  data: null,
-                  dataFn: () => safetyPolicyService.getPagedPolicies({ PageSize: 1000 }),
-                  columns: printableColumns,
-                  title: locale == 'ar' ? 'تقرير سياسات السلامة' : 'Safety Policies Report',
-                  isRtl: locale == 'ar' ? true : false
-                }}
-              />
+              <PermissionGate permission={PERMISSIONS.SAFETY_POLICY.VIEW}>
+                <OpenDialogOnElementClick
+                  element={Button}
+                  elementProps={{
+                    ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                    startIcon: <i className='ri-upload-2-line' />,
+                    className: 'h-full min-w-[140px]'
+                  }}
+                  dialog={ExporTableModal}
+                  dialogProps={{
+                    data: null,
+                    dataFn: () => safetyPolicyService.getPagedPolicies({ PageSize: 1000 }),
+                    columns: printableColumns,
+                    title: locale == 'ar' ? 'تقرير سياسات السلامة' : 'Safety Policies Report',
+                    isRtl: locale == 'ar' ? true : false
+                  }}
+                />
+              </PermissionGate>
             </div>
           </div>
         }

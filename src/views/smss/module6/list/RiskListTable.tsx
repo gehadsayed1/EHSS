@@ -36,6 +36,8 @@ import {
   DialogActions
 } from '@mui/material'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 import AddRiskModal from './AddRiskModal'
 import RiskTableFilters from './RiskTableFilters'
@@ -90,9 +92,11 @@ const EmptyState = ({
       {hasFilters ? t?.common?.noResultsHint : t?.table?.noRisksHint}
     </Typography>
     {!hasFilters && (
-      <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={onCreateClick}>
-        {t?.table?.addNew}
-      </Button>
+      <PermissionGate permission={PERMISSIONS.RISKS.CREATE}>
+        <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={onCreateClick}>
+          {t?.table?.addNew}
+        </Button>
+      </PermissionGate>
     )}
   </Card>
 )
@@ -387,17 +391,19 @@ return
             {t?.table?.filters}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setSelectedRisk(null)
-            setAddRiskOpen(true)
-          }}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-        >
-          {t?.table?.addNew}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.RISKS.CREATE}>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setSelectedRisk(null)
+              setAddRiskOpen(true)
+            }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+          >
+            {t?.table?.addNew}
+          </Button>
+        </PermissionGate>
       </Box>
 
       {/* Filter bar */}

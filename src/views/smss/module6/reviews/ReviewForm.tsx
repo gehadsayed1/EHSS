@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+
 import {
   Box,
   Grid,
@@ -18,10 +19,13 @@ import {
   Paper,
   Chip
 } from '@mui/material'
+
 import type { RiskReviewResponse, RiskReviewCreateData } from '@/services/riskReviewService'
 import { createReviewAction } from '@/server/actions/reviewActions'
 import { EffectivenessResult } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 // ── Design system ─────────────────────────────────────────────────────────────
 const fieldSx = {
@@ -124,10 +128,13 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
 
   const handleSubmit = async () => {
     setError(null)
+
     if (!reviewDate) {
       setError(t?.review?.validation?.dateRequired ?? 'Review date is required.')
-      return
+      
+return
     }
+
     const payload: RiskReviewCreateData = {
       riskRegisterId: riskId,
       reviewDate,
@@ -138,9 +145,12 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
       newActionsAr: newActionsAr || undefined,
       nextReviewDate: nextReviewDate || undefined
     }
+
     setSaving(true)
+
     try {
       const result = await createReviewAction(payload)
+
       if (!result.success || !result.data) throw new Error(result.error ?? 'Failed to create review')
       onSuccess(result.data)
     } catch (err: any) {
@@ -228,7 +238,9 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
                 renderValue={val => {
                   const meta = EFF_META[val as number]
                   const opt = effectivenessOptions.find(o => o.value === val)
-                  return (
+
+                  
+return (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       {meta && (
                         <i
@@ -260,7 +272,9 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
               >
                 {effectivenessOptions.map(o => {
                   const meta = EFF_META[o.value]
-                  return (
+
+                  
+return (
                     <MenuItem key={o.value} value={o.value}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                         {meta && (
@@ -486,23 +500,25 @@ const ReviewForm = ({ riskId, onSuccess, onCancel }: Props) => {
             >
               {t?.common?.cancel}
             </Button>
-            <Button
-              variant='contained'
-              onClick={handleSubmit}
-              disabled={saving}
-              startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />}
-              sx={{
-                textTransform: 'none',
-                fontWeight: 700,
-                borderRadius: '6px',
-                minWidth: 140,
-                background:
-                  'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
-                boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)'
-              }}
-            >
-              {saving ? (t?.common?.saving ?? 'Saving…') : (t?.review?.addReview ?? 'Add Review')}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.RISK_REVIEWS.CREATE}>
+              <Button
+                variant='contained'
+                onClick={handleSubmit}
+                disabled={saving}
+                startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />}
+                sx={{
+                  textTransform: 'none',
+                  fontWeight: 700,
+                  borderRadius: '6px',
+                  minWidth: 140,
+                  background:
+                    'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+                  boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)'
+                }}
+              >
+                {saving ? (t?.common?.saving ?? 'Saving…') : (t?.review?.addReview ?? 'Add Review')}
+              </Button>
+            </PermissionGate>
           </Box>
         </Grid>
       </Grid>

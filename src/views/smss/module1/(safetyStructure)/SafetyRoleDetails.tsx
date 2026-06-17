@@ -62,6 +62,9 @@ import type { AssignedEmployee } from '@/types/smss/companyDataModule/safetyStru
 import type { ThemeColor } from '@/@core/types'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -329,24 +332,26 @@ const SafetyRoleDetails = ({ id }: { id: string }) => {
                   }
                   action={
                     <div className='flex flex-wrap items-center gap-4'>
-                      <OpenDialogOnElementClick
-                        element={Button}
-                        elementProps={{
-                          ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                          startIcon: <i className='ri-upload-2-line' />,
-                          className: 'h-full min-w-[140px]'
-                        }}
-                        dialog={ExporTableModal}
-                        dialogProps={{
-                          data: null,
-                          dataFn: () => employeeSafetyService.getEmployeesAssignmentPaged({ PageSize: 1000 }),
-                          columns: useMemo(() => {
-                            return columns.filter(col => col.id !== 'actions')
-                          }, [columns]),
-                          title: locale == 'ar' ? 'تقرير أدوار السلامة' : 'Safety Roles Report',
-                          isRtl: locale == 'ar' ? true : false
-                        }}
-                      />
+                      <PermissionGate permission={PERMISSIONS.SAFETY_ROLES.VIEW}>
+                        <OpenDialogOnElementClick
+                          element={Button}
+                          elementProps={{
+                            ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                            startIcon: <i className='ri-upload-2-line' />,
+                            className: 'h-full min-w-[140px]'
+                          }}
+                          dialog={ExporTableModal}
+                          dialogProps={{
+                            data: null,
+                            dataFn: () => employeeSafetyService.getEmployeesAssignmentPaged({ PageSize: 1000 }),
+                            columns: useMemo(() => {
+                              return columns.filter(col => col.id !== 'actions')
+                            }, [columns]),
+                            title: locale == 'ar' ? 'تقرير أدوار السلامة' : 'Safety Roles Report',
+                            isRtl: locale == 'ar' ? true : false
+                          }}
+                        />
+                      </PermissionGate>
                     </div>
                   }
                 />

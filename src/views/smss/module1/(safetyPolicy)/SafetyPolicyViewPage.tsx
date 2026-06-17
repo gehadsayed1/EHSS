@@ -33,6 +33,9 @@ import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementCl
 import { ShowAttachmentDialog } from '../ShowAttachmentsDialog'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 interface SafetyPolicyViewPageProps {
   policyId: string
 }
@@ -547,14 +550,16 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                   </Typography>
                 </Box>
                 <Box className='flex gap-4'>
-                  <Button
-                    onClick={handlePrint}
-                    variant='contained'
-                    color='secondary'
-                    startIcon={<i className='ri-printer-line' />}
-                  >
-                    {dictionary.shared?.Print || 'Print'}
-                  </Button>
+                  <PermissionGate permission={PERMISSIONS.SAFETY_POLICY.VIEW}>
+                    <Button
+                      onClick={handlePrint}
+                      variant='contained'
+                      color='secondary'
+                      startIcon={<i className='ri-printer-line' />}
+                    >
+                      {dictionary.shared?.Print || 'Print'}
+                    </Button>
+                  </PermissionGate>
                 </Box>
               </Box>
             </Box>

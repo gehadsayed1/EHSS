@@ -25,6 +25,8 @@ import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTable
 import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
 
 import type { Contract } from '@/types/smss/companyDataModule/contractsTypes'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface ContractViewPageProps {
   contractId: string
@@ -319,14 +321,16 @@ const ContractViewPage = ({ contractId }: ContractViewPageProps) => {
                 </Box>
                 <Box className='flex gap-4'>
                   {contract && (
-                    <Button
-                      onClick={handlePrint}
-                      variant='contained'
-                      color='secondary'
-                      startIcon={<i className='ri-printer-line' />}
-                    >
-                      {dictionary.shared?.Print || 'Print'}
-                    </Button>
+                    <PermissionGate permission={PERMISSIONS.CONTRACTS.VIEW}>
+                      <Button
+                        onClick={handlePrint}
+                        variant='contained'
+                        color='secondary'
+                        startIcon={<i className='ri-printer-line' />}
+                      >
+                        {dictionary.shared?.Print || 'Print'}
+                      </Button>
+                    </PermissionGate>
                   )}
                 </Box>
               </Box>

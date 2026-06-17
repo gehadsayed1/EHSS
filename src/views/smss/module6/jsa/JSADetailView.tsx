@@ -38,6 +38,8 @@ import JSAMetaGrid from './components/JSAMetaGrid'
 import JSARiskSummaryBar from './components/JSARiskSummaryBar'
 import JSAStepAccordion from './components/JSAStepAccordion'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = { id: string }
 
@@ -206,40 +208,46 @@ const JSADetailView = ({ id }: Props) => {
               {t?.common?.back}
             </Button>
             {isDraft && (
-              <Button
-                variant='outlined'
-                color='warning'
-                size='small'
-                startIcon={<i className='ri-edit-line' />}
-                onClick={() => setEditOpen(true)}
-                sx={{ textTransform: 'none' }}
-              >
-                {t?.common?.edit}
-              </Button>
+              <PermissionGate permission={PERMISSIONS.JSA.EDIT}>
+                <Button
+                  variant='outlined'
+                  color='warning'
+                  size='small'
+                  startIcon={<i className='ri-edit-line' />}
+                  onClick={() => setEditOpen(true)}
+                  sx={{ textTransform: 'none' }}
+                >
+                  {t?.common?.edit}
+                </Button>
+              </PermissionGate>
             )}
             {isDraft && (
-              <Button
-                variant='contained'
-                color='success'
-                size='small'
-                startIcon={<i className='ri-checkbox-circle-line' />}
-                onClick={() => setApproveOpen(true)}
-                sx={{ textTransform: 'none' }}
-              >
-                {j?.statusFilter?.approved}
-              </Button>
+              <PermissionGate permission={PERMISSIONS.JSA.APPROVE}>
+                <Button
+                  variant='contained'
+                  color='success'
+                  size='small'
+                  startIcon={<i className='ri-checkbox-circle-line' />}
+                  onClick={() => setApproveOpen(true)}
+                  sx={{ textTransform: 'none' }}
+                >
+                  {j?.statusFilter?.approved}
+                </Button>
+              </PermissionGate>
             )}
             {(isDraft || isApproved) && (
-              <Button
-                variant='outlined'
-                color='error'
-                size='small'
-                startIcon={<i className='ri-delete-bin-line' />}
-                onClick={() => setDeleteOpen(true)}
-                sx={{ textTransform: 'none' }}
-              >
-                {t?.common?.delete}
-              </Button>
+              <PermissionGate permission={PERMISSIONS.JSA.DELETE}>
+                <Button
+                  variant='outlined'
+                  color='error'
+                  size='small'
+                  startIcon={<i className='ri-delete-bin-line' />}
+                  onClick={() => setDeleteOpen(true)}
+                  sx={{ textTransform: 'none' }}
+                >
+                  {t?.common?.delete}
+                </Button>
+              </PermissionGate>
             )}
           </Stack>
         </CardContent>

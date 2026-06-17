@@ -21,6 +21,9 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTableModal'
 import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 import type { Department } from '@/types/smss/companyDataModule/departmentsSitesTypes'
 
 interface DepartmentViewDialogProps {
@@ -172,15 +175,17 @@ const DepartmentViewDialog = ({ open, setOpen, departmentData }: DepartmentViewD
         >
           <span>{isRtl ? 'تفاصيل القسم' : 'Department Details'}</span>
           {departmentData && (
-            <Button
-              variant='contained'
-              color='primary'
-              size='small'
-              onClick={handlePrint}
-              startIcon={<i className='ri-printer-line' />}
-            >
-              {dictionary.shared?.Print || 'Print'}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.DEPARTMENTS.VIEW}>
+              <Button
+                variant='contained'
+                color='primary'
+                size='small'
+                onClick={handlePrint}
+                startIcon={<i className='ri-printer-line' />}
+              >
+                {dictionary.shared?.Print || 'Print'}
+              </Button>
+            </PermissionGate>
           )}
         </DialogTitle>
 

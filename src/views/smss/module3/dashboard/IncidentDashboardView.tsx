@@ -25,6 +25,8 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer, Cell,
   PieChart, Pie, Legend
 } from '@/libs/Recharts'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'), { ssr: false })
 
@@ -560,26 +562,28 @@ const IncidentDashboardView = () => {
             </IconButton>
           </Tooltip>
 
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-circle-line' style={{ fontSize: 22 }} />}
-            onClick={() => setOpenReportDialog(true)}
-            sx={{
-              fontWeight: 800,
-              borderRadius: '12px',
-              px: 6,
-              py: 3,
-              fontSize: '1rem',
-              boxShadow: '0 8px 25px -5px rgba(var(--mui-palette-primary-mainChannel) / 0.4)',
-              '&:hover': {
-                transform: 'translateY(-2px)',
-                boxShadow: '0 12px 30px -5px rgba(var(--mui-palette-primary-mainChannel) / 0.5)'
-              },
-              transition: 'all 0.3s ease'
-            }}
-          >
-            {dictionary?.['navigation']?.reportIncident || (locale === 'ar' ? 'تسجيل حادث' : 'Report Incident')}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.INCIDENTS.CREATE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-circle-line' style={{ fontSize: 22 }} />}
+              onClick={() => setOpenReportDialog(true)}
+              sx={{
+                fontWeight: 800,
+                borderRadius: '12px',
+                px: 6,
+                py: 3,
+                fontSize: '1rem',
+                boxShadow: '0 8px 25px -5px rgba(var(--mui-palette-primary-mainChannel) / 0.4)',
+                '&:hover': {
+                  transform: 'translateY(-2px)',
+                  boxShadow: '0 12px 30px -5px rgba(var(--mui-palette-primary-mainChannel) / 0.5)'
+                },
+                transition: 'all 0.3s ease'
+              }}
+            >
+              {dictionary?.['navigation']?.reportIncident || (locale === 'ar' ? 'تسجيل حادث' : 'Report Incident')}
+            </Button>
+          </PermissionGate>
         </Box>
       </Box>
 

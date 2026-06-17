@@ -42,6 +42,9 @@ import ExportCompanyInfoModal from '@/components/ssmsComponents/ExportCompanyInf
 import { selectCompany } from '@/redux-store/slices/companySlice'
 import { buttonProps } from './(employees)/UserRelatedDataDialog'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 export default function CompanyInfo() {
   const [activityOptions, setActivityOptions] = useState<{ label: string; value: number }[]>([])
   const [regionOptions, setRegionOptions] = useState<{ label: string; value: number }[]>([])
@@ -288,27 +291,29 @@ export default function CompanyInfo() {
                 <h1 className='text-3xl font-bold text-[var(--mui-palette-text-primary)]'>
                   {dictionary['module_1'].companyInfo.title}
                 </h1>
-                <OpenDialogOnElementClick
-                  element={Button}
-                  elementProps={{
-                    ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                <PermissionGate permission={PERMISSIONS.COMPANY.VIEW}>
+                  <OpenDialogOnElementClick
+                    element={Button}
+                    elementProps={{
+                      ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
 
-                    startIcon: <Download />,
-                    children: dictionary.shared?.Print || 'Print',
-                    className: 'h-full min-w-[140px]'
-                  }}
-                  dialog={ExportCompanyInfoModal}
-                  dialogProps={{
-                    data: companyData as any,
-                    logoSrc:
-                      companyData?.logoUrl &&
-                      (typeof companyData.logoUrl === 'string' && !companyData.logoUrl.startsWith('http')
-                        ? `${process.env.NEXT_PUBLIC_DATABASE_URL}${companyData.logoUrl}`
-                        : companyData.logoUrl),
-                    isRtl: locale === 'ar',
-                    title: dictionary['module_1'].companyInfo.companyInformation || 'Company Information'
-                  }}
-                />
+                      startIcon: <Download />,
+                      children: dictionary.shared?.Print || 'Print',
+                      className: 'h-full min-w-[140px]'
+                    }}
+                    dialog={ExportCompanyInfoModal}
+                    dialogProps={{
+                      data: companyData as any,
+                      logoSrc:
+                        companyData?.logoUrl &&
+                        (typeof companyData.logoUrl === 'string' && !companyData.logoUrl.startsWith('http')
+                          ? `${process.env.NEXT_PUBLIC_DATABASE_URL}${companyData.logoUrl}`
+                          : companyData.logoUrl),
+                      isRtl: locale === 'ar',
+                      title: dictionary['module_1'].companyInfo.companyInformation || 'Company Information'
+                    }}
+                  />
+                </PermissionGate>
               </div>
             </div>
           </div>
@@ -693,15 +698,17 @@ export default function CompanyInfo() {
                 />{' '}
               </div>
             </div>
-            <Button
-              fullWidth
-              variant='contained'
-              type='submit'
-              disabled={isSubmitting}
-              startIcon={isSubmitting ? <CircularProgress size={20} color='inherit' /> : null}
-            >
-              {dictionary['module_1'].companyInfo.submit}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.COMPANY.EDIT}>
+              <Button
+                fullWidth
+                variant='contained'
+                type='submit'
+                disabled={isSubmitting}
+                startIcon={isSubmitting ? <CircularProgress size={20} color='inherit' /> : null}
+              >
+                {dictionary['module_1'].companyInfo.submit}
+              </Button>
+            </PermissionGate>
           </form>
         </div>
       </div>

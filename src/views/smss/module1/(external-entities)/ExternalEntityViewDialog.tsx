@@ -28,6 +28,8 @@ import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTable
 import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
 
 import type { ExternalEntity } from '@/types/smss/companyDataModule/externalEntitiesTypes'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface ExternalEntityViewDialogProps {
   open: boolean
@@ -268,15 +270,17 @@ const ExternalEntityViewDialog = ({ open, setOpen, externalEntityData }: Externa
         >
           <span>{isRtl ? 'تفاصيل الجهة' : 'Entity Details'}</span>
           {externalEntityData && (
-            <Button
-              variant='contained'
-              color='primary'
-              size='small'
-              onClick={handlePrint}
-              startIcon={<i className='ri-printer-line' />}
-            >
-              {dictionary.shared?.Print || 'Print'}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.EXTERNAL.VIEW_ONLY}>
+              <Button
+                variant='contained'
+                color='primary'
+                size='small'
+                onClick={handlePrint}
+                startIcon={<i className='ri-printer-line' />}
+              >
+                {dictionary.shared?.Print || 'Print'}
+              </Button>
+            </PermissionGate>
           )}
         </DialogTitle>
 

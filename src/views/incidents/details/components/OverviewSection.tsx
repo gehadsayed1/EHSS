@@ -6,6 +6,8 @@ import { toast } from 'react-hot-toast'
 
 import type { IncidentDetails } from '@/types/incidents'
 import { useAppPermission } from '@/hooks/usePermissions'
+
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { updateFinancialLoss, getIncidentCorrectiveActions } from '@/services/incident'
 
 type Props = {
@@ -151,7 +153,7 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick, onSucces
               {incident.directOfficerName || dictionary?.shared?.No_data_available || 'Not Assigned'}
             </Typography>
 
-            {hasPermission('Incidents.Assign') && (
+            {hasPermission(PERMISSIONS.INCIDENTS.ASSIGN) && (
               <Button
                 size='small'
                 variant='outlined'
@@ -212,7 +214,7 @@ const OverviewSection = ({ incident, locale, dictionary, onAssignClick, onSucces
                 <Typography variant='body1' fontWeight={500} color='error.main'>
                   {Number(incident.financialLoss || 0).toLocaleString()} {shared.SAR || 'SAR'}
                 </Typography>
-                {hasPermission('Incidents.Edit') && (
+                {hasPermission(PERMISSIONS.INCIDENTS.EDIT) && (
                   <IconButton size='small' onClick={() => setIsEditingLoss(true)} sx={{ color: 'text.disabled' }}>
                     <i className='ri-edit-line' style={{ fontSize: 16 }} />
                   </IconButton>

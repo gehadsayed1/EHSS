@@ -1,6 +1,7 @@
 'use client'
 
 import { Box, Typography, Tooltip } from '@mui/material'
+
 import {
   calcRiskScore,
   calcRiskLevel,
@@ -43,6 +44,7 @@ type Props = {
 
 // Likelihood rows: highest first (most dangerous at top)
 const LIKELIHOOD_ROWS = [...LIKELIHOOD_OPTIONS].reverse()
+
 // Severity cols: lowest first (left to right)
 const SEVERITY_COLS = [...SEVERITY_OPTIONS]
 

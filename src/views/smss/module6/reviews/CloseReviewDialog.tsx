@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
+
 import {
   Dialog,
   DialogTitle,
@@ -13,7 +14,10 @@ import {
   CircularProgress
 } from '@mui/material'
 import SignatureCanvas from 'react-signature-canvas'
+
 import { closeRiskAction } from '@/server/actions/reviewActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   open: boolean
@@ -37,14 +41,20 @@ const CloseReviewDialog = ({ open, riskId, onClose, onSuccess }: Props) => {
 
   const handleSubmit = async () => {
     setError(null)
+
     if (!sigRef.current || sigRef.current.isEmpty()) {
       setError('Signature is required.')
-      return
+      
+return
     }
+
     const signature = sigRef.current.toDataURL('image/png')
+
     setSaving(true)
+
     try {
       const result = await closeRiskAction(riskId, signature)
+
       if (!result.success) throw new Error(result.error ?? 'Failed to close risk.')
       onSuccess()
       handleClose()
@@ -55,6 +65,7 @@ const CloseReviewDialog = ({ open, riskId, onClose, onSuccess }: Props) => {
         (typeof err?.response?.data === 'string' ? err.response.data : null) ||
         err?.message ||
         'Failed to close risk.'
+
       setError(msg)
     } finally {
       setSaving(false)
@@ -103,15 +114,17 @@ const CloseReviewDialog = ({ open, riskId, onClose, onSuccess }: Props) => {
         <Button onClick={handleClose} disabled={saving}>
           Cancel
         </Button>
-        <Button
-          variant='contained'
-          color='error'
-          onClick={handleSubmit}
-          disabled={saving}
-          startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-lock-line' />}
-        >
-          Close Risk
-        </Button>
+        <PermissionGate permission={PERMISSIONS.RISKS.CLOSE}>
+          <Button
+            variant='contained'
+            color='error'
+            onClick={handleSubmit}
+            disabled={saving}
+            startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-lock-line' />}
+          >
+            Close Risk
+          </Button>
+        </PermissionGate>
       </DialogActions>
     </Dialog>
   )

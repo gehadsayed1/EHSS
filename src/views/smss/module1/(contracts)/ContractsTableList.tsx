@@ -63,6 +63,8 @@ import { contractsService } from '@/services/(companyDataModule)/contractService
 import { useGlobalSearch } from '@/hooks/companyDataModule/useGlobalSearch'
 import type { Contract, ContractDataType, ContractParams } from '@/types/smss/companyDataModule/contractsTypes'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -217,70 +219,80 @@ const ContractssTableList = () => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             {/* View */}
-            <Link
-              href={`/${locale}/master-data-compliance-management/contracts/${row.original.id}`}
-              prefetch={false}
-              className='inline-flex'
-            >
-              <IconButton className='text-info' title={dictionary['module_1'].contracts.actions.view}>
-                <i className='ri-file-info-line text-[22px]' />
-              </IconButton>
-            </Link>
+            <PermissionGate permission={PERMISSIONS.CONTRACTS.VIEW}>
+              <Link
+                href={`/${locale}/master-data-compliance-management/contracts/${row.original.id}`}
+                prefetch={false}
+                className='inline-flex'
+              >
+                <IconButton className='text-info' title={dictionary['module_1'].contracts.actions.view}>
+                  <i className='ri-file-info-line text-[22px]' />
+                </IconButton>
+              </Link>
+            </PermissionGate>
             {/* Edit */}
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-primary',
-                title: dictionary['module_1'].contracts.actions.edit,
+            <PermissionGate permission={PERMISSIONS.CONTRACTS.EDIT}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-primary',
+                  title: dictionary['module_1'].contracts.actions.edit,
 
-                children: <i className='ri-edit-box-line text-[22px]' />
-              }}
-              dialogProps={{ mode: 'edit', contractData: row.original, refetch: refetch }}
-              dialog={ContractRegisterDialog}
-            />
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-info',
-                title: dictionary['module_1'].contracts.actions.view_attachments,
-                children: <i className='ri-eye-line text-[22px]' />
-              }}
-              dialog={ViewContractAttachmentsDialog}
-              dialogProps={{
-                contractData: row.original,
-                locale: locale
-              }}
-            />
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-success',
-                title: dictionary['module_1'].contracts.actions.renew_contract,
-                children: <i className='ri-refresh-line text-[22px]' />
-              }}
-              dialog={RenewContractDialog}
-              dialogProps={{
-                contractData: row.original,
-                refreshData: () => refetch()
-              }}
-            />
+                  children: <i className='ri-edit-box-line text-[22px]' />
+                }}
+                dialogProps={{ mode: 'edit', contractData: row.original, refetch: refetch }}
+                dialog={ContractRegisterDialog}
+              />
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.CONTRACTS.VIEW}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-info',
+                  title: dictionary['module_1'].contracts.actions.view_attachments,
+                  children: <i className='ri-eye-line text-[22px]' />
+                }}
+                dialog={ViewContractAttachmentsDialog}
+                dialogProps={{
+                  contractData: row.original,
+                  locale: locale
+                }}
+              />
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.CONTRACTS.RENEW}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-success',
+                  title: dictionary['module_1'].contracts.actions.renew_contract,
+                  children: <i className='ri-refresh-line text-[22px]' />
+                }}
+                dialog={RenewContractDialog}
+                dialogProps={{
+                  contractData: row.original,
+                  refreshData: () => refetch()
+                }}
+              />
+            </PermissionGate>
             {/* Delete */}
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-error',
-                title: dictionary['module_1'].contracts.actions.deleteTitle,
-                children: <Trash2 />
-              }}
-              dialog={ConfirmDialog}
-              dialogProps={{
-                title: dictionary['module_1'].contracts.actions.deleteTitle,
-                description: dictionary['module_1'].contracts.actions.deleteDescription,
-                onConfirm: () => contractsService.deleteContract(row.original.id!),
-                icon: Trash2,
-                btnColor: 'error'
-              }}
-            />
+            <PermissionGate permission={PERMISSIONS.CONTRACTS.DELETE}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-error',
+                  title: dictionary['module_1'].contracts.actions.deleteTitle,
+                  children: <Trash2 />
+                }}
+                dialog={ConfirmDialog}
+                dialogProps={{
+                  title: dictionary['module_1'].contracts.actions.deleteTitle,
+                  description: dictionary['module_1'].contracts.actions.deleteDescription,
+                  onConfirm: () => contractsService.deleteContract(row.original.id!),
+                  icon: Trash2,
+                  btnColor: 'error'
+                }}
+              />
+            </PermissionGate>
           </div>
         )
       })
@@ -424,37 +436,41 @@ const ContractssTableList = () => {
                     /> */}
 
                     <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-                      <OpenDialogOnElementClick
-                        element={Button}
-                        elementProps={{
-                          ...buttonProps(
-                            dictionary['module_1'].contracts.actions.register_contract,
-                            'primary',
-                            'contained'
-                          ),
-                          className: 'h-full min-w-[140px]'
-                        }}
-                        dialog={ContractRegisterDialog}
-                        dialogProps={{ refetch: refetch }}
-                      />
-                      <OpenDialogOnElementClick
-                        element={Button}
-                        elementProps={{
-                          ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                          startIcon: <i className='ri-upload-2-line' />,
-                          className: 'h-full min-w-[140px]'
-                        }}
-                        dialog={ExporTableModal}
-                        dialogProps={{
-                          data: null,
-                          dataFn: () => contractsService.getPagedContracts({ PageSize: 1000 }),
-                          columns: useMemo(() => {
-                            return columns.filter(col => col.id !== 'actions')
-                          }, [columns]),
-                          title: locale == 'ar' ? 'تقرير العقود' : 'Contracts Report',
-                          isRtl: locale == 'ar' ? true : false
-                        }}
-                      />
+                      <PermissionGate permission={PERMISSIONS.CONTRACTS.CREATE}>
+                        <OpenDialogOnElementClick
+                          element={Button}
+                          elementProps={{
+                            ...buttonProps(
+                              dictionary['module_1'].contracts.actions.register_contract,
+                              'primary',
+                              'contained'
+                            ),
+                            className: 'h-full min-w-[140px]'
+                          }}
+                          dialog={ContractRegisterDialog}
+                          dialogProps={{ refetch: refetch }}
+                        />
+                      </PermissionGate>
+                      <PermissionGate permission={PERMISSIONS.CONTRACTS.VIEW}>
+                        <OpenDialogOnElementClick
+                          element={Button}
+                          elementProps={{
+                            ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                            startIcon: <i className='ri-upload-2-line' />,
+                            className: 'h-full min-w-[140px]'
+                          }}
+                          dialog={ExporTableModal}
+                          dialogProps={{
+                            data: null,
+                            dataFn: () => contractsService.getPagedContracts({ PageSize: 1000 }),
+                            columns: useMemo(() => {
+                              return columns.filter(col => col.id !== 'actions')
+                            }, [columns]),
+                            title: locale == 'ar' ? 'تقرير العقود' : 'Contracts Report',
+                            isRtl: locale == 'ar' ? true : false
+                          }}
+                        />
+                      </PermissionGate>
                     </div>
                   </div>
                 }

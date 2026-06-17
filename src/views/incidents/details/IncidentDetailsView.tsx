@@ -48,6 +48,8 @@ import GeneralAttachmentsSection from './components/GeneralAttachmentsSection'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
+
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import InvestigationsSection from './components/InvestigationsSection'
 import AssignOfficerModal from '@/components/ssmsComponents/incidents/AssignOfficerModal'
 import DecisionSection from './components/DecisionSection'
@@ -159,7 +161,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
     ]
 
     // 2. Add other tabs conditionally
-    if (hasPermission('Incidents.View')) {
+    if (hasPermission(PERMISSIONS.INCIDENTS.VIEW)) {
       tabs.push({
         id: 'injuries',
         icon: 'ri-pulse-fill',
@@ -180,7 +182,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
       })
     }
 
-    if (hasPermission('RootCauseAnalysis.View')) {
+    if (hasPermission(PERMISSIONS.ROOT_CAUSE_ANALYSIS.VIEW)) {
       tabs.push({
         id: 'causes',
         icon: 'ri-shield-star-line',
@@ -189,7 +191,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
       })
     }
 
-    if (hasPermission('Incidents.Approve')) {
+    if (hasPermission(PERMISSIONS.INCIDENTS.APPROVE)) {
       tabs.push({
         id: 'decision',
         icon: 'ri-scales-3-line',
@@ -198,7 +200,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
       })
     }
 
-    if (incident.requiresInvestigation && hasPermission('Investigations.View')) {
+    if (incident.requiresInvestigation && hasPermission(PERMISSIONS.INVESTIGATIONS.VIEW)) {
       tabs.push({
         id: 'investigations',
         icon: 'ri-search-eye-line',
@@ -217,7 +219,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
       })
     }
 
-    if (hasPermission('CorrectiveActions.View')) {
+    if (hasPermission(PERMISSIONS.CORRECTIVE_ACTIONS.VIEW)) {
       tabs.push({
         id: 'corrective-actions',
         icon: 'ri-checkbox-circle-line',
@@ -228,7 +230,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
       })
     }
 
-    if (hasPermission('Incidents.View')) {
+    if (hasPermission(PERMISSIONS.INCIDENTS.VIEW)) {
       tabs.push({
         id: 'attachments',
         icon: 'ri-attachment-2',
@@ -389,7 +391,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
                 : shared.FullReport || 'Export Full Report (PDF)'}
             </Button>
 
-            {hasPermission('Incidents.Close') && incident.statusName !== 'مغلق' && incident.statusName !== 'Closed' && (
+            {hasPermission(PERMISSIONS.INCIDENTS.CLOSE) && incident.statusName !== 'مغلق' && incident.statusName !== 'Closed' && (
               <Tooltip
                 title={
                   incident.requiresInvestigation &&

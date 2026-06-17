@@ -43,6 +43,8 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import InvestigationDetailsDrawer from './InvestigationDetailsDrawer'
 import { useAppPermission } from '@/hooks/usePermissions'
 
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type Props = {
   incidentId: string
   investigations: InvestigationDetails[]
@@ -332,7 +334,7 @@ const InvestigationsSection = ({
             </Tooltip>
           )}
 
-          {hasPermission('Investigations.Create') && !showForm && (
+          {hasPermission(PERMISSIONS.INVESTIGATIONS.CREATE) && !showForm && (
             <Button
               variant='contained'
               startIcon={<i className='ri-add-line' />}

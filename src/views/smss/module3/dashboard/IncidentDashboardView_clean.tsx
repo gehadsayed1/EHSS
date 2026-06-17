@@ -20,6 +20,8 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
   PieChart, Pie, Legend
 } from '@/libs/Recharts'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'), { ssr: false })
 
@@ -357,24 +359,26 @@ const IncidentDashboardView = () => {
               : 'Real-time overview of safety metrics and incident distributions'}
           </Typography>
         </Box>
-        <Button
-          component={Link}
-          href={`/${lang}/incidents/report`}
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          sx={{
-            fontWeight: 700,
-            px: 6,
-            py: 2.5,
-            borderRadius: '10px',
-            boxShadow: theme => `0 4px 14px 0 ${theme.palette.primary.main}40`,
-            '&:hover': {
-              boxShadow: theme => `0 6px 20px 0 ${theme.palette.primary.main}60`
-            }
-          }}
-        >
-          {dictionary?.['navigation']?.reportIncident || (locale === 'ar' ? 'تسجيل حادث' : 'Report Incident')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.INCIDENTS.CREATE}>
+          <Button
+            component={Link}
+            href={`/${lang}/incidents/report`}
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            sx={{
+              fontWeight: 700,
+              px: 6,
+              py: 2.5,
+              borderRadius: '10px',
+              boxShadow: theme => `0 4px 14px 0 ${theme.palette.primary.main}40`,
+              '&:hover': {
+                boxShadow: theme => `0 6px 20px 0 ${theme.palette.primary.main}60`
+              }
+            }}
+          >
+            {dictionary?.['navigation']?.reportIncident || (locale === 'ar' ? 'تسجيل حادث' : 'Report Incident')}
+          </Button>
+        </PermissionGate>
       </Box>
 
       {/* ── Summary Row 1 ── */}

@@ -36,6 +36,9 @@ import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTableModal'
 import { ShowAttachmentDialog } from '../ShowAttachmentsDialog'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 export interface PolicySection {
   id: string
   sectionNumber: string
@@ -834,14 +837,16 @@ const SafetyPolicyViewDialog = ({ open, setOpen, policyId }: SafetyPolicyViewDia
         </DialogContent>
 
         <DialogActions sx={{ px: 3, mt: '16px' }}>
-          <Button
-            onClick={handlePrint}
-            variant='contained'
-            color='secondary'
-            startIcon={<i className='ri-printer-line' />}
-          >
-            {dictionary.shared.Print}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.SAFETY_POLICY.VIEW}>
+            <Button
+              onClick={handlePrint}
+              variant='contained'
+              color='secondary'
+              startIcon={<i className='ri-printer-line' />}
+            >
+              {dictionary.shared.Print}
+            </Button>
+          </PermissionGate>
 
           <Button onClick={handleClose} variant='outlined'>
             {dict.close}

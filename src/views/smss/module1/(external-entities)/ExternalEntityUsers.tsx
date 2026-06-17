@@ -65,6 +65,8 @@ import { ResetPasswordDialog } from './ResetPasswordDialog'
 import type { PermissionLevel } from '@/types/smss/companyDataModule/externalEntitiesTypes'
 import { buttonProps } from '../(contracts)/ContractsTableList'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -212,39 +214,43 @@ const ExternalEntityUsers = ({ id }: { id: string }) => {
         cell: ({ row }) => (
           <div className='flex gap-2' onClick={e => e.stopPropagation()}>
             {/* Edit */}
-            <Tooltip title={tUsers.tooltips.edit}>
-              <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    children: <i className='ri-pencil-line' />
-                  }}
-                  dialog={EETUsersRegisterDialog}
-                  dialogProps={{
-                    id: row.original.id,
-                    externalEntityUserdata: row.original,
-                    title: tUsers.tooltips.edit,
-                    refetch
-                  }}
-                />
-              </span>
-            </Tooltip>
-            <Tooltip title={tUsers.resetPassword.title}>
-              <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{ children: <i className='ri-lock-line text-warning' /> }}
-                  dialog={ResetPasswordDialog}
-                  dialogProps={{
-                    userId: row.original.userId,
-                    title: tUsers.resetPassword.title,
+            <PermissionGate permission={PERMISSIONS.EXTERNAL.SEND}>
+              <Tooltip title={tUsers.tooltips.edit}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      children: <i className='ri-pencil-line' />
+                    }}
+                    dialog={EETUsersRegisterDialog}
+                    dialogProps={{
+                      id: row.original.id,
+                      externalEntityUserdata: row.original,
+                      title: tUsers.tooltips.edit,
+                      refetch
+                    }}
+                  />
+                </span>
+              </Tooltip>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.EXTERNAL.SEND}>
+              <Tooltip title={tUsers.resetPassword.title}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{ children: <i className='ri-lock-line text-warning' /> }}
+                    dialog={ResetPasswordDialog}
+                    dialogProps={{
+                      userId: row.original.userId,
+                      title: tUsers.resetPassword.title,
 
-                    actionService: (payload: any) => externalEntitiesService.resetExternalEntityUserPassword(payload),
-                    refetch
-                  }}
-                />
-              </span>
-            </Tooltip>
+                      actionService: (payload: any) => externalEntitiesService.resetExternalEntityUserPassword(payload),
+                      refetch
+                    }}
+                  />
+                </span>
+              </Tooltip>
+            </PermissionGate>
             {/* Toggle status */}
             <Tooltip title={tUsers.tooltips.toggleStatus}>
               <span>
@@ -409,35 +415,39 @@ const ExternalEntityUsers = ({ id }: { id: string }) => {
                   action={
                     <div className='flex items-center gap-2'>
                       <div className='flex items-center max-sm:flex-col gap-4 is-auto'>
-                        <OpenDialogOnElementClick
-                          element={Button}
-                          elementProps={{
-                            children: tUsers.addUser.title,
-                            color: 'primary',
-                            variant: 'contained',
-                            className: 'h-full min-w-[140px]'
-                          }}
-                          dialog={EETUsersRegisterDialog}
-                          dialogProps={{ externalEntityId: id, refetch: refetch }}
-                        />
-                        <OpenDialogOnElementClick
-                          element={Button}
-                          elementProps={{
-                            ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                            startIcon: <i className='ri-upload-2-line' />,
-                            className: 'h-full min-w-[140px]'
-                          }}
-                          dialog={ExporTableModal}
-                          dialogProps={{
-                            data: null,
-                            dataFn: () => externalEntitiesService.getPagedExternalEntitiesUsers({ PageSize: 1000 }),
-                            columns: useMemo(() => {
-                              return columns.filter(col => col.id !== 'actions')
-                            }, [columns]),
-                            title: locale == 'ar' ? 'تقرير مستخدمي الجهة الخارجية' : 'External Entity Users Report',
-                            isRtl: locale == 'ar' ? true : false
-                          }}
-                        />
+                        <PermissionGate permission={PERMISSIONS.EXTERNAL.SEND}>
+                          <OpenDialogOnElementClick
+                            element={Button}
+                            elementProps={{
+                              children: tUsers.addUser.title,
+                              color: 'primary',
+                              variant: 'contained',
+                              className: 'h-full min-w-[140px]'
+                            }}
+                            dialog={EETUsersRegisterDialog}
+                            dialogProps={{ externalEntityId: id, refetch: refetch }}
+                          />
+                        </PermissionGate>
+                        <PermissionGate permission={PERMISSIONS.EXTERNAL.VIEW_ONLY}>
+                          <OpenDialogOnElementClick
+                            element={Button}
+                            elementProps={{
+                              ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                              startIcon: <i className='ri-upload-2-line' />,
+                              className: 'h-full min-w-[140px]'
+                            }}
+                            dialog={ExporTableModal}
+                            dialogProps={{
+                              data: null,
+                              dataFn: () => externalEntitiesService.getPagedExternalEntitiesUsers({ PageSize: 1000 }),
+                              columns: useMemo(() => {
+                                return columns.filter(col => col.id !== 'actions')
+                              }, [columns]),
+                              title: locale == 'ar' ? 'تقرير مستخدمي الجهة الخارجية' : 'External Entity Users Report',
+                              isRtl: locale == 'ar' ? true : false
+                            }}
+                          />
+                        </PermissionGate>
                       </div>
                     </div>
                   }

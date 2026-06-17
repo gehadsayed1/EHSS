@@ -22,6 +22,8 @@ import { toast } from 'react-hot-toast'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { getProgramById, toggleProgramStatus } from '@/services/training/programs'
 import type { TrainingProgram } from '@/types/training'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface ProgramDetailsViewProps {
   programId?: string
@@ -145,21 +147,23 @@ const ProgramDetailsView = ({ programId, programData, onClose, onStatusChange }:
           </Box>
         </Box>
 
-        <Button
-          variant='contained'
-          color={program.status === 0 ? 'error' : 'success'}
-          onClick={handleToggleStatus}
-          disabled={toggling}
-          startIcon={toggling ? <CircularProgress size={16} color='inherit' /> : <i className='ri-shut-down-line' />}
-          sx={{
-            borderRadius: '10px',
-            px: 4,
-            fontWeight: 700,
-            whiteSpace: 'nowrap'
-          }}
-        >
-          {program.status === 0 ? (locale === 'ar' ? 'تعطيل' : 'Deactivate') : (locale === 'ar' ? 'تفعيل' : 'Activate')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.TRAINING_PROGRAMS.EDIT}>
+          <Button
+            variant='contained'
+            color={program.status === 0 ? 'error' : 'success'}
+            onClick={handleToggleStatus}
+            disabled={toggling}
+            startIcon={toggling ? <CircularProgress size={16} color='inherit' /> : <i className='ri-shut-down-line' />}
+            sx={{
+              borderRadius: '10px',
+              px: 4,
+              fontWeight: 700,
+              whiteSpace: 'nowrap'
+            }}
+          >
+            {program.status === 0 ? (locale === 'ar' ? 'تعطيل' : 'Deactivate') : (locale === 'ar' ? 'تفعيل' : 'Activate')}
+          </Button>
+        </PermissionGate>
       </Box>
 
       {/* Primary Info Cards */}

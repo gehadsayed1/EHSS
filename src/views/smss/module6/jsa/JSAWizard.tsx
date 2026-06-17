@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+
 import Modal from '@mui/material/Modal'
 import Box from '@mui/material/Box'
 import Stepper from '@mui/material/Stepper'
@@ -8,7 +9,10 @@ import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
 import Alert from '@mui/material/Alert'
 import { useTheme } from '@mui/material/styles'
+
 import type { RiskDict } from '@/hooks/useRiskTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import ModalHeader from '../list/components/ModalHeader'
 import ModalFooter from '../list/components/ModalFooter'
 
@@ -41,10 +45,13 @@ const JSAWizard = ({ open, renderStep, onSubmit, onCancel, validateStep, saving,
 
   const handleNext = () => {
     const err = validateStep(activeStep)
+
     if (err) {
       setStepError(err)
-      return
+      
+return
     }
+
     setStepError(null)
     setActiveStep(s => s + 1)
   }
@@ -58,10 +65,13 @@ const JSAWizard = ({ open, renderStep, onSubmit, onCancel, validateStep, saving,
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const err = validateStep(activeStep)
+
     if (err) {
       setStepError(err)
-      return
+      
+return
     }
+
     setStepError(null)
     await onSubmit()
   }
@@ -140,17 +150,19 @@ const JSAWizard = ({ open, renderStep, onSubmit, onCancel, validateStep, saving,
         </Box>
 
         {/* Footer */}
-        <ModalFooter
-          currentStep={activeStep}
-          steps={stepLabels}
-          isStepValid={() => validateStep(activeStep) === null}
-          loading={saving}
-          onBack={handleBack}
-          onNext={handleNext}
-          onClose={onCancel}
-          onSubmit={handleSubmit}
-          isEdit={isEdit}
-        />
+        <PermissionGate permission={PERMISSIONS.JSA.EDIT}>
+          <ModalFooter
+            currentStep={activeStep}
+            steps={stepLabels}
+            isStepValid={() => validateStep(activeStep) === null}
+            loading={saving}
+            onBack={handleBack}
+            onNext={handleNext}
+            onClose={onCancel}
+            onSubmit={handleSubmit}
+            isEdit={isEdit}
+          />
+        </PermissionGate>
       </Box>
     </Modal>
   )

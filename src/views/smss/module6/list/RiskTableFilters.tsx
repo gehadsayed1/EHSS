@@ -18,6 +18,7 @@ import {
   Chip,
   Button
 } from '@mui/material'
+
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 
@@ -43,8 +44,10 @@ const makeFieldSx = (active: boolean) => ({
     '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' },
     '&.Mui-focused': { boxShadow: '0 0 0 3px rgba(var(--mui-palette-primary-mainChannel) / 0.10)' }
   },
+
   // Remove all vertical padding from the native input so height alone controls size
   '& .MuiOutlinedInput-input': { fontSize: '0.875rem', py: 0 },
+
   // Autocomplete popup button — keep it vertically centred inside the fixed height
   '& .MuiAutocomplete-endAdornment': { top: '50%', transform: 'translateY(-50%)' }
 })
@@ -252,7 +255,9 @@ const RiskTableFilters = ({
             disableClearable
             renderOption={(props, o) => {
               const { key, ...r } = props
-              return (
+
+              
+return (
                 <Box
                   key={key}
                   component='li'
@@ -295,7 +300,9 @@ const RiskTableFilters = ({
             disableClearable
             renderOption={(props, o) => {
               const { key, ...r } = props
-              return (
+
+              
+return (
                 <Box
                   key={key}
                   component='li'
@@ -338,7 +345,9 @@ const RiskTableFilters = ({
             disableClearable
             renderOption={(props, o) => {
               const { key, ...r } = props
-              return (
+
+              
+return (
                 <Box
                   key={key}
                   component='li'

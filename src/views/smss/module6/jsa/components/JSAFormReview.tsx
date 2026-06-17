@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography'
 import Paper from '@mui/material/Paper'
 import Chip from '@mui/material/Chip'
 import Grid from '@mui/material/Grid'
+
 import type { FormStep } from '../JSAForm'
 import type { Site } from '@/services/sitesService'
 import type { RiskDict } from '@/hooks/useRiskTranslations'

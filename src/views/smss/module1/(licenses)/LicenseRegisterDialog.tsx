@@ -21,6 +21,8 @@ import { licenseService } from '@/services/(companyDataModule)/licenseService'
 import { externalEntitiesService } from '@/services/(companyDataModule)/externalEntitiesService'
 import type { ExternalEntitiesType } from '@/types/smss/companyDataModule/externalEntitiesTypes'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   open: boolean
@@ -378,9 +380,11 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseD
                 <Button variant='outlined' onClick={handleClose} color='secondary'>
                   {t.actions.cancel}
                 </Button>
-                <Button variant='contained' type='submit' disabled={isSubmitting}>
-                  {isSubmitting ? t.actions.saving : t.actions.save}
-                </Button>
+                <PermissionGate permission={PERMISSIONS.LICENSES.EDIT}>
+                  <Button variant='contained' type='submit' disabled={isSubmitting}>
+                    {isSubmitting ? t.actions.saving : t.actions.save}
+                  </Button>
+                </PermissionGate>
               </div>
             </form>
           </div>

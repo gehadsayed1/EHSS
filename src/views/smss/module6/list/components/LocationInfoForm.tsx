@@ -124,7 +124,9 @@ const LocationInfoForm = ({ formData, onInputChange, sites = [], activities = []
             isOptionEqualToValue={(o, v) => o.id === v.id}
             renderOption={(props, s) => {
               const { key, ...rest } = props
-              return (
+
+              
+return (
                 <Box key={key} component='li' {...rest}>
                   <Box>
                     <Typography variant='body1' fontWeight={500}>
@@ -152,7 +154,9 @@ const LocationInfoForm = ({ formData, onInputChange, sites = [], activities = []
             onChange={(_, v) => onInputChange('locationId')({ target: { value: v?.id || '', name: 'locationId' } })}
             filterOptions={(opts, { inputValue }) => {
               const q = inputValue.toLowerCase()
-              return opts.filter(
+
+              
+return opts.filter(
                 s =>
                   s.name.toLowerCase().includes(q) ||
                   s.nameAr.toLowerCase().includes(q) ||
@@ -170,7 +174,9 @@ const LocationInfoForm = ({ formData, onInputChange, sites = [], activities = []
             isOptionEqualToValue={(o, v) => String(o.id) === String(v.id)}
             renderOption={(props, a) => {
               const { key, ...rest } = props
-              return (
+
+              
+return (
                 <Box key={key} component='li' {...rest}>
                   <Box>
                     <Typography variant='body1' fontWeight={500}>

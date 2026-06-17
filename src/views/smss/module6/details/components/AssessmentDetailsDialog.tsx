@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+
 import {
   Dialog,
   DialogContent,
@@ -15,11 +16,13 @@ import {
   Paper,
   CircularProgress
 } from '@mui/material'
+
 import type { RiskAssessmentResponse } from '@/services/riskAssessmentService'
 import { deleteAssessmentAction } from '@/server/actions/assessmentActions'
 import { calcRiskScore, calcRiskLevel, getRiskLevelLabel, getRiskLevelMuiColor } from '@/utils/riskCalculation'
 import { AcceptanceDecision } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+
 type Props = {
   open: boolean
   onClose: () => void
@@ -245,12 +248,14 @@ const AssessmentDetailsDialog = ({ open, onClose, assessment, onEdit, onDeleted 
   const decisionLabel =
     t?.enums?.decision?.[String(assessment.decision)] ??
     AcceptanceDecision.getEnglishName(assessment.decision as AcceptanceDecision)
+
   const decisionColor: 'success' | 'warning' | 'error' =
     assessment.decision === AcceptanceDecision.Accept
       ? 'success'
       : assessment.decision === AcceptanceDecision.Reduce
         ? 'warning'
         : 'error'
+
   const decisionIcon =
     assessment.decision === AcceptanceDecision.Accept
       ? 'ri-checkbox-circle-line'
@@ -260,8 +265,10 @@ const AssessmentDetailsDialog = ({ open, onClose, assessment, onEdit, onDeleted 
 
   const handleDeleteConfirm = async () => {
     setDeleting(true)
+
     try {
       const result = await deleteAssessmentAction(assessment.id, assessment.riskRegisterId)
+
       if (!result.success) throw new Error(result.error)
       setConfirmOpen(false)
       onClose()

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+
 
 // MUI Imports
 import Grid from '@mui/material/Grid'
@@ -14,6 +14,8 @@ import CardContent from '@mui/material/CardContent'
 import Box from '@mui/material/Box'
 import Chip from '@mui/material/Chip'
 import Stack from '@mui/material/Stack'
+
+import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 // Hazard Icons Imports
 import { getHazardIconOptions, getHazardIconByClass, hazardIcons } from '@/data/hazardIcons'
@@ -38,7 +40,9 @@ const BasicInfoForm = ({ formData, onInputChange }: BasicInfoFormProps) => {
   const deriveClassFromUrl = (url: string | undefined): string => {
     if (!url) return ''
     const match = hazardIcons.find(i => i.link === url)
-    return match?.class ?? ''
+
+    
+return match?.class ?? ''
   }
 
   const [selectedHazardClass, setSelectedHazardClass] = useState<string>(() =>
@@ -66,6 +70,7 @@ const BasicInfoForm = ({ formData, onInputChange }: BasicInfoFormProps) => {
   const handleHazardIconChange = (event: { target: { value: string } }) => {
     const iconClass = event.target.value
     const selectedIcon = getHazardIconByClass(iconClass)
+
     if (selectedIcon) {
       setSelectedHazardClass(iconClass)
       onInputChange('hazardIcon')({ target: { value: selectedIcon.icon, name: 'hazardIcon' } })
@@ -268,10 +273,13 @@ const BasicInfoForm = ({ formData, onInputChange }: BasicInfoFormProps) => {
                     style={{ maxWidth: '80%', maxHeight: '80%', objectFit: 'contain' }}
                     onError={e => {
                       const tgt = e.target as HTMLImageElement
+
                       tgt.style.display = 'none'
                       const p = tgt.parentElement
+
                       if (p) {
                         const f = document.createElement('div')
+
                         f.style.fontSize = '2rem'
                         f.style.display = 'flex'
                         f.style.alignItems = 'center'

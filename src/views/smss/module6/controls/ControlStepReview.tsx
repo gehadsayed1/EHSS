@@ -20,11 +20,11 @@ import Paper from '@mui/material/Paper'
 import Chip from '@mui/material/Chip'
 
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
-import { getControlAttachments } from '@/services/attachmentService'
+import { getControlAttachments , getFileIcon, formatFileSize } from '@/services/attachmentService'
 import type { Attachment } from '@/services/attachmentService'
-import { getFileIcon, formatFileSize } from '@/services/attachmentService'
-import type { ControlFormState } from './ControlModal'
-import type { LockedRisk } from './ControlModal'
+
+import type { ControlFormState , LockedRisk } from './ControlModal'
+
 import type { RiskListItemDTO } from '@/services/riskService'
 import type { User } from '@/services/usersService'
 import type { Department } from '@/server/queries/lookupQueries'
@@ -91,6 +91,7 @@ type Props = {
   users: User[]
   departments: Department[]
   translatedControlTypes: TranslatedControlType[]
+
   /** m = t?.controls?.modal — passed in to avoid re-calling the hook */
   m: any
 }
@@ -115,6 +116,7 @@ const ControlStepReview = ({
 
   // Fetch attachments uploaded in the previous step
   const [attachments, setAttachments] = useState<Attachment[]>([])
+
   useEffect(() => {
     if (!savedControlId) return
     getControlAttachments(savedControlId)
@@ -131,6 +133,7 @@ const ControlStepReview = ({
     translatedControlTypes.find(ct => ct.index === form.controlType)?.displayName ?? String(form.controlType)
 
   const responsibleUser = users.find(u => u.id === form.responsibleUserId)
+
   const responsibleUserName = responsibleUser
     ? ((responsibleUser as any).fullName ?? (responsibleUser as any).userName ?? responsibleUser.id)
     : null

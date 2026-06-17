@@ -9,6 +9,7 @@ import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import Chip from '@mui/material/Chip'
 import Autocomplete from '@mui/material/Autocomplete'
+
 import type { FormStep, FormControl as FormControlType } from '../JSAForm'
 import type { RiskDict } from '@/hooks/useRiskTranslations'
 
@@ -153,7 +154,9 @@ const JSAFormControls = ({
 
     {steps.map((step, si) => {
       const hazardCount = step.hazards.length
-      return (
+
+      
+return (
       <Paper
         key={step._key}
         elevation={0}
@@ -376,7 +379,9 @@ const JSAFormControls = ({
                           renderOption={(props, o) => {
                             const { key, ...r } = props
                             const meta = CONTROL_TYPE_META[o.value.toString()]
-                            return (
+
+                            
+return (
                               <Box key={key} component='li' {...r} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1 }}>
                                 <Box
                                   sx={{

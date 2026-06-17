@@ -34,6 +34,7 @@ import {
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 import { useAppPermission } from '@/hooks/usePermissions'
 
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   open: boolean
@@ -378,7 +379,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
                   onSuccess={onSuccess}
                 />
               ),
-              permission: 'Investigations.Field'
+              permission: PERMISSIONS.INVESTIGATIONS.FIELD
             },
             {
               id: 'interview',
@@ -386,7 +387,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
               component: (
                 <InterviewSection taskId={investigation.id} locale={locale} initialData={investigation.interviewAnswers || []} onSuccess={onSuccess} />
               ),
-              permission: 'Investigations.Interview'
+              permission: PERMISSIONS.INVESTIGATIONS.INTERVIEW
             },
             {
               id: 'rca',
@@ -437,9 +438,9 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
                     onSuccess?.()
                   }}
                   getItemName={item => item.rootCause}
-                  addPermission='RootCauseAnalysis.Create'
-                  editPermission='RootCauseAnalysis.Edit'
-                  deletePermission='RootCauseAnalysis.Edit'
+                  addPermission={PERMISSIONS.ROOT_CAUSE_ANALYSIS.CREATE}
+                  editPermission={PERMISSIONS.ROOT_CAUSE_ANALYSIS.EDIT}
+                  deletePermission={PERMISSIONS.ROOT_CAUSE_ANALYSIS.EDIT}
                   mapItemToFormValues={item => ({
                     ...item,
                     category: item.category ? Number(item.category) : 1,
@@ -448,7 +449,7 @@ const InvestigationDetailsDrawer = ({ open, onClose, investigation, locale, onSu
                   } as any)}
                 />
               ),
-              permission: 'RootCauseAnalysis.View'
+              permission: PERMISSIONS.ROOT_CAUSE_ANALYSIS.VIEW
             }
           ].filter(t => !t.permission || hasPermission(t.permission))
 

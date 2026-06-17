@@ -43,6 +43,8 @@ import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import { getLocalizedUrl } from '@/utils/i18n'
 import type { Locale } from '@configs/i18n'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 // ─── Shared field height helper ───────────────────────────────────────────────
 const INPUT_HEIGHT = 40
@@ -389,17 +391,19 @@ return
             {h?.subtitle}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setEditTarget(null)
-            setModalOpen(true)
-          }}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-        >
-          {h?.identifyHazard}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.HAZARDS.CREATE}>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setEditTarget(null)
+              setModalOpen(true)
+            }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+          >
+            {h?.identifyHazard}
+          </Button>
+        </PermissionGate>
       </Box>
 
       {/* ── Filter Panel ── */}
@@ -952,45 +956,53 @@ return (
                       onClick={e => e.stopPropagation()}
                     >
                       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                        <Tooltip title={h?.tooltips?.viewDetails} arrow>
-                          <IconButton
-                            size='small'
-                            onClick={() => navigateTo(item.id)}
-                            sx={{ color: 'primary.main', borderRadius: '6px' }}
-                          >
-                            <i className='ri-eye-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title={h?.linkRisk?.linkButton ?? 'Link to Risk'} arrow>
-                          <IconButton
-                            size='small'
-                            onClick={() => openLinkDialog(item)}
-                            sx={{ color: 'info.main', borderRadius: '6px' }}
-                          >
-                            <i className='ri-links-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title={h?.tooltips?.edit} arrow>
-                          <IconButton
-                            size='small'
-                            onClick={() => {
-                              setEditTarget(item)
-                              setModalOpen(true)
-                            }}
-                            sx={{ color: 'warning.main', borderRadius: '6px' }}
-                          >
-                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title={h?.tooltips?.delete} arrow>
-                          <IconButton
-                            size='small'
-                            onClick={() => setDeleteTarget(item)}
-                            sx={{ color: 'error.main', borderRadius: '6px' }}
-                          >
-                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.HAZARDS.VIEW}>
+                          <Tooltip title={h?.tooltips?.viewDetails} arrow>
+                            <IconButton
+                              size='small'
+                              onClick={() => navigateTo(item.id)}
+                              sx={{ color: 'primary.main', borderRadius: '6px' }}
+                            >
+                              <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
+                        <PermissionGate permission={PERMISSIONS.HAZARDS.LINK}>
+                          <Tooltip title={h?.linkRisk?.linkButton ?? 'Link to Risk'} arrow>
+                            <IconButton
+                              size='small'
+                              onClick={() => openLinkDialog(item)}
+                              sx={{ color: 'info.main', borderRadius: '6px' }}
+                            >
+                              <i className='ri-links-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
+                        <PermissionGate permission={PERMISSIONS.HAZARDS.EDIT}>
+                          <Tooltip title={h?.tooltips?.edit} arrow>
+                            <IconButton
+                              size='small'
+                              onClick={() => {
+                                setEditTarget(item)
+                                setModalOpen(true)
+                              }}
+                              sx={{ color: 'warning.main', borderRadius: '6px' }}
+                            >
+                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
+                        <PermissionGate permission={PERMISSIONS.HAZARDS.DELETE}>
+                          <Tooltip title={h?.tooltips?.delete} arrow>
+                            <IconButton
+                              size='small'
+                              onClick={() => setDeleteTarget(item)}
+                              sx={{ color: 'error.main', borderRadius: '6px' }}
+                            >
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       </Box>
                     </TableCell>
                   </TableRow>
@@ -1087,58 +1099,60 @@ return (
               {linkTarget.hazardNumber} —{' '}
               {locale === 'ar' ? linkTarget.hazardTypeAr || linkTarget.hazardType : linkTarget.hazardType}
             </Typography>
-            <Autocomplete
-              options={linkRisks}
-              loading={linkRisksLoading || linking}
-              getOptionLabel={r => `${r.riskNumber} — ${locale === 'ar' ? r.titleAr || r.title : r.title}`}
-              isOptionEqualToValue={(o, v) => o.id === v.id}
-              onChange={(_, v) => {
-                if (v) handleLinkRisk(v)
-              }}
-              renderOption={(props, r) => {
-                const { key, ...rest } = props
+            <PermissionGate permission={PERMISSIONS.HAZARDS.LINK}>
+              <Autocomplete
+                options={linkRisks}
+                loading={linkRisksLoading || linking}
+                getOptionLabel={r => `${r.riskNumber} — ${locale === 'ar' ? r.titleAr || r.title : r.title}`}
+                isOptionEqualToValue={(o, v) => o.id === v.id}
+                onChange={(_, v) => {
+                  if (v) handleLinkRisk(v)
+                }}
+                renderOption={(props, r) => {
+                  const { key, ...rest } = props
 
-                
+                  
 return (
-                  <Box key={key} component='li' {...rest}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Chip
-                        label={r.riskNumber}
-                        size='small'
-                        variant='outlined'
-                        sx={{ fontFamily: 'monospace', fontSize: '0.65rem' }}
-                      />
-                      <Box>
-                        <Typography variant='body2'>{locale === 'ar' ? r.titleAr || r.title : r.title}</Typography>
-                        {locale !== 'ar' && r.titleAr && (
-                          <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
-                            {r.titleAr}
-                          </Typography>
-                        )}
+                    <Box key={key} component='li' {...rest}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Chip
+                          label={r.riskNumber}
+                          size='small'
+                          variant='outlined'
+                          sx={{ fontFamily: 'monospace', fontSize: '0.65rem' }}
+                        />
+                        <Box>
+                          <Typography variant='body2'>{locale === 'ar' ? r.titleAr || r.title : r.title}</Typography>
+                          {locale !== 'ar' && r.titleAr && (
+                            <Typography variant='caption' color='text.secondary' dir='rtl' display='block'>
+                              {r.titleAr}
+                            </Typography>
+                          )}
+                        </Box>
                       </Box>
                     </Box>
-                  </Box>
-                )
-              }}
-              renderInput={p => (
-                <TextField
-                  {...p}
-                  autoFocus
-                  placeholder={h?.linkRisk?.searchPlaceholder ?? 'Search risk…'}
-                  slotProps={{
-                    input: {
-                      ...p.InputProps,
-                      endAdornment: (
-                        <>
-                          {(linkRisksLoading || linking) && <CircularProgress size={14} />}
-                          {p.InputProps.endAdornment}
-                        </>
-                      )
-                    }
-                  }}
-                />
-              )}
-            />
+                  )
+                }}
+                renderInput={p => (
+                  <TextField
+                    {...p}
+                    autoFocus
+                    placeholder={h?.linkRisk?.searchPlaceholder ?? 'Search risk…'}
+                    slotProps={{
+                      input: {
+                        ...p.InputProps,
+                        endAdornment: (
+                          <>
+                            {(linkRisksLoading || linking) && <CircularProgress size={14} />}
+                            {p.InputProps.endAdornment}
+                          </>
+                        )
+                      }
+                    }}
+                  />
+                )}
+              />
+            </PermissionGate>
             <Button
               size='small'
               variant='text'

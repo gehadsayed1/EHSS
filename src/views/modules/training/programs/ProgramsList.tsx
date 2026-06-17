@@ -36,6 +36,8 @@ import { useTrainingPrograms } from '@/hooks/useTrainingPrograms'
 import { deleteProgram, toggleProgramStatus } from '@/services/training/programs'
 import type { TrainingProgram } from '@/types/training'
 import { ProgramStatus } from '@/types/training'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import ProgramForm from './ProgramForm'
 import ProgramDetailsView from './ProgramDetailsView'
 import SharedTable from '@/components/table/SharedTable'
@@ -270,7 +272,8 @@ const ProgramsList = () => {
 
         return (
           <Box className='flex items-center gap-2'>
-            <Tooltip title={locale === 'ar' ? (row.status === 0 ? 'تعطيل' : 'تفعيل') : (row.status === 0 ? 'Deactivate' : 'Activate')}>
+            <PermissionGate permission={PERMISSIONS.TRAINING_PROGRAMS.EDIT}>
+              <Tooltip title={locale === 'ar' ? (row.status === 0 ? 'تعطيل' : 'تفعيل') : (row.status === 0 ? 'Deactivate' : 'Activate')}>
               <IconButton
                 size='medium'
                 color={row.status === 0 ? 'success' : 'default'}
@@ -310,25 +313,32 @@ const ProgramsList = () => {
                 )}
               </IconButton>
             </Tooltip>
+            </PermissionGate>
             <Divider orientation='vertical' flexItem sx={{ mx: 1, my: 2 }} />
-            <Tooltip title={shared.view || 'View'}>
-              <IconButton
-                size='small'
-                onClick={() => handleView(row)}
-              >
-                <i className='ri-eye-line' />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={shared.edit || 'Edit'}>
-              <IconButton size='small' onClick={() => handleEdit(row)}>
-                <i className='ri-edit-box-line' />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={shared.delete || 'Delete'}>
-              <IconButton size='small' color='error' onClick={() => handleDeleteClick(row)}>
-                <i className='ri-delete-bin-7-line' />
-              </IconButton>
-            </Tooltip>
+            <PermissionGate permission={PERMISSIONS.TRAINING_PROGRAMS.VIEW}>
+              <Tooltip title={shared.view || 'View'}>
+                <IconButton
+                  size='small'
+                  onClick={() => handleView(row)}
+                >
+                  <i className='ri-eye-line' />
+                </IconButton>
+              </Tooltip>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.TRAINING_PROGRAMS.EDIT}>
+              <Tooltip title={shared.edit || 'Edit'}>
+                <IconButton size='small' onClick={() => handleEdit(row)}>
+                  <i className='ri-edit-box-line' />
+                </IconButton>
+              </Tooltip>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.TRAINING_PROGRAMS.DELETE}>
+              <Tooltip title={shared.delete || 'Delete'}>
+                <IconButton size='small' color='error' onClick={() => handleDeleteClick(row)}>
+                  <i className='ri-delete-bin-7-line' />
+                </IconButton>
+              </Tooltip>
+            </PermissionGate>
           </Box>
         )
       }
@@ -460,25 +470,27 @@ const ProgramsList = () => {
           </TextField>
         </Box>
 
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setSelectedProgram(undefined)
-            setOpen(true)
-          }}
-          sx={{
-            borderRadius: '8px',
-            px: 6,
-            py: 2.5,
-            fontWeight: 700,
-            boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)',
-            marginRight:10,
-          }}
-          suppressHydrationWarning
-        >
-          {t.addNew || 'Add Program'}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.TRAINING_PROGRAMS.CREATE}>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setSelectedProgram(undefined)
+              setOpen(true)
+            }}
+            sx={{
+              borderRadius: '8px',
+              px: 6,
+              py: 2.5,
+              fontWeight: 700,
+              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)',
+              marginRight:10,
+            }}
+            suppressHydrationWarning
+          >
+            {t.addNew || 'Add Program'}
+          </Button>
+        </PermissionGate>
       </Box>
 
       <SharedTable

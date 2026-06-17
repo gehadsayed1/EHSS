@@ -27,6 +27,8 @@ import {
   getCertificateById,
   type TrainingCertificate
 } from '@/services/training/certificates'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const CertificateDetailsView = () => {
   const params = useParams()
@@ -180,22 +182,26 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined, {
 
       {/* Actions */}
       <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
-        <Button
-          variant='contained'
-          startIcon={downloading ? <CircularProgress size={18} color='inherit' /> : <i className='ri-download-line' />}
-          disabled={downloading}
-          onClick={handleDownload}
-        >
-          {t.download || (locale === 'ar' ? 'تحميل الشهادة' : 'Download Certificate')}
-        </Button>
-        <Button
-          variant='outlined'
-          color='error'
-          startIcon={<i className='ri-delete-bin-line' />}
-          onClick={() => setDeleteOpen(true)}
-        >
-          {shared.delete || (locale === 'ar' ? 'حذف' : 'Delete')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.TRAINING_CERTIFICATES.VIEW}>
+          <Button
+            variant='contained'
+            startIcon={downloading ? <CircularProgress size={18} color='inherit' /> : <i className='ri-download-line' />}
+            disabled={downloading}
+            onClick={handleDownload}
+          >
+            {t.download || (locale === 'ar' ? 'تحميل الشهادة' : 'Download Certificate')}
+          </Button>
+        </PermissionGate>
+        <PermissionGate permission={PERMISSIONS.TRAINING_CERTIFICATES.DELETE}>
+          <Button
+            variant='outlined'
+            color='error'
+            startIcon={<i className='ri-delete-bin-line' />}
+            onClick={() => setDeleteOpen(true)}
+          >
+            {shared.delete || (locale === 'ar' ? 'حذف' : 'Delete')}
+          </Button>
+        </PermissionGate>
       </Box>
 
       <Divider />

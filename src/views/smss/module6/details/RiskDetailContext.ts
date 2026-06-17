@@ -19,8 +19,10 @@ const RiskDetailContext = createContext<RiskDetailContextValue | null>(null)
 
 export const useRiskDetail = (): RiskDetailContextValue => {
   const ctx = useContext(RiskDetailContext)
+
   if (!ctx) throw new Error('useRiskDetail must be used inside RiskDetailLayout')
-  return ctx
+  
+return ctx
 }
 
 export default RiskDetailContext

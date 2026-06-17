@@ -1,11 +1,13 @@
 'use client'
 
+import { useParams } from 'next/navigation'
+
 import Box from '@mui/material/Box'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import Autocomplete from '@mui/material/Autocomplete'
 import Grid from '@mui/material/Grid'
-import { useParams } from 'next/navigation'
+
 import type { Site } from '@/services/sitesService'
 import type { HazardFormState } from '../types'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -115,11 +117,13 @@ const HazardStepBasicInfo = ({
 
   const handleHazardTypeEnChange = (value: string) => {
     const idx = HAZARD_TYPES_EN.indexOf(value)
+
     patch({ hazardType: value, hazardTypeAr: idx !== -1 ? (HAZARD_TYPES_AR[idx] ?? '') : form.hazardTypeAr })
   }
 
   const handleHazardTypeArChange = (value: string) => {
     const idx = HAZARD_TYPES_AR.indexOf(value)
+
     patch({ hazardTypeAr: value, hazardType: idx !== -1 ? (HAZARD_TYPES_EN[idx] ?? '') : form.hazardType })
   }
 
@@ -186,7 +190,9 @@ const HazardStepBasicInfo = ({
                 }}
                 renderOption={(props, o) => {
                   const { key, ...r } = props
-                  return (
+
+                  
+return (
                     <Box key={key} component='li' {...r}>
                       <Typography variant='body1'>{o}</Typography>
                     </Box>
@@ -214,7 +220,9 @@ const HazardStepBasicInfo = ({
                 }}
                 renderOption={(props, o) => {
                   const { key, ...r } = props
-                  return (
+
+                  
+return (
                     <Box key={key} component='li' {...r} sx={{ direction: 'rtl' }}>
                       <Typography variant='body1'>{o}</Typography>
                     </Box>
@@ -351,7 +359,9 @@ const HazardStepBasicInfo = ({
                   onChange={(_, v) => patch({ locationId: v?.id ?? null })}
                   renderOption={(props, s) => {
                     const { key, ...r } = props
-                    return (
+
+                    
+return (
                       <Box key={key} component='li' {...r}>
                         <Typography variant='body1'>{s.name}</Typography>
                         {s.location && (
@@ -385,12 +395,15 @@ const HazardStepBasicInfo = ({
                   value={form.source || (t?.hazard?.form?.fields?.sourceNone ?? 'None')}
                   onChange={(_, v) => {
                     const none = t?.hazard?.form?.fields?.sourceNone ?? 'None'
+
                     patch({ source: v === none ? '' : (v ?? '') })
                   }}
                   disableClearable
                   renderOption={(props, o) => {
                     const { key, ...r } = props
-                    return (
+
+                    
+return (
                       <Box key={key} component='li' {...r}>
                         <Typography variant='body1'>{o}</Typography>
                       </Box>

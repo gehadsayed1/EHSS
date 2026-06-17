@@ -68,6 +68,8 @@ import ControlModal from './ControlModal'
 import LinkControlToRiskDialog from './LinkControlToRiskDialog'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 // ─── Shared field height helper ───────────────────────────────────────────────
 const INPUT_HEIGHT = 40
@@ -126,9 +128,11 @@ const EmptyState = ({
       {hasFilters ? l.noResultsHint : l.noControlsHint}
     </Typography>
     {!hasFilters && (
-      <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={onCreateClick}>
-        {l.createControl ?? 'Create Control'}
-      </Button>
+      <PermissionGate permission={PERMISSIONS.CONTROLS.CREATE}>
+        <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={onCreateClick}>
+          {l.createControl ?? 'Create Control'}
+        </Button>
+      </PermissionGate>
     )}
   </Card>
 )
@@ -587,17 +591,19 @@ return
             {l.subtitle}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setEditTarget(null)
-            setModalOpen(true)
-          }}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-        >
-          {c?.createControl}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.CONTROLS.CREATE}>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setEditTarget(null)
+              setModalOpen(true)
+            }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+          >
+            {c?.createControl}
+          </Button>
+        </PermissionGate>
       </Box>
 
       {/* Filter Panel */}
@@ -1364,42 +1370,44 @@ return (
                           if (status === 0) {
                             return (
                               <Box>
-                                <Tooltip
-                                  title={
-                                    hasMethod
-                                      ? (vt?.startVerification ?? 'Start Verification')
-                                      : (vt?.noMethod ?? 'Add a verification method first')
-                                  }
-                                  arrow
-                                >
-                                  <span>
-                                    <Button
-                                      size='small'
-                                      variant='outlined'
-                                      color='error'
-                                      disabled={isVerifying || !hasMethod}
-                                      onClick={() => handleVerify(ctrl)}
-                                      startIcon={
-                                        isVerifying ? (
-                                          <CircularProgress size={11} color='inherit' />
-                                        ) : (
-                                          <i className='ri-close-circle-line' style={{ fontSize: 13 }} />
-                                        )
-                                      }
-                                      sx={{
-                                        textTransform: 'none',
-                                        fontSize: '0.72rem',
-                                        fontWeight: 600,
-                                        height: 30,
-                                        borderRadius: '8px',
-                                        whiteSpace: 'nowrap',
-                                        opacity: hasMethod ? 1 : 0.55
-                                      }}
-                                    >
-                                      {vt?.notVerified ?? 'Not Verified'}
-                                    </Button>
-                                  </span>
-                                </Tooltip>
+                                <PermissionGate permission={PERMISSIONS.CONTROLS.VERIFY}>
+                                  <Tooltip
+                                    title={
+                                      hasMethod
+                                        ? (vt?.startVerification ?? 'Start Verification')
+                                        : (vt?.noMethod ?? 'Add a verification method first')
+                                    }
+                                    arrow
+                                  >
+                                    <span>
+                                      <Button
+                                        size='small'
+                                        variant='outlined'
+                                        color='error'
+                                        disabled={isVerifying || !hasMethod}
+                                        onClick={() => handleVerify(ctrl)}
+                                        startIcon={
+                                          isVerifying ? (
+                                            <CircularProgress size={11} color='inherit' />
+                                          ) : (
+                                            <i className='ri-close-circle-line' style={{ fontSize: 13 }} />
+                                          )
+                                        }
+                                        sx={{
+                                          textTransform: 'none',
+                                          fontSize: '0.72rem',
+                                          fontWeight: 600,
+                                          height: 30,
+                                          borderRadius: '8px',
+                                          whiteSpace: 'nowrap',
+                                          opacity: hasMethod ? 1 : 0.55
+                                        }}
+                                      >
+                                        {vt?.notVerified ?? 'Not Verified'}
+                                      </Button>
+                                    </span>
+                                  </Tooltip>
+                                </PermissionGate>
                                 {!hasMethod && (
                                   <Typography
                                     variant='caption'
@@ -1417,34 +1425,36 @@ return (
                           // Status 1 — In Progress: click to mark Verified
                           return (
                             <Box>
-                              <Tooltip title={vt?.markVerified ?? 'Mark as Verified'} arrow>
-                                <span>
-                                  <Button
-                                    size='small'
-                                    variant='outlined'
-                                    color='warning'
-                                    disabled={isVerifying}
-                                    onClick={() => handleVerify(ctrl)}
-                                    startIcon={
-                                      isVerifying ? (
-                                        <CircularProgress size={11} color='inherit' />
-                                      ) : (
-                                        <i className='ri-loader-4-line' style={{ fontSize: 13 }} />
-                                      )
-                                    }
-                                    sx={{
-                                      textTransform: 'none',
-                                      fontSize: '0.72rem',
-                                      fontWeight: 600,
-                                      height: 30,
-                                      borderRadius: '8px',
-                                      whiteSpace: 'nowrap'
-                                    }}
-                                  >
-                                    {vt?.inProgress ?? 'In Progress'}
-                                  </Button>
-                                </span>
-                              </Tooltip>
+                              <PermissionGate permission={PERMISSIONS.CONTROLS.VERIFY}>
+                                <Tooltip title={vt?.markVerified ?? 'Mark as Verified'} arrow>
+                                  <span>
+                                    <Button
+                                      size='small'
+                                      variant='outlined'
+                                      color='warning'
+                                      disabled={isVerifying}
+                                      onClick={() => handleVerify(ctrl)}
+                                      startIcon={
+                                        isVerifying ? (
+                                          <CircularProgress size={11} color='inherit' />
+                                        ) : (
+                                          <i className='ri-loader-4-line' style={{ fontSize: 13 }} />
+                                        )
+                                      }
+                                      sx={{
+                                        textTransform: 'none',
+                                        fontSize: '0.72rem',
+                                        fontWeight: 600,
+                                        height: 30,
+                                        borderRadius: '8px',
+                                        whiteSpace: 'nowrap'
+                                      }}
+                                    >
+                                      {vt?.inProgress ?? 'In Progress'}
+                                    </Button>
+                                  </span>
+                                </Tooltip>
+                              </PermissionGate>
                             </Box>
                           )
                         })()}
@@ -1468,52 +1478,60 @@ return (
                       >
                         <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
                           {!ctrl.riskRegisterId && (
-                            <Tooltip title={l.linkRisk ?? 'Link to Risk'} arrow>
-                              <IconButton
-                                size='small'
-                                onClick={() => setLinkTarget(ctrl)}
-                                sx={{ color: 'warning.main', '&:hover': { bgcolor: 'warning.lighter' } }}
-                              >
-                                <i className='ri-link-m' style={{ fontSize: 16 }} />
-                              </IconButton>
-                            </Tooltip>
+                            <PermissionGate permission={PERMISSIONS.CONTROLS.EDIT}>
+                              <Tooltip title={l.linkRisk ?? 'Link to Risk'} arrow>
+                                <IconButton
+                                  size='small'
+                                  onClick={() => setLinkTarget(ctrl)}
+                                  sx={{ color: 'warning.main', '&:hover': { bgcolor: 'warning.lighter' } }}
+                                >
+                                  <i className='ri-link-m' style={{ fontSize: 16 }} />
+                                </IconButton>
+                              </Tooltip>
+                            </PermissionGate>
                           )}
                           {ctrl.riskRegisterId && (
-                            <Tooltip title={l.viewRisk ?? 'View Risk'} arrow>
+                            <PermissionGate permission={PERMISSIONS.CONTROLS.VIEW}>
+                              <Tooltip title={l.viewRisk ?? 'View Risk'} arrow>
+                                <IconButton
+                                  size='small'
+                                  onClick={() =>
+                                    router.push(
+                                      getLocalizedUrl(`/apps/risk/${ctrl.riskRegisterId}/controls`, locale as Locale)
+                                    )
+                                  }
+                                  sx={{ color: 'primary.main', '&:hover': { bgcolor: 'primary.lighter' } }}
+                                >
+                                  <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                                </IconButton>
+                              </Tooltip>
+                            </PermissionGate>
+                          )}
+                          <PermissionGate permission={PERMISSIONS.CONTROLS.EDIT}>
+                            <Tooltip title={t?.common?.edit} arrow>
                               <IconButton
                                 size='small'
-                                onClick={() =>
-                                  router.push(
-                                    getLocalizedUrl(`/apps/risk/${ctrl.riskRegisterId}/controls`, locale as Locale)
-                                  )
-                                }
-                                sx={{ color: 'primary.main', '&:hover': { bgcolor: 'primary.lighter' } }}
+                                onClick={() => {
+                                  setEditTarget(ctrl)
+                                  setModalOpen(true)
+                                }}
+                                sx={{ color: 'warning.main', '&:hover': { bgcolor: 'warning.lighter' } }}
                               >
-                                <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                                <i className='ri-edit-line' style={{ fontSize: 16 }} />
                               </IconButton>
                             </Tooltip>
-                          )}
-                          <Tooltip title={t?.common?.edit} arrow>
-                            <IconButton
-                              size='small'
-                              onClick={() => {
-                                setEditTarget(ctrl)
-                                setModalOpen(true)
-                              }}
-                              sx={{ color: 'warning.main', '&:hover': { bgcolor: 'warning.lighter' } }}
-                            >
-                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title={t?.common?.delete} arrow>
-                            <IconButton
-                              size='small'
-                              onClick={() => setDeleteTarget(ctrl)}
-                              sx={{ color: 'error.main', '&:hover': { bgcolor: 'error.lighter' } }}
-                            >
-                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                            </IconButton>
-                          </Tooltip>
+                          </PermissionGate>
+                          <PermissionGate permission={PERMISSIONS.CONTROLS.DELETE}>
+                            <Tooltip title={t?.common?.delete} arrow>
+                              <IconButton
+                                size='small'
+                                onClick={() => setDeleteTarget(ctrl)}
+                                sx={{ color: 'error.main', '&:hover': { bgcolor: 'error.lighter' } }}
+                              >
+                                <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                              </IconButton>
+                            </Tooltip>
+                          </PermissionGate>
                         </Box>
                       </TableCell>
                     </TableRow>

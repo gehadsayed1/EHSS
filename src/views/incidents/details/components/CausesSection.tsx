@@ -27,6 +27,8 @@ import { useUpdateIncident } from '@/hooks/useUpdateIncident'
 import { useIncidentCauses } from '@/hooks/useIncidentCauses'
 import type { IncidentDetails, RootCauseAnalysis } from '@/types/incidents'
 import { useAppPermission } from '@/hooks/usePermissions'
+
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import IncidentCrudSection from '@/components/ssmsComponents/incidents/IncidentCrudSection'
 import {
   getInvestigationRootCauses,
@@ -47,7 +49,7 @@ const CausesSection = ({ incident, onExport, exporting = false, onSuccess }: Pro
   const { lang: locale } = useParams()
   const shared = (dictionary['shared'] as any) || {}
   const { hasPermission } = useAppPermission()
-  const canEdit = hasPermission('RootCauseAnalysis.Edit')
+  const canEdit = hasPermission(PERMISSIONS.ROOT_CAUSE_ANALYSIS.EDIT)
 
   const { causes, loading: causesLoading } = useIncidentCauses()
 

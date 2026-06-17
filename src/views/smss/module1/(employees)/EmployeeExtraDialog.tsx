@@ -9,6 +9,8 @@ import { toast } from 'react-toastify'
 import type { Employee, EmployeeExtraFormType } from '@/types/smss/companyDataModule/employeeTypes'
 import { formConfig } from '@/types/smss/companyDataModule/employeeTypes'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useDictionary } from '@/contexts/DictionaryContext'
 
 type Props = {
@@ -101,15 +103,17 @@ export default function EmployeeExtraDialog({ open, setOpen, type, refetch, empl
         ))}
 
         <div className='col-span-1 md:col-span-2 mt-4'>
-          <Button
-            fullWidth
-            type='submit'
-            variant='contained'
-            disabled={isSubmitting}
-            startIcon={isSubmitting && <CircularProgress size={20} color='inherit' />}
-          >
-            {isSubmitting ? dictionary['shared'].Saving : dictionary['module_1'].employees.actions.save}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.EMPLOYEES.EDIT}>
+            <Button
+              fullWidth
+              type='submit'
+              variant='contained'
+              disabled={isSubmitting}
+              startIcon={isSubmitting && <CircularProgress size={20} color='inherit' />}
+            >
+              {isSubmitting ? dictionary['shared'].Saving : dictionary['module_1'].employees.actions.save}
+            </Button>
+          </PermissionGate>
         </div>
       </form>
     </Dialog>

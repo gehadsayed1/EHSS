@@ -19,6 +19,7 @@ import {
 } from '@mui/material'
 
 import type { CorrectiveAction } from '@/types/incidents'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { getPriorityColor, getPriorityLocalName, getStatusColor } from './constants'
 
 interface CorrectiveActionsTableProps {
@@ -192,7 +193,7 @@ export default function CorrectiveActionsTable({
                     {[0, 1].includes(action.status) &&
                       (session?.user?.id === action.assignedToUserId ||
                         (session?.user as any)?.departmentId === action.assignedToDepartmentId ||
-                        hasPermission('CorrectiveActions.Edit')) && (
+                        hasPermission(PERMISSIONS.CORRECTIVE_ACTIONS.EDIT)) && (
                         <Tooltip title={shared.StartTask || 'Start Task'} arrow>
                           <IconButton size='small' onClick={() => onStartTask(action)} sx={{ color: 'info.main' }}>
                             <i className='ri-play-line' style={{ fontSize: 16 }} />
@@ -203,7 +204,7 @@ export default function CorrectiveActionsTable({
                     {[0, 1, 2, 5].includes(action.status) &&
                       (session?.user?.id === action.assignedToUserId ||
                         (session?.user as any)?.departmentId === action.assignedToDepartmentId ||
-                        hasPermission('CorrectiveActions.Edit')) && (
+                        hasPermission(PERMISSIONS.CORRECTIVE_ACTIONS.EDIT)) && (
                         <Tooltip title={shared.CompleteTask || 'Complete Task'} arrow>
                           <IconButton size='small' onClick={() => onComplete(action)} sx={{ color: 'success.main' }}>
                             <i className='ri-check-double-line' style={{ fontSize: 16 }} />
@@ -211,7 +212,7 @@ export default function CorrectiveActionsTable({
                         </Tooltip>
                       )}
 
-                    {action.status === 3 && hasPermission('CorrectiveActions.Edit') && (
+                    {action.status === 3 && hasPermission(PERMISSIONS.CORRECTIVE_ACTIONS.EDIT) && (
                       <>
                         <Tooltip title={shared.Approve || 'Approve'} arrow>
                           <IconButton size='small' onClick={() => onApprove(action)} sx={{ color: 'primary.main' }}>
@@ -232,7 +233,7 @@ export default function CorrectiveActionsTable({
                       </IconButton>
                     </Tooltip>
 
-                    {[0, 1, 2, 5].includes(action.status) && hasPermission('CorrectiveActions.Delete') && (
+                    {[0, 1, 2, 5].includes(action.status) && hasPermission(PERMISSIONS.CORRECTIVE_ACTIONS.DELETE) && (
                       <Tooltip title={shared.Delete || 'Delete'} arrow>
                         <IconButton size='small' onClick={() => onDelete(action)} sx={{ color: 'error.main' }}>
                           <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />

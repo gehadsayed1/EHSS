@@ -15,6 +15,7 @@ import {
   Stack,
   Tooltip
 } from '@mui/material'
+
 import type { JSAStepResponse } from '@/services/jsaService'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 

@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography'
 import TextField from '@mui/material/TextField'
 import Grid from '@mui/material/Grid'
 import Autocomplete from '@mui/material/Autocomplete'
+
 import type { Site } from '@/services/sitesService'
 import type { RiskDict } from '@/hooks/useRiskTranslations'
 
@@ -173,7 +174,9 @@ const JSAFormGeneralInfo = ({
           onChange={(_, v) => onDept(v)}
           renderOption={(props, d) => {
             const { key, ...r } = props
-            return (
+
+            
+return (
               <Box key={key} component='li' {...r}>
                 <Typography variant='body1'>{d.name}</Typography>
               </Box>
@@ -197,7 +200,9 @@ const JSAFormGeneralInfo = ({
           onChange={(_, v) => onSite(v)}
           renderOption={(props, s) => {
             const { key, ...r } = props
-            return (
+
+            
+return (
               <Box key={key} component='li' {...r}>
                 <Typography variant='body1'>{s.name}</Typography>
                 {s.nameAr && (

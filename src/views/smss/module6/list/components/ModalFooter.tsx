@@ -3,6 +3,7 @@ import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
+
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { StepNavigationProps } from '../types'
 

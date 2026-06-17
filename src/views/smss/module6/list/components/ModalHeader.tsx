@@ -3,15 +3,19 @@ import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import Chip from '@mui/material/Chip'
+
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
 type ModalHeaderProps = {
   isEdit: boolean
   onClose: () => void
+
   /** Override the title shown in the header (defaults to risk form titles) */
   title?: string
+
   /** Override the subtitle/description shown below the title */
   subtitle?: string
+
   /** Override the icon class (defaults to ri-edit-2-line / ri-file-warning-line) */
   icon?: string
 }
@@ -29,6 +33,7 @@ const ModalHeader = ({ isEdit, onClose, title, subtitle, icon: iconOverride }: M
     <Box
       sx={{
         position: 'relative',
+
         // Full width — no overflow clipping so gradient reaches edge-to-edge
         width: '100%',
         flexShrink: 0,
@@ -44,6 +49,7 @@ const ModalHeader = ({ isEdit, onClose, title, subtitle, icon: iconOverride }: M
             : `linear-gradient(135deg,
                 rgba(var(--mui-palette-${color}-mainChannel) / 0.1) 0%,
                 rgba(var(--mui-palette-background-paperChannel) / 1) 55%)`,
+
         // Left accent bar — clipped to header only via inset
         '&::before': {
           content: '""',
@@ -56,6 +62,7 @@ const ModalHeader = ({ isEdit, onClose, title, subtitle, icon: iconOverride }: M
             var(--mui-palette-${color}-light),
             var(--mui-palette-${color}-dark))`
         },
+
         // Decorative radial glow — top-right, clipped via clipPath so it doesn't overflow
         '&::after': {
           content: '""',

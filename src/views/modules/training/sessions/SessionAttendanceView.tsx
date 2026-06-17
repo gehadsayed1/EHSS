@@ -32,6 +32,8 @@ import { buildTraineeRatingMeta, traineeRatingFromApi, type TrainingAttendance }
 import AttendanceBulkAddDialog from './AttendanceBulkAddDialog'
 import AttendanceFormDialog, { type AttendanceParticipantOption } from './AttendanceFormDialog'
 import AttendanceEvaluationDialog from './AttendanceEvaluationDialog'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const ATTENDANCE_STATUS_CODES = ['Present', 'Absent', 'Excused'] as const
 
@@ -275,43 +277,51 @@ const SessionAttendanceView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
             borderColor: 'divider'
           }}
         >
-          <Button
-            variant='outlined'
-            startIcon={<i className='ri-group-line' />}
-            onClick={() => setBulkOpen(true)}
-            sx={{ whiteSpace: 'nowrap', flexShrink: 0, borderRadius: 0 }}
-          >
-            {t.bulkAddAttendance || (locale === 'ar' ? 'إضافة مجموعة' : 'Bulk add')}
-          </Button>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-user-add-line' />}
-            onClick={() => setFormOpen(true)}
-            sx={{ whiteSpace: 'nowrap', flexShrink: 0, borderRadius: 0 }}
-          >
-            {t.addAttendance || (locale === 'ar' ? 'إضافة حضور' : 'Add attendance')}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.TRAINING_ATTENDANCE.MANAGE}>
+            <Button
+              variant='outlined'
+              startIcon={<i className='ri-group-line' />}
+              onClick={() => setBulkOpen(true)}
+              sx={{ whiteSpace: 'nowrap', flexShrink: 0, borderRadius: 0 }}
+            >
+              {t.bulkAddAttendance || (locale === 'ar' ? 'إضافة مجموعة' : 'Bulk add')}
+            </Button>
+          </PermissionGate>
+          <PermissionGate permission={PERMISSIONS.TRAINING_ATTENDANCE.MANAGE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-user-add-line' />}
+              onClick={() => setFormOpen(true)}
+              sx={{ whiteSpace: 'nowrap', flexShrink: 0, borderRadius: 0 }}
+            >
+              {t.addAttendance || (locale === 'ar' ? 'إضافة حضور' : 'Add attendance')}
+            </Button>
+          </PermissionGate>
         </Box>
       ) : (
         <Card variant='outlined' elevation={0} sx={{ borderRadius: 0 }}>
           <CardContent sx={{ pt: { xs: 3, sm: 4 }, pb: { xs: 3, sm: 4 } }}>
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-              <Button
-                variant='outlined'
-                startIcon={<i className='ri-group-line' />}
-                onClick={() => setBulkOpen(true)}
-                sx={{ whiteSpace: 'nowrap', borderRadius: 0 }}
-              >
-                {t.bulkAddAttendance || (locale === 'ar' ? 'إضافة مجموعة' : 'Bulk add')}
-              </Button>
-              <Button
-                variant='contained'
-                startIcon={<i className='ri-user-add-line' />}
-                onClick={() => setFormOpen(true)}
-                sx={{ whiteSpace: 'nowrap', borderRadius: 0 }}
-              >
-                {t.addAttendance || (locale === 'ar' ? 'إضافة حضور' : 'Add attendance')}
-              </Button>
+              <PermissionGate permission={PERMISSIONS.TRAINING_ATTENDANCE.MANAGE}>
+                <Button
+                  variant='outlined'
+                  startIcon={<i className='ri-group-line' />}
+                  onClick={() => setBulkOpen(true)}
+                  sx={{ whiteSpace: 'nowrap', borderRadius: 0 }}
+                >
+                  {t.bulkAddAttendance || (locale === 'ar' ? 'إضافة مجموعة' : 'Bulk add')}
+                </Button>
+              </PermissionGate>
+              <PermissionGate permission={PERMISSIONS.TRAINING_ATTENDANCE.MANAGE}>
+                <Button
+                  variant='contained'
+                  startIcon={<i className='ri-user-add-line' />}
+                  onClick={() => setFormOpen(true)}
+                  sx={{ whiteSpace: 'nowrap', borderRadius: 0 }}
+                >
+                  {t.addAttendance || (locale === 'ar' ? 'إضافة حضور' : 'Add attendance')}
+                </Button>
+              </PermissionGate>
             </Box>
           </CardContent>
         </Card>
@@ -447,15 +457,17 @@ const SessionAttendanceView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
                       )}
                     </TableCell>
                     <TableCell align='right'>
-                      <IconButton
-                        size='small'
-                        color='primary'
-                        onClick={() => openEvaluation(row)}
-                        title={tAtt.evaluateAttendance || (locale === 'ar' ? 'تقييم' : 'Evaluate')}
-                        sx={{ borderRadius: 0 }}
-                      >
-                        <i className='ri-edit-line' />
-                      </IconButton>
+                      <PermissionGate permission={PERMISSIONS.TRAINING_ATTENDANCE.MANAGE}>
+                        <IconButton
+                          size='small'
+                          color='primary'
+                          onClick={() => openEvaluation(row)}
+                          title={tAtt.evaluateAttendance || (locale === 'ar' ? 'تقييم' : 'Evaluate')}
+                          sx={{ borderRadius: 0 }}
+                        >
+                          <i className='ri-edit-line' />
+                        </IconButton>
+                      </PermissionGate>
                     </TableCell>
                   </TableRow>
                 )

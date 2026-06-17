@@ -32,6 +32,8 @@ import {
   type EvaluationRatingUi
 } from '@/types/training'
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const RATINGS: EvaluationRatingUi[] = ['Poor', 'Fair', 'Good', 'VeryGood', 'Excellent']
 
@@ -298,25 +300,29 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
                     <Typography variant='caption' color='text.secondary' sx={{ fontWeight: 500 }}>
                       {ev.createdAt ? new Date(ev.createdAt).toLocaleString(locale === 'ar' ? 'ar-EG' : undefined) : ev.id}
                     </Typography>
-                    <Button
-                      type='button'
-                      size='small'
-                      variant='outlined'
-                      disabled={submitting}
-                      onClick={() => startEdit(ev)}
-                    >
-                      {t.editEvaluation || (locale === 'ar' ? 'تعديل' : 'Edit')}
-                    </Button>
-                    <Button
-                      type='button'
-                      size='small'
-                      variant='outlined'
-                      color='error'
-                      disabled={submitting}
-                      onClick={() => setDeleteTarget(ev)}
-                    >
-                      {t.deleteEvaluation || (locale === 'ar' ? 'حذف' : 'Delete')}
-                    </Button>
+                    <PermissionGate permission={PERMISSIONS.TRAINING_EVALUATION.VIEW}>
+                      <Button
+                        type='button'
+                        size='small'
+                        variant='outlined'
+                        disabled={submitting}
+                        onClick={() => startEdit(ev)}
+                      >
+                        {t.editEvaluation || (locale === 'ar' ? 'تعديل' : 'Edit')}
+                      </Button>
+                    </PermissionGate>
+                    <PermissionGate permission={PERMISSIONS.TRAINING_EVALUATION.CREATE}>
+                      <Button
+                        type='button'
+                        size='small'
+                        variant='outlined'
+                        color='error'
+                        disabled={submitting}
+                        onClick={() => setDeleteTarget(ev)}
+                      >
+                        {t.deleteEvaluation || (locale === 'ar' ? 'حذف' : 'Delete')}
+                      </Button>
+                    </PermissionGate>
                   </Box>
                 </Box>
                 <Box
@@ -500,20 +506,22 @@ const SessionEvaluationView = ({ sessionId: sessionIdProp, onEmbeddedClose }: Se
 
               <Grid size={{ xs: 12 }}>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
-                  <Button
-                    type='submit'
-                    variant='contained'
-                    disabled={submitting}
-                    sx={{ width: onEmbeddedClose && !editingEvaluationId ? '100%' : 'auto', minWidth: 150 }}
-                  >
-                    {submitting ? (
-                      <CircularProgress size={22} color='inherit' />
-                    ) : editingEvaluationId ? (
-                      t.saveEvaluation || (locale === 'ar' ? 'حفظ' : 'Save')
-                    ) : (
-                      t.evaluationSubmit || 'Submit'
-                    )}
-                  </Button>
+                  <PermissionGate permission={PERMISSIONS.TRAINING_EVALUATION.CREATE}>
+                    <Button
+                      type='submit'
+                      variant='contained'
+                      disabled={submitting}
+                      sx={{ width: onEmbeddedClose && !editingEvaluationId ? '100%' : 'auto', minWidth: 150 }}
+                    >
+                      {submitting ? (
+                        <CircularProgress size={22} color='inherit' />
+                      ) : editingEvaluationId ? (
+                        t.saveEvaluation || (locale === 'ar' ? 'حفظ' : 'Save')
+                      ) : (
+                        t.evaluationSubmit || 'Submit'
+                      )}
+                    </Button>
+                  </PermissionGate>
                   {editingEvaluationId ? (
                     <Button type='button' variant='outlined' disabled={submitting} onClick={cancelEdit}>
                       {shared.cancel || (locale === 'ar' ? 'إلغاء' : 'Cancel')}

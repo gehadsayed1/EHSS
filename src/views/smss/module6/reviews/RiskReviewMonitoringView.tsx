@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+
 import { useRouter, useSearchParams } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -21,6 +23,7 @@ import {
   Alert,
   Snackbar
 } from '@mui/material'
+
 import { getAllReviewsPaged } from '@/services/riskReviewService'
 import type { RiskReviewResponse } from '@/services/riskReviewService'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -29,8 +32,11 @@ import type { ReviewPagedResponse } from '@/server/queries/reviewQueries'
 import { RiskStatus } from '@/types/risk/enums'
 import { deleteReviewAction } from '@/server/actions/reviewActions'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type RiskReviewMonitoringViewProps = {
+
   /**
    * Optional server-side pre-fetched first page of reviews.
    * When provided, the component skips its own initial getAllReviewsPaged() call.
@@ -51,6 +57,7 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
   const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [loading, setLoading] = useState(!initialData)
   const [search, setSearch] = useState(() => searchParams.get('SearchTerm') || '')
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -75,12 +82,14 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
 
   const fetchData = useCallback(async () => {
     setLoading(true)
+
     try {
       const res = await getAllReviewsPaged({
         Page: toUrlPage(page),
         PageSize: pageSize,
         SearchTerm: search || undefined
       })
+
       setItems(res.items || [])
       setTotalCount(res.totalCount || 0)
     } catch {
@@ -93,8 +102,10 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
   useEffect(() => {
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
-      return
+      
+return
     }
+
     fetchData()
   }, [page, pageSize, search])
 
@@ -102,6 +113,7 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
   useEffect(() => {
     if (hasHydratedRef.current) return
     const params = new URLSearchParams()
+
     if (search) params.set('SearchTerm', search)
     if (page > 0) params.set('page', String(toUrlPage(page)))
     if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize))
@@ -110,8 +122,10 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
 
   const handleDelete = async (review: RiskReviewResponse) => {
     if (!window.confirm('Delete this review?')) return
+
     try {
       const result = await deleteReviewAction(review.id)
+
       if (!result.success) throw new Error(result.error)
       setSnackbar({ open: true, message: t?.review?.snackbar?.deleted ?? '...', severity: 'success' })
       fetchData()
@@ -304,13 +318,16 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
                         if (r.riskStatus === undefined) {
                           return <Chip label='—' size='small' sx={{ fontWeight: 600, fontSize: '0.75rem' }} />
                         }
+
                         const colorMap: Record<number, 'default' | 'success' | 'warning' | 'error'> = {
                           0: 'success', // Open
                           1: 'warning', // InProgress
                           2: 'warning', // Monitored
                           3: 'default' // Closed
                         }
-                        return (
+
+                        
+return (
                           <Chip
                             label={`${r.riskStatusColor ?? ''} ${t?.enums?.riskStatus?.[String(r.riskStatus)] ?? r.riskStatusName ?? ''}`.trim()}
                             size='small'
@@ -356,21 +373,23 @@ const RiskReviewMonitoringView = ({ initialData }: RiskReviewMonitoringViewProps
                         }
 
                         return (
-                          <Tooltip title={t?.review?.deleteTooltip}>
-                            <IconButton
-                              size='small'
-                              onClick={() => handleDelete(r)}
-                              sx={{
-                                color: 'text.secondary',
-                                border: '1px solid',
-                                borderColor: 'divider',
-                                p: 1.25,
-                                '&:hover': { color: 'error.main', borderColor: 'error.main', bgcolor: 'error.lighter' }
-                              }}
-                            >
-                              <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
-                            </IconButton>
-                          </Tooltip>
+                          <PermissionGate permission={PERMISSIONS.RISK_REVIEWS.DELETE}>
+                            <Tooltip title={t?.review?.deleteTooltip}>
+                              <IconButton
+                                size='small'
+                                onClick={() => handleDelete(r)}
+                                sx={{
+                                  color: 'text.secondary',
+                                  border: '1px solid',
+                                  borderColor: 'divider',
+                                  p: 1.25,
+                                  '&:hover': { color: 'error.main', borderColor: 'error.main', bgcolor: 'error.lighter' }
+                                }}
+                              >
+                                <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
+                              </IconButton>
+                            </Tooltip>
+                          </PermissionGate>
                         )
                       })()}
                     </TableCell>

@@ -36,6 +36,8 @@ import { BODY_PARTS_MAP_AR, BODY_PARTS_MAP_EN, BODY_PARTS_REVERSE_MAP_ALL } from
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 import BodyMap from '@/components/ssmsComponents/incidents/BodyMap'
 
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type Props = {
   incidentId: string
   onExport?: () => void
@@ -873,9 +875,9 @@ const InjuriesSection = ({ incidentId, onExport, exporting }: Props) => {
       updateService={updateInjury}
       deleteService={deleteInjury}
       getItemName={item => item.personName}
-      addPermission='Incidents.Edit'
-      editPermission='Incidents.Edit'
-      deletePermission='Incidents.Delete'
+      addPermission={PERMISSIONS.INCIDENTS.EDIT}
+      editPermission={PERMISSIONS.INCIDENTS.EDIT}
+      deletePermission={PERMISSIONS.INCIDENTS.DELETE}
       splitLayout={true}
       onExport={onExport}
       exporting={exporting}

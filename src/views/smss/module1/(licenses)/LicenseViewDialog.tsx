@@ -28,6 +28,8 @@ import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTable
 import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
 
 import type { LicenseDataType } from '@/types/smss/companyDataModule/licensesTypes'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface LicenseViewDialogProps {
   open: boolean
@@ -286,15 +288,17 @@ const LicenseViewDialog = ({ open, setOpen, licenseData }: LicenseViewDialogProp
         >
           <span>{isRtl ? 'تفاصيل الترخيص' : 'License Details'}</span>
           {licenseData && (
-            <Button
-              variant='contained'
-              color='primary'
-              size='small'
-              onClick={handlePrint}
-              startIcon={<i className='ri-printer-line' />}
-            >
-              {dictionary.shared?.Print || 'Print'}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.LICENSES.VIEW}>
+              <Button
+                variant='contained'
+                color='primary'
+                size='small'
+                onClick={handlePrint}
+                startIcon={<i className='ri-printer-line' />}
+              >
+                {dictionary.shared?.Print || 'Print'}
+              </Button>
+            </PermissionGate>
           )}
         </DialogTitle>
 

@@ -1,7 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+
 import { useParams, usePathname, useRouter } from 'next/navigation'
+
 import {
   CircularProgress,
   Box,
@@ -14,6 +16,9 @@ import {
   Chip,
   Link as MuiLink
 } from '@mui/material'
+
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import Link from '@/components/Link'
 import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
@@ -29,6 +34,7 @@ import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 type Props = {
   id: string
   children: React.ReactNode
+
   /**
    * Optional server-side pre-fetched risk record.
    * When provided, the component skips its own initial client fetch.
@@ -44,6 +50,7 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
   const pathname = usePathname()
   const router = useRouter()
   const t = useRiskTranslations()
+
   const statusLabels: Partial<Record<import('@/types/risk/enums').RiskStatus, string>> = {
     0: t?.enums?.riskStatus?.['0'],
     1: t?.enums?.riskStatus?.['1'],
@@ -89,6 +96,7 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
       })
       .catch(err => {
         const msg = err?.response?.data?.message || err?.message || t?.detail?.loadFailed || 'Failed to load risk.'
+
         setError(msg)
         console.error('[RiskDetailLayout] client fetch failed:', msg)
       })
@@ -200,21 +208,25 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
             </Box>
 
             <Box sx={{ display: 'flex', gap: 2 }}>
-              <Button
-                variant='outlined'
-                color='secondary'
-                startIcon={<i className='ri-printer-line' />}
-                sx={{ borderRadius: 1 }}
-              >
-                {t?.detail?.print}
-              </Button>
-              <Button
-                variant='contained'
-                startIcon={<i className='ri-share-forward-line' />}
-                sx={{ borderRadius: 1, boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.3)' }}
-              >
-                {t?.detail?.export}
-              </Button>
+              <PermissionGate permission={PERMISSIONS.RISKS.VIEW}>
+                <Button
+                  variant='outlined'
+                  color='secondary'
+                  startIcon={<i className='ri-printer-line' />}
+                  sx={{ borderRadius: 1 }}
+                >
+                  {t?.detail?.print}
+                </Button>
+              </PermissionGate>
+              <PermissionGate permission={PERMISSIONS.RISKS.VIEW}>
+                <Button
+                  variant='contained'
+                  startIcon={<i className='ri-share-forward-line' />}
+                  sx={{ borderRadius: 1, boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.3)' }}
+                >
+                  {t?.detail?.export}
+                </Button>
+              </PermissionGate>
             </Box>
           </Box>
         </Box>
