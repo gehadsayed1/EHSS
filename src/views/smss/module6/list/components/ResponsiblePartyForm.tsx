@@ -62,6 +62,7 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
   const handleOwnershipTypeChange = (_: React.MouseEvent<HTMLElement>, newType: 'department' | 'user' | null) => {
     if (!newType) return
     setOwnershipType(newType)
+
     if (newType === 'department') {
       onInputChange('responsiblePartyId')({ target: { value: '', name: 'responsiblePartyId' } })
     } else {
@@ -149,7 +150,9 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
                 isOptionEqualToValue={(o, v) => o.id === v.id}
                 renderOption={(props, dept) => {
                   const { key, ...rest } = props
-                  return (
+
+                  
+return (
                     <Box key={key} component='li' {...rest}>
                       <Box>
                         <Typography variant='body1'>{dept.name}</Typography>
@@ -177,7 +180,9 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
                 }}
                 filterOptions={(opts, { inputValue }) => {
                   const q = inputValue.toLowerCase()
-                  return opts.filter(
+
+                  
+return opts.filter(
                     d =>
                       d.name?.toLowerCase().includes(q) ||
                       d.nameAr?.toLowerCase().includes(q) ||
@@ -196,7 +201,9 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
                 isOptionEqualToValue={(o, v) => o.id === v.id}
                 renderOption={(props, u) => {
                   const { key, ...rest } = props
-                  return (
+
+                  
+return (
                     <Box key={key} component='li' {...rest}>
                       <Box>
                         <Typography variant='body1'>{u.fullName}</Typography>
@@ -226,7 +233,9 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
                 }}
                 filterOptions={(opts, { inputValue }) => {
                   const q = inputValue.toLowerCase()
-                  return opts.filter(
+
+                  
+return opts.filter(
                     u =>
                       u.fullName?.toLowerCase().includes(q) ||
                       u.fullNameAr?.toLowerCase().includes(q) ||
@@ -366,7 +375,9 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
               isOptionEqualToValue={(o, v) => o.id === v.id}
               renderOption={(props, dept) => {
                 const { key, ...rest } = props
-                return (
+
+                
+return (
                   <Box key={key} component='li' {...rest}>
                     <Box>
                       <Typography variant='body1'>{dept.name}</Typography>
@@ -397,7 +408,9 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
               }}
               filterOptions={(opts, { inputValue }) => {
                 const q = inputValue.toLowerCase()
-                return opts.filter(d => d.name?.toLowerCase().includes(q) || d.description?.toLowerCase().includes(q))
+
+                
+return opts.filter(d => d.name?.toLowerCase().includes(q) || d.description?.toLowerCase().includes(q))
               }}
             />
           )}
@@ -411,7 +424,9 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
               isOptionEqualToValue={(o, v) => o.id === v.id}
               renderOption={(props, u) => {
                 const { key, ...rest } = props
-                return (
+
+                
+return (
                   <Box key={u.id} component='li' {...rest}>
                     <Box>
                       <Typography variant='body1'>{u.fullName}</Typography>
@@ -442,7 +457,9 @@ const ResponsiblePartyForm = ({ formData, onInputChange, departments = [], users
               }}
               filterOptions={(opts, { inputValue }) => {
                 const q = inputValue.toLowerCase()
-                return opts.filter(
+
+                
+return opts.filter(
                   u =>
                     u.fullName?.toLowerCase().includes(q) ||
                     u.fullNameAr?.toLowerCase().includes(q) ||

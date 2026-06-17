@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+
 import {
   Box,
   Typography,
@@ -19,13 +20,16 @@ import {
   alpha
 } from '@mui/material'
 
+import { useSession } from 'next-auth/react'
+
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { getReviews } from '@/services/riskReviewService'
 import type { RiskReviewResponse } from '@/services/riskReviewService'
 import { getRiskLifecycleStatus, isRiskClosed } from '@/utils/riskLifecycle'
 import { useRiskDetail } from '../RiskDetailContext'
 import ReviewForm from '@/views/smss/module6/reviews/ReviewForm'
 import CloseReviewDialog from '@/views/smss/module6/reviews/CloseReviewDialog'
-import { useSession } from 'next-auth/react'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 import { deleteReviewAction, reopenRiskAction } from '@/server/actions/reviewActions'
@@ -41,6 +45,7 @@ const effConfig = (
     t?.enums?.effectiveness?.['1'] ?? 'Partially Effective',
     t?.enums?.effectiveness?.['2'] ?? 'Not Effective'
   ]
+
   const list = [
     {
       accent: isDark ? '#4ade80' : '#16a34a',
@@ -61,13 +66,17 @@ const effConfig = (
       icon: 'ri-close-circle-fill'
     }
   ]
-  return list[val] ?? list[2]
+
+  
+return list[val] ?? list[2]
 }
 
 // ─── Timeline node ────────────────────────────────────────────────────────────
 const TimelineNode = ({ accent, icon, isClosed }: { accent: string; icon: string; isClosed: boolean }) => {
   const theme = useTheme()
-  return (
+
+  
+return (
     <Box
       sx={{
         width: 36,
@@ -210,20 +219,22 @@ const ReviewEntry = ({
               </Box>
             </Tooltip>
           ) : (
-            <Tooltip title={t?.review?.deleteTooltip}>
-              <IconButton
-                size='small'
-                onClick={() => onDelete(review)}
-                sx={{
-                  p: 0.5,
-                  color: 'text.disabled',
-                  borderRadius: '6px',
-                  '&:hover': { color: 'error.main', bgcolor: alpha(theme.palette.error.main, 0.08) }
-                }}
-              >
-                <i className='ri-delete-bin-line' style={{ fontSize: 13 }} />
-              </IconButton>
-            </Tooltip>
+            <PermissionGate permission={PERMISSIONS.RISK_REVIEWS.DELETE}>
+              <Tooltip title={t?.review?.deleteTooltip}>
+                <IconButton
+                  size='small'
+                  onClick={() => onDelete(review)}
+                  sx={{
+                    p: 0.5,
+                    color: 'text.disabled',
+                    borderRadius: '6px',
+                    '&:hover': { color: 'error.main', bgcolor: alpha(theme.palette.error.main, 0.08) }
+                  }}
+                >
+                  <i className='ri-delete-bin-line' style={{ fontSize: 13 }} />
+                </IconButton>
+              </Tooltip>
+            </PermissionGate>
           )}
         </Box>
 
@@ -354,6 +365,7 @@ const ReviewsSection = () => {
   const [closeRiskOpen, setCloseRiskOpen] = useState(false)
   const [reopenOpen, setReopenOpen] = useState(false)
   const [reopening, setReopening] = useState(false)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -363,6 +375,7 @@ const ReviewsSection = () => {
   const fetchReviews = async () => {
     try {
       const data = await getReviews(risk.id)
+
       setReviews((data || []).sort((a, b) => new Date(b.reviewDate).getTime() - new Date(a.reviewDate).getTime()))
     } catch {
       setReviews([])
@@ -377,8 +390,10 @@ const ReviewsSection = () => {
 
   const handleDelete = async (review: RiskReviewResponse) => {
     if (!window.confirm(t?.common?.confirmDeleteMessage)) return
+
     try {
       const result = await deleteReviewAction(review.id, risk.id)
+
       if (!result.success) throw new Error(result.error)
       setSnackbar({ open: true, message: r?.snackbar?.deleted ?? '...', severity: 'success' })
       await fetchReviews()
@@ -404,8 +419,10 @@ const ReviewsSection = () => {
 
   const handleReopen = async () => {
     setReopening(true)
+
     try {
       const result = await reopenRiskAction(risk)
+
       if (!result.success) throw new Error(result.error)
       setReopenOpen(false)
       setSnackbar({ open: true, message: r?.reopen?.success ?? '...', severity: 'success' })
@@ -467,24 +484,26 @@ const ReviewsSection = () => {
                 : r?.closed?.bannerHintNoDate}
             </Typography>
           </Box>
-          <Button
-            variant='outlined'
-            size='small'
-            startIcon={<i className='ri-lock-unlock-line' style={{ fontSize: 13 }} />}
-            onClick={() => setReopenOpen(true)}
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.78rem',
-              borderRadius: 1.5,
-              px: 2,
-              borderColor: alpha(theme.palette.success.main, 0.5),
-              color: 'success.main',
-              '&:hover': { borderColor: 'success.main', bgcolor: alpha(theme.palette.success.main, 0.08) }
-            }}
-          >
-            {r?.reopenRisk}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.RISKS.EDIT}>
+            <Button
+              variant='outlined'
+              size='small'
+              startIcon={<i className='ri-lock-unlock-line' style={{ fontSize: 13 }} />}
+              onClick={() => setReopenOpen(true)}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                fontSize: '0.78rem',
+                borderRadius: 1.5,
+                px: 2,
+                borderColor: alpha(theme.palette.success.main, 0.5),
+                color: 'success.main',
+                '&:hover': { borderColor: 'success.main', bgcolor: alpha(theme.palette.success.main, 0.08) }
+              }}
+            >
+              {r?.reopenRisk}
+            </Button>
+          </PermissionGate>
         </Box>
       )}
 
@@ -643,26 +662,30 @@ const ReviewsSection = () => {
 
       {/* Action buttons */}
       <Box sx={{ display: 'flex', gap: 1, mb: 3 }}>
-        <Button
-          variant='contained'
-          size='small'
-          startIcon={<i className='ri-add-line' style={{ fontSize: 14 }} />}
-          onClick={() => setShowForm(true)}
-          sx={{ textTransform: 'none', fontWeight: 600, px: 2, borderRadius: '6px', fontSize: '0.8rem' }}
-        >
-          {r?.addReview}
-        </Button>
-        {!isClosed && (
+        <PermissionGate permission={PERMISSIONS.RISK_REVIEWS.CREATE}>
           <Button
-            variant='outlined'
+            variant='contained'
             size='small'
-            color='error'
-            startIcon={<i className='ri-lock-line' style={{ fontSize: 14 }} />}
-            onClick={() => setCloseRiskOpen(true)}
+            startIcon={<i className='ri-add-line' style={{ fontSize: 14 }} />}
+            onClick={() => setShowForm(true)}
             sx={{ textTransform: 'none', fontWeight: 600, px: 2, borderRadius: '6px', fontSize: '0.8rem' }}
           >
-            {r?.closeRisk}
+            {r?.addReview}
           </Button>
+        </PermissionGate>
+        {!isClosed && (
+          <PermissionGate permission={PERMISSIONS.RISKS.CLOSE}>
+            <Button
+              variant='outlined'
+              size='small'
+              color='error'
+              startIcon={<i className='ri-lock-line' style={{ fontSize: 14 }} />}
+              onClick={() => setCloseRiskOpen(true)}
+              sx={{ textTransform: 'none', fontWeight: 600, px: 2, borderRadius: '6px', fontSize: '0.8rem' }}
+            >
+              {r?.closeRisk}
+            </Button>
+          </PermissionGate>
         )}
         <Tooltip title={t?.common?.refresh}>
           <IconButton size='small' sx={{ color: 'text.secondary', borderRadius: '6px' }} onClick={fetchReviews}>

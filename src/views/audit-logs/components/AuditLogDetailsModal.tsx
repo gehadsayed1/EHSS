@@ -22,6 +22,7 @@ import {
   Alert,
   Grid
 } from '@mui/material'
+
 import { getAuditLogById } from '../services/auditLog.api'
 import { auditLogKeys } from '../lib/queryKeys'
 import { useAuditLogTranslations } from '../hooks/useAuditLogTranslations'
@@ -36,12 +37,15 @@ type Props = {
 const JsonBlock = ({ value, label }: { value: string | null; label: string }) => {
   if (!value) return null
   let parsed: unknown = value
+
   try {
     parsed = JSON.parse(value)
   } catch {
     // not JSON — display as-is
   }
-  return (
+
+  
+return (
     <Box>
       <Typography variant='caption' fontWeight={700} color='text.secondary' sx={{ display: 'block', mb: 0.5 }}>
         {label}
@@ -72,6 +76,7 @@ const JsonBlock = ({ value, label }: { value: string | null; label: string }) =>
 
 const AuditLogDetailsModal = ({ logId, open, onClose }: Props) => {
   const t = useAuditLogTranslations()
+
   const {
     data: log,
     isLoading,

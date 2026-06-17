@@ -11,6 +11,7 @@
  */
 
 import { useEffect, useState } from 'react'
+
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
@@ -26,12 +27,15 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Alert from '@mui/material/Alert'
 import Switch from '@mui/material/Switch'
 import FormControlLabel from '@mui/material/FormControlLabel'
+
 import { createTemplateAction, updateTemplateAction } from '@/server/actions/reportActions'
 import type { ReportTemplate } from '@/types/reports'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 import { REPORT_TAXONOMY } from '@/configs/reportTaxonomy'
 import type { ReportCategoryKey } from '@/configs/reportTaxonomy'
 import { safeValidateTemplate } from '@/utils/reportValidation'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface Props {
   open: boolean
@@ -74,8 +78,10 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
         setDescriptionAr(template.descriptionAr ?? '')
         setIsActive(template.isActive)
         setRequiredParameters(template.requiredParameters ?? [])
+
         // Try to reverse-map type → reportCode
         const matchedReport = REPORT_TAXONOMY.flatMap(c => c.reports).find(r => r.apiType === template.type)
+
         if (matchedReport) {
           setCategoryKey(matchedReport.category)
           setReportCode(matchedReport.code)
@@ -93,6 +99,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
         setIsActive(true)
         setRequiredParameters([])
       }
+
       setError(null)
     }
   }, [open, template])
@@ -105,9 +112,11 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
 
   const addParam = (param: string) => {
     const trimmed = param.trim()
+
     if (trimmed && !requiredParameters.includes(trimmed)) {
       setRequiredParameters(prev => [...prev, trimmed])
     }
+
     setNewParam('')
   }
 
@@ -118,22 +127,29 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
   const handleSave = async () => {
     if (!name.trim()) {
       setError(t?.templates?.form?.nameEn ? `${t.templates.form.nameEn} is required` : 'Name is required')
-      return
+      
+return
     }
+
     if (!categoryKey) {
       setError(t?.templates?.form?.categoryRequired ?? 'Category is required')
-      return
+      
+return
     }
+
     if (!reportCode) {
       setError(t?.templates?.form?.reportCodeRequired ?? 'Report type is required')
-      return
+      
+return
     }
 
     // Validate template ↔ taxonomy consistency
     const validationError = safeValidateTemplate({ type: derivedType, name }, reportCode)
+
     if (validationError) {
       setError(validationError)
-      return
+      
+return
     }
 
     setSaving(true)
@@ -158,6 +174,7 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
     } else {
       setError(result.error ?? t?.common?.saveFailed ?? 'Failed to save template')
     }
+
     setSaving(false)
   }
 
@@ -378,19 +395,21 @@ const AddTemplateModal = ({ open, template, onClose, onSuccess }: Props) => {
         <Button onClick={onClose} sx={{ textTransform: 'none', borderRadius: '6px' }}>
           {t?.common?.cancel ?? 'Cancel'}
         </Button>
-        <Button
-          variant='contained'
-          onClick={handleSave}
-          disabled={saving}
-          startIcon={saving ? <CircularProgress size={16} color='inherit' /> : undefined}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
-        >
-          {saving
-            ? (t?.common?.saving ?? 'Saving…')
-            : isEdit
-              ? (t?.common?.update ?? 'Update')
-              : (t?.common?.create ?? 'Create')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.REPORTS.MANAGE}>
+          <Button
+            variant='contained'
+            onClick={handleSave}
+            disabled={saving}
+            startIcon={saving ? <CircularProgress size={16} color='inherit' /> : undefined}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
+          >
+            {saving
+              ? (t?.common?.saving ?? 'Saving…')
+              : isEdit
+                ? (t?.common?.update ?? 'Update')
+                : (t?.common?.create ?? 'Create')}
+          </Button>
+        </PermissionGate>
       </DialogActions>
     </Dialog>
   )

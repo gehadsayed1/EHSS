@@ -53,5 +53,6 @@
   "typescript.autoClosingTags": false,
   "editor.fontSize": 16,
   "debug.allowBreakpointsEverywhere": true,
-  "files.autoGuessEncoding": true
+  "files.autoGuessEncoding": true,
+  "pomodoro.workTime": 60
 }

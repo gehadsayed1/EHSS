@@ -4,10 +4,15 @@
  * Pre-fetches templates so the generator form opens instantly.
  */
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 import { fetchTemplates } from '@/server/queries/reportQueries'
 import ReportGeneratorView from '@/views/smss/reports/ReportGeneratorView'
 
 const ReportGeneratorPage = async () => {
+  await checkPagePermission(PERMISSIONS.REPORTS.VIEW)
+
   const [templatesResult] = await Promise.allSettled([fetchTemplates({ Page: 1, PageSize: 100, isActive: true })])
 
   const templates = templatesResult.status === 'fulfilled' ? (templatesResult.value.items ?? []) : []

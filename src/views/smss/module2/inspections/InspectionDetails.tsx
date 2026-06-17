@@ -91,6 +91,8 @@ import type { ThemeColor } from '@/@core/types'
 import Inspector from './inspection-corrective-actions/Inspector'
 import Corrector from './inspection-corrective-actions/Corrector'
 import { useAppPermission } from '@/hooks/usePermissions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { selectCurrentUser, userSlice } from '@/redux-store/slices/userSlice'
 import type { RootState } from '@/redux-store'
 import { useToast } from '../useToast'
@@ -104,7 +106,7 @@ const InspectionDetails = ({
   refreshTrigger?: number
   onOperationSuccess?: () => void
 }) => {
-  // const { permissions, hasPermission, hasAnyPermission } = useAppPermission()
+  const { permissions, hasPermission, hasAnyPermission } = useAppPermission()
   const user = useSelector(selectCurrentUser)
   const userRoles = user?.user?.roles ?? user?.roles ?? []
   const isSafetyManager = userRoles.includes('SafetyManager')

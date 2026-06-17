@@ -29,6 +29,8 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { W5H_SECTIONS, PREDEFINED_QUESTIONS } from '../constants'
 import { useAppPermission } from '@/hooks/usePermissions'
 
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type Props = {
   taskId: string
   locale: string
@@ -39,7 +41,7 @@ type Props = {
 
 const QuestionRow = ({ nestIndex, localIndex, control, locale, remove, predefinedList, totalCount, disabled, shared }: any) => {
   const { hasPermission, hasAnyPermission } = useAppPermission()
-  const canEdit = hasAnyPermission(['Investigations.Edit', 'Investigations.Interview'])
+  const canEdit = hasAnyPermission([PERMISSIONS.INVESTIGATIONS.EDIT, PERMISSIONS.INVESTIGATIONS.INTERVIEW])
 
   const selectedKey = useWatch({
     control,
@@ -212,7 +214,7 @@ label={shared.AnswerAr || 'Answer (AR)'}
 // Subcomponent heavily isolates array handling context per Category
 const CategoryAccordion = ({ nestIndex, control, locale, section, expanded, onChange }: { nestIndex: number, control: any, locale: string, section: typeof W5H_SECTIONS[0], expanded: boolean, onChange: (event: React.SyntheticEvent, isExpanded: boolean) => void }) => {
   const { hasPermission, hasAnyPermission } = useAppPermission()
-  const canEdit = hasAnyPermission(['Investigations.Edit', 'Investigations.Interview'])
+  const canEdit = hasAnyPermission([PERMISSIONS.INVESTIGATIONS.EDIT, PERMISSIONS.INVESTIGATIONS.INTERVIEW])
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -320,7 +322,7 @@ const InterviewSection = ({ taskId, locale, initialData, onSuccess }: Props) => 
   const [expandedAccordion, setExpandedAccordion] = useState<number | false>(0)
 
   const { hasPermission, hasAnyPermission } = useAppPermission()
-  const canEdit = hasAnyPermission(['Investigations.Edit', 'Investigations.Interview'])
+  const canEdit = hasAnyPermission([PERMISSIONS.INVESTIGATIONS.EDIT, PERMISSIONS.INVESTIGATIONS.INTERVIEW])
 
   const { control, handleSubmit, reset } = useForm<InterviewFormValues>({
     defaultValues: {

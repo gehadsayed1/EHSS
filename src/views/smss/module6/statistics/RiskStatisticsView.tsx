@@ -1,9 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+
 import dynamic from 'next/dynamic'
+
 import { Box, Card, CardContent, CardHeader, Grid, LinearProgress, Skeleton, Typography } from '@mui/material'
 import type { ApexOptions } from 'apexcharts'
+
 import { getRiskStatistics } from '@/services/riskService'
 import type { RiskStatisticsResponse } from '@/services/riskService'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -58,7 +61,9 @@ type ProgressRowProps = { label: string; value: number; total: number; color: st
 
 const ProgressRow = ({ label, value, total, color }: ProgressRowProps) => {
   const pct = total > 0 ? Math.round((value / total) * 100) : 0
-  return (
+
+  
+return (
     <Box sx={{ mb: 2 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
         <Typography variant='body2'>{label}</Typography>
@@ -92,6 +97,7 @@ const ChartSkeleton = ({ height = 280 }: { height?: number }) => (
 // ─── Main View ────────────────────────────────────────────────────────────────
 
 type RiskStatisticsViewProps = {
+
   /**
    * Optional server-side pre-fetched statistics.
    * When provided, the component skips its own initial fetch and renders
@@ -122,6 +128,7 @@ const RiskStatisticsView = ({ initialData }: RiskStatisticsViewProps = {}) => {
   // ── Donut: Risks by Status ──────────────────────────────────────────────────
   const statusItems =
     data?.risksByStatus && typeof data.risksByStatus === 'object' ? Object.entries(data.risksByStatus) : []
+
   const statusSeries = statusItems.map(([, v]) => v)
   const statusLabels = statusItems.map(([k]) => k)
 
@@ -147,11 +154,14 @@ const RiskStatisticsView = ({ initialData }: RiskStatisticsViewProps = {}) => {
 
   // Build a label→color map using the current locale's enum translations
   const levelColors: Record<string, string> = {}
+
   if (t?.enums?.riskLevel) {
     Object.entries(t.enums.riskLevel).forEach(([idx, label]) => {
       levelColors[label] = LEVEL_COLORS_BY_INDEX[idx] ?? '#008FFB'
     })
   }
+
+
   // Always include English fallbacks so the chart works even if API returns EN labels on AR locale
   levelColors['Low'] = '#00E396'
   levelColors['Medium'] = '#FEB019'
@@ -160,6 +170,7 @@ const RiskStatisticsView = ({ initialData }: RiskStatisticsViewProps = {}) => {
 
   const levelEntries =
     data?.risksByLevel && typeof data.risksByLevel === 'object' ? Object.entries(data.risksByLevel) : []
+
   const levelLabels = levelEntries.map(([k]) => k)
   const levelSeries = levelEntries.map(([, v]) => v)
   const levelBarColors = levelLabels.map(l => levelColors[l] ?? '#008FFB')
@@ -179,6 +190,7 @@ const RiskStatisticsView = ({ initialData }: RiskStatisticsViewProps = {}) => {
   // ── Horizontal Bar: Risks by Department ────────────────────────────────────
   const deptEntries =
     data?.risksByDepartment && typeof data.risksByDepartment === 'object' ? Object.entries(data.risksByDepartment) : []
+
   const deptLabels = deptEntries.map(([k]) => k)
   const deptSeries = deptEntries.map(([, v]) => v)
 

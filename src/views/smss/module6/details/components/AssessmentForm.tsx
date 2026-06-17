@@ -36,6 +36,8 @@ import {
   SEVERITY_OPTIONS,
   DECISION_OPTIONS
 } from '@/utils/riskCalculation'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import { AcceptanceDecision } from '@/types/risk/enums'
 import { getControlTypeName } from '@/constants/controlTypes'
@@ -720,27 +722,29 @@ const AssessmentForm = ({ riskId, editAssessment, prefillLikelihood, prefillSeve
             >
               {t?.common?.cancel}
             </Button>
-            <Button
-              type='submit'
-              variant='contained'
-              disabled={loading}
-              startIcon={loading ? <CircularProgress size={16} color='inherit' /> : undefined}
-              sx={{
-                textTransform: 'none',
-                fontWeight: 700,
-                borderRadius: '6px',
-                minWidth: 140,
-                background:
-                  'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
-                boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)'
-              }}
-            >
-              {loading
-                ? t?.common?.saving
-                : editAssessment
-                  ? t?.assessment?.updateAssessment
-                  : t?.assessment?.createAssessment}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.RISKS.ASSESS}>
+              <Button
+                type='submit'
+                variant='contained'
+                disabled={loading}
+                startIcon={loading ? <CircularProgress size={16} color='inherit' /> : undefined}
+                sx={{
+                  textTransform: 'none',
+                  fontWeight: 700,
+                  borderRadius: '6px',
+                  minWidth: 140,
+                  background:
+                    'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+                  boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)'
+                }}
+              >
+                {loading
+                  ? t?.common?.saving
+                  : editAssessment
+                    ? t?.assessment?.updateAssessment
+                    : t?.assessment?.createAssessment}
+              </Button>
+            </PermissionGate>
           </Box>
         </Grid>
       </Grid>

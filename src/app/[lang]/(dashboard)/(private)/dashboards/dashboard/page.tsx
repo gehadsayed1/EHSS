@@ -1,5 +1,6 @@
 import Grid from '@mui/material/Grid'
 
+import { RouteGuard } from '@/features/permissions/components/RouteGuard'
 import { getDictionary } from '@/utils/getDictionary'
 import type { Locale } from '@/configs/i18n'
 import { i18n } from '@/configs/i18n'
@@ -113,6 +114,7 @@ const Dashboard = async (props: { params: Promise<{ lang: string }> }) => {
   const ml = d.moduleLabels
 
   return (
+    <RouteGuard permission='Dashboard.View' requiredRoles={['Admin', 'CEO', 'SafetyManager']}>
     <DictionaryProvider dictionary={dictionary}>
       <DashboardPrintButton>
           <Grid container spacing={6}>
@@ -365,6 +367,7 @@ const Dashboard = async (props: { params: Promise<{ lang: string }> }) => {
         </Grid>
       </DashboardPrintButton>
     </DictionaryProvider>
+    </RouteGuard>
   )
 }
 

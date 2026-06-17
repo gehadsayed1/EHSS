@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+
 import Modal from '@mui/material/Modal'
 import Box from '@mui/material/Box'
 import Stepper from '@mui/material/Stepper'
@@ -8,6 +9,7 @@ import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
 import Alert from '@mui/material/Alert'
 import { useTheme } from '@mui/material/styles'
+
 import type { HazardListItem } from '@/services/hazardService'
 import type { Site } from '@/services/sitesService'
 import { getRiskById } from '@/services/riskService'
@@ -21,6 +23,8 @@ import HazardStepRiskLink from './steps/HazardStepRiskLink'
 import HazardStepReview from './steps/HazardStepReview'
 import AttachmentStep from '../components/AttachmentStep'
 import type { HazardFormState } from './types'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const emptyForm = (): HazardFormState => ({
   hazardType: '',
@@ -89,10 +93,13 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
 
   useEffect(() => {
     if (!open) return
+
     if (ssrSites.length > 0) {
       setSites(ssrSites)
-      return
+      
+return
     }
+
     import('@/services/sitesService')
       .then(m => m.getSites())
       .then(s => {
@@ -105,10 +112,13 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
   const [form, setForm] = useState<HazardFormState>(emptyForm())
   const [saving, setSaving] = useState(false)
   const [stepError, setStepError] = useState<string | null>(null)
+
   // savedHazardId: set after create/update so the Attachments step has an ID to work with
   const [savedHazardId, setSavedHazardId] = useState<string | null>(editItem?.id ?? null)
+
   // savedItemRef: holds the saved hazard so onSuccess can be called when the modal closes
   const savedItemRef = useRef<HazardListItem | null>(null)
+
   // onAttachmentsStepRef: true while the modal is on the Attachments step after a save,
   // prevents the open/editItem useEffect from resetting step back to 0
   const onAttachmentsStepRef = useRef(false)
@@ -116,10 +126,12 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
   // handleDone: called when user closes from the Attachments step (X or Done button)
   const handleDone = useCallback(() => {
     onAttachmentsStepRef.current = false
+
     if (savedItemRef.current) {
       onSuccess(savedItemRef.current)
       savedItemRef.current = null
     }
+
     onClose()
   }, [onClose, onSuccess])
 
@@ -132,6 +144,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
       setStepError(null)
       setSavedHazardId(editItem?.id ?? null)
       const hydrated = editItem ? hydrateForm(editItem) : emptyForm()
+
       setForm(hydrated)
 
       // Bug fix: when editing a hazard that already has a linked risk,
@@ -145,6 +158,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
             getRiskLookupMap()
               .then(map => {
                 const r = map.get(editItem.riskRegisterId!)
+
                 if (r) {
                   setForm(prev => ({
                     ...prev,
@@ -186,23 +200,33 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
     if (s === 0) {
       if (!form.hazardType.trim()) return m?.validation?.hazardTypeRequired ?? 'Hazard Type (EN) is required.'
       if (!form.description.trim()) return m?.validation?.descriptionRequired ?? 'Description (EN) is required.'
-      return null
+      
+return null
     }
-    return null
+
+    
+return null
   }
 
   const handleNext = () => {
     const err = validateStep(step)
+
     if (err) {
       setStepError(err)
-      return
+      
+return
     }
+
     setStepError(null)
+
+
     // Leaving Risk Linking (step 2) → save the hazard, then advance to Attachments
     if (step === STEP_RISK_LINKING) {
       handleSubmit({ preventDefault: () => {} } as React.FormEvent)
-      return
+      
+return
     }
+
     setStep(s => s + 1)
   }
 
@@ -214,12 +238,16 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const err = validateStep(step)
+
     if (err) {
       setStepError(err)
-      return
+      
+return
     }
+
     setStepError(null)
     setSaving(true)
+
     try {
       // POST schema only accepts these fields — strip everything else
       const payload = {
@@ -252,6 +280,7 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
 
       if (desiredRiskId && !alreadyLinked) {
         const linkResult = await linkHazardToRiskAction(savedItem.id, desiredRiskId)
+
         if (linkResult.success && linkResult.data) {
           savedItem = linkResult.data as HazardListItem
         } else {
@@ -262,8 +291,10 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
 
       // Store the saved item — onSuccess fires when user closes from the Review step
       savedItemRef.current = savedItem
+
       // Mark that we're entering the Attachments step so the reset useEffect won't fire
       onAttachmentsStepRef.current = true
+
       // Advance to Attachments step — user can upload files before reviewing
       setSavedHazardId(savedItem.id)
       setStep(STEP_ATTACHMENTS)
@@ -371,24 +402,26 @@ const HazardModal = ({ open, editItem, onClose, onSuccess, sites: ssrSites = [] 
         </Box>
 
         {/* Footer */}
-        <ModalFooter
-          currentStep={step}
-          steps={STEPS}
-          isStepValid={() => validateStep(step) === null}
-          loading={saving}
-          onBack={handleBack}
-          onNext={handleNext}
-          onClose={isReviewStep ? handleDone : onClose}
-          onSubmit={
-            isReviewStep
-              ? e => {
-                  e.preventDefault()
-                  handleDone()
-                }
-              : handleSubmit
-          }
-          isEdit={isEdit}
-        />
+        <PermissionGate permission={PERMISSIONS.HAZARDS.EDIT}>
+          <ModalFooter
+            currentStep={step}
+            steps={STEPS}
+            isStepValid={() => validateStep(step) === null}
+            loading={saving}
+            onBack={handleBack}
+            onNext={handleNext}
+            onClose={isReviewStep ? handleDone : onClose}
+            onSubmit={
+              isReviewStep
+                ? e => {
+                    e.preventDefault()
+                    handleDone()
+                  }
+                : handleSubmit
+            }
+            isEdit={isEdit}
+          />
+        </PermissionGate>
       </Box>
     </Modal>
   )

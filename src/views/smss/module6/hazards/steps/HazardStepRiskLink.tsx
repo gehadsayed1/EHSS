@@ -1,14 +1,19 @@
 'use client'
 
 import { useState, useRef, useCallback } from 'react'
+
 import { useParams } from 'next/navigation'
+
 import { Box, Typography, Autocomplete, TextField, Button, Chip, CircularProgress, Divider, Alert } from '@mui/material'
+
 import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
 import { getRiskLookup } from '@/services/riskLookupCache'
 import { ControlType } from '@/types/risk/enums'
 import type { HazardFormState, HazardFormControl } from '../types'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 let _seq = 0
 const uid = () => `hc${++_seq}`
@@ -138,8 +143,10 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
   const loadRisks = useCallback(async () => {
     if (riskOptions.length > 0) return
     setRisksLoading(true)
+
     try {
       const items = await getRiskLookup()
+
       setRiskOptions(items as any)
     } catch {
       /* silent */
@@ -151,16 +158,23 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
   const handleRiskSelect = async (risk: RiskDataType | null) => {
     if (!risk) {
       patch({ riskRegisterId: null, linkedRisk: null })
-      return
+      
+return
     }
+
     patch({ riskRegisterId: risk.id })
+
     if (riskCache.current[risk.id]) {
       patch({ linkedRisk: riskCache.current[risk.id] })
-      return
+      
+return
     }
+
     setFetchingDetail(true)
+
     try {
       const full = await getRiskById(risk.id)
+
       riskCache.current[full.id] = full
       patch({ linkedRisk: full })
     } catch {
@@ -173,7 +187,9 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
   const suggestControls = () => {
     if (!form.linkedRisk) return
     const measures: any[] = form.linkedRisk.controlMeasures ?? []
+
     if (measures.length === 0) return
+
     const suggested: HazardFormControl[] = measures.map(m => ({
       _key: uid(),
       controlType: m.controlType ?? ControlType.AdministrativeControls,
@@ -182,6 +198,7 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
       requiredPPE: m.requiredPPE ?? [],
       ppeInput: ''
     }))
+
     patch({ controls: [...form.controls, ...suggested] })
   }
 
@@ -288,7 +305,9 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
         onChange={(_, v) => handleRiskSelect(v)}
         renderOption={(props, r) => {
           const { key, ...rest } = props
-          return (
+
+          
+return (
             <Box key={key} component='li' {...rest}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <Chip
@@ -369,16 +388,18 @@ const HazardStepRiskLink = ({ form, patch }: Props) => {
               {rl.suggestControlsHint ?? 'These will be added as editable controls in the next step.'}
             </Typography>
           </Box>
-          <Button
-            variant='contained'
-            color='success'
-            size='small'
-            startIcon={<i className='ri-magic-line' />}
-            onClick={suggestControls}
-            sx={{ textTransform: 'none', whiteSpace: 'nowrap', borderRadius: '6px' }}
-          >
-            {rl.suggestControlsButton ?? 'Suggest Controls'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.HAZARDS.LINK}>
+            <Button
+              variant='contained'
+              color='success'
+              size='small'
+              startIcon={<i className='ri-magic-line' />}
+              onClick={suggestControls}
+              sx={{ textTransform: 'none', whiteSpace: 'nowrap', borderRadius: '6px' }}
+            >
+              {rl.suggestControlsButton ?? 'Suggest Controls'}
+            </Button>
+          </PermissionGate>
         </Box>
       )}
 

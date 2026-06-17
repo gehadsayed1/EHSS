@@ -32,6 +32,8 @@ import { toast } from 'react-toastify'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { selectCurrentUser } from '@/redux-store/slices/userSlice'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
 import {
@@ -231,10 +233,9 @@ const DocumentLibrary = () => {
   const { hasPermission } = useAppPermission()
   const currentUser = useSelector(selectCurrentUser)
   const currentUserId: string | undefined = currentUser?.user?.id ?? currentUser?.id
-  const canUpload = hasPermission('DocumentLibrary.Upload')
-  const canEdit = hasPermission('DocumentLibrary.Edit')
-  const canDelete = hasPermission('DocumentLibrary.Delete')
-  const canManageAll = hasPermission('DocumentLibrary.ManageCategories')
+  const canEdit = hasPermission(PERMISSIONS.DOCUMENT_LIBRARY.EDIT)
+  const canDelete = hasPermission(PERMISSIONS.DOCUMENT_LIBRARY.DELETE)
+  const canManageAll = hasPermission(PERMISSIONS.DOCUMENT_LIBRARY.MANAGE_CATEGORIES)
 
   const [documents, setDocuments] = useState<LibraryDocument[]>([])
   const [categories, setCategories] = useState<DocumentCategory[]>([])
@@ -530,7 +531,7 @@ const DocumentLibrary = () => {
             </div>
           }
           action={
-            canUpload && (
+            <PermissionGate permission={PERMISSIONS.DOCUMENT_LIBRARY.UPLOAD}>
               <Button
                 variant='contained'
                 startIcon={<i className='ri-upload-2-line' />}
@@ -538,7 +539,7 @@ const DocumentLibrary = () => {
               >
                 {dl?.uploadDocument || 'رفع ملف'}
               </Button>
-            )
+            </PermissionGate>
           }
         />
         <CardContent>

@@ -1,6 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+
+import { useParams } from 'next/navigation'
+
 import {
   Dialog,
   DialogTitle,
@@ -15,9 +18,9 @@ import {
   Switch,
   Typography
 } from '@mui/material'
-import { useParams } from 'next/navigation'
-import type { EquipmentTypeDTO } from '@/types/equipment'
-import type { CreateEquipmentTypePayload, UpdateEquipmentTypePayload } from '@/types/equipment'
+
+import type { EquipmentTypeDTO , CreateEquipmentTypePayload, UpdateEquipmentTypePayload } from '@/types/equipment'
+
 import { createEquipmentTypeAction, updateEquipmentTypeAction } from '@/server/actions/equipmentActions'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 
@@ -68,6 +71,7 @@ const EquipmentTypeModal = ({ open, editTarget, onClose, onSuccess }: EquipmentT
       } else {
         setForm(EMPTY_FORM)
       }
+
       setErrors({})
       setServerError('')
     }
@@ -75,10 +79,12 @@ const EquipmentTypeModal = ({ open, editTarget, onClose, onSuccess }: EquipmentT
 
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {}
+
     if (!form.name) newErrors.name = t?.validation?.nameRequired ?? 'Name (EN) is required'
     if (!form.nameAr) newErrors.nameAr = t?.validation?.nameArRequired ?? 'Name (AR) is required'
     setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+    
+return Object.keys(newErrors).length === 0
   }
 
   const handleSubmit = async () => {
@@ -88,6 +94,7 @@ const EquipmentTypeModal = ({ open, editTarget, onClose, onSuccess }: EquipmentT
 
     try {
       let result
+
       if (editTarget) {
         const payload: UpdateEquipmentTypePayload = {
           id: editTarget.id,
@@ -102,6 +109,7 @@ const EquipmentTypeModal = ({ open, editTarget, onClose, onSuccess }: EquipmentT
           displayOrder: form.displayOrder,
           isActive: form.isActive ?? true
         }
+
         result = await updateEquipmentTypeAction(editTarget.id, payload)
         if (result.success) onSuccess(t?.types?.list?.snackbar?.updated ?? 'Type updated successfully')
       } else {
@@ -111,8 +119,10 @@ const EquipmentTypeModal = ({ open, editTarget, onClose, onSuccess }: EquipmentT
 
       if (!result.success) {
         setServerError(result.error ?? 'Operation failed')
-        return
+        
+return
       }
+
       onClose()
     } catch {
       setServerError(t?.common?.unexpectedError ?? 'An unexpected error occurred')

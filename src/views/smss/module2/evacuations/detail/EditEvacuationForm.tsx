@@ -24,6 +24,8 @@ import * as v from 'valibot'
 import { useParams } from 'next/navigation'
 
 import { updateEvacuationAction } from '@/server/actions/evacuationActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type {
   EvacuationDetailDto,
   TeamAssignmentDto,
@@ -1141,18 +1143,20 @@ const EditEvacuationForm = ({
               >
                 {t.form.actions.cancel}
               </Button>
-              <Button
-                type='submit'
-                variant='contained'
-                color='warning'
-                disabled={isSubmitting}
-                startIcon={
-                  isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-save-line' />
-                }
-                sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}
-              >
-                {isSubmitting ? t.form.actions.saving : t.form.actions.save}
-              </Button>
+              <PermissionGate permission={PERMISSIONS.EVACUATION.EDIT}>
+                <Button
+                  type='submit'
+                  variant='contained'
+                  color='warning'
+                  disabled={isSubmitting}
+                  startIcon={
+                    isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-save-line' />
+                  }
+                  sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}
+                >
+                  {isSubmitting ? t.form.actions.saving : t.form.actions.save}
+                </Button>
+              </PermissionGate>
             </Box>
           </form>
         </Box>

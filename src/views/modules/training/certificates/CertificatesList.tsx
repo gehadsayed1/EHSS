@@ -40,6 +40,8 @@ import {
   type TrainingCertificate
 } from '@/services/training/certificates'
 import type { TrainingProgram } from '@/types/training'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 import CertificateFormDrawer from './CertificateFormDrawer'
 
@@ -406,16 +408,18 @@ const CertificatesList = () => {
                   : `${expiring.length} certificate${expiring.length > 1 ? 's' : ''} expiring within 30 days`}
               </Typography>
             </Box>
-            <Button
-              variant='outlined'
-              size='small'
-              color='warning'
-              startIcon={<i className='ri-file-excel-2-line' />}
-              onClick={handleExportExpiring}
-              sx={{ fontWeight: 700 }}
-            >
-              {locale === 'ar' ? 'تصدير' : 'Export'}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.TRAINING_CERTIFICATES.VIEW}>
+              <Button
+                variant='outlined'
+                size='small'
+                color='warning'
+                startIcon={<i className='ri-file-excel-2-line' />}
+                onClick={handleExportExpiring}
+                sx={{ fontWeight: 700 }}
+              >
+                {locale === 'ar' ? 'تصدير' : 'Export'}
+              </Button>
+            </PermissionGate>
           </CardContent>
         </Card>
       )}
@@ -522,21 +526,23 @@ const CertificatesList = () => {
           />
         </Box>
 
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => setDrawerOpen(true)}
-          sx={{
-            borderRadius: '8px',
-            px: 6,
-            py: 2.5,
-            fontWeight: 700,
-            boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)',
-            marginInlineEnd: { xs: 0, sm: 10 }
-          }}
-        >
-          {t.issue || t.issueCertificate || (locale === 'ar' ? 'إصدار شهادة' : 'Issue Certificate')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.TRAINING_CERTIFICATES.CREATE}>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => setDrawerOpen(true)}
+            sx={{
+              borderRadius: '8px',
+              px: 6,
+              py: 2.5,
+              fontWeight: 700,
+              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)',
+              marginInlineEnd: { xs: 0, sm: 10 }
+            }}
+          >
+            {t.issue || t.issueCertificate || (locale === 'ar' ? 'إصدار شهادة' : 'Issue Certificate')}
+          </Button>
+        </PermissionGate>
       </Box>
 
       {loading ? (
@@ -615,46 +621,52 @@ const CertificatesList = () => {
                   <TableCell align='center' onClick={e => e.stopPropagation()}>
                     <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
                       {cert.fileUrl && (
-                        <Tooltip title={t.download || (locale === 'ar' ? 'تحميل' : 'Download')}>
-                          <IconButton
-                            size='small'
-                            color='primary'
-                            disabled={downloading === cert.id}
-                            onClick={() => handleDownload(cert)}
-                          >
-                            {downloading === cert.id ? (
+                        <PermissionGate permission={PERMISSIONS.TRAINING_CERTIFICATES.VIEW}>
+                          <Tooltip title={t.download || (locale === 'ar' ? 'تحميل' : 'Download')}>
+                            <IconButton
+                              size='small'
+                              color='primary'
+                              disabled={downloading === cert.id}
+                              onClick={() => handleDownload(cert)}
+                            >
+                              {downloading === cert.id ? (
+                                <CircularProgress size={16} />
+                              ) : (
+                                <i className='ri-download-line' />
+                              )}
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
+                      )}
+                      <PermissionGate permission={PERMISSIONS.TRAINING_CERTIFICATES.UPLOAD}>
+                        <Tooltip title={t.uploadFile || (locale === 'ar' ? 'رفع ملف' : 'Upload file')}>
+                          <IconButton size='small' color='secondary' component='label' disabled={uploadingId === cert.id}>
+                            {uploadingId === cert.id ? (
                               <CircularProgress size={16} />
                             ) : (
-                              <i className='ri-download-line' />
+                              <i className='ri-upload-2-line' />
                             )}
+                            <input
+                              hidden
+                              type='file'
+                              accept='.pdf,image/*'
+                              onChange={e => {
+                                const file = e.target.files?.[0]
+
+                                e.currentTarget.value = ''
+                                if (file) void handleUpload(cert, file)
+                              }}
+                            />
                           </IconButton>
                         </Tooltip>
-                      )}
-                      <Tooltip title={t.uploadFile || (locale === 'ar' ? 'رفع ملف' : 'Upload file')}>
-                        <IconButton size='small' color='secondary' component='label' disabled={uploadingId === cert.id}>
-                          {uploadingId === cert.id ? (
-                            <CircularProgress size={16} />
-                          ) : (
-                            <i className='ri-upload-2-line' />
-                          )}
-                          <input
-                            hidden
-                            type='file'
-                            accept='.pdf,image/*'
-                            onChange={e => {
-                              const file = e.target.files?.[0]
-
-                              e.currentTarget.value = ''
-                              if (file) void handleUpload(cert, file)
-                            }}
-                          />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title={shared.delete || (locale === 'ar' ? 'حذف' : 'Delete')}>
-                        <IconButton size='small' color='error' onClick={() => setDeleteTarget(cert)}>
-                          <i className='ri-delete-bin-line' />
-                        </IconButton>
-                      </Tooltip>
+                      </PermissionGate>
+                      <PermissionGate permission={PERMISSIONS.TRAINING_CERTIFICATES.DELETE}>
+                        <Tooltip title={shared.delete || (locale === 'ar' ? 'حذف' : 'Delete')}>
+                          <IconButton size='small' color='error' onClick={() => setDeleteTarget(cert)}>
+                            <i className='ri-delete-bin-line' />
+                          </IconButton>
+                        </Tooltip>
+                      </PermissionGate>
                     </Box>
                   </TableCell>
                 </TableRow>

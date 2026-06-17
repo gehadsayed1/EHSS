@@ -1,6 +1,7 @@
 // Component Imports
-import TrainingDashboard from '@/views/apps/training/dashboard'
 import { redirect } from 'next/navigation'
+
+import TrainingDashboard from '@/views/apps/training/dashboard'
 
 // Data Imports
 import { getTrainingStatistics, type TrainingStatisticsUI } from '@/services/trainingService'
@@ -12,8 +13,13 @@ import { i18n } from '@/configs/i18n'
 // Type Imports
 import type { Locale } from '@/configs/i18n'
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 const TrainingDashboardPage = async (props: { params: Promise<{ lang: string }> }) => {
   const params = await props.params
+
+  await checkPagePermission(PERMISSIONS.TRAINING_PROGRAMS.VIEW)
   
   const lang: Locale = i18n.locales.includes(params.lang as Locale) ? (params.lang as Locale) : i18n.defaultLocale
   

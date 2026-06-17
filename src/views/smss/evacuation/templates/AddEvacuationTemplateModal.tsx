@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+
 import {
   Dialog,
   DialogTitle,
@@ -23,6 +24,7 @@ import {
   AccordionSummary,
   AccordionDetails
 } from '@mui/material'
+
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 import {
   createEvacuationTemplateAction,
@@ -102,6 +104,7 @@ const SectionHeader = ({
 const emptyProcedure = (order: number): ProcedureDto => ({ step: '', stepAr: '', order })
 const emptyAssemblyPoint = (): AssemblyPointDto => ({ name: '', nameAr: '', location: null })
 const emptyChannel = (): CommunicationChannelDto => ({ channel: '', channelAr: '', contact: null })
+
 const emptyRole = (displayOrder: number): EvacuationTemplateRole => ({
   roleName: '',
   roleNameAr: '',
@@ -137,6 +140,7 @@ const AddEvacuationTemplateModal = ({ open, item, onClose, onSuccess }: Props) =
   // Populate form when editing
   useEffect(() => {
     if (!open) return
+
     if (item) {
       setForm({
         name: item.name,
@@ -156,17 +160,20 @@ const AddEvacuationTemplateModal = ({ open, item, onClose, onSuccess }: Props) =
       setChannels([emptyChannel()])
       setRoles([emptyRole(1)])
     }
+
     setErrors({})
   }, [open, item])
 
   const validate = () => {
     const e: Record<string, string> = {}
+
     if (!form.name.trim()) e.name = tf.validation.nameRequired
     if (!form.nameAr.trim()) e.nameAr = tf.validation.nameArRequired
     if (!form.emergencyType.trim()) e.emergencyType = tf.validation.emergencyTypeRequired
     if (!form.emergencyTypeAr.trim()) e.emergencyTypeAr = tf.validation.emergencyTypeArRequired
     setErrors(e)
-    return Object.keys(e).length === 0
+    
+return Object.keys(e).length === 0
   }
 
   const handleSave = async () => {
@@ -204,38 +211,45 @@ const AddEvacuationTemplateModal = ({ open, item, onClose, onSuccess }: Props) =
   // ── Procedure helpers ──────────────────────────────────────────────────────
   const updateProc = (i: number, field: keyof ProcedureDto, val: string | number) =>
     setProcedures(prev => prev.map((p, idx) => (idx === i ? { ...p, [field]: val } : p)))
+
   const addProc = () => setProcedures(prev => [...prev, emptyProcedure(prev.length + 1)])
   const removeProc = (i: number) => setProcedures(prev => prev.filter((_, idx) => idx !== i))
 
   // ── Assembly point helpers ─────────────────────────────────────────────────
   const updateAP = (i: number, field: keyof AssemblyPointDto, val: string) =>
     setAssemblyPoints(prev => prev.map((a, idx) => (idx === i ? { ...a, [field]: val } : a)))
+
   const addAP = () => setAssemblyPoints(prev => [...prev, emptyAssemblyPoint()])
   const removeAP = (i: number) => setAssemblyPoints(prev => prev.filter((_, idx) => idx !== i))
 
   // ── Channel helpers ────────────────────────────────────────────────────────
   const updateCh = (i: number, field: keyof CommunicationChannelDto, val: string) =>
     setChannels(prev => prev.map((c, idx) => (idx === i ? { ...c, [field]: val } : c)))
+
   const addCh = () => setChannels(prev => [...prev, emptyChannel()])
   const removeCh = (i: number) => setChannels(prev => prev.filter((_, idx) => idx !== i))
 
   // ── Role helpers ───────────────────────────────────────────────────────────
   const updateRole = (i: number, field: keyof Omit<EvacuationTemplateRole, 'procedures'>, val: string | number) =>
     setRoles(prev => prev.map((r, idx) => (idx === i ? { ...r, [field]: val } : r)))
+
   const addRole = () => setRoles(prev => [...prev, emptyRole(prev.length + 1)])
   const removeRole = (i: number) => setRoles(prev => prev.filter((_, idx) => idx !== i))
+
   const updateRoleProc = (ri: number, pi: number, field: keyof ProcedureDto, val: string | number) =>
     setRoles(prev =>
       prev.map((r, idx) =>
         idx === ri ? { ...r, procedures: r.procedures.map((p, pidx) => (pidx === pi ? { ...p, [field]: val } : p)) } : r
       )
     )
+
   const addRoleProc = (ri: number) =>
     setRoles(prev =>
       prev.map((r, idx) =>
         idx === ri ? { ...r, procedures: [...r.procedures, emptyProcedure(r.procedures.length + 1)] } : r
       )
     )
+
   const removeRoleProc = (ri: number, pi: number) =>
     setRoles(prev =>
       prev.map((r, idx) => (idx === ri ? { ...r, procedures: r.procedures.filter((_, pidx) => pidx !== pi) } : r))

@@ -8,6 +8,9 @@
  * Falls back gracefully if the server fetch fails.
  */
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 import RiskReviewMonitoringView from '@/views/smss/module6/reviews/RiskReviewMonitoringView'
 import { fetchAllReviewsPaged } from '@/server/queries/reviewQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
@@ -17,6 +20,7 @@ type Props = {
 }
 
 const RiskReviewMonitoringPage = async ({ searchParams }: Props) => {
+  await checkPagePermission(PERMISSIONS.RISK_REVIEWS.VIEW)
   const params = await searchParams
 
   const initialData = await fetchAllReviewsPaged({
@@ -25,7 +29,8 @@ const RiskReviewMonitoringPage = async ({ searchParams }: Props) => {
     SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined
   }).catch(err => {
     console.error('[RiskReviewMonitoringPage] Server-side prefetch failed:', err)
-    return undefined
+    
+return undefined
   })
 
   return <RiskReviewMonitoringView initialData={initialData} />

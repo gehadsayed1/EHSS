@@ -12,6 +12,8 @@ import { useForm, Controller } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { approveTaskAction } from '@/server/actions/taskActions'
 import { PERFORMANCE_RATING_CONFIG, PerformanceRating } from '@/server/queries/taskQueries'
 import type { TaskListItemDTO } from '@/server/queries/taskQueries'
@@ -152,11 +154,13 @@ const TaskApproveDialog = ({ open, setOpen, taskId, onSuccess }: Props) => {
               sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
               {t?.approveDialog?.cancel ?? 'Cancel'}
             </Button>
-            <Button type='submit' variant='contained' color='info' disabled={isSubmitting}
-              startIcon={isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-check-double-line' />}
-              sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
-              {isSubmitting ? (t?.approveDialog?.approving ?? 'Approving...') : (t?.approveDialog?.dialogTitle ?? 'Approve')}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.TASKS.APPROVE}>
+              <Button type='submit' variant='contained' color='info' disabled={isSubmitting}
+                startIcon={isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-check-double-line' />}
+                sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
+                {isSubmitting ? (t?.approveDialog?.approving ?? 'Approving...') : (t?.approveDialog?.dialogTitle ?? 'Approve')}
+              </Button>
+            </PermissionGate>
           </Box>
         </form>
       </DialogContent>

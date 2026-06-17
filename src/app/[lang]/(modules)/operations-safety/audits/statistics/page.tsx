@@ -11,12 +11,17 @@
 
 import AuditStatisticsView from '@/views/smss/module2/audits/AuditStatisticsView'
 import { fetchAuditStatistics } from '@/server/queries/auditQueries'
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const AuditStatisticsPage = async () => {
+  await checkPagePermission(PERMISSIONS.AUDITS.VIEW)
+
   const initialData = await fetchAuditStatistics()
     .catch(err => {
       console.error('[AuditStatisticsPage] Server-side prefetch failed:', err)
-      return undefined
+      
+return undefined
     })
     .then(r => r ?? undefined)
 

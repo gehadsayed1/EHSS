@@ -56,6 +56,8 @@ import SearchFilterBar from '../SearchFilterBar'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
 import { buttonProps } from '../(contracts)/ContractsTableList'
 import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -198,46 +200,52 @@ const ExternalEntitiesTableList = () => {
         header: dictionary['module_1'].entities.fields.action,
         cell: ({ row }) => (
           <div className='flex items-center' onClick={e => e.stopPropagation()}>
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-info',
-                title: dictionary['module_1'].entities.actions.view,
-                children: <i className='ri-file-info-line text-[22px]' />
-              }}
-              dialog={ExternalEntityViewDialog}
-              dialogProps={{
-                externalEntityData: row.original
-              }}
-            />
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-primary',
-                children: <i className='ri-edit-box-line text-[22px]' />
-              }}
-              dialogProps={{ mode: 'edit', externalEntitydata: row.original, refetch: refetch }}
-              dialog={ExternalEntitiesRegisterDialog}
-            />
+            <PermissionGate permission={PERMISSIONS.EXTERNAL.VIEW_ONLY}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-info',
+                  title: dictionary['module_1'].entities.actions.view,
+                  children: <i className='ri-file-info-line text-[22px]' />
+                }}
+                dialog={ExternalEntityViewDialog}
+                dialogProps={{
+                  externalEntityData: row.original
+                }}
+              />
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.EXTERNAL.SEND}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-primary',
+                  children: <i className='ri-edit-box-line text-[22px]' />
+                }}
+                dialogProps={{ mode: 'edit', externalEntitydata: row.original, refetch: refetch }}
+                dialog={ExternalEntitiesRegisterDialog}
+              />
+            </PermissionGate>
 
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-error',
-                children: <Trash2 />
-              }}
-              dialog={GlobalConfirmationDialog}
-              dialogProps={{
-                title: dictionary['module_1'].entities.actions.deleteTitle,
-                description: dictionary['module_1'].entities.actions.deleteDescription,
-                actionService: () => externalEntitiesService.deleteExternalEntity(row.original.id), //console.log('delete entity', row.original.id),
-                icon: Trash2,
-                btnColor: 'error',
-                type: 'delete',
+            <PermissionGate permission={PERMISSIONS.EXTERNAL.SEND}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-error',
+                  children: <Trash2 />
+                }}
+                dialog={GlobalConfirmationDialog}
+                dialogProps={{
+                  title: dictionary['module_1'].entities.actions.deleteTitle,
+                  description: dictionary['module_1'].entities.actions.deleteDescription,
+                  actionService: () => externalEntitiesService.deleteExternalEntity(row.original.id), //console.log('delete entity', row.original.id),
+                  icon: Trash2,
+                  btnColor: 'error',
+                  type: 'delete',
 
-                refetch
-              }}
-            />
+                  refetch
+                }}
+              />
+            </PermissionGate>
           </div>
         )
       })
@@ -337,35 +345,39 @@ const ExternalEntitiesTableList = () => {
                     /> */}
 
                     <div className='flex items-center max-sm:flex-col gap-4 is-auto'>
-                      <OpenDialogOnElementClick
-                        element={Button}
-                        elementProps={{
-                          children: dictionary['module_1'].entities.actions.register,
-                          color: 'primary',
-                          variant: 'contained',
-                          className: 'h-full min-w-[140px]'
-                        }}
-                        dialog={ExternalEntitiesRegisterDialog}
-                        dialogProps={{ refetch: refetch }}
-                      />
-                      <OpenDialogOnElementClick
-                        element={Button}
-                        elementProps={{
-                          ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                          startIcon: <i className='ri-upload-2-line' />,
-                          className: 'h-full min-w-[140px]'
-                        }}
-                        dialog={ExporTableModal}
-                        dialogProps={{
-                          data: null,
-                          dataFn: () => externalEntitiesService.getPagedExternalEntities({ PageSize: 1000 }),
-                          columns: useMemo(() => {
-                            return columns.filter(col => col.id !== 'actions')
-                          }, [columns]),
-                          title: locale == 'ar' ? 'تقرير الجهات الخارجية' : 'External Entities Report',
-                          isRtl: locale == 'ar' ? true : false
-                        }}
-                      />
+                      <PermissionGate permission={PERMISSIONS.EXTERNAL.SEND}>
+                        <OpenDialogOnElementClick
+                          element={Button}
+                          elementProps={{
+                            children: dictionary['module_1'].entities.actions.register,
+                            color: 'primary',
+                            variant: 'contained',
+                            className: 'h-full min-w-[140px]'
+                          }}
+                          dialog={ExternalEntitiesRegisterDialog}
+                          dialogProps={{ refetch: refetch }}
+                        />
+                      </PermissionGate>
+                      <PermissionGate permission={PERMISSIONS.EXTERNAL.VIEW_ONLY}>
+                        <OpenDialogOnElementClick
+                          element={Button}
+                          elementProps={{
+                            ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                            startIcon: <i className='ri-upload-2-line' />,
+                            className: 'h-full min-w-[140px]'
+                          }}
+                          dialog={ExporTableModal}
+                          dialogProps={{
+                            data: null,
+                            dataFn: () => externalEntitiesService.getPagedExternalEntities({ PageSize: 1000 }),
+                            columns: useMemo(() => {
+                              return columns.filter(col => col.id !== 'actions')
+                            }, [columns]),
+                            title: locale == 'ar' ? 'تقرير الجهات الخارجية' : 'External Entities Report',
+                            isRtl: locale == 'ar' ? true : false
+                          }}
+                        />
+                      </PermissionGate>
                     </div>
                   </div>
                 }

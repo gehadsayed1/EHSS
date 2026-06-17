@@ -17,6 +17,8 @@ import { useParams } from 'next/navigation'
 import type { EquipmentDTO, CalibrationDTO } from '@/types/equipment'
 import type { CreateCalibrationPayload } from '@/types/equipment'
 import { createCalibrationAction } from '@/server/actions/equipmentActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 
 interface CreateCalibrationFormProps {
@@ -208,14 +210,16 @@ const CreateCalibrationForm = ({
         <Button onClick={onClose} disabled={saving} color='inherit'>
           {t?.common?.cancel ?? 'Cancel'}
         </Button>
-        <Button
-          onClick={handleSubmit}
-          variant='contained'
-          disabled={saving}
-          startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />}
-        >
-          {saving ? (t?.common?.saving ?? 'Saving...') : (t?.common?.add ?? 'Create Calibration')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.EQUIPMENT.CALIBRATION_MANAGE}>
+          <Button
+            onClick={handleSubmit}
+            variant='contained'
+            disabled={saving}
+            startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />}
+          >
+            {saving ? (t?.common?.saving ?? 'Saving...') : (t?.common?.add ?? 'Create Calibration')}
+          </Button>
+        </PermissionGate>
       </DialogActions>
     </Dialog>
   )

@@ -6,6 +6,9 @@ import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
 import type { ObservationParams } from '@/server/queries/observationQueries'
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
   params: Promise<{ lang: string }>
@@ -14,6 +17,8 @@ type Props = {
 export default async function ObservationListPage({ searchParams, params }: Props) {
   const sp = await searchParams
   const { lang } = await params
+
+  await checkPagePermission(PERMISSIONS.OBSERVATIONS.VIEW)
 
   const queryParams: ObservationParams = {
     Page: parsePage(sp),

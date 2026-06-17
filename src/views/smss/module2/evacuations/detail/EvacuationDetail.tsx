@@ -37,6 +37,8 @@ import EvacuationStatusBadge from '../components/EvacuationStatusBadge'
 import EditEvacuationForm from './EditEvacuationForm'
 
 import { startEvacuationAction, endEvacuationAction, cancelEvacuationAction } from '@/server/actions/evacuationActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { EvacuationDetailDto, TeamAssignmentDto } from '../types/evacuation-contracts'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 
@@ -438,58 +440,66 @@ return
                 <Stack direction='row' spacing={1} flexWrap='wrap'>
                   {/* Edit — only when Planned */}
                   {isPlanned && (
-                    <Button
-                      variant='outlined'
-                      color='warning'
-                      startIcon={<i className='ri-edit-line' style={{ fontSize: 16 }} />}
-                      onClick={() => setEditDialogOpen(true)}
-                      sx={{ borderRadius: '10px', fontWeight: 600 }}
-                    >
-                      {t.detail.actions.edit}
-                    </Button>
+                    <PermissionGate permission={PERMISSIONS.EVACUATION.EDIT}>
+                      <Button
+                        variant='outlined'
+                        color='warning'
+                        startIcon={<i className='ri-edit-line' style={{ fontSize: 16 }} />}
+                        onClick={() => setEditDialogOpen(true)}
+                        sx={{ borderRadius: '10px', fontWeight: 600 }}
+                      >
+                        {t.detail.actions.edit}
+                      </Button>
+                    </PermissionGate>
                   )}
                   {isPlanned && (
-                    <Button
-                      variant='contained'
-                      color='success'
-                      startIcon={<Play size={16} />}
-                      onClick={() => setStartDialogOpen(true)}
-                      sx={{ borderRadius: '10px', fontWeight: 600 }}
-                    >
-                      {t.lifecycle.start.button}
-                    </Button>
+                    <PermissionGate permission={PERMISSIONS.EVACUATION.START}>
+                      <Button
+                        variant='contained'
+                        color='success'
+                        startIcon={<Play size={16} />}
+                        onClick={() => setStartDialogOpen(true)}
+                        sx={{ borderRadius: '10px', fontWeight: 600 }}
+                      >
+                        {t.lifecycle.start.button}
+                      </Button>
+                    </PermissionGate>
                   )}
                   {isInProgress && (
-                    <Button
-                      variant='contained'
-                      color='primary'
-                      startIcon={<Square size={16} />}
-                      onClick={() => {
-                        setEndFindings('')
-                        setEndHasInjuries(false)
-                        setEndInjuryDetails('')
-                        setEndError('')
-                        setEndDialogOpen(true)
-                      }}
-                      sx={{ borderRadius: '10px', fontWeight: 600 }}
-                    >
-                      {t.lifecycle.end.button}
-                    </Button>
+                    <PermissionGate permission={PERMISSIONS.EVACUATION.END}>
+                      <Button
+                        variant='contained'
+                        color='primary'
+                        startIcon={<Square size={16} />}
+                        onClick={() => {
+                          setEndFindings('')
+                          setEndHasInjuries(false)
+                          setEndInjuryDetails('')
+                          setEndError('')
+                          setEndDialogOpen(true)
+                        }}
+                        sx={{ borderRadius: '10px', fontWeight: 600 }}
+                      >
+                        {t.lifecycle.end.button}
+                      </Button>
+                    </PermissionGate>
                   )}
                   {(isPlanned || isInProgress) && (
-                    <Button
-                      variant='outlined'
-                      color='error'
-                      startIcon={<X size={16} />}
-                      onClick={() => {
-                        setCancelReason('')
-                        setCancelError('')
-                        setCancelDialogOpen(true)
-                      }}
-                      sx={{ borderRadius: '10px', fontWeight: 600 }}
-                    >
-                      {t.lifecycle.cancel.button}
-                    </Button>
+                    <PermissionGate permission={PERMISSIONS.EVACUATION.CANCEL}>
+                      <Button
+                        variant='outlined'
+                        color='error'
+                        startIcon={<X size={16} />}
+                        onClick={() => {
+                          setCancelReason('')
+                          setCancelError('')
+                          setCancelDialogOpen(true)
+                        }}
+                        sx={{ borderRadius: '10px', fontWeight: 600 }}
+                      >
+                        {t.lifecycle.cancel.button}
+                      </Button>
+                    </PermissionGate>
                   )}
                 </Stack>
               </Stack>
@@ -598,15 +608,17 @@ return
           <Button onClick={() => setStartDialogOpen(false)} disabled={starting} color='inherit'>
             {t.form.actions.cancel}
           </Button>
-          <Button
-            onClick={handleStart}
-            variant='contained'
-            color='success'
-            disabled={starting}
-            startIcon={starting ? <CircularProgress size={16} color='inherit' /> : <Play size={16} />}
-          >
-            {starting ? t.lifecycle.start.starting : t.lifecycle.start.confirm}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.EVACUATION.START}>
+            <Button
+              onClick={handleStart}
+              variant='contained'
+              color='success'
+              disabled={starting}
+              startIcon={starting ? <CircularProgress size={16} color='inherit' /> : <Play size={16} />}
+            >
+              {starting ? t.lifecycle.start.starting : t.lifecycle.start.confirm}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </Dialog>
 
@@ -654,15 +666,17 @@ return
           <Button onClick={() => setEndDialogOpen(false)} disabled={ending} color='inherit'>
             {t.form.actions.cancel}
           </Button>
-          <Button
-            onClick={handleEnd}
-            variant='contained'
-            color='primary'
-            disabled={ending}
-            startIcon={ending ? <CircularProgress size={16} color='inherit' /> : <Square size={16} />}
-          >
-            {ending ? t.lifecycle.end.ending : t.lifecycle.end.confirm}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.EVACUATION.END}>
+            <Button
+              onClick={handleEnd}
+              variant='contained'
+              color='primary'
+              disabled={ending}
+              startIcon={ending ? <CircularProgress size={16} color='inherit' /> : <Square size={16} />}
+            >
+              {ending ? t.lifecycle.end.ending : t.lifecycle.end.confirm}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </Dialog>
 
@@ -693,15 +707,17 @@ return
           <Button onClick={() => setCancelDialogOpen(false)} disabled={cancelling} color='inherit'>
             {t.form.actions.cancel}
           </Button>
-          <Button
-            onClick={handleCancel}
-            variant='contained'
-            color='error'
-            disabled={cancelling}
-            startIcon={cancelling ? <CircularProgress size={16} color='inherit' /> : <X size={16} />}
-          >
-            {cancelling ? t.lifecycle.cancel.cancelling : t.lifecycle.cancel.confirm}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.EVACUATION.CANCEL}>
+            <Button
+              onClick={handleCancel}
+              variant='contained'
+              color='error'
+              disabled={cancelling}
+              startIcon={cancelling ? <CircularProgress size={16} color='inherit' /> : <X size={16} />}
+            >
+              {cancelling ? t.lifecycle.cancel.cancelling : t.lifecycle.cancel.confirm}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </Dialog>
 

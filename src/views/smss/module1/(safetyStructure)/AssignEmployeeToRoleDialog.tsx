@@ -20,6 +20,9 @@ import {
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type Props = {
   open: boolean
   setOpen: (open: boolean) => void
@@ -122,9 +125,11 @@ export default function AssignEmployeeToRoleDialog({ open, setOpen, roleId, refe
             )}
           />
 
-          <Button type='submit' variant='contained' disabled={loading}>
-            {loading ? 'جارٍ التعيين...' : 'تعيين'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.SAFETY_ROLES.ASSIGN}>
+            <Button type='submit' variant='contained' disabled={loading}>
+              {loading ? 'جارٍ التعيين...' : 'تعيين'}
+            </Button>
+          </PermissionGate>
         </form>
       </div>
     </Dialog>

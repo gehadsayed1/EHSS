@@ -3,6 +3,8 @@
 import { Box, Button, Chip, Tooltip } from '@mui/material'
 import { useSession } from 'next-auth/react'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { TaskListItemDTO } from '@/server/queries/taskQueries'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 import { WORKFLOW_ORDER, getActionState } from '../workflow/taskWorkflowStateMachine'
@@ -80,25 +82,33 @@ const WorkflowActions = ({ task, onReassign, onAction }: Props) => {
         {WORKFLOW_ORDER.map(action => {
           const state = getActionState(action, task, isAdmin)
           const label = t?.workflow?.[action] ?? action
+          const permMap: Record<string, (typeof PERMISSIONS.TASKS)[keyof typeof PERMISSIONS.TASKS]> = {
+            review: PERMISSIONS.TASKS.REASSIGN,
+            complete: PERMISSIONS.TASKS.COMPLETE,
+            approve: PERMISSIONS.TASKS.APPROVE
+          }
 
           
 return (
-            <ActionButton
-              key={action}
-              action={action}
-              state={state}
-              label={label}
-              onClick={() => onAction(action)}
-            />
+            <PermissionGate key={action} permission={permMap[action]}>
+              <ActionButton
+                action={action}
+                state={state}
+                label={label}
+                onClick={() => onAction(action)}
+              />
+            </PermissionGate>
           )
         })}
         {canReassign && (
-          <Button variant='outlined' color='info' size='small'
-            startIcon={<i className='ri-refresh-line' />}
-            onClick={onReassign}
-            sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}>
-            {t?.workflow?.reassign ?? 'Reassign'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.TASKS.REASSIGN}>
+            <Button variant='outlined' color='info' size='small'
+              startIcon={<i className='ri-refresh-line' />}
+              onClick={onReassign}
+              sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}>
+              {t?.workflow?.reassign ?? 'Reassign'}
+            </Button>
+          </PermissionGate>
         )}
       </Box>
     </Box>

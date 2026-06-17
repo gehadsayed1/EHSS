@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+
 import { useParams } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -21,6 +23,8 @@ import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslatio
 import { getTemplatesPaged } from '@/services/operations-safety-services/confinedSpace'
 import type { ConfinedSpaceTemplateListItemDTO } from '@/services/operations-safety-services/confinedSpace'
 import { deleteConfinedSpaceTemplateAction } from '@/server/actions/confinedSpaceTemplateActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import ConfinedSpaceTemplateTable from './ConfinedSpaceTemplateTable'
 import ConfinedSpaceTemplateFilters from './ConfinedSpaceTemplateFilters'
 import ConfinedSpaceAddTemplateModal from './ConfinedSpaceAddTemplateModal'
@@ -67,10 +71,13 @@ const ConfinedSpaceTemplateListTable = ({ initialData }: Props) => {
 
   const fetchData = async () => {
     setLoading(true)
+
     try {
       const params: Record<string, unknown> = { Page: page + 1, PageSize: pageSize }
+
       if (search) params.SearchTerm = search
       const result = await getTemplatesPaged(params as Parameters<typeof getTemplatesPaged>[0])
+
       setData(result.items)
       setTotalRows(result.totalCount)
     } catch {
@@ -81,7 +88,10 @@ const ConfinedSpaceTemplateListTable = ({ initialData }: Props) => {
   }
 
   useEffect(() => {
-    if (hasHydratedRef.current) { hasHydratedRef.current = false; return }
+    if (hasHydratedRef.current) { hasHydratedRef.current = false; 
+
+return }
+
     fetchData()
   }, [page, pageSize, search])
 
@@ -91,7 +101,9 @@ const ConfinedSpaceTemplateListTable = ({ initialData }: Props) => {
     if (!deleteDialog.item) return
     setDeleteDialog(d => ({ ...d, deleting: true }))
     const result = await deleteConfinedSpaceTemplateAction(deleteDialog.item.id)
+
     setDeleteDialog({ open: false, item: null, deleting: false })
+
     if (result.success) { showSnackbar(tl?.delete?.success ?? 'Template deleted', 'success'); fetchData() }
     else { showSnackbar(tl?.delete?.failed ?? 'Delete failed', 'error') }
   }
@@ -116,10 +128,12 @@ const ConfinedSpaceTemplateListTable = ({ initialData }: Props) => {
               {t?.list?.title ?? 'Permits'}
             </Button>
           </Tooltip>
-          <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={() => { setSelectedItem(null); setCreateOpen(true) }}
-            sx={{ borderRadius: '12px', background: 'linear-gradient(135deg, var(--mui-palette-warning-light), var(--mui-palette-warning-dark))', boxShadow: '0 4px 12px rgba(var(--mui-palette-warning-mainChannel) / 0.35)', '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-warning-mainChannel) / 0.45)' } }}>
-            {tl?.addNew ?? 'Add Template'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.CONFINED_SPACES.TEMPLATES_MANAGE}>
+            <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={() => { setSelectedItem(null); setCreateOpen(true) }}
+              sx={{ borderRadius: '12px', background: 'linear-gradient(135deg, var(--mui-palette-warning-light), var(--mui-palette-warning-dark))', boxShadow: '0 4px 12px rgba(var(--mui-palette-warning-mainChannel) / 0.35)', '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-warning-mainChannel) / 0.45)' } }}>
+              {tl?.addNew ?? 'Add Template'}
+            </Button>
+          </PermissionGate>
         </Box>
       </Box>
 

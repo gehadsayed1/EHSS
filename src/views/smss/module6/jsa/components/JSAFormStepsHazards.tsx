@@ -17,10 +17,13 @@ import {
   MenuItem,
   useTheme
 } from '@mui/material'
+
 import type { HazardListItem } from '@/services/jsaService'
 import type { RiskDataType } from '@/services/riskService'
 import type { FormStep, FormHazard, FormControl as FormControlType } from '../JSAForm'
 import type { RiskDict } from '@/hooks/useRiskTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import JSAFormRiskPreview from './JSAFormRiskPreview'
 
 // ── Shared field style ────────────────────────────────────────────────────────
@@ -49,11 +52,14 @@ type Props = {
   risksList: RiskDataType[]
   risksLoading: boolean
   controlTypeOptions: ControlTypeOption[]
+
   /** When true, renders the inline controls editor under each hazard.
    *  Set false in wizard mode (controls live on their own step 3). */
   showControls?: boolean
+
   /** When true, only renders step definitions (no hazard details) */
   stepsOnly?: boolean
+
   /** When true, only renders hazard details within steps (no step add/remove) */
   hazardsOnly?: boolean
   cardSx: object
@@ -148,9 +154,11 @@ const JSAFormStepsHazards = ({
           <Typography variant='subtitle1' fontWeight={700}>
             {f.steps} <Chip label={steps.length} size='small' color='primary' variant='outlined' sx={{ ml: 1 }} />
           </Typography>
-          <Button size='small' variant='contained' startIcon={<i className='ri-add-line' />} onClick={onAddStep}>
-            {f.addStep}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.JSA.EDIT}>
+            <Button size='small' variant='contained' startIcon={<i className='ri-add-line' />} onClick={onAddStep}>
+              {f.addStep}
+            </Button>
+          </PermissionGate>
         </Box>
       )}
 
@@ -238,16 +246,18 @@ const JSAFormStepsHazards = ({
                   </IconButton>
                 </Tooltip>
                 {!hazardsOnly && (
-                  <Tooltip title={f.removeStep}>
-                    <IconButton
-                      size='small'
-                      color='error'
-                      onClick={() => onRemoveStep(step._key)}
-                      sx={{ borderRadius: '8px', '&:hover': { bgcolor: 'error.lighter' } }}
-                    >
-                      <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                    </IconButton>
-                  </Tooltip>
+                  <PermissionGate permission={PERMISSIONS.JSA.EDIT}>
+                    <Tooltip title={f.removeStep}>
+                      <IconButton
+                        size='small'
+                        color='error'
+                        onClick={() => onRemoveStep(step._key)}
+                        sx={{ borderRadius: '8px', '&:hover': { bgcolor: 'error.lighter' } }}
+                      >
+                        <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                      </IconButton>
+                    </Tooltip>
+                  </PermissionGate>
                 )}
               </Box>
             </Box>
@@ -326,16 +336,18 @@ const JSAFormStepsHazards = ({
                           sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700 }}
                         />
                       </Box>
-                      <Button
-                        size='small'
-                        variant='contained'
-                        color='warning'
-                        startIcon={<i className='ri-add-line' />}
-                        onClick={() => onAddHazard(step._key)}
-                        sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px', py: 0.5 }}
-                      >
-                        {f.addHazard}
-                      </Button>
+                      <PermissionGate permission={PERMISSIONS.JSA.EDIT}>
+                        <Button
+                          size='small'
+                          variant='contained'
+                          color='warning'
+                          startIcon={<i className='ri-add-line' />}
+                          onClick={() => onAddHazard(step._key)}
+                          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px', py: 0.5 }}
+                        >
+                          {f.addHazard}
+                        </Button>
+                      </PermissionGate>
                     </Box>
 
                     {step.hazards.length === 0 && (
@@ -426,8 +438,10 @@ const JSAFormStepsHazards = ({
                               )}
                               {(() => {
                                 const h = hazardsList.find(x => x.id === hazard.hazardId)
+
                                 if (!h?.inherentRiskLevel) return null
-                                return (
+                                
+return (
                                   <Chip
                                     label={h.inherentRiskLevel}
                                     size='small'
@@ -458,16 +472,18 @@ const JSAFormStepsHazards = ({
                                   />
                                 </IconButton>
                               </Tooltip>
-                              <Tooltip title={f.removeHazardShort}>
-                                <IconButton
-                                  size='small'
-                                  color='error'
-                                  onClick={() => onRemoveHazard(step._key, hazard._key)}
-                                  sx={{ borderRadius: '8px', '&:hover': { bgcolor: 'error.lighter' } }}
-                                >
-                                  <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
-                                </IconButton>
-                              </Tooltip>
+                              <PermissionGate permission={PERMISSIONS.JSA.EDIT}>
+                                <Tooltip title={f.removeHazardShort}>
+                                  <IconButton
+                                    size='small'
+                                    color='error'
+                                    onClick={() => onRemoveHazard(step._key, hazard._key)}
+                                    sx={{ borderRadius: '8px', '&:hover': { bgcolor: 'error.lighter' } }}
+                                  >
+                                    <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
+                                  </IconButton>
+                                </Tooltip>
+                              </PermissionGate>
                             </Box>
                           </Box>
 
@@ -487,7 +503,9 @@ const JSAFormStepsHazards = ({
                                 onChange={(_, v) => onHazardSelect(step._key, hazard._key, v)}
                                 renderOption={(props, h) => {
                                   const { key, ...r } = props
-                                  return (
+
+                                  
+return (
                                     <Box key={key} component='li' {...r}>
                                       <Box>
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -638,20 +656,24 @@ const JSAFormStepsHazards = ({
                                       </Button>
                                     </Box>
                                   ) : (
-                                    <Button
-                                      size='small'
-                                      variant='outlined'
-                                      color='warning'
-                                      startIcon={<i className='ri-link-m' />}
-                                      onClick={() => onOpenRiskLinker(step._key, hazard._key)}
-                                      sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}
-                                    >
-                                      {f.linkToRiskRegister}
-                                    </Button>
+                                    <PermissionGate permission={PERMISSIONS.JSA.EDIT}>
+                                      <Button
+                                        size='small'
+                                        variant='outlined'
+                                        color='warning'
+                                        startIcon={<i className='ri-link-m' />}
+                                        onClick={() => onOpenRiskLinker(step._key, hazard._key)}
+                                        sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}
+                                      >
+                                        {f.linkToRiskRegister}
+                                      </Button>
+                                    </PermissionGate>
                                   )}
                                 </Box>
                               )}
-
+                            </Box>
+                          ) : (
+                            <Box>
                               {/* Hazard type + description fields */}
                               <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
                                 <TextField
@@ -734,16 +756,18 @@ const JSAFormStepsHazards = ({
                                         sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700 }}
                                       />
                                     </Box>
-                                    <Button
-                                      size='small'
-                                      color='success'
-                                      variant='contained'
-                                      startIcon={<i className='ri-add-line' />}
-                                      onClick={() => onAddControl(step._key, hazard._key)}
-                                      sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px', py: 0.5 }}
-                                    >
-                                      {f.addControl}
-                                    </Button>
+                                    <PermissionGate permission={PERMISSIONS.JSA.EDIT}>
+                                      <Button
+                                        size='small'
+                                        color='success'
+                                        variant='contained'
+                                        startIcon={<i className='ri-add-line' />}
+                                        onClick={() => onAddControl(step._key, hazard._key)}
+                                        sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px', py: 0.5 }}
+                                      >
+                                        {f.addControl}
+                                      </Button>
+                                    </PermissionGate>
                                   </Box>
 
                                   {hazard.controls.length === 0 && (
@@ -819,26 +843,28 @@ const JSAFormStepsHazards = ({
                                               {f.controlLabel.replace('{n}', String(ci + 1))}
                                             </Typography>
                                           </Box>
-                                          <Tooltip title={f.removeControl}>
-                                            <IconButton
-                                              size='small'
-                                              color='error'
-                                              onClick={() => onRemoveControl(step._key, hazard._key, ctrl._key)}
-                                              sx={{
-                                                borderRadius: '8px',
-                                                border: '1px solid',
-                                                borderColor: 'error.light',
-                                                bgcolor: 'error.lighter',
-                                                '&:hover': {
-                                                  bgcolor: 'error.main',
-                                                  color: '#fff',
-                                                  borderColor: 'error.main'
-                                                }
-                                              }}
-                                            >
-                                              <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
-                                            </IconButton>
-                                          </Tooltip>
+                                          <PermissionGate permission={PERMISSIONS.JSA.EDIT}>
+                                            <Tooltip title={f.removeControl}>
+                                              <IconButton
+                                                size='small'
+                                                color='error'
+                                                onClick={() => onRemoveControl(step._key, hazard._key, ctrl._key)}
+                                                sx={{
+                                                  borderRadius: '8px',
+                                                  border: '1px solid',
+                                                  borderColor: 'error.light',
+                                                  bgcolor: 'error.lighter',
+                                                  '&:hover': {
+                                                    bgcolor: 'error.main',
+                                                    color: '#fff',
+                                                    borderColor: 'error.main'
+                                                  }
+                                                }}
+                                              >
+                                                <i className='ri-delete-bin-line' style={{ fontSize: 14 }} />
+                                              </IconButton>
+                                            </Tooltip>
+                                          </PermissionGate>
                                         </Box>
 
                                         <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>

@@ -13,6 +13,8 @@ import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
 
 import { reviewTaskAction } from '@/server/actions/taskActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 import type { User } from '@/services/usersService'
 import type { Department } from '@/server/queries/lookupQueries'
@@ -232,11 +234,13 @@ const TaskReviewDialog = ({ open, setOpen, task, ssrUsers = [], ssrDepartments =
               sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
               {t?.review?.cancel ?? 'Cancel'}
             </Button>
-            <Button type='submit' variant='contained' color='info' disabled={isSubmitting}
-              startIcon={isSubmitting ? <CircularProgress size={16} color='inherit' /> : undefined}
-              sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
-              {isSubmitting ? (t?.review?.submitting ?? 'Submitting...') : (t?.review?.dialogTitle ?? 'Review & Assign')}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.TASKS.REASSIGN}>
+              <Button type='submit' variant='contained' color='info' disabled={isSubmitting}
+                startIcon={isSubmitting ? <CircularProgress size={16} color='inherit' /> : undefined}
+                sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
+                {isSubmitting ? (t?.review?.submitting ?? 'Submitting...') : (t?.review?.dialogTitle ?? 'Review & Assign')}
+              </Button>
+            </PermissionGate>
           </Box>
         </form>
       </DialogContent>

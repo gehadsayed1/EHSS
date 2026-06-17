@@ -25,6 +25,8 @@ import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTable
 import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
 
 import type { LicenseDataType } from '@/types/smss/companyDataModule/licensesTypes'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface LicenseViewPageProps {
   licenseId: string
@@ -315,14 +317,16 @@ const LicenseViewPage = ({ licenseId }: LicenseViewPageProps) => {
                 </Box>
                 <Box className='flex gap-4'>
                   {license && (
-                    <Button
-                      onClick={handlePrint}
-                      variant='contained'
-                      color='secondary'
-                      startIcon={<i className='ri-printer-line' />}
-                    >
-                      {dictionary.shared?.Print || 'Print'}
-                    </Button>
+                    <PermissionGate permission={PERMISSIONS.LICENSES.VIEW}>
+                      <Button
+                        onClick={handlePrint}
+                        variant='contained'
+                        color='secondary'
+                        startIcon={<i className='ri-printer-line' />}
+                      >
+                        {dictionary.shared?.Print || 'Print'}
+                      </Button>
+                    </PermissionGate>
                   )}
                 </Box>
               </Box>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+
 import {
   Box,
   Typography,
@@ -20,12 +21,15 @@ import {
   DialogActions,
   CircularProgress
 } from '@mui/material'
+import { useSession } from 'next-auth/react'
+
 import type { RiskAssessmentResponse } from '@/services/riskAssessmentService'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { getRiskAssessments } from '@/services/riskAssessmentService'
 import { deleteAssessmentAction } from '@/server/actions/assessmentActions'
 import { calcRiskScore, calcRiskLevel, getRiskLevelLabel, getRiskLevelMuiColor } from '@/utils/riskCalculation'
 import { AcceptanceDecision } from '@/types/risk/enums'
-import { useSession } from 'next-auth/react'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import AssessmentForm from './AssessmentForm'
 import AssessmentDetailsDialog from './AssessmentDetailsDialog'
@@ -39,7 +43,9 @@ const RiskChip = ({ likelihood, severity }: { likelihood: number; severity: numb
   const score = calcRiskScore(likelihood, severity)
   const level = calcRiskLevel(score)
   const label = getRiskLevelLabel(level, t?.enums?.riskLevel)
-  return (
+
+  
+return (
     <Chip
       label={`${label} (${score})`}
       size='small'
@@ -57,9 +63,12 @@ const AssessmentsSection = ({ riskId }: Props) => {
   const assessorLabel = useMemo(() => {
     const en = session?.user?.fullName
     const ar = session?.user?.fullNameAr
+
     if (en && ar) return `${en} / ${ar}`
-    return en || ar || '—'
+    
+return en || ar || '—'
   }, [session])
+
   const [assessments, setAssessments] = useState<RiskAssessmentResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
@@ -71,6 +80,7 @@ const AssessmentsSection = ({ riskId }: Props) => {
   const refresh = async () => {
     try {
       const data = await getRiskAssessments(riskId)
+
       setAssessments(data || [])
     } catch {
       setAssessments([])
@@ -91,8 +101,10 @@ const AssessmentsSection = ({ riskId }: Props) => {
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return
     setDeleting(true)
+
     try {
       const result = await deleteAssessmentAction(deleteTarget.id, riskId)
+
       if (!result.success) throw new Error(result.error)
       setDeleteTarget(null)
       await refresh()
@@ -171,17 +183,19 @@ const AssessmentsSection = ({ riskId }: Props) => {
 
       {/* Action buttons */}
       <Box sx={{ display: 'flex', gap: 1, mb: 3 }}>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' style={{ fontSize: 16 }} />}
-          onClick={() => {
-            setEditAssessment(null)
-            setShowForm(true)
-          }}
-          sx={{ textTransform: 'none', fontWeight: 600, px: 2, py: 0.75, borderRadius: '6px' }}
-        >
-          {a?.conductAssessment}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.RISKS.ASSESS}>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' style={{ fontSize: 16 }} />}
+            onClick={() => {
+              setEditAssessment(null)
+              setShowForm(true)
+            }}
+            sx={{ textTransform: 'none', fontWeight: 600, px: 2, py: 0.75, borderRadius: '6px' }}
+          >
+            {a?.conductAssessment}
+          </Button>
+        </PermissionGate>
         <IconButton
           size='small'
           sx={{ color: 'text.secondary', borderRadius: '6px', '&:hover': { color: 'primary.main' } }}
@@ -229,6 +243,7 @@ const AssessmentsSection = ({ riskId }: Props) => {
                   const decisionLabel =
                     t?.enums?.decision?.[String(assessment.decision)] ??
                     AcceptanceDecision.getEnglishName(assessment.decision as AcceptanceDecision)
+
                   const decisionColor: 'success' | 'warning' | 'error' =
                     assessment.decision === AcceptanceDecision.Accept
                       ? 'success'
@@ -292,72 +307,78 @@ const AssessmentsSection = ({ riskId }: Props) => {
                       </TableCell>
                       <TableCell sx={{ py: 2.5 }} align='center'>
                         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 1 }}>
-                          <Tooltip title={t?.common?.view}>
-                            <Button
-                              variant='outlined'
-                              size='small'
-                              startIcon={<i className='ri-eye-line' style={{ fontSize: 13 }} />}
-                              onClick={() => setViewAssessment(assessment)}
-                              sx={{
-                                textTransform: 'none',
-                                fontSize: '0.72rem',
-                                fontWeight: 600,
-                                width: 90,
-                                height: 32,
-                                px: 0,
-                                borderColor: 'primary.main',
-                                color: 'primary.main',
-                                borderRadius: '6px',
-                                '&:hover': { borderColor: 'primary.dark', bgcolor: 'primary.lighter' }
-                              }}
-                            >
-                              {t?.common?.view}
-                            </Button>
-                          </Tooltip>
-                          <Tooltip title={t?.common?.edit}>
-                            <Button
-                              variant='outlined'
-                              size='small'
-                              startIcon={<i className='ri-edit-line' style={{ fontSize: 13 }} />}
-                              onClick={() => openEdit(assessment)}
-                              sx={{
-                                textTransform: 'none',
-                                fontSize: '0.72rem',
-                                fontWeight: 600,
-                                width: 90,
-                                height: 32,
-                                px: 0,
-                                borderColor: 'warning.main',
-                                color: 'warning.main',
-                                borderRadius: '6px',
-                                '&:hover': { borderColor: 'warning.dark', bgcolor: 'warning.lighter' }
-                              }}
-                            >
-                              {t?.common?.edit}
-                            </Button>
-                          </Tooltip>
-                          <Tooltip title={t?.common?.delete}>
-                            <Button
-                              variant='outlined'
-                              size='small'
-                              startIcon={<i className='ri-delete-bin-line' style={{ fontSize: 13 }} />}
-                              onClick={() => handleDelete(assessment)}
-                              sx={{
-                                textTransform: 'none',
-                                fontSize: '0.72rem',
-                                fontWeight: 600,
-                                width: 90,
-                                height: 32,
-                                px: 0,
-                                borderColor: 'error.main',
-                                color: 'error.main',
-                                borderRadius: '6px',
-                                '&:hover': { borderColor: 'error.dark', bgcolor: 'error.lighter' }
-                              }}
-                            >
-                              {t?.common?.delete}
-                            </Button>
-                          </Tooltip>
+                          <PermissionGate permission={PERMISSIONS.RISKS.VIEW}>
+                            <Tooltip title={t?.common?.view}>
+                              <Button
+                                variant='outlined'
+                                size='small'
+                                startIcon={<i className='ri-eye-line' style={{ fontSize: 13 }} />}
+                                onClick={() => setViewAssessment(assessment)}
+                                sx={{
+                                  textTransform: 'none',
+                                  fontSize: '0.72rem',
+                                  fontWeight: 600,
+                                  width: 90,
+                                  height: 32,
+                                  px: 0,
+                                  borderColor: 'primary.main',
+                                  color: 'primary.main',
+                                  borderRadius: '6px',
+                                  '&:hover': { borderColor: 'primary.dark', bgcolor: 'primary.lighter' }
+                                }}
+                              >
+                                {t?.common?.view}
+                              </Button>
+                            </Tooltip>
+                          </PermissionGate>
+                          <PermissionGate permission={PERMISSIONS.RISKS.ASSESS}>
+                            <Tooltip title={t?.common?.edit}>
+                              <Button
+                                variant='outlined'
+                                size='small'
+                                startIcon={<i className='ri-edit-line' style={{ fontSize: 13 }} />}
+                                onClick={() => openEdit(assessment)}
+                                sx={{
+                                  textTransform: 'none',
+                                  fontSize: '0.72rem',
+                                  fontWeight: 600,
+                                  width: 90,
+                                  height: 32,
+                                  px: 0,
+                                  borderColor: 'warning.main',
+                                  color: 'warning.main',
+                                  borderRadius: '6px',
+                                  '&:hover': { borderColor: 'warning.dark', bgcolor: 'warning.lighter' }
+                                }}
+                              >
+                                {t?.common?.edit}
+                              </Button>
+                            </Tooltip>
+                          </PermissionGate>
+                          <PermissionGate permission={PERMISSIONS.RISKS.DELETE}>
+                            <Tooltip title={t?.common?.delete}>
+                              <Button
+                                variant='outlined'
+                                size='small'
+                                startIcon={<i className='ri-delete-bin-line' style={{ fontSize: 13 }} />}
+                                onClick={() => handleDelete(assessment)}
+                                sx={{
+                                  textTransform: 'none',
+                                  fontSize: '0.72rem',
+                                  fontWeight: 600,
+                                  width: 90,
+                                  height: 32,
+                                  px: 0,
+                                  borderColor: 'error.main',
+                                  color: 'error.main',
+                                  borderRadius: '6px',
+                                  '&:hover': { borderColor: 'error.dark', bgcolor: 'error.lighter' }
+                                }}
+                              >
+                                {t?.common?.delete}
+                              </Button>
+                            </Tooltip>
+                          </PermissionGate>
                         </Box>
                       </TableCell>
                     </TableRow>
@@ -390,15 +411,17 @@ const AssessmentsSection = ({ riskId }: Props) => {
           <Typography variant='body2' color='text.disabled' sx={{ mb: 3 }}>
             {a?.empty?.message}
           </Typography>
-          <Button
-            variant='outlined'
-            size='small'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => setShowForm(true)}
-            sx={{ borderRadius: '6px' }}
-          >
-            {a?.conductAssessment}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.RISKS.ASSESS}>
+            <Button
+              variant='outlined'
+              size='small'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => setShowForm(true)}
+              sx={{ borderRadius: '6px' }}
+            >
+              {a?.conductAssessment}
+            </Button>
+          </PermissionGate>
         </Box>
       )}
 

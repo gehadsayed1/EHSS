@@ -5,6 +5,7 @@
  */
 
 import { useEffect, useState } from 'react'
+
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
@@ -17,9 +18,12 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Alert from '@mui/material/Alert'
 import Switch from '@mui/material/Switch'
 import FormControlLabel from '@mui/material/FormControlLabel'
+
 import { createKpiAction, updateKpiAction } from '@/server/actions/reportActions'
 import type { KPI } from '@/types/reports'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface Props {
   open: boolean
@@ -93,6 +97,7 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
         setDisplayOrder(0)
         setIsActive(true)
       }
+
       setError(null)
     }
   }, [open, kpi])
@@ -100,19 +105,26 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
   const handleSave = async () => {
     if (!code.trim()) {
       setError(t?.kpis?.validation?.codeRequired ?? 'Code is required')
-      return
+      
+return
     }
+
     if (!name.trim()) {
       setError(t?.kpis?.validation?.nameRequired ?? 'Name is required')
-      return
+      
+return
     }
+
     if (!formula.trim()) {
       setError(t?.kpis?.validation?.formulaRequired ?? 'Formula is required')
-      return
+      
+return
     }
+
     if (!dataSource.trim()) {
       setError(t?.kpis?.validation?.dataSourceRequired ?? 'Data source is required')
-      return
+      
+return
     }
 
     setSaving(true)
@@ -142,6 +154,7 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
     } else {
       setError(result.error ?? t?.common?.saveFailed ?? 'Failed to save KPI')
     }
+
     setSaving(false)
   }
 
@@ -309,19 +322,21 @@ const AddKpiModal = ({ open, kpi, onClose, onSuccess }: Props) => {
         <Button onClick={onClose} sx={{ textTransform: 'none', borderRadius: '6px' }}>
           {t?.common?.cancel ?? 'Cancel'}
         </Button>
-        <Button
-          variant='contained'
-          onClick={handleSave}
-          disabled={saving}
-          startIcon={saving ? <CircularProgress size={16} color='inherit' /> : undefined}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
-        >
-          {saving
-            ? (t?.common?.saving ?? 'Saving…')
-            : isEdit
-              ? (t?.common?.update ?? 'Update')
-              : (t?.common?.create ?? 'Create')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.REPORTS.KPIS}>
+          <Button
+            variant='contained'
+            onClick={handleSave}
+            disabled={saving}
+            startIcon={saving ? <CircularProgress size={16} color='inherit' /> : undefined}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
+          >
+            {saving
+              ? (t?.common?.saving ?? 'Saving…')
+              : isEdit
+                ? (t?.common?.update ?? 'Update')
+                : (t?.common?.create ?? 'Create')}
+          </Button>
+        </PermissionGate>
       </DialogActions>
     </Dialog>
   )

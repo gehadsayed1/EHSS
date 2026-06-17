@@ -1,6 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+
+import { useParams } from 'next/navigation'
+
 import {
   Dialog,
   DialogTitle,
@@ -17,16 +20,20 @@ import {
   Switch,
   Alert
 } from '@mui/material'
-import { useParams } from 'next/navigation'
-import type { EquipmentTypeDTO, EquipmentDTO } from '@/types/equipment'
-import type { CreateEquipmentPayload } from '@/types/equipment'
+
+import type { EquipmentTypeDTO, EquipmentDTO , CreateEquipmentPayload } from '@/types/equipment'
+
 import { createEquipmentAction, updateEquipmentAction } from '@/server/actions/equipmentActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 
 interface CreateEquipmentFormProps {
   open: boolean
+
   /** Passed by OpenDialogOnElementClick */
   setOpen?: (open: boolean) => void
+
   /** Passed when opened directly (e.g. from EquipmentDetail) */
   onClose?: () => void
   onSuccess: () => void
@@ -96,6 +103,7 @@ const CreateEquipmentForm = ({
       } else {
         setForm(EMPTY_FORM)
       }
+
       setErrors({})
       setServerError('')
     }
@@ -117,20 +125,24 @@ const CreateEquipmentForm = ({
     if (!form.inServiceDate) newErrors.inServiceDate = v?.inServiceDateRequired ?? 'In-service date is required'
 
     setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+    
+return Object.keys(newErrors).length === 0
   }
 
   const handleSubmit = async () => {
     if (!validate()) return
     setSaving(true)
     setServerError('')
+
     try {
       let result
+
       if (editTarget) {
         result = await updateEquipmentAction(editTarget.id, { ...form, id: editTarget.id })
       } else {
         result = await createEquipmentAction(form)
       }
+
       if (result.success) {
         onSuccess()
         handleClose()
@@ -401,20 +413,22 @@ const CreateEquipmentForm = ({
         <Button onClick={handleClose} disabled={saving} color='inherit'>
           {t?.form?.actions?.cancel ?? 'Cancel'}
         </Button>
-        <Button
-          onClick={handleSubmit}
-          variant='contained'
-          disabled={saving}
-          startIcon={saving ? <CircularProgress size={16} color='inherit' /> : editTarget ? undefined : <i className='ri-add-line' />}
-        >
-          {saving
-            ? (editTarget
-              ? (t?.form?.actions?.updating ?? 'Updating...')
-              : (t?.form?.actions?.creating ?? 'Creating...'))
-            : (editTarget
-              ? (t?.form?.actions?.update ?? 'Update Equipment')
-              : (t?.form?.actions?.create ?? 'Create Equipment'))}
-        </Button>
+        <PermissionGate permission={editTarget ? PERMISSIONS.EQUIPMENT.EDIT : PERMISSIONS.EQUIPMENT.CREATE}>
+          <Button
+            onClick={handleSubmit}
+            variant='contained'
+            disabled={saving}
+            startIcon={saving ? <CircularProgress size={16} color='inherit' /> : editTarget ? undefined : <i className='ri-add-line' />}
+          >
+            {saving
+              ? (editTarget
+                ? (t?.form?.actions?.updating ?? 'Updating...')
+                : (t?.form?.actions?.creating ?? 'Creating...'))
+              : (editTarget
+                ? (t?.form?.actions?.update ?? 'Update Equipment')
+                : (t?.form?.actions?.create ?? 'Create Equipment'))}
+          </Button>
+        </PermissionGate>
       </DialogActions>
     </Dialog>
   )

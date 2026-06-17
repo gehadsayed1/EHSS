@@ -15,6 +15,8 @@ import type { TaskListItemDTO, PerformanceRating } from '@/server/queries/taskQu
 import { PERFORMANCE_RATING_CONFIG } from '@/server/queries/taskQueries'
 import TaskStatusBadge from './TaskStatusBadge'
 import TaskSourceBadge from './TaskSourceBadge'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 
 interface Props {
@@ -195,26 +197,32 @@ const TaskTable = ({
                   <TableCell align='center' sx={{ py: 2, px: 1, width: 100, verticalAlign: 'top', position: 'sticky', right: 0, zIndex: 1, bgcolor: 'background.paper', borderLeft: '1px solid', borderColor: 'divider' }}
                     onClick={e => e.stopPropagation()}>
                     <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                      <Tooltip title={t?.common?.view ?? 'View'} arrow>
-                        <Link href={`/${langValue}/task/${task.id}`}>
-                          <IconButton size='small' sx={{ color: 'primary.main' }}>
-                            <i className='ri-eye-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Link>
-                      </Tooltip>
-                      {onEdit && (
-                        <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
-                          <IconButton size='small' sx={{ color: 'warning.main' }} onClick={() => onEdit(task)}>
-                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                          </IconButton>
+                      <PermissionGate permission={PERMISSIONS.TASKS.VIEW}>
+                        <Tooltip title={t?.common?.view ?? 'View'} arrow>
+                          <Link href={`/${langValue}/task/${task.id}`}>
+                            <IconButton size='small' sx={{ color: 'primary.main' }}>
+                              <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Link>
                         </Tooltip>
+                      </PermissionGate>
+                      {onEdit && (
+                        <PermissionGate permission={PERMISSIONS.TASKS.EDIT}>
+                          <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
+                            <IconButton size='small' sx={{ color: 'warning.main' }} onClick={() => onEdit(task)}>
+                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       )}
                       {onDelete && (
-                        <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
-                          <IconButton size='small' sx={{ color: 'error.main' }} onClick={() => onDelete(task)}>
-                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.TASKS.DELETE}>
+                          <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
+                            <IconButton size='small' sx={{ color: 'error.main' }} onClick={() => onDelete(task)}>
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       )}
                     </Box>
                   </TableCell>

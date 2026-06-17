@@ -65,6 +65,8 @@ import AddUserDialog from './AddUserDialog'
 import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
 import { useAppPermission } from '@/hooks/usePermissions'
 import { selectCurrentUser } from '@/redux-store/slices/userSlice'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 // --- Table Configurations ---
 
@@ -258,50 +260,53 @@ const UsersTableList = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-1'>
             {/* EDIT PERMISSIONS */}
-            {/* EDIT PERMISSIONS */}
-            <Tooltip title={isAdmin ? tUserPerm.editPermissions : ''}>
-              <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    size: 'small',
-                    className: 'text-primary',
+            <PermissionGate permission={PERMISSIONS.USERS.MANAGE_PERMISSIONS}>
+              <Tooltip title={isAdmin ? tUserPerm.editPermissions : ''}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      size: 'small',
+                      className: 'text-primary',
 
-                    disabled: !isAdmin,
-                    children: <i className='ri-shield-user-line' />
-                  }}
-                  dialogProps={{
-                    mode: 'edit',
-                    userData: row.original,
-                    allPermissions: allPermissions,
-                    refetch: refetch
-                  }}
-                  dialog={UpdateUserPermissionDialog}
-                />
-              </span>
-            </Tooltip>
+                      disabled: !isAdmin,
+                      children: <i className='ri-shield-user-line' />
+                    }}
+                    dialogProps={{
+                      mode: 'edit',
+                      userData: row.original,
+                      allPermissions: allPermissions,
+                      refetch: refetch
+                    }}
+                    dialog={UpdateUserPermissionDialog}
+                  />
+                </span>
+              </Tooltip>
+            </PermissionGate>
 
             {/* EDIT ROLES */}
-            <Tooltip title={isAdmin ? dictionary.userSettings.updateUserTitle : ''}>
-              <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    size: 'small',
-                    className: 'text-primary',
+            <PermissionGate permission={PERMISSIONS.USERS.EDIT}>
+              <Tooltip title={isAdmin ? dictionary.userSettings.updateUserTitle : ''}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      size: 'small',
+                      className: 'text-primary',
 
-                    disabled: !isAdmin,
-                    children: <i className='ri-user-settings-line' />
-                  }}
-                  dialog={UpdateUser}
-                  dialogProps={{
-                    userData: row.original,
-                    options: Options,
-                    refetch: refetch
-                  }}
-                />
-              </span>
-            </Tooltip>
+                      disabled: !isAdmin,
+                      children: <i className='ri-user-settings-line' />
+                    }}
+                    dialog={UpdateUser}
+                    dialogProps={{
+                      userData: row.original,
+                      options: Options,
+                      refetch: refetch
+                    }}
+                  />
+                </span>
+              </Tooltip>
+            </PermissionGate>
 
             {/* ACTIVATE / DEACTIVATE */}
             <Tooltip title={row.original.isActive ? tUserPerm.deactivate : tUserPerm.activate}>
@@ -497,18 +502,20 @@ const UsersTableList = () => {
                   <div className='flex items-center gap-2'>
                     <div className='flex items-center max-sm:flex-col gap-4 is-auto'>
                       {isMounted && isAdmin && (
-                        <OpenDialogOnElementClick
-                          element={Button}
-                          elementProps={{
-                            children: dictionary.shared.addUser || 'Add User',
-                            color: 'primary',
-                            variant: 'contained',
-                            startIcon: <i className='ri-user-add-line' />,
-                            className: 'h-full min-w-[140px]'
-                          }}
-                          dialog={AddUserDialog}
-                          dialogProps={{ options: Options, refetch: refetch }}
-                        />
+                        <PermissionGate permission={PERMISSIONS.USERS.CREATE}>
+                          <OpenDialogOnElementClick
+                            element={Button}
+                            elementProps={{
+                              children: dictionary.shared.addUser || 'Add User',
+                              color: 'primary',
+                              variant: 'contained',
+                              startIcon: <i className='ri-user-add-line' />,
+                              className: 'h-full min-w-[140px]'
+                            }}
+                            dialog={AddUserDialog}
+                            dialogProps={{ options: Options, refetch: refetch }}
+                          />
+                        </PermissionGate>
                       )}
                     </div>
                   </div>

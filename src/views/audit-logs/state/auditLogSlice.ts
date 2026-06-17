@@ -13,12 +13,14 @@
 
 import { createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
+
 import type { AuditLog, RealtimeConnectionStatus } from '../types/auditLog.types'
 
 /** Maximum logs held in the queue before the oldest is evicted. */
 const MAX_QUEUE_SIZE = 50
 
 interface AuditLogUIState {
+
   /** ID of the log currently shown in the detail modal. null = modal closed. */
   selectedLogId: string | null
 
@@ -70,10 +72,12 @@ export const auditLogSlice = createSlice({
       if (state.realtimeQueue.length >= MAX_QUEUE_SIZE) {
         // Evict oldest (tail) — queue is newest-first
         state.realtimeQueue.pop()
+
         // Don't increment count — we're replacing, not adding
       } else {
         state.newLogsCount += 1
       }
+
       state.realtimeQueue.unshift(action.payload)
     },
 

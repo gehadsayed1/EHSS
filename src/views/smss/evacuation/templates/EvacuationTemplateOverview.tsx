@@ -1,6 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+
+import { useParams } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -26,7 +29,7 @@ import {
 } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { useTheme, alpha } from '@mui/material/styles'
-import { useParams } from 'next/navigation'
+
 import type { EvacuationTemplateDto } from '../../module2/evacuations/types/evacuation-contracts'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 import {
@@ -122,6 +125,7 @@ const EvacuationTemplateOverview = ({ template, onRefresh, onDelete }: Props) =>
   const [toggling, setToggling] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -134,6 +138,7 @@ const EvacuationTemplateOverview = ({ template, onRefresh, onDelete }: Props) =>
   const handleToggle = async () => {
     setToggling(true)
     const result = await toggleEvacuationTemplateAction(template.id, !template.isActive)
+
     setToggling(false)
     if (result.success) {
       showSnackbar(tf.list.snackbar.toggled, 'success')
@@ -144,6 +149,7 @@ const EvacuationTemplateOverview = ({ template, onRefresh, onDelete }: Props) =>
   const handleDelete = async () => {
     setDeleting(true)
     const result = await deleteEvacuationTemplateAction(template.id)
+
     setDeleting(false)
     setDeleteOpen(false)
     if (result.success) {

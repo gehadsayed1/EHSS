@@ -18,6 +18,7 @@
  */
 
 import { useState, useRef, useCallback, useEffect } from 'react'
+
 import { useParams, useRouter } from 'next/navigation'
 
 // MUI Imports
@@ -67,6 +68,9 @@ import { deleteInspectionAction } from '@/server/actions/inspectionActions'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import { getLocalizedUrl } from '@/utils/i18n'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
 const EmptyState = ({
@@ -102,16 +106,18 @@ const EmptyState = ({
       {hasFilters ? t?.common?.noResultsHint || 'Try adjusting your search or filter to find what you\'re looking for.' : t?.table?.noInspectionsHint || 'Create your first inspection to get started'}
     </Typography>
     {!hasFilters && (
-      <OpenDialogOnElementClick
-        element={Button}
-        elementProps={{
-          variant: 'contained',
-          startIcon: <i className='ri-add-line' />,
-          children: t?.table?.addNew || 'Add New Inspection'
-        }}
-        dialog={InspectionForm}
-        dialogProps={{ onSuccess: () => {} }}
-      />
+      <PermissionGate permission={PERMISSIONS.INSPECTIONS.CREATE}>
+        <OpenDialogOnElementClick
+          element={Button}
+          elementProps={{
+            variant: 'contained',
+            startIcon: <i className='ri-add-line' />,
+            children: t?.table?.addNew || 'Add New Inspection'
+          }}
+          dialog={InspectionForm}
+          dialogProps={{ onSuccess: () => {} }}
+        />
+      </PermissionGate>
     )}
   </Card>
 )
@@ -170,7 +176,9 @@ const InspectionsListTable = ({
   const [globalFilter, setGlobalFilter] = useState(() => {
     if (typeof window === 'undefined') return ''
     const params = new URLSearchParams(window.location.search)
-    return params.get('SearchTerm') || ''
+
+    
+return params.get('SearchTerm') || ''
   })
   
   const [filters, setFilters] = useState(() => {
@@ -182,8 +190,11 @@ const InspectionsListTable = ({
         to: ''
       }
     }
+
     const params = new URLSearchParams(window.location.search)
-    return {
+
+    
+return {
       status: params.get('status') || '',
       inspectorId: params.get('inspectorId') || '',
       from: params.get('from') || '',
@@ -228,6 +239,7 @@ const InspectionsListTable = ({
             ssrTemplates.length === 0 ? getInspectionTemplates() : Promise.resolve(ssrTemplates),
             ssrDepartments.length === 0 ? getDepartments() : Promise.resolve(ssrDepartments)
           ])
+
           if (ssrTemplates.length === 0) setTemplates(templatesData || [])
           if (ssrDepartments.length === 0) setDepartments((departmentsData as Department[]) || [])
         } catch (error) {
@@ -410,7 +422,9 @@ const InspectionsListTable = ({
     
     try {
       const fullInspection = await getInspectionById(inspection.id)
+
       setSelectedInspection(fullInspection)
+
       // TODO: Open view modal or navigate to detail page
       console.log('Loaded inspection details:', fullInspection.inspectionNumber)
     } catch (error) {
@@ -426,7 +440,9 @@ const InspectionsListTable = ({
     
     try {
       const fullInspection = await getInspectionById(inspection.id)
+
       setSelectedInspection(fullInspection)
+
       // TODO: Open edit modal with full data
       console.log('Loaded inspection for edit:', fullInspection.inspectionNumber)
     } catch (error) {
@@ -446,13 +462,18 @@ const InspectionsListTable = ({
     if (!inspectionToDelete) return
     
     setDeleting(true)
+
     try {
       const result = await deleteInspectionAction(inspectionToDelete.id)
+
       if (!result.success) {
         showSnackbar(result.error || t?.table?.snackbar?.deleted || 'Failed to delete inspection', 'error')
-        return
+        
+return
       }
+
       showSnackbar(t?.table?.snackbar?.deleted || 'Inspection deleted successfully', 'success')
+
       // No manual refetch - SSR revalidation handles data refresh
     } catch (err) {
       showSnackbar(t?.table?.snackbar?.deleted || 'Failed to delete inspection', 'error')
@@ -501,29 +522,33 @@ const InspectionsListTable = ({
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-          <OpenDialogOnElementClick
-          element={Button}
-          elementProps={{
-            variant: 'outlined',
-            color: 'secondary',
-            startIcon: <span className='ri-file-list-3-line' style={{ fontSize: 16 }} />,
-            sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
-            children: t?.template?.addNew || 'Add New Inspection Template'
-          }}
-          dialog={InspectionTemplateForm}
-          dialogProps={{ onSuccess: handleAddSuccess }}
-        />
-        <OpenDialogOnElementClick
-          element={Button}
-          elementProps={{
-            variant: 'contained',
-            startIcon: <i className='ri-add-line' />,
-            sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
-            children: t?.form?.addTitle || 'Add New Inspection'
-          }}
-          dialog={InspectionForm}
-          dialogProps={{ onSuccess: handleAddSuccess }}
-        />
+          <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+            <OpenDialogOnElementClick
+            element={Button}
+            elementProps={{
+              variant: 'outlined',
+              color: 'secondary',
+              startIcon: <span className='ri-file-list-3-line' style={{ fontSize: 16 }} />,
+              sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
+              children: t?.template?.addNew || 'Add New Inspection Template'
+            }}
+            dialog={InspectionTemplateForm}
+            dialogProps={{ onSuccess: handleAddSuccess }}
+          />
+          </PermissionGate>
+          <PermissionGate permission={PERMISSIONS.INSPECTIONS.CREATE}>
+            <OpenDialogOnElementClick
+              element={Button}
+              elementProps={{
+                variant: 'contained',
+                startIcon: <i className='ri-add-line' />,
+                sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
+                children: t?.form?.addTitle || 'Add New Inspection'
+              }}
+              dialog={InspectionForm}
+              dialogProps={{ onSuccess: handleAddSuccess }}
+            />
+          </PermissionGate>
       </Box>
     </Box>
 

@@ -22,6 +22,7 @@ import { getUsersPaged } from '@/services/userService'
 import { UNIFIED_SOURCE_TYPES, UNIFIED_TASK_STATUSES, UNIFIED_TASK_SORT_OPTIONS } from '@/views/smss/admin-tasks/constants/unifiedTaskConstants'
 
 interface Props {
+  isAdmin?: boolean
   sourceTypes: number[]
   statuses: number[]
   searchKeyword: string
@@ -60,6 +61,7 @@ const makeFieldSx = (active: boolean) => ({
 })
 
 const AdminTaskFilters = ({
+  isAdmin = true,
   sourceTypes,
   statuses,
   searchKeyword,
@@ -136,12 +138,16 @@ const AdminTaskFilters = ({
       .then(res => {
         if (active) {
           const seen = new Set<string>()
+
           const deduped = (res.items || []).filter((u: any) => {
             const key = String(u.id)
+
             if (seen.has(key)) return false
             seen.add(key)
-            return true
+            
+return true
           })
+
           setUserOptions(deduped.map((u: any) => ({ ...u, id: String(u.id) })))
         }
       })
@@ -157,12 +163,16 @@ const AdminTaskFilters = ({
     getUsersPaged({ pageSize: 100 })
       .then(res => {
         const seen = new Set<string>()
+
         const deduped = (res.items || []).filter((u: any) => {
           const key = String(u.id)
+
           if (seen.has(key)) return false
           seen.add(key)
-          return true
+          
+return true
         })
+
         setUserOptions(deduped.map((u: any) => ({ ...u, id: String(u.id) })))
       })
       .catch(() => {})
@@ -184,15 +194,15 @@ const AdminTaskFilters = ({
     (sourceTypes.length > 0 ? 1 : 0) +
     (statuses.length > 0 ? 1 : 0) +
     (searchKeyword ? 1 : 0) +
-    (userId ? 1 : 0) +
-    (departmentId ? 1 : 0)
+    (isAdmin && userId ? 1 : 0) +
+    (isAdmin && departmentId ? 1 : 0)
 
   const handleClearAll = () => {
     onSourceTypesChange([])
     onStatusesChange([])
     onSearchChange('')
-    onUserIdChange('')
-    onDepartmentIdChange('')
+    if (isAdmin) onUserIdChange('')
+    if (isAdmin) onDepartmentIdChange('')
   }
 
   return (
@@ -412,89 +422,93 @@ const AdminTaskFilters = ({
             />
           </Box>
 
-          <Box sx={{ flex: '1 1 180px', minWidth: 180 }}>
-            <Autocomplete
-              size='small'
-              options={userOptions}
-              loading={userLoading}
-              open={userOpen}
-              onOpen={() => setUserOpen(true)}
-              onClose={() => setUserOpen(false)}
-              value={selectedUser}
-              getOptionLabel={o => (isAr ? o.fullNameAr || o.fullName : o.fullName) ?? ''}
-              getOptionKey={(o) => o.id}
-              isOptionEqualToValue={(o, v) => o.id === v?.id}
-              onChange={(_, v) => onUserIdChange(v?.id ?? '')}
-              renderInput={params => {
-                const label = isAr ? 'المستخدم' : 'User'
+          {isAdmin && (
+            <Box sx={{ flex: '1 1 180px', minWidth: 180 }}>
+              <Autocomplete
+                size='small'
+                options={userOptions}
+                loading={userLoading}
+                open={userOpen}
+                onOpen={() => setUserOpen(true)}
+                onClose={() => setUserOpen(false)}
+                value={selectedUser}
+                getOptionLabel={o => (isAr ? o.fullNameAr || o.fullName : o.fullName) ?? ''}
+                getOptionKey={(o) => o.id}
+                isOptionEqualToValue={(o, v) => o.id === v?.id}
+                onChange={(_, v) => onUserIdChange(v?.id ?? '')}
+                renderInput={params => {
+                  const label = isAr ? 'المستخدم' : 'User'
 
-                return (
-                  <TextField
-                    {...params}
-                    placeholder={label}
-                    label={label}
-                    InputLabelProps={{ shrink: !!userId }}
-                    InputProps={{
-                      ...params.InputProps,
-                      endAdornment: (
-                        <>
-                          {userLoading ? <CircularProgress size={16} /> : selectedUser && (
-                            <IconButton size='small' onClick={() => onUserIdChange('')} edge='end' sx={{ p: 0.25 }}>
-                              <i className='ri-close-line' style={{ fontSize: 14 }} />
-                            </IconButton>
-                          )}
-                          {params.InputProps.endAdornment}
-                        </>
-                      )
-                    }}
-                    sx={makeFieldSx(!!userId)}
-                  />
-                )
-              }}
-            />
-          </Box>
+                  return (
+                    <TextField
+                      {...params}
+                      placeholder={label}
+                      label={label}
+                      InputLabelProps={{ shrink: !!userId }}
+                      InputProps={{
+                        ...params.InputProps,
+                        endAdornment: (
+                          <>
+                            {userLoading ? <CircularProgress size={16} /> : selectedUser && (
+                              <IconButton size='small' onClick={() => onUserIdChange('')} edge='end' sx={{ p: 0.25 }}>
+                                <i className='ri-close-line' style={{ fontSize: 14 }} />
+                              </IconButton>
+                            )}
+                            {params.InputProps.endAdornment}
+                          </>
+                        )
+                      }}
+                      sx={makeFieldSx(!!userId)}
+                    />
+                  )
+                }}
+              />
+            </Box>
+          )}
 
-          <Box sx={{ flex: '1 1 180px', minWidth: 180 }}>
-            <Autocomplete
-              size='small'
-              options={deptOptions}
-              loading={deptLoading}
-              open={deptOpen}
-              onOpen={() => setDeptOpen(true)}
-              onClose={() => setDeptOpen(false)}
-              value={selectedDept}
-              getOptionLabel={o => (isAr ? o.nameAr || o.name : o.name) ?? ''}
-              getOptionKey={(o) => o.id}
-              isOptionEqualToValue={(o, v) => o.id === v?.id}
-              onChange={(_, v) => onDepartmentIdChange(v?.id ?? '')}
-              renderInput={params => {
-                const label = isAr ? 'القسم' : 'Department'
+          {isAdmin && (
+            <Box sx={{ flex: '1 1 180px', minWidth: 180 }}>
+              <Autocomplete
+                size='small'
+                options={deptOptions}
+                loading={deptLoading}
+                open={deptOpen}
+                onOpen={() => setDeptOpen(true)}
+                onClose={() => setDeptOpen(false)}
+                value={selectedDept}
+                getOptionLabel={o => (isAr ? o.nameAr || o.name : o.name) ?? ''}
+                getOptionKey={(o) => o.id}
+                isOptionEqualToValue={(o, v) => o.id === v?.id}
+                onChange={(_, v) => onDepartmentIdChange(v?.id ?? '')}
+                renderInput={params => {
+                  const label = isAr ? 'القسم' : 'Department'
 
-                return (
-                  <TextField
-                    {...params}
-                    placeholder={label}
-                    label={label}
-                    InputLabelProps={{ shrink: !!departmentId }}
-                    InputProps={{
-                      ...params.InputProps,
-                      endAdornment: (
-                        <>
-                          {deptLoading ? <CircularProgress size={16} /> : selectedDept && (
-                            <IconButton size='small' onClick={() => onDepartmentIdChange('')} edge='end' sx={{ p: 0.25 }}>
-                              <i className='ri-close-line' style={{ fontSize: 14 }} />
-                            </IconButton>
-                          )}
-                          {params.InputProps.endAdornment}
-                        </>
-                      )
-                    }}
-                    sx={makeFieldSx(!!departmentId)}
-                  />
-                )
-              }}
-            />
-          </Box>
+                  return (
+                    <TextField
+                      {...params}
+                      placeholder={label}
+                      label={label}
+                      InputLabelProps={{ shrink: !!departmentId }}
+                      InputProps={{
+                        ...params.InputProps,
+                        endAdornment: (
+                          <>
+                            {deptLoading ? <CircularProgress size={16} /> : selectedDept && (
+                              <IconButton size='small' onClick={() => onDepartmentIdChange('')} edge='end' sx={{ p: 0.25 }}>
+                                <i className='ri-close-line' style={{ fontSize: 14 }} />
+                              </IconButton>
+                            )}
+                            {params.InputProps.endAdornment}
+                          </>
+                        )
+                      }}
+                      sx={makeFieldSx(!!departmentId)}
+                    />
+                  )
+                }}
+              />
+            </Box>
+          )}
         </Box>
       </Box>
 
@@ -549,7 +563,7 @@ const AdminTaskFilters = ({
               sx={{ height: 22, borderRadius: '6px', fontWeight: 600, fontSize: '0.65rem' }}
             />
           )}
-          {userId && (
+          {isAdmin && userId && (
             <Chip
               key='user'
               label={isAr ? selectedUser?.fullNameAr || selectedUser?.fullName || userId : selectedUser?.fullName || userId}
@@ -560,7 +574,7 @@ const AdminTaskFilters = ({
               sx={{ height: 22, borderRadius: '6px', fontWeight: 600, fontSize: '0.65rem' }}
             />
           )}
-          {departmentId && selectedDept && (
+          {isAdmin && departmentId && selectedDept && (
             <Chip
               key='dept'
               label={isAr ? selectedDept.nameAr || selectedDept.name : selectedDept.name}

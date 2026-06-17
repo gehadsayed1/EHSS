@@ -24,6 +24,9 @@ import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTable
 import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 
 interface EmployeeViewDialogProps {
@@ -676,15 +679,17 @@ const EmployeeViewDialog = ({ open, setOpen, employeeData }: EmployeeViewDialogP
         >
           <span>{isRtl ? 'تفاصيل الموظف' : 'Employee Details'}</span>
           {employeeData && (
-            <Button
-              variant='contained'
-              color='primary'
-              size='small'
-              onClick={handlePrint}
-              startIcon={<i className='ri-printer-line' />}
-            >
-              {dictionary.shared?.Print || 'Print'}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.EMPLOYEES.VIEW}>
+              <Button
+                variant='contained'
+                color='primary'
+                size='small'
+                onClick={handlePrint}
+                startIcon={<i className='ri-printer-line' />}
+              >
+                {dictionary.shared?.Print || 'Print'}
+              </Button>
+            </PermissionGate>
           )}
         </DialogTitle>
 

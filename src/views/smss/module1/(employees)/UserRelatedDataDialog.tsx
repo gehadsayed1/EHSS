@@ -29,6 +29,9 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import type { ThemeColor } from '@/@core/types'
 import { ExportDataGridModal } from '@/components/ssmsComponents/ExportDataGridModal'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 
 type Props = {
@@ -243,71 +246,73 @@ const UserRelatedDataDialog = ({ open, setOpen, type, userId, userInfo, title }:
         {title}
 
         <Box>
-          <OpenDialogOnElementClick
-            element={Button}
-            elementProps={{
-              ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-              startIcon: <i className='ri-upload-2-line' />,
-              className: 'h-full min-w-[140px]'
-            }}
-            dialog={ExportDataGridModal}
-            dialogProps={{
-              dataFn: () => endpointMap[type](userId),
-              renderItem: renderItem,
-              title: titleMap[type][locale === 'ar' ? 'ar' : 'en'],
-              isRtl: locale == 'ar',
-              logoSrc: '/images/logos/SSMS_Logo.png',
-              headerInfo: () => (
-                <>
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 1.5,
-                      alignItems: locale === 'ar' ? 'flex-start' : 'flex-start'
-                    }}
-                  >
-                    {/* السطر الأول: الاسم بجانب الإيميل */}
+          <PermissionGate permission={PERMISSIONS.EMPLOYEES.VIEW}>
+            <OpenDialogOnElementClick
+              element={Button}
+              elementProps={{
+                ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                startIcon: <i className='ri-upload-2-line' />,
+                className: 'h-full min-w-[140px]'
+              }}
+              dialog={ExportDataGridModal}
+              dialogProps={{
+                dataFn: () => endpointMap[type](userId),
+                renderItem: renderItem,
+                title: titleMap[type][locale === 'ar' ? 'ar' : 'en'],
+                isRtl: locale == 'ar',
+                logoSrc: '/images/logos/SSMS_Logo.png',
+                headerInfo: () => (
+                  <>
                     <Box
                       sx={{
                         display: 'flex',
-                        flexDirection: 'row',
-                        gap: 4,
-                        flexWrap: 'wrap'
+                        flexDirection: 'column',
+                        gap: 1.5,
+                        alignItems: locale === 'ar' ? 'flex-start' : 'flex-start'
                       }}
                     >
-                      {/* حقل الاسم */}
-                      <Box sx={{ display: 'flex', gap: 1 }}>
-                        <Typography sx={{ fontSize: '12px', fontWeight: '800', color: 'text.secondary' }}>
-                          {locale === 'ar' ? 'الاسم:' : 'Name:'}
-                        </Typography>
-                        <Typography sx={{ fontSize: '12px' }}>
-                          {locale === 'ar' ? userInfo?.fullNameAr : userInfo?.fullName}
-                        </Typography>
+                      {/* السطر الأول: الاسم بجانب الإيميل */}
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          flexDirection: 'row',
+                          gap: 4,
+                          flexWrap: 'wrap'
+                        }}
+                      >
+                        {/* حقل الاسم */}
+                        <Box sx={{ display: 'flex', gap: 1 }}>
+                          <Typography sx={{ fontSize: '12px', fontWeight: '800', color: 'text.secondary' }}>
+                            {locale === 'ar' ? 'الاسم:' : 'Name:'}
+                          </Typography>
+                          <Typography sx={{ fontSize: '12px' }}>
+                            {locale === 'ar' ? userInfo?.fullNameAr : userInfo?.fullName}
+                          </Typography>
+                        </Box>
+
+                        <Box sx={{ display: 'flex', gap: 1 }}>
+                          <Typography sx={{ fontSize: '12px', fontWeight: '800', color: 'text.secondary' }}>
+                            {locale === 'ar' ? 'الوظيفة:' : 'Job Title:'}
+                          </Typography>
+                          <Typography sx={{ fontSize: '12px' }}>
+                            {locale === 'ar' ? userInfo?.jobTitleAr : userInfo?.jobTitle}
+                          </Typography>
+                        </Box>
                       </Box>
 
+                      {/* حقل الإيميل */}
                       <Box sx={{ display: 'flex', gap: 1 }}>
                         <Typography sx={{ fontSize: '12px', fontWeight: '800', color: 'text.secondary' }}>
-                          {locale === 'ar' ? 'الوظيفة:' : 'Job Title:'}
+                          {locale === 'ar' ? 'البريد الإلكتروني:' : 'Email:'}
                         </Typography>
-                        <Typography sx={{ fontSize: '12px' }}>
-                          {locale === 'ar' ? userInfo?.jobTitleAr : userInfo?.jobTitle}
-                        </Typography>
+                        <Typography sx={{ fontSize: '12px' }}>{userInfo?.email}</Typography>
                       </Box>
                     </Box>
-
-                    {/* حقل الإيميل */}
-                    <Box sx={{ display: 'flex', gap: 1 }}>
-                      <Typography sx={{ fontSize: '12px', fontWeight: '800', color: 'text.secondary' }}>
-                        {locale === 'ar' ? 'البريد الإلكتروني:' : 'Email:'}
-                      </Typography>
-                      <Typography sx={{ fontSize: '12px' }}>{userInfo?.email}</Typography>
-                    </Box>
-                  </Box>
-                </>
-              )
-            }}
-          />
+                  </>
+                )
+              }}
+            />
+          </PermissionGate>
           <IconButton onClick={() => setOpen(false)}>
             <i className='ri-close-line' />
           </IconButton>
@@ -329,14 +334,16 @@ const UserRelatedDataDialog = ({ open, setOpen, type, userId, userInfo, title }:
                 <div className='flex flex-col gap-1'>{renderItem(item)}</div>
 
                 {/* Delete Button */}
-                <IconButton
-                  size='small'
-                  color='error'
-                  disabled={deletingId === item.id}
-                  onClick={() => handleDelete(item.id)}
-                >
-                  {deletingId === item.id ? <CircularProgress size={16} /> : <i className='ri-delete-bin-line' />}
-                </IconButton>
+                <PermissionGate permission={PERMISSIONS.EMPLOYEES.DELETE}>
+                  <IconButton
+                    size='small'
+                    color='error'
+                    disabled={deletingId === item.id}
+                    onClick={() => handleDelete(item.id)}
+                  >
+                    {deletingId === item.id ? <CircularProgress size={16} /> : <i className='ri-delete-bin-line' />}
+                  </IconButton>
+                </PermissionGate>
               </div>
             ))}
           </div>

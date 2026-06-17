@@ -11,6 +11,9 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTableModal'
 import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 import type { Site } from '@/types/smss/companyDataModule/departmentsSitesTypes'
 
 interface SiteViewDialogProps {
@@ -164,15 +167,17 @@ const SiteViewDialog = ({ open, setOpen, siteData }: SiteViewDialogProps) => {
         >
           <span>{isRtl ? 'تفاصيل الموقع' : 'Site Details'}</span>
           {siteData && (
-            <Button
-              variant='contained'
-              color='primary'
-              size='small'
-              onClick={handlePrint}
-              startIcon={<i className='ri-printer-line' />}
-            >
-              {dictionary.shared?.Print || 'Print'}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.SITES.VIEW}>
+              <Button
+                variant='contained'
+                color='primary'
+                size='small'
+                onClick={handlePrint}
+                startIcon={<i className='ri-printer-line' />}
+              >
+                {dictionary.shared?.Print || 'Print'}
+              </Button>
+            </PermissionGate>
           )}
         </DialogTitle>
 

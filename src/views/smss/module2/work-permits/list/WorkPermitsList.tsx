@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useCallback, useRef } from 'react'
+
 import { useParams, useRouter } from 'next/navigation'
+
 import {
   Box, Typography, Button, Alert, Snackbar, Tooltip,
   Dialog, DialogTitle, DialogContent, DialogActions, CircularProgress
@@ -13,6 +15,8 @@ import WorkPermitTable from '../components/WorkPermitTable'
 import CreateWorkPermitForm from '../create/CreateWorkPermitForm'
 import EditWorkPermitDialog from '../detail/EditWorkPermitDialog'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { deleteWorkPermitAction } from '@/server/actions/workPermitActions'
 import { getPermitById } from '@/services/operations-safety-services/workPermits'
 import type {
@@ -60,17 +64,19 @@ const EmptyState = ({
       {hasFilters ? (t?.list?.empty?.noResultsHint ?? 'Try adjusting your filters') : (t?.list?.empty?.noPermitsHint ?? 'Create your first work permit to get started')}
     </Typography>
     {!hasFilters && (
-      <OpenDialogOnElementClick
-        element={Button}
-        elementProps={{
-          variant: 'contained',
-          color: 'warning',
-          startIcon: <i className='ri-add-line' />,
-          children: t?.list?.empty?.createFirst ?? 'Create New Permit'
-        }}
-        dialog={CreateWorkPermitForm}
-        dialogProps={{ ssrTemplates, ssrUsers, ssrSites, ssrDepartments, ssrSafetyOfficerUsers, ssrSafetyManagerUsers, onSuccess: onCreateSuccess }}
-      />
+      <PermissionGate permission={PERMISSIONS.PERMITS.CREATE}>
+        <OpenDialogOnElementClick
+          element={Button}
+          elementProps={{
+            variant: 'contained',
+            color: 'warning',
+            startIcon: <i className='ri-add-line' />,
+            children: t?.list?.empty?.createFirst ?? 'Create New Permit'
+          }}
+          dialog={CreateWorkPermitForm}
+          dialogProps={{ ssrTemplates, ssrUsers, ssrSites, ssrDepartments, ssrSafetyOfficerUsers, ssrSafetyManagerUsers, onSuccess: onCreateSuccess }}
+        />
+      </PermissionGate>
     )}
   </Box>
 )
@@ -101,7 +107,9 @@ const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [], ssrS
   const [filters, setFilters] = useState<PermitFilters>(() => {
     if (typeof window === 'undefined') return { searchTerm: '', status: '', executorId: '', from: '', to: '' }
     const p = new URLSearchParams(window.location.search)
-    return {
+
+    
+return {
       searchTerm: p.get('SearchTerm') || '',
       status: p.get('status') || '',
       executorId: p.get('executorId') || '',
@@ -116,6 +124,7 @@ const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [], ssrS
 
   const debounceTimer = useRef<NodeJS.Timeout | null>(null)
   const routerRef = useRef(router)
+
   routerRef.current = router
 
   const showSnackbar = useCallback(
@@ -127,6 +136,7 @@ const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [], ssrS
     (newFilters: PermitFilters, newPage: number, newPageSize: number) => {
       if (typeof window === 'undefined') return
       const p = new URLSearchParams()
+
       if (newFilters.searchTerm) p.set('SearchTerm', newFilters.searchTerm)
       if (newFilters.status) p.set('status', newFilters.status)
       if (newFilters.executorId) p.set('executorId', newFilters.executorId)
@@ -135,6 +145,7 @@ const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [], ssrS
       if (newPage > 0) p.set('page', String(toUrlPage(newPage)))
       if (newPageSize !== DEFAULT_PAGE_SIZE) p.set('pageSize', String(newPageSize))
       const newUrl = `?${p.toString()}`
+
       if (newUrl !== window.location.search) routerRef.current.replace(newUrl, { scroll: false })
     },
     []
@@ -152,6 +163,7 @@ const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [], ssrS
 
   const handleClearFilters = useCallback(() => {
     const empty: PermitFilters = { searchTerm: '', status: '', executorId: '', from: '', to: '' }
+
     setFilters(empty)
     setPage(0)
     syncUrl(empty, 0, pageSize)
@@ -188,6 +200,7 @@ const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [], ssrS
   const handleEdit = useCallback(async (permit: WorkPermitListItem) => {
     try {
       const fullPermit = await getPermitById(permit.id)
+
       setEditPermitData(fullPermit)
       setEditDialogOpen(true)
     } catch {
@@ -210,12 +223,16 @@ const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [], ssrS
   const handleDeleteConfirm = useCallback(async () => {
     if (!deleteTarget) return
     setDeleteSubmitting(true)
+
     try {
       const result = await deleteWorkPermitAction(deleteTarget.id)
+
       if (!result.success) {
         showSnackbar(result.error || 'Failed to delete permit', 'error')
-        return
+        
+return
       }
+
       setDeleteTarget(null)
       showSnackbar(t?.list?.snackbar?.deleteSuccess ?? 'Permit deleted successfully', 'success')
       routerRef.current.refresh()
@@ -292,18 +309,20 @@ const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [], ssrS
             </Button>
           </Tooltip>
 
-          <OpenDialogOnElementClick
-            element={Button}
-            elementProps={{
-              variant: 'contained',
-              color: 'warning',
-              startIcon: <i className='ri-add-line' />,
-              sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
-              children: t?.list?.newPermit ?? 'New Permit'
-            }}
-            dialog={CreateWorkPermitForm}
-            dialogProps={{ ssrTemplates: initialTemplates, ssrUsers, ssrSites, ssrDepartments, ssrSafetyOfficerUsers, ssrSafetyManagerUsers, onSuccess: handleCreateSuccess }}
-          />
+          <PermissionGate permission={PERMISSIONS.PERMITS.CREATE}>
+            <OpenDialogOnElementClick
+              element={Button}
+              elementProps={{
+                variant: 'contained',
+                color: 'warning',
+                startIcon: <i className='ri-add-line' />,
+                sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
+                children: t?.list?.newPermit ?? 'New Permit'
+              }}
+              dialog={CreateWorkPermitForm}
+              dialogProps={{ ssrTemplates: initialTemplates, ssrUsers, ssrSites, ssrDepartments, ssrSafetyOfficerUsers, ssrSafetyManagerUsers, onSuccess: handleCreateSuccess }}
+            />
+          </PermissionGate>
         </Box>
       </Box>
 
@@ -366,9 +385,11 @@ const WorkPermitsList = ({ initialPermits, initialTemplates, ssrUsers = [], ssrS
           <Button variant='outlined' onClick={() => setDeleteTarget(null)} disabled={deleteSubmitting} sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}>
             {isAr ? 'إلغاء' : 'Cancel'}
           </Button>
-          <Button variant='contained' color='error' onClick={handleDeleteConfirm} disabled={deleteSubmitting} startIcon={deleteSubmitting ? <CircularProgress size={14} color='inherit' /> : undefined} sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}>
-            {deleteSubmitting ? (isAr ? 'جاري الحذف...' : 'Deleting...') : (isAr ? 'حذف' : 'Delete')}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.PERMITS.DELETE}>
+            <Button variant='contained' color='error' onClick={handleDeleteConfirm} disabled={deleteSubmitting} startIcon={deleteSubmitting ? <CircularProgress size={14} color='inherit' /> : undefined} sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}>
+              {deleteSubmitting ? (isAr ? 'جاري الحذف...' : 'Deleting...') : (isAr ? 'حذف' : 'Delete')}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </Dialog>
 

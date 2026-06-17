@@ -17,6 +17,8 @@ import type { ExternalEntitiesSchemaType } from '@/types/smss/companyDataModule/
 import { externalEntitiesSchema } from '@/types/smss/companyDataModule/externalEntitiesTypes'
 import { formatDatesForInput } from '../(contracts)/ContractRegisterDialog'
 import { externalEntitiesService } from '@/services/(companyDataModule)/externalEntitiesService'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   open: boolean
@@ -313,9 +315,11 @@ export default function ExternalEntitiesRegisterDialog({
                   {dictionary['shared'].Cancel}
                 </Button>
 
-                <Button variant='contained' type='submit'>
-                  {mode === 'edit' ? dictionary['module_1'].entities.actions.save : t.actions.register}
-                </Button>
+                <PermissionGate permission={PERMISSIONS.EXTERNAL.SEND}>
+                  <Button variant='contained' type='submit'>
+                    {mode === 'edit' ? dictionary['module_1'].entities.actions.save : t.actions.register}
+                  </Button>
+                </PermissionGate>
               </div>
             </form>
           </div>

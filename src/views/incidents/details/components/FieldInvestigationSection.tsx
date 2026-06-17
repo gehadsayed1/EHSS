@@ -50,6 +50,8 @@ import type { FieldInvestigationPayload, NewWitness } from '@/types/incidents/in
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 import { useAppPermission } from '@/hooks/usePermissions'
 
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type Props = {
   taskId: string
   incidentId: string
@@ -139,7 +141,7 @@ const FieldInvestigationSection = ({ taskId, incidentId, locale, initialData, on
   const [incidentWitnesses, setIncidentWitnesses] = useState<Witness[]>([])
   const [serverAttachments, setServerAttachments] = useState<any[]>([])
   const { hasPermission, hasAnyPermission } = useAppPermission()
-  const canEdit = hasAnyPermission(['Investigations.Edit', 'Investigations.Field'])
+  const canEdit = hasAnyPermission([PERMISSIONS.INVESTIGATIONS.EDIT, PERMISSIONS.INVESTIGATIONS.FIELD])
 
   // Delete state
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)

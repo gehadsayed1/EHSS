@@ -5,6 +5,8 @@ import { Box, Alert, Snackbar } from '@mui/material'
 import type { AttachmentDTO } from '@/types/equipment'
 import { uploadAttachmentAction, deleteAttachmentAction } from '@/server/actions/equipmentActions'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 import AttachmentUploader from '../../../module6/components/AttachmentUploader'
 import AttachmentList from '../../../module6/components/AttachmentList'
@@ -99,7 +101,9 @@ const AttachmentsPanel = ({ equipmentId, initialAttachments, onAttachmentsChange
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      <AttachmentUploader uploading={uploading} onUpload={handleUpload} />
+      <PermissionGate permission={PERMISSIONS.EQUIPMENT.EDIT}>
+        <AttachmentUploader uploading={uploading} onUpload={handleUpload} />
+      </PermissionGate>
 
       <AttachmentList
         attachments={displayAttachments}

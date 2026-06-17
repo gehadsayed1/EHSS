@@ -16,6 +16,8 @@ import { ListTodo } from 'lucide-react'
 import { createTaskAction } from '@/server/actions/taskActions'
 import { generateTaskNumber } from '@/services/taskService'
 import { TASK_SOURCES } from '../constants/taskConstants'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 import type { Department } from '@/server/queries/lookupQueries'
 import type { Site } from '@/services/sitesService'
@@ -320,11 +322,13 @@ return
                 sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
                 {t?.form?.actions?.cancel ?? 'Cancel'}
               </Button>
-              <Button type='submit' variant='contained' color='info' disabled={isSubmitting}
-                startIcon={isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-send-plane-line' />}
-                sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
-                {isSubmitting ? (t?.form?.actions?.creating ?? 'Creating...') : (t?.form?.actions?.create ?? 'Create Task')}
-              </Button>
+              <PermissionGate permission={PERMISSIONS.TASKS.CREATE}>
+                <Button type='submit' variant='contained' color='info' disabled={isSubmitting}
+                  startIcon={isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-send-plane-line' />}
+                  sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
+                  {isSubmitting ? (t?.form?.actions?.creating ?? 'Creating...') : (t?.form?.actions?.create ?? 'Create Task')}
+                </Button>
+              </PermissionGate>
             </Box>
           </form>
         </Box>

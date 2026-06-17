@@ -31,6 +31,7 @@ import {
 } from '@/types/risk/enums'
 
 type FormData = {
+
   // Basic fields (always required)
   title: string
   titleAr: string
@@ -95,6 +96,7 @@ const AddRiskForm = ({
 }: AddRiskFormProps) => {
   // Form state
   const [isChemical, setIsChemical] = useState<boolean | null>(null)
+
   const [formData, setFormData] = useState<FormData>({
     // Basic fields (always required)
     title: '',
@@ -166,6 +168,7 @@ const AddRiskForm = ({
 
   const handleInputChange = (field: string) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const value = event.target.value
+
     setFormData(prev => ({ ...prev, [field]: value }))
 
     // Clear error when user starts typing
@@ -176,6 +179,7 @@ const AddRiskForm = ({
 
   const handleSelectChange = (field: string) => (event: { target: { value: string } }) => {
     const value = event.target.value
+
     setFormData(prev => ({ ...prev, [field]: value }))
 
     // Clear error when user starts typing
@@ -196,51 +200,67 @@ const AddRiskForm = ({
     if (!formData.titleAr.trim()) {
       newErrors.titleAr = 'Arabic title is required'
     }
+
     if (!formData.description.trim()) {
       newErrors.description = 'Description is required'
     }
+
     if (!formData.descriptionAr.trim()) {
       newErrors.descriptionAr = 'Arabic description is required'
     }
+
     if (!formData.hazardIcon.trim()) {
       newErrors.hazardIcon = 'Hazard icon is required'
     }
+
     if (!formData.hazardIconUrl.trim()) {
       newErrors.hazardIconUrl = 'Hazard icon URL is required'
     }
+
     if (!formData.locationId) {
       newErrors.locationId = 'Location is required'
     }
+
     if (!formData.departmentId) {
       newErrors.departmentId = 'Department is required'
     }
+
     if (!formData.activityId) {
       newErrors.activityId = 'Activity is required'
     }
+
     if (!formData.riskOwnerId) {
       newErrors.riskOwnerId = 'Risk owner is required'
     }
+
     if (!formData.currentControls.trim()) {
       newErrors.currentControls = 'Current controls are required'
     }
+
     if (!formData.currentControlsAr.trim()) {
       newErrors.currentControlsAr = 'Arabic current controls are required'
     }
+
     if (!formData.exposureMechanism.trim()) {
       newErrors.exposureMechanism = 'Exposure mechanism is required'
     }
+
     if (!formData.exposureMechanismAr.trim()) {
       newErrors.exposureMechanismAr = 'Arabic exposure mechanism is required'
     }
+
     if (!formData.requiredControls.trim()) {
       newErrors.requiredControls = 'Required controls are required'
     }
+
     if (!formData.requiredControlsAr.trim()) {
       newErrors.requiredControlsAr = 'Arabic required controls are required'
     }
+
     if (!formData.implementationDueDate) {
       newErrors.implementationDueDate = 'Implementation due date is required'
     }
+
     if (!formData.status) {
       newErrors.status = 'Status is required'
     }
@@ -250,55 +270,71 @@ const AddRiskForm = ({
       if (!formData.chemicalProductIdentifier.trim()) {
         newErrors.chemicalProductIdentifier = 'Chemical product identifier is required'
       }
+
       if (!formData.chemicalHazardIdentification.trim()) {
         newErrors.chemicalHazardIdentification = 'Chemical hazard identification is required'
       }
+
       if (!formData.chemicalComposition.trim()) {
         newErrors.chemicalComposition = 'Chemical composition is required'
       }
+
       if (!formData.chemicalFirstAid.trim()) {
         newErrors.chemicalFirstAid = 'First aid measures are required'
       }
+
       if (!formData.chemicalFireFighting.trim()) {
         newErrors.chemicalFireFighting = 'Fire fighting measures are required'
       }
+
       if (!formData.chemicalAccidentalRelease.trim()) {
         newErrors.chemicalAccidentalRelease = 'Accidental release measures are required'
       }
+
       if (!formData.chemicalHandlingStorage.trim()) {
         newErrors.chemicalHandlingStorage = 'Handling and storage are required'
       }
+
       if (!formData.chemicalExposureControls.trim()) {
         newErrors.chemicalExposureControls = 'Exposure controls are required'
       }
+
       if (!formData.chemicalPhysicalProperties.trim()) {
         newErrors.chemicalPhysicalProperties = 'Physical properties are required'
       }
+
       if (!formData.chemicalStabilityReactivity.trim()) {
         newErrors.chemicalStabilityReactivity = 'Stability and reactivity are required'
       }
+
       if (!formData.chemicalToxicologicalInfo.trim()) {
         newErrors.chemicalToxicologicalInfo = 'Toxicological information is required'
       }
+
       if (!formData.chemicalEcologicalInfo.trim()) {
         newErrors.chemicalEcologicalInfo = 'Ecological information is required'
       }
+
       if (!formData.chemicalDisposal.trim()) {
         newErrors.chemicalDisposal = 'Disposal considerations are required'
       }
+
       if (!formData.chemicalTransportInfo.trim()) {
         newErrors.chemicalTransportInfo = 'Transport information is required'
       }
+
       if (!formData.chemicalRegulatoryInfo.trim()) {
         newErrors.chemicalRegulatoryInfo = 'Regulatory information is required'
       }
+
       if (!formData.chemicalOtherInfo.trim()) {
         newErrors.chemicalOtherInfo = 'Other information is required'
       }
     }
 
     setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+    
+return Object.keys(newErrors).length === 0
   }
 
   const handleSubmit = (e: React.FormEvent) => {

@@ -15,6 +15,8 @@ import type { Site, siteSchemaType } from '@/types/smss/companyDataModule/depart
 import { siteSchema } from '@/types/smss/companyDataModule/departmentsSitesTypes'
 import { sitesService } from '@/services/(companyDataModule)/departmentsSitesService'
 import { DynamicMap, getAddressFromCoords } from '@/components/ssmsComponents/MapPicker'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   open: boolean
@@ -301,9 +303,11 @@ export default function SiteRegisterDialog({ open, setOpen, refetch, siteData, m
             <Button variant='outlined' onClick={() => setOpen(false)}>
               {dictionary['shared'].Cancel}
             </Button>
-            <Button variant='contained' type='submit' color='info' disabled={isSubmitting}>
-              {isSubmitting ? dictionary['shared'].Saving : dictionary['shared'].save}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.SITES.EDIT}>
+              <Button variant='contained' type='submit' color='info' disabled={isSubmitting}>
+                {isSubmitting ? dictionary['shared'].Saving : dictionary['shared'].save}
+              </Button>
+            </PermissionGate>
           </div>
         </form>
       </div>

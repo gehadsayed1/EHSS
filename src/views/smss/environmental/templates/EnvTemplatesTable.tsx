@@ -21,6 +21,9 @@ import {
   CircularProgress,
   Paper
 } from '@mui/material'
+
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { EnvironmentalTemplateListItemDTO } from '@/services/operations-safety-services/environmental'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 
@@ -149,16 +152,20 @@ const EnvTemplatesTable = ({
                   </TableCell>
                   <TableCell sx={{ py: 1.5 }} align='right'>
                     <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
-                      <Tooltip title={tc?.edit ?? 'Edit'}>
-                        <IconButton size='small' color='primary' onClick={() => onEdit(row)}>
-                          <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title={tc?.delete ?? 'Delete'}>
-                        <IconButton size='small' color='error' onClick={() => onDelete(row)}>
-                          <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                        </IconButton>
-                      </Tooltip>
+                      <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.TEMPLATES_MANAGE}>
+                        <Tooltip title={tc?.edit ?? 'Edit'}>
+                          <IconButton size='small' color='primary' onClick={() => onEdit(row)}>
+                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                      </PermissionGate>
+                      <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.TEMPLATES_MANAGE}>
+                        <Tooltip title={tc?.delete ?? 'Delete'}>
+                          <IconButton size='small' color='error' onClick={() => onDelete(row)}>
+                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                      </PermissionGate>
                     </Box>
                   </TableCell>
                 </TableRow>

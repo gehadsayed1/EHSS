@@ -31,6 +31,8 @@ import HazardModal from './HazardModal'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import AttachmentStep from '../components/AttachmentStep'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = { id: string }
 
@@ -364,26 +366,30 @@ const HazardDetailView = ({ id }: Props) => {
             >
               {d?.back ?? 'Back'}
             </Button>
-            <Button
-              variant='outlined'
-              color='warning'
-              size='small'
-              startIcon={<i className='ri-edit-line' />}
-              onClick={() => setEditOpen(true)}
-              sx={{ textTransform: 'none' }}
-            >
-              {d?.edit ?? 'Edit'}
-            </Button>
-            <Button
-              variant='outlined'
-              color='error'
-              size='small'
-              startIcon={<i className='ri-delete-bin-line' />}
-              onClick={() => setDeleteOpen(true)}
-              sx={{ textTransform: 'none' }}
-            >
-              {d?.delete ?? 'Delete'}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.HAZARDS.EDIT}>
+              <Button
+                variant='outlined'
+                color='warning'
+                size='small'
+                startIcon={<i className='ri-edit-line' />}
+                onClick={() => setEditOpen(true)}
+                sx={{ textTransform: 'none' }}
+              >
+                {d?.edit ?? 'Edit'}
+              </Button>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.HAZARDS.DELETE}>
+              <Button
+                variant='outlined'
+                color='error'
+                size='small'
+                startIcon={<i className='ri-delete-bin-line' />}
+                onClick={() => setDeleteOpen(true)}
+                sx={{ textTransform: 'none' }}
+              >
+                {d?.delete ?? 'Delete'}
+              </Button>
+            </PermissionGate>
           </Stack>
         </CardContent>
       </Card>
@@ -618,6 +624,7 @@ const HazardDetailView = ({ id }: Props) => {
                 </Button>
               </Box>
             ) : (
+
               /* Still loading linked risk details */
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <CircularProgress size={16} color='info' />

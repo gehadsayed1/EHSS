@@ -20,6 +20,8 @@ import type {
 import { entityUserSchema, externalEntitiesSchema } from '@/types/smss/companyDataModule/externalEntitiesTypes'
 import { formatDatesForInput } from '../(contracts)/ContractRegisterDialog'
 import { externalEntitiesService } from '@/services/(companyDataModule)/externalEntitiesService'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   open: boolean
@@ -356,9 +358,11 @@ export default function EETUsersRegisterDialog({
                   {t.actions.cancel}
                 </Button>
 
-                <Button variant='contained' type='submit' disabled={isSubmitting}>
-                  {isSubmitting ? shared.Saving : mode === 'edit' ? t.actions.save : t.actions.register}
-                </Button>
+                <PermissionGate permission={PERMISSIONS.EXTERNAL.SEND}>
+                  <Button variant='contained' type='submit' disabled={isSubmitting}>
+                    {isSubmitting ? shared.Saving : mode === 'edit' ? t.actions.save : t.actions.register}
+                  </Button>
+                </PermissionGate>
               </div>
             </form>
           </div>

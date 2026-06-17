@@ -22,6 +22,8 @@ import CircularProgress from '@mui/material/CircularProgress'
 import type { Attachment } from '@/services/attachmentService'
 import { isImageFile, getFileIcon, formatFileSize } from '@/services/attachmentService'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import AttachmentPreviewModal from './AttachmentPreviewModal'
 
@@ -129,53 +131,59 @@ const ActionBar = ({
             })
       }}
     >
-      <Tooltip title={at?.preview ?? 'Preview'}>
-        <IconButton
-          size='small'
-          onClick={() => onPreview(attachment)}
-          sx={{
-            color: overlay ? 'rgba(255,255,255,0.85)' : 'text.secondary',
-            '&:hover': {
-              color: overlay ? '#fff' : 'primary.main',
-              bgcolor: overlay ? 'rgba(255,255,255,0.12)' : undefined
-            }
-          }}
-        >
-          <i className='ri-eye-line' style={{ fontSize: 15 }} />
-        </IconButton>
-      </Tooltip>
+      <PermissionGate permission={PERMISSIONS.RISKS.VIEW}>
+        <Tooltip title={at?.preview ?? 'Preview'}>
+          <IconButton
+            size='small'
+            onClick={() => onPreview(attachment)}
+            sx={{
+              color: overlay ? 'rgba(255,255,255,0.85)' : 'text.secondary',
+              '&:hover': {
+                color: overlay ? '#fff' : 'primary.main',
+                bgcolor: overlay ? 'rgba(255,255,255,0.12)' : undefined
+              }
+            }}
+          >
+            <i className='ri-eye-line' style={{ fontSize: 15 }} />
+          </IconButton>
+        </Tooltip>
+      </PermissionGate>
 
-      <Tooltip title={at?.openFile ?? 'Open'}>
-        <IconButton
-          size='small'
-          component='a'
-          href={attachment.fileUrl}
-          target='_blank'
-          rel='noopener noreferrer'
-          sx={{
-            color: overlay ? 'rgba(255,255,255,0.85)' : 'text.secondary',
-            '&:hover': {
-              color: overlay ? '#fff' : 'primary.main',
-              bgcolor: overlay ? 'rgba(255,255,255,0.12)' : undefined
-            }
-          }}
-        >
-          <i className='ri-external-link-line' style={{ fontSize: 15 }} />
-        </IconButton>
-      </Tooltip>
+      <PermissionGate permission={PERMISSIONS.RISKS.VIEW}>
+        <Tooltip title={at?.openFile ?? 'Open'}>
+          <IconButton
+            size='small'
+            component='a'
+            href={attachment.fileUrl}
+            target='_blank'
+            rel='noopener noreferrer'
+            sx={{
+              color: overlay ? 'rgba(255,255,255,0.85)' : 'text.secondary',
+              '&:hover': {
+                color: overlay ? '#fff' : 'primary.main',
+                bgcolor: overlay ? 'rgba(255,255,255,0.12)' : undefined
+              }
+            }}
+          >
+            <i className='ri-external-link-line' style={{ fontSize: 15 }} />
+          </IconButton>
+        </Tooltip>
+      </PermissionGate>
 
-      <Tooltip title={t?.common?.delete ?? 'Delete'}>
-        <IconButton
-          size='small'
-          onClick={() => onDelete(attachment)}
-          sx={{
-            color: overlay ? 'rgba(255,100,100,0.9)' : 'error.main',
-            '&:hover': { bgcolor: overlay ? 'rgba(239,68,68,0.18)' : 'error.lighter' }
-          }}
-        >
-          <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
-        </IconButton>
-      </Tooltip>
+      <PermissionGate permission={PERMISSIONS.RISKS.EDIT}>
+        <Tooltip title={t?.common?.delete ?? 'Delete'}>
+          <IconButton
+            size='small'
+            onClick={() => onDelete(attachment)}
+            sx={{
+              color: overlay ? 'rgba(255,100,100,0.9)' : 'error.main',
+              '&:hover': { bgcolor: overlay ? 'rgba(239,68,68,0.18)' : 'error.lighter' }
+            }}
+          >
+            <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
+          </IconButton>
+        </Tooltip>
+      </PermissionGate>
     </Box>
   )
 }

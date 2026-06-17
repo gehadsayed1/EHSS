@@ -32,6 +32,9 @@ import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
 // Types
 import type { SafetyRole, AssignedEmployee } from '@/types/smss/companyDataModule/safetyStructureTypes'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 interface SafetyRoleViewProps {
   open: boolean
 
@@ -282,16 +285,18 @@ const SafetyRoleView = ({ open, setOpen, roleId, autoPrint = false }: SafetyRole
         >
           <span>{isRtl ? 'تفاصيل دور السلامة' : 'Safety Role Details'}</span>
           {role && (
-            <Button
-              variant='contained'
-              color='primary'
-              size='small'
-              onClick={handlePrint}
-              startIcon={<i className='ri-printer-line' />}
-              disabled={loading}
-            >
-              {dictionary.shared?.Print || 'Print'}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.SAFETY_ROLES.VIEW}>
+              <Button
+                variant='contained'
+                color='primary'
+                size='small'
+                onClick={handlePrint}
+                startIcon={<i className='ri-printer-line' />}
+                disabled={loading}
+              >
+                {dictionary.shared?.Print || 'Print'}
+              </Button>
+            </PermissionGate>
           )}
         </DialogTitle>
 

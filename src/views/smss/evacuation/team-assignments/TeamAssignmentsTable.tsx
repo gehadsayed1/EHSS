@@ -1,6 +1,9 @@
 'use client'
 
 import { useState, useCallback } from 'react'
+
+import { useParams } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -21,8 +24,9 @@ import {
   CircularProgress,
   Chip
 } from '@mui/material'
-import { useParams } from 'next/navigation'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import TeamAssignmentModal from './TeamAssignmentModal'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import { patchTeamAssignmentAction, deleteTeamAssignmentAction } from '@/server/actions/evacuationActions'
@@ -43,6 +47,7 @@ const TeamAssignmentsTable = ({ initialAssignments, ssrUsers = [] }: Props) => {
   const [assignments, setAssignments] = useState<TeamAssignmentDto[]>(initialAssignments)
   const [toggling, setToggling] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -55,12 +60,16 @@ const TeamAssignmentsTable = ({ initialAssignments, ssrUsers = [] }: Props) => {
   const handleToggle = useCallback(
     async (id: string, currentActive: boolean) => {
       setToggling(id)
+
       try {
         const result = await patchTeamAssignmentAction(id, !currentActive)
+
         if (!result.success) {
           showSnackbar(result.error || 'Failed to update', 'error')
-          return
+          
+return
         }
+
         setAssignments(prev => prev.map(a => (a.id === id ? { ...a, isActive: !currentActive } : a)))
         showSnackbar(ta.snackbar.toggleSuccess, 'success')
       } catch {
@@ -75,12 +84,16 @@ const TeamAssignmentsTable = ({ initialAssignments, ssrUsers = [] }: Props) => {
   const handleDelete = useCallback(
     async (id: string) => {
       setDeleting(id)
+
       try {
         const result = await deleteTeamAssignmentAction(id)
+
         if (!result.success) {
           showSnackbar(result.error || 'Failed to delete', 'error')
-          return
+          
+return
         }
+
         setAssignments(prev => prev.filter(a => a.id !== id))
         showSnackbar(ta.snackbar.deleteSuccess, 'success')
       } catch {
@@ -94,6 +107,7 @@ const TeamAssignmentsTable = ({ initialAssignments, ssrUsers = [] }: Props) => {
 
   const handleCreateSuccess = useCallback(() => {
     showSnackbar(ta.snackbar.createSuccess, 'success')
+
     // Refresh the page to get updated list
     window.location.reload()
   }, [ta.snackbar.createSuccess])
@@ -130,18 +144,20 @@ const TeamAssignmentsTable = ({ initialAssignments, ssrUsers = [] }: Props) => {
             </Typography>
           </Box>
 
-          <OpenDialogOnElementClick
-            element={Button}
-            elementProps={{
-              variant: 'contained',
-              color: 'warning',
-              startIcon: <i className='ri-add-line' />,
-              sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
-              children: ta.form.createTitle
-            }}
-            dialog={TeamAssignmentModal}
-            dialogProps={{ ssrUsers, onSuccess: handleCreateSuccess }}
-          />
+          <PermissionGate permission={PERMISSIONS.EVACUATION.TEAM_ASSIGN}>
+            <OpenDialogOnElementClick
+              element={Button}
+              elementProps={{
+                variant: 'contained',
+                color: 'warning',
+                startIcon: <i className='ri-add-line' />,
+                sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
+                children: ta.form.createTitle
+              }}
+              dialog={TeamAssignmentModal}
+              dialogProps={{ ssrUsers, onSuccess: handleCreateSuccess }}
+            />
+          </PermissionGate>
         </Box>
 
         {/* Table */}
@@ -230,20 +246,22 @@ const TeamAssignmentsTable = ({ initialAssignments, ssrUsers = [] }: Props) => {
                           )}
                         </TableCell>
                         <TableCell align='center' sx={{ py: 2, px: 1 }}>
-                          <Tooltip title={t.common.delete} arrow>
-                            <IconButton
-                              size='small'
-                              color='error'
-                              disabled={deleting === assignment.id}
-                              onClick={() => handleDelete(assignment.id)}
-                            >
-                              {deleting === assignment.id ? (
-                                <CircularProgress size={14} color='inherit' />
-                              ) : (
-                                <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                              )}
-                            </IconButton>
-                          </Tooltip>
+                          <PermissionGate permission={PERMISSIONS.EVACUATION.TEAM_ASSIGN}>
+                            <Tooltip title={t.common.delete} arrow>
+                              <IconButton
+                                size='small'
+                                color='error'
+                                disabled={deleting === assignment.id}
+                                onClick={() => handleDelete(assignment.id)}
+                              >
+                                {deleting === assignment.id ? (
+                                  <CircularProgress size={14} color='inherit' />
+                                ) : (
+                                  <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                                )}
+                              </IconButton>
+                            </Tooltip>
+                          </PermissionGate>
                         </TableCell>
                       </TableRow>
                     ))

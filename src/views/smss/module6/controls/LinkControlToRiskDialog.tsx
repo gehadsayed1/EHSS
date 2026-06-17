@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+
 import {
   Dialog,
   DialogTitle,
@@ -14,11 +15,14 @@ import {
   CircularProgress,
   Autocomplete
 } from '@mui/material'
+
 import { getRiskLookup } from '@/services/riskLookupCache'
 import type { RiskListItemDTO } from '@/services/riskService'
 import type { ControlItem } from '@/services/controlService'
 import { invalidateControlsCache } from '@/services/controlService'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { linkControlAction } from '@/server/actions/controlActions'
 
 type Props = {
@@ -60,8 +64,10 @@ const LinkControlToRiskDialog = ({ open, control, onClose, onLinked, onError }: 
   const handleLink = async () => {
     if (!control || !selectedRisk) return
     setLinking(true)
+
     try {
       const result = await linkControlAction(control, selectedRisk.id)
+
       if (!result.success || !result.data) throw new Error(result.error ?? 'Failed to link control')
       invalidateControlsCache()
       onLinked({
@@ -166,7 +172,9 @@ const LinkControlToRiskDialog = ({ open, control, onClose, onLinked, onError }: 
           onChange={(_, v) => setSelectedRisk(v)}
           renderOption={(props, r) => {
             const { key, ...rest } = props
-            return (
+
+            
+return (
               <Box key={key} component='li' {...rest}>
                 <Box sx={{ py: 0.5 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.25 }}>
@@ -266,16 +274,18 @@ const LinkControlToRiskDialog = ({ open, control, onClose, onLinked, onError }: 
         <Button variant='outlined' onClick={onClose} disabled={linking} sx={{ textTransform: 'none' }}>
           {l.linkRiskCancel ?? 'Cancel'}
         </Button>
-        <Button
-          variant='contained'
-          color='info'
-          onClick={handleLink}
-          disabled={!selectedRisk || linking}
-          startIcon={linking ? <CircularProgress size={15} color='inherit' /> : <i className='ri-links-line' />}
-          sx={{ textTransform: 'none', minWidth: 130 }}
-        >
-          {linking ? (l.linkRiskLinking ?? 'Linking…') : (l.linkRiskButton ?? 'Link Risk')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.CONTROLS.EDIT}>
+          <Button
+            variant='contained'
+            color='info'
+            onClick={handleLink}
+            disabled={!selectedRisk || linking}
+            startIcon={linking ? <CircularProgress size={15} color='inherit' /> : <i className='ri-links-line' />}
+            sx={{ textTransform: 'none', minWidth: 130 }}
+          >
+            {linking ? (l.linkRiskLinking ?? 'Linking…') : (l.linkRiskButton ?? 'Link Risk')}
+          </Button>
+        </PermissionGate>
       </DialogActions>
     </Dialog>
   )

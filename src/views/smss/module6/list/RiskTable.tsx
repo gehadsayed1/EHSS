@@ -9,6 +9,7 @@
  */
 
 import { useMemo } from 'react'
+
 import {
   Box,
   Typography,
@@ -30,6 +31,10 @@ import {
   Select,
   MenuItem
 } from '@mui/material'
+
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { useAppPermission } from '@/hooks/usePermissions'
 import type { RiskListItemDTO } from '@/services/riskService'
 import type { Department } from '@/server/queries/lookupQueries'
 import type { User } from '@/services/usersService'
@@ -82,6 +87,7 @@ const RiskTable = ({
   const t = useRiskTranslations()
   const dictionary = useDictionary()
   const locale = useLocale()
+  const { hasPermission } = useAppPermission()
 
   // Build lookup maps for fast O(1) resolution
   const deptMap = useMemo(() => new Map(departments.map(d => [d.id, d])), [departments])
@@ -98,30 +104,41 @@ const RiskTable = ({
   const deptName = (id: string | null | undefined, fallback: string | null | undefined) => {
     if (!id) return fallback ?? null
     const d = deptMap.get(id)
+
     if (d) return (isAr ? d?.nameAr || d?.name : d?.name) ?? fallback ?? null
     if (!isAr && isArabicOnly(fallback)) return null
-    return fallback ?? null
+    
+return fallback ?? null
   }
+
   const siteName = (id: string | null | undefined, fallback: string | null | undefined) => {
     if (!id) return fallback ?? null
     const s = siteMap.get(id)
+
     if (s) return (isAr ? s?.nameAr || s?.name : s?.name) ?? fallback ?? null
     if (!isAr && isArabicOnly(fallback)) return null
-    return fallback ?? null
+    
+return fallback ?? null
   }
+
   const userName = (id: string | null | undefined, fallback: string | null | undefined) => {
     if (!id) return fallback ?? null
     const u = userMap.get(id)
+
     if (u) return (isAr ? u?.fullNameAr || u?.fullName : u?.fullName) ?? fallback ?? null
     if (!isAr && isArabicOnly(fallback)) return null
-    return fallback ?? null
+    
+return fallback ?? null
   }
+
   const actName = (id: number | null | undefined, fallback: string | null | undefined) => {
     if (id == null) return fallback ?? null
     const a = actMap.get(String(id))
+
     if (a) return (isAr ? a?.nameAr || a?.name : a?.name) ?? fallback ?? null
     if (!isAr && isArabicOnly(fallback)) return null
-    return fallback ?? null
+    
+return fallback ?? null
   }
 
   return (
@@ -131,6 +148,7 @@ const RiskTable = ({
         elevation={0}
         sx={{
           overflowX: 'auto',
+
           // Custom scrollbar — thin, elegant, only visible on hover
           '&::-webkit-scrollbar': { height: 6 },
           '&::-webkit-scrollbar-track': { bgcolor: 'transparent' },
@@ -212,8 +230,11 @@ const RiskTable = ({
                 2: t?.enums?.riskStatus?.['2'],
                 3: t?.enums?.riskStatus?.['3']
               }
+
               const lifecycle = getRiskLifecycleStatus(risk, statusLabels)
-              return (
+
+              
+return (
                 <TableRow
                   key={risk.id}
                   hover
@@ -394,47 +415,56 @@ const RiskTable = ({
                     ) : null}
                   </TableCell>
 
-                  {/* Status inline select */}
+                  {/* Status inline select — always visible, editable only with EDIT permission */}
                   <TableCell
                     sx={{ py: 2, px: 2, minWidth: 150, verticalAlign: 'top' }}
                     onClick={e => e.stopPropagation()}
                   >
-                    <Select
-                      size='small'
-                      value={lifecycle.status}
-                      disabled={statusUpdatingId === risk.id}
-                      onChange={e => onStatusChange(risk, Number(e.target.value))}
-                      renderValue={() => (
-                        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-                          {statusUpdatingId === risk.id ? (
-                            <CircularProgress size={12} />
-                          ) : (
-                            <span style={{ fontSize: 12, lineHeight: 1 }}>{lifecycle.statusColor}</span>
-                          )}
-                          <Typography variant='caption' fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
-                            {lifecycle.statusName}
-                          </Typography>
-                        </Box>
-                      )}
-                      sx={{
-                        borderRadius: '100px',
-                        bgcolor: 'action.selected',
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
-                        '& .MuiSelect-select': { py: 0.5, px: 1.25 },
-                        fontSize: '0.75rem',
-                        minWidth: 130
-                      }}
-                    >
-                      {statuses.map(s => (
-                        <MenuItem key={s.status} value={s.status}>
-                          <Typography variant='caption' fontWeight={600}>
-                            {s.statusName}
-                          </Typography>
-                        </MenuItem>
-                      ))}
-                    </Select>
+                    {hasPermission(PERMISSIONS.RISKS.EDIT) ? (
+                      <Select
+                        size='small'
+                        value={lifecycle.status}
+                        disabled={statusUpdatingId === risk.id}
+                        onChange={e => onStatusChange(risk, Number(e.target.value))}
+                        renderValue={() => (
+                          <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+                            {statusUpdatingId === risk.id ? (
+                              <CircularProgress size={12} />
+                            ) : (
+                              <span style={{ fontSize: 12, lineHeight: 1 }}>{lifecycle.statusColor}</span>
+                            )}
+                            <Typography variant='caption' fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
+                              {lifecycle.statusName}
+                            </Typography>
+                          </Box>
+                        )}
+                        sx={{
+                          borderRadius: '100px',
+                          bgcolor: 'action.selected',
+                          border: '1px solid',
+                          borderColor: 'divider',
+                          '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                          '& .MuiSelect-select': { py: 0.5, px: 1.25 },
+                          fontSize: '0.75rem',
+                          minWidth: 130
+                        }}
+                      >
+                        {statuses.map(s => (
+                          <MenuItem key={s.status} value={s.status}>
+                            <Typography variant='caption' fontWeight={600}>
+                              {s.statusName}
+                            </Typography>
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    ) : (
+                      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+                        <span style={{ fontSize: 12, lineHeight: 1 }}>{lifecycle.statusColor}</span>
+                        <Typography variant='caption' fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
+                          {lifecycle.statusName}
+                        </Typography>
+                      </Box>
+                    )}
                   </TableCell>
 
                   {/* Created */}
@@ -473,30 +503,36 @@ const RiskTable = ({
                     onClick={e => e.stopPropagation()}
                   >
                     <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                      <Tooltip title={t?.table?.actions?.view} arrow>
-                        <IconButton size='small' onClick={() => onRowClick(risk.id)} sx={{ color: 'primary.main' }}>
-                          <i className='ri-eye-line' style={{ fontSize: 16 }} />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title={t?.table?.actions?.edit} arrow>
-                        <IconButton
-                          size='small'
-                          onClick={() => onEdit(risk)}
-                          disabled={editLoadingId === risk.id}
-                          sx={{ color: 'warning.main' }}
-                        >
-                          {editLoadingId === risk.id ? (
-                            <CircularProgress size={14} color='inherit' />
-                          ) : (
-                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                          )}
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title={t?.table?.actions?.delete} arrow>
-                        <IconButton size='small' onClick={() => onDelete(risk)} sx={{ color: 'error.main' }}>
-                          <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                        </IconButton>
-                      </Tooltip>
+                      <PermissionGate permission={PERMISSIONS.RISKS.VIEW}>
+                        <Tooltip title={t?.table?.actions?.view} arrow>
+                          <IconButton size='small' onClick={() => onRowClick(risk.id)} sx={{ color: 'primary.main' }}>
+                            <i className='ri-eye-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                      </PermissionGate>
+                      <PermissionGate permission={PERMISSIONS.RISKS.EDIT}>
+                        <Tooltip title={t?.table?.actions?.edit} arrow>
+                          <IconButton
+                            size='small'
+                            onClick={() => onEdit(risk)}
+                            disabled={editLoadingId === risk.id}
+                            sx={{ color: 'warning.main' }}
+                          >
+                            {editLoadingId === risk.id ? (
+                              <CircularProgress size={14} color='inherit' />
+                            ) : (
+                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            )}
+                          </IconButton>
+                        </Tooltip>
+                      </PermissionGate>
+                      <PermissionGate permission={PERMISSIONS.RISKS.DELETE}>
+                        <Tooltip title={t?.table?.actions?.delete} arrow>
+                          <IconButton size='small' onClick={() => onDelete(risk)} sx={{ color: 'error.main' }}>
+                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                      </PermissionGate>
                     </Box>
                   </TableCell>
                 </TableRow>

@@ -28,6 +28,8 @@ import {
 } from '@/services/training/attachments'
 import type { SessionAttachment } from '@/types/training'
 import axiosInstance from '@/libs/axios'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 export type SessionAttachmentsViewProps = {
   sessionId?: string
@@ -186,18 +188,20 @@ const SessionAttachmentsView = ({ sessionId: sessionIdProp, onEmbeddedClose }: S
           sx={{ '& .MuiOutlinedInput-root': { borderRadius: 0 }, maxWidth: 560 }}
         />
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
-          <Button
-            variant='contained'
-            component='label'
-            disabled={uploading}
-            sx={{ borderRadius: 0 }}
-            startIcon={
-              uploading ? <CircularProgress size={18} color='inherit' /> : <i className='ri-upload-cloud-2-line' />
-            }
-          >
-            {t.uploadFile || 'Upload file'}
-            <input type='file' hidden onChange={onFile} />
-          </Button>
+          <PermissionGate permission={PERMISSIONS.TRAINING_SESSIONS.EDIT}>
+            <Button
+              variant='contained'
+              component='label'
+              disabled={uploading}
+              sx={{ borderRadius: 0 }}
+              startIcon={
+                uploading ? <CircularProgress size={18} color='inherit' /> : <i className='ri-upload-cloud-2-line' />
+              }
+            >
+              {t.uploadFile || 'Upload file'}
+              <input type='file' hidden onChange={onFile} />
+            </Button>
+          </PermissionGate>
           <Typography variant='caption' color='text.secondary'>
             {locale === 'ar' ? 'يمكنك رفع مستندات أو ملفات مرتبطة بهذه الدورة.' : 'Upload documents or files linked to this session.'}
           </Typography>
@@ -288,22 +292,26 @@ const SessionAttachmentsView = ({ sessionId: sessionIdProp, onEmbeddedClose }: S
                       borderColor: 'divider'
                     }}
                   >
-                    <Tooltip title={locale === 'ar' ? 'تنزيل' : 'Download'}>
-                      <IconButton size='small' onClick={() => onDownload(a)} aria-label='download' color='primary' sx={{ borderRadius: 0 }}>
-                        <i className='ri-download-line' />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip title={locale === 'ar' ? 'حذف' : 'Delete'}>
-                      <IconButton
-                        size='small'
-                        onClick={() => setDeleteTarget({ id: a.id, name })}
-                        aria-label='delete'
-                        color='error'
-                        sx={{ borderRadius: 0 }}
-                      >
-                        <i className='ri-delete-bin-line' />
-                      </IconButton>
-                    </Tooltip>
+                    <PermissionGate permission={PERMISSIONS.TRAINING_SESSIONS.VIEW}>
+                      <Tooltip title={locale === 'ar' ? 'تنزيل' : 'Download'}>
+                        <IconButton size='small' onClick={() => onDownload(a)} aria-label='download' color='primary' sx={{ borderRadius: 0 }}>
+                          <i className='ri-download-line' />
+                        </IconButton>
+                      </Tooltip>
+                    </PermissionGate>
+                    <PermissionGate permission={PERMISSIONS.TRAINING_SESSIONS.EDIT}>
+                      <Tooltip title={locale === 'ar' ? 'حذف' : 'Delete'}>
+                        <IconButton
+                          size='small'
+                          onClick={() => setDeleteTarget({ id: a.id, name })}
+                          aria-label='delete'
+                          color='error'
+                          sx={{ borderRadius: 0 }}
+                        >
+                          <i className='ri-delete-bin-line' />
+                        </IconButton>
+                      </Tooltip>
+                    </PermissionGate>
                   </Box>
                 </Box>
               </Paper>

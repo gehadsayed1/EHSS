@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useState } from 'react'
+
 import {
   Dialog,
   DialogTitle,
@@ -26,6 +27,7 @@ import {
   Tooltip,
   Paper
 } from '@mui/material'
+
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 import { createTemplateAction, updateTemplateAction } from '@/server/actions/environmentalTemplateActions'
 import type {
@@ -171,6 +173,7 @@ const AddEnvTemplateModal = ({ open, item, caseTypes, onClose, onSuccess }: Prop
 
   const validate = () => {
     const e: Record<string, string> = {}
+
     if (!form.name.trim()) e.name = val?.nameRequired ?? 'Name (EN) is required'
     if (!form.nameAr.trim()) e.nameAr = val?.nameArRequired ?? 'Name (AR) is required'
     if (!form.caseTypeId) e.caseTypeId = val?.caseTypeRequired ?? 'Case type is required'
@@ -179,7 +182,8 @@ const AddEnvTemplateModal = ({ open, item, caseTypes, onClose, onSuccess }: Prop
       if (!req.requirementAr.trim()) e[`req_${i}_requirementAr`] = val?.required ?? 'Required'
     })
     setErrors(e)
-    return Object.keys(e).length === 0
+    
+return Object.keys(e).length === 0
   }
 
   const handleSave = async () => {
@@ -211,6 +215,7 @@ const AddEnvTemplateModal = ({ open, item, caseTypes, onClose, onSuccess }: Prop
 
   const addRequirement = () => setRequirements(prev => [...prev, emptyRequirement()])
   const removeRequirement = (index: number) => setRequirements(prev => prev.filter((_, i) => i !== index))
+
   const updateRequirement = (index: number, field: keyof CreateTemplateRequirementPayload, value: string) =>
     setRequirements(prev => prev.map((r, i) => (i === index ? { ...r, [field]: value } : r)))
 

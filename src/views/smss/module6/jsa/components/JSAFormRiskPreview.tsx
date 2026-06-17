@@ -1,6 +1,7 @@
 'use client'
 
 import { Box, Typography, Chip, CircularProgress } from '@mui/material'
+
 import type { RiskDataType } from '@/services/riskService'
 import type { RiskDict } from '@/hooks/useRiskTranslations'
 
@@ -22,6 +23,7 @@ const JSAFormRiskPreview = ({ f, risk, loading, error }: Props) => {
       </Box>
     )
   }
+
   if (error) {
     return (
       <Box sx={{ py: 1, px: 1.5, bgcolor: 'warning.lighter', borderRadius: 1 }}>
@@ -32,6 +34,7 @@ const JSAFormRiskPreview = ({ f, risk, loading, error }: Props) => {
       </Box>
     )
   }
+
   if (!risk) return null
 
   return (

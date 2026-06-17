@@ -13,6 +13,8 @@ import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementCl
 import InspectionForm from './InspectionForm'
 import { useSSRSafeDate } from '@/utils/dateFormat'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface InspectionTableProps {
   data: InspectionListItemDTO[]
@@ -403,27 +405,31 @@ const InspectionTable = ({
                           </Link>
                         </Tooltip>
                         <Tooltip title={t?.table?.actions?.edit || 'Edit'} arrow>
-                          <OpenDialogOnElementClick
-                            element={IconButton}
-                            elementProps={{
-                              size: 'small',
-                              sx: { color: 'warning.main' },
-                              children: <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                            }}
-                            dialog={InspectionForm}
-                            dialogProps={{ mode: 'edit', initialData: inspection, onSuccess: () => {} }}
-                          />
+                          <PermissionGate permission={PERMISSIONS.INSPECTIONS.EDIT}>
+                            <OpenDialogOnElementClick
+                              element={IconButton}
+                              elementProps={{
+                                size: 'small',
+                                sx: { color: 'warning.main' },
+                                children: <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                              }}
+                              dialog={InspectionForm}
+                              dialogProps={{ mode: 'edit', initialData: inspection, onSuccess: () => {} }}
+                            />
+                          </PermissionGate>
                         </Tooltip>
                         {/* Hide delete for closed inspections */}
                         {!(inspection.statusName?.toLowerCase() === 'closed' || inspection.statusName?.toLowerCase() === 'close') && (
                           <Tooltip title={t?.table?.actions?.delete || 'Delete'} arrow>
-                            <IconButton
-                              size='small'
-                              onClick={() => onDelete(inspection.id, inspection.inspectionNumber)}
-                              sx={{ color: 'error.main' }}
-                            >
-                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                            </IconButton>
+                            <PermissionGate permission={PERMISSIONS.INSPECTIONS.DELETE}>
+                              <IconButton
+                                size='small'
+                                onClick={() => onDelete(inspection.id, inspection.inspectionNumber)}
+                                sx={{ color: 'error.main' }}
+                              >
+                                <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                              </IconButton>
+                            </PermissionGate>
                           </Tooltip>
                         )}
                       </Box>

@@ -16,6 +16,8 @@ import IncidentCrudSection, {
 } from '@/components/ssmsComponents/incidents/IncidentCrudSection'
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
 
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type Props = {
   incidentId: string
   onExport?: () => void
@@ -246,9 +248,9 @@ const WitnessesSection = ({ incidentId, onExport, exporting }: Props) => {
       updateService={updateWitness}
       deleteService={deleteWitness}
       getItemName={item => item.name}
-      addPermission='Incidents.Edit'
-      editPermission='Incidents.Edit'
-      deletePermission='Incidents.Delete'
+      addPermission={PERMISSIONS.INCIDENTS.EDIT}
+      editPermission={PERMISSIONS.INCIDENTS.EDIT}
+      deletePermission={PERMISSIONS.INCIDENTS.DELETE}
       onExport={onExport}
       exporting={exporting}
       mapItemToFormValues={item => ({

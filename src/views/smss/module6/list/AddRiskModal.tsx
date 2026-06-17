@@ -77,7 +77,8 @@ const AddRiskModal = ({
       setUsers(ssrUsers)
       setSites(ssrSites)
       setActivities(ssrActivities)
-      return
+      
+return
     }
 
     setLookupLoading(true)
@@ -138,6 +139,7 @@ const AddRiskModal = ({
       if (isEdit && riskData) {
         const rawStatus = riskType === 'chemical' ? (chemicalFormData as any).status : (otherFormData as any).status
         const resolvedStatus = rawStatus != null && rawStatus !== '' ? Number(rawStatus) : riskData.status
+
         const updatePayload = {
           ...riskData,
           ...finalData,
@@ -146,15 +148,20 @@ const AddRiskModal = ({
           controlMeasures: undefined,
           reviews: undefined
         }
+
         const result = await updateRiskAction(riskData.id, updatePayload)
+
         if (!result.success) throw new Error(result.error ?? 'Failed to update risk')
       } else {
         const createResult = await createRiskAction(finalData as any)
+
         if (!createResult.success || !createResult.data) throw new Error(createResult.error ?? 'Failed to create risk')
+
         // POST /Risk doesn't accept status — if user selected non-Open status,
         // immediately PUT the created risk to apply it
         const rawStatus = riskType === 'chemical' ? (chemicalFormData as any).status : (otherFormData as any).status
         const resolvedStatus = rawStatus != null && rawStatus !== '' ? Number(rawStatus) : null
+
         if (resolvedStatus !== null && !isNaN(resolvedStatus) && resolvedStatus !== 0) {
           const statusResult = await updateRiskAction(createResult.data.id, {
             ...createResult.data,
@@ -163,6 +170,7 @@ const AddRiskModal = ({
             controlMeasures: undefined,
             reviews: undefined
           } as any)
+
           if (!statusResult.success) throw new Error(statusResult.error ?? 'Failed to set risk status')
         }
       }
@@ -175,6 +183,7 @@ const AddRiskModal = ({
         error?.response?.data?.title ||
         error?.message ||
         'An unexpected error occurred. Please try again.'
+
       setSubmitError(msg)
     } finally {
       setLoading(false)

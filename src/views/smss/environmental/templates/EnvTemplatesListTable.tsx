@@ -24,6 +24,8 @@ import {
   Tooltip
 } from '@mui/material'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 import { getTemplatesPaged, getCaseTypes } from '@/services/operations-safety-services/environmental'
 import type { EnvironmentalTemplateListItemDTO, CaseTypeDTO } from '@/services/operations-safety-services/environmental'
@@ -68,11 +70,13 @@ const EnvTemplatesListTable = ({ initialData }: Props) => {
   // ── Modal + dialog state ──
   const [createOpen, setCreateOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState<EnvironmentalTemplateListItemDTO | null>(null)
+
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean
     item: EnvironmentalTemplateListItemDTO | null
     deleting: boolean
   }>({ open: false, item: null, deleting: false })
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -105,13 +109,16 @@ const EnvTemplatesListTable = ({ initialData }: Props) => {
   // ── Fetch data ──
   const fetchData = async () => {
     setLoading(true)
+
     try {
       const params: Record<string, unknown> = { Page: page + 1, PageSize: pageSize }
+
       if (search) params.SearchTerm = search
       if (filters.isActive !== '') params.isActive = filters.isActive === 'true'
       if (filters.caseTypeId) params.caseTypeId = filters.caseTypeId
 
       const result = await getTemplatesPaged(params as Parameters<typeof getTemplatesPaged>[0])
+
       setData(result.items)
       setTotalRows(result.totalCount)
     } catch {
@@ -124,8 +131,10 @@ const EnvTemplatesListTable = ({ initialData }: Props) => {
   useEffect(() => {
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
-      return
+      
+return
     }
+
     fetchData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, pageSize, search, filters])
@@ -140,7 +149,9 @@ const EnvTemplatesListTable = ({ initialData }: Props) => {
     if (!deleteDialog.item) return
     setDeleteDialog(d => ({ ...d, deleting: true }))
     const result = await deleteTemplateAction(deleteDialog.item.id)
+
     setDeleteDialog({ open: false, item: null, deleting: false })
+
     if (result.success) {
       showSnackbar(tl?.delete?.success ?? 'Template deleted successfully', 'success')
       fetchData()
@@ -230,22 +241,24 @@ const EnvTemplatesListTable = ({ initialData }: Props) => {
           </Tooltip>
 
           {/* Add Template */}
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setSelectedItem(null)
-              setCreateOpen(true)
-            }}
-            sx={{
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, var(--mui-palette-success-light), var(--mui-palette-success-dark))',
-              boxShadow: '0 4px 12px rgba(var(--mui-palette-success-mainChannel) / 0.35)',
-              '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-success-mainChannel) / 0.45)' }
-            }}
-          >
-            {tl?.addNew ?? 'Add Template'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.TEMPLATES_MANAGE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setSelectedItem(null)
+                setCreateOpen(true)
+              }}
+              sx={{
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, var(--mui-palette-success-light), var(--mui-palette-success-dark))',
+                boxShadow: '0 4px 12px rgba(var(--mui-palette-success-mainChannel) / 0.35)',
+                '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-success-mainChannel) / 0.45)' }
+              }}
+            >
+              {tl?.addNew ?? 'Add Template'}
+            </Button>
+          </PermissionGate>
         </Box>
       </Box>
 

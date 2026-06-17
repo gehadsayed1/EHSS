@@ -19,6 +19,7 @@ import ReduxProvider from '@/redux-store/ReduxProvider'
 
 // Notification module — single connection owner, mounted once here
 import { NotificationInitializer } from '@/modules/notifications/components/NotificationInitializer'
+import { PermissionSync } from '@/components/layout/shared/PermissionSync'
 
 type Props = ChildrenType & {
   direction: Direction
@@ -42,6 +43,7 @@ const Providers = async (props: Props) => {
             <ReduxProvider session={session}>
               {/* Single SignalR connection + initial data fetch for notifications — only when authenticated */}
               {session && <NotificationInitializer />}
+              <PermissionSync />
               {children}
             </ReduxProvider>
             <AppReactToastify direction={direction} hideProgressBar />

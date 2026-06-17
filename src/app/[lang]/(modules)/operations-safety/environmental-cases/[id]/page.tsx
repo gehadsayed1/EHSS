@@ -20,6 +20,8 @@ import EnvironmentalCaseDetail from '@/views/smss/module2/environmental-cases/de
 import { fetchEnvironmentalCaseById } from '@/server/queries/environmentalQueries'
 import { fetchUsers, fetchDepartments } from '@/server/queries/lookupQueries'
 import { getDictionary } from '@/utils/getDictionary'
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   params: Promise<{ lang: string; id: string }>
@@ -27,6 +29,8 @@ type Props = {
 
 export default async function EnvironmentalCaseDetailPage({ params }: Props) {
   const { lang, id } = await params
+
+  await checkPagePermission(PERMISSIONS.ENVIRONMENTAL.VIEW)
 
   const [dictionary, caseData, usersResult, departmentsResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),

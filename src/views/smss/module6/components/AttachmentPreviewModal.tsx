@@ -21,6 +21,8 @@ import { useTheme } from '@mui/material/styles'
 import type { Attachment } from '@/services/attachmentService'
 import { isImageFile, getFileIcon, formatFileSize } from '@/services/attachmentService'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   attachment: Attachment | null
@@ -227,6 +229,7 @@ const AttachmentPreviewModal = ({ attachment, open, onClose }: Props) => {
               />
             </Box>
           ) : (
+
             /* Non-image: large icon + "no preview" message */
             <Box
               sx={{
@@ -379,25 +382,27 @@ const AttachmentPreviewModal = ({ attachment, open, onClose }: Props) => {
           >
             {t?.common?.close ?? 'Close'}
           </Button>
-          <Button
-            variant='contained'
-            size='small'
-            startIcon={<i className='ri-external-link-line' style={{ fontSize: 14 }} />}
-            component='a'
-            href={attachment.fileUrl}
-            target='_blank'
-            rel='noopener noreferrer'
-            sx={{
-              borderRadius: '8px',
-              textTransform: 'none',
-              fontWeight: 600,
-              background: colors.gradient,
-              boxShadow: `0 4px 14px ${colors.bg}`,
-              '&:hover': { boxShadow: `0 6px 18px ${colors.bg}`, filter: 'brightness(1.08)' }
-            }}
-          >
-            {at?.openFile ?? 'Open File'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.RISKS.VIEW}>
+            <Button
+              variant='contained'
+              size='small'
+              startIcon={<i className='ri-external-link-line' style={{ fontSize: 14 }} />}
+              component='a'
+              href={attachment.fileUrl}
+              target='_blank'
+              rel='noopener noreferrer'
+              sx={{
+                borderRadius: '8px',
+                textTransform: 'none',
+                fontWeight: 600,
+                background: colors.gradient,
+                boxShadow: `0 4px 14px ${colors.bg}`,
+                '&:hover': { boxShadow: `0 6px 18px ${colors.bg}`, filter: 'brightness(1.08)' }
+              }}
+            >
+              {at?.openFile ?? 'Open File'}
+            </Button>
+          </PermissionGate>
         </Box>
       </Box>
     </Modal>

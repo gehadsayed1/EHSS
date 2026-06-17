@@ -1,3 +1,6 @@
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 import JSADetailView from '@/views/smss/module6/jsa/JSADetailView'
 
 type Props = {
@@ -5,7 +8,9 @@ type Props = {
 }
 
 const JSADetailPage = async ({ params }: Props) => {
+  await checkPagePermission(PERMISSIONS.JSA.VIEW)
   const { id } = await params
+
   return <JSADetailView id={id} />
 }
 

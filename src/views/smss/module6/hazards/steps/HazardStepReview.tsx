@@ -1,17 +1,21 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+
 import { Box, Typography, Paper, Chip } from '@mui/material'
+
 import type { HazardFormState } from '../types'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
-import { getHazardAttachments } from '@/services/attachmentService'
+import { getHazardAttachments , getFileIcon, formatFileSize } from '@/services/attachmentService'
 import type { Attachment } from '@/services/attachmentService'
-import { getFileIcon, formatFileSize } from '@/services/attachmentService'
+
 
 type Props = {
   form: HazardFormState
+
   /** ID of the already-saved hazard — used to show attachment count in the review */
   savedHazardId?: string | null
+
   /** Sites list for resolving locationId → location name */
   sites?: import('@/services/sitesService').Site[]
 }
@@ -72,6 +76,7 @@ const HazardStepReview = ({ form, savedHazardId, sites = [] }: Props) => {
 
   // Fetch attachment list so the review can show what was uploaded
   const [attachments, setAttachments] = useState<Attachment[]>([])
+
   useEffect(() => {
     if (!savedHazardId) return
     getHazardAttachments(savedHazardId)

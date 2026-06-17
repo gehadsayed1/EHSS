@@ -1,6 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+
+import { useParams } from 'next/navigation'
+
 import {
   Dialog,
   DialogTitle,
@@ -19,9 +22,9 @@ import {
   Switch,
   Divider
 } from '@mui/material'
-import { useParams } from 'next/navigation'
-import type { ChecklistDTO, EquipmentTypeDTO } from '@/types/equipment'
-import type { CreateChecklistPayload } from '@/types/equipment'
+
+import type { ChecklistDTO, EquipmentTypeDTO , CreateChecklistPayload } from '@/types/equipment'
+
 import { createChecklistAction, updateChecklistAction } from '@/server/actions/equipmentActions'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 import axiosInstance from '@/libs/axios'
@@ -91,6 +94,7 @@ const ChecklistModal = ({ open, editTarget, onClose, onSuccess }: ChecklistModal
         setItems([])
         setSelectedType(null)
       }
+
       setErrors({})
       setServerError('')
     }
@@ -110,11 +114,13 @@ const ChecklistModal = ({ open, editTarget, onClose, onSuccess }: ChecklistModal
 
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {}
+
     if (!name) newErrors.name = t?.validation?.nameRequired ?? 'Name (EN) is required'
     if (!nameAr) newErrors.nameAr = t?.validation?.nameArRequired ?? 'Name (AR) is required'
     if (!selectedType && !editTarget) newErrors.type = t?.validation?.typeRequired ?? 'Equipment type is required'
     setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+    
+return Object.keys(newErrors).length === 0
   }
 
   const handleSubmit = async () => {
@@ -138,6 +144,7 @@ const ChecklistModal = ({ open, editTarget, onClose, onSuccess }: ChecklistModal
 
     try {
       let result
+
       if (editTarget) {
         result = await updateChecklistAction(editTarget.id, { ...payload, id: editTarget.id })
         if (result.success) onSuccess(t?.checklists?.list?.snackbar?.updated ?? 'Checklist updated')
@@ -148,8 +155,10 @@ const ChecklistModal = ({ open, editTarget, onClose, onSuccess }: ChecklistModal
 
       if (!result.success) {
         setServerError(result.error ?? 'Operation failed')
-        return
+        
+return
       }
+
       onClose()
     } catch {
       setServerError(t?.common?.unexpectedError ?? 'An unexpected error occurred')

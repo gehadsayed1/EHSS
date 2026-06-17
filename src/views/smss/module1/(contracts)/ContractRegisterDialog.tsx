@@ -34,6 +34,8 @@ import { ContractSchema } from '@/types/smss/companyDataModule/contractsTypes'
 import { contractsService } from '@/services/(companyDataModule)/contractService'
 import GlobalFileUploader from '../GlobalFileUploader'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   open: boolean
@@ -495,9 +497,11 @@ export default function ContractRegisterDialog({ open, setOpen, refetch, contrac
                 <Button variant='outlined' onClick={handleClose} color='secondary'>
                   {t.actions.cancel}
                 </Button>
-                <Button variant='contained' type='submit' disabled={isSubmitting}>
-                  {isSubmitting ? dictionary['shared'].Saving : t.actions.save}
-                </Button>
+                <PermissionGate permission={PERMISSIONS.CONTRACTS.EDIT}>
+                  <Button variant='contained' type='submit' disabled={isSubmitting}>
+                    {isSubmitting ? dictionary['shared'].Saving : t.actions.save}
+                  </Button>
+                </PermissionGate>
               </div>
             </form>
           </div>

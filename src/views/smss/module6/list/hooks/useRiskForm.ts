@@ -7,6 +7,7 @@ import type { BaseRiskData, ChemicalRiskData, OtherRiskData, RiskType } from '..
 export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
   const [currentStep, setCurrentStep] = useState(0)
   const [riskType, setRiskType] = useState<RiskType | null>(null)
+
   const [baseFormData, setBaseFormData] = useState<BaseRiskData>({
     title: '',
     titleAr: '',
@@ -64,6 +65,7 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
         riskData.chemicalComposition ||
         riskData.chemicalSdsFileUrl
       )
+
       setRiskType(isChemical ? 'chemical' : 'other')
       setBaseFormData({
         title: riskData.title || '',
@@ -80,6 +82,7 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
         exposureMechanismAr: riskData.exposureMechanismAr || '',
         requiredControls: riskData.requiredControls || '',
         requiredControlsAr: riskData.requiredControlsAr || '',
+
         // Pre-populate from riskData so the form shows current values on edit.
         // These fields are informational in the wizard — not sent to the risk API.
         // The authoritative assignment comes from POST /Risk/controls.
@@ -89,6 +92,7 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
           ? new Date(riskData.implementationDueDate).toISOString().split('T')[0]
           : '',
         status: riskData.status ? String(riskData.status) : '',
+
         // Always carry hazard icon fields so BasicInfoForm can show the preview on edit
         hazardIcon: riskData.hazardIcon || '',
         hazardIconUrl: riskData.hazardIconUrl || ''
@@ -129,6 +133,7 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
           status: String(riskData.status) || ''
         })
       }
+
       setCurrentStep(0)
     }
   }, [riskData, isEdit])
@@ -207,14 +212,18 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
   const toUuidOrNull = (val: string | null | undefined): string | null => {
     if (!val) return null
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-    return uuidRegex.test(val) ? val : null
+
+    
+return uuidRegex.test(val) ? val : null
   }
 
   // Convert a status string to a number, or return null if empty/invalid
   const toStatusOrNull = (val: string | undefined): number | null => {
     if (!val) return null
     const n = Number(val)
-    return isNaN(n) ? null : n
+
+    
+return isNaN(n) ? null : n
   }
 
   // Convert empty string to null for optional text fields
@@ -237,6 +246,7 @@ export const useRiskForm = (riskData: any | null, isEdit: boolean) => {
       hazardIcon: toStringOrNull(baseFormData.hazardIcon),
       hazardIconUrl: toStringOrNull(baseFormData.hazardIconUrl),
       locationId: toUuidOrNull(baseFormData.locationId),
+
       // activityId: backend expects an integer — parse from string form state
       activityId: baseFormData.activityId ? parseInt(baseFormData.activityId, 10) : null,
       departmentId: toUuidOrNull(baseFormData.departmentId),

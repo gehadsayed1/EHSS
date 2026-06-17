@@ -39,6 +39,7 @@ import type { AuditDataType } from '@/services/operations-safety-services/audits
 import { startAudit, closeAudit } from '@/services/operations-safety-services/audits'
 import { useAuditDetail } from '../AuditDetailContext'
 import { useAppPermission } from '@/hooks/usePermissions'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import {
   getAuditStatusChipColor,
@@ -110,7 +111,7 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
     const statusKey = normalizeAuditStatusKey(audit.status, audit.statusName)
 
     // Start Audit: Open (per /Audits/paged — status 1 = Open, 2 = In Progress)
-    if (statusKey === 'open' && hasPermission('Audits.Edit')) {
+    if (statusKey === 'open' && hasPermission(PERMISSIONS.AUDITS.EDIT)) {
       return (
         <Button
           variant='contained'
@@ -126,7 +127,7 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
     }
 
     // Close Audit: Not Open and Not Closed + Close Permission
-    if (statusKey !== 'open' && statusKey !== 'closed' && hasPermission('Audits.Close')) {
+    if (statusKey !== 'open' && statusKey !== 'closed' && hasPermission(PERMISSIONS.AUDITS.CLOSE)) {
       return (
         <Button
           variant='contained'

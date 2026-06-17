@@ -16,6 +16,7 @@
  */
 
 import { useEffect, useState } from 'react'
+
 import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
@@ -29,6 +30,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Alert from '@mui/material/Alert'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
+
 import { createScheduleAction, updateScheduleAction } from '@/server/actions/reportActions'
 import { toApiTime, toUiTime } from '@/services/reportService'
 import { getDepartmentsCached } from '@/services/sharedCacheUtils'
@@ -39,6 +41,8 @@ import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 import { REPORT_TAXONOMY } from '@/configs/reportTaxonomy'
 import type { ReportCategoryKey } from '@/configs/reportTaxonomy'
 import { safeValidateScheduleReportCode } from '@/utils/reportValidation'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface Props {
   open: boolean
@@ -116,6 +120,7 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
   // Seed form from existing schedule (edit) or reset (create)
   useEffect(() => {
     if (!open) return
+
     if (schedule) {
       setName(schedule.name)
       setNameAr(schedule.nameAr)
@@ -126,8 +131,10 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
       setFormat(schedule.format)
       setRecipients(schedule.recipients?.join(', ') ?? '')
       setDepartmentId(schedule.departmentId ?? '')
+
       // Try to reverse-map type → reportCode
       const matchedReport = REPORT_TAXONOMY.flatMap(c => c.reports).find(r => r.apiType === schedule.type)
+
       if (matchedReport) {
         setCategoryKey(matchedReport.category)
         setReportCode(matchedReport.code)
@@ -148,6 +155,7 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
       setRecipients('')
       setDepartmentId('')
     }
+
     setError(null)
   }, [open, schedule])
 
@@ -160,35 +168,47 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
   const handleSave = async () => {
     if (!name.trim()) {
       setError(t?.schedules?.validation?.nameRequired ?? 'Name is required')
-      return
+      
+return
     }
+
     if (!categoryKey) {
       setError(t?.schedules?.validation?.categoryRequired ?? 'Category is required')
-      return
+      
+return
     }
+
     if (!reportCode) {
       setError(t?.schedules?.validation?.reportCodeRequired ?? 'Report type is required')
-      return
+      
+return
     }
 
     // Validate reportCode exists in taxonomy
     const codeError = safeValidateScheduleReportCode(reportCode)
+
     if (codeError) {
       setError(codeError)
-      return
+      
+return
     }
 
     if (!sendTime) {
       setError(t?.schedules?.validation?.timeRequired ?? 'Send time is required')
-      return
+      
+return
     }
+
     if (period === ReportPeriod.Weekly && dayOfWeek === undefined) {
       setError(t?.schedules?.validation?.dayOfWeekRequired ?? 'Day of week is required for weekly schedules')
-      return
+      
+return
     }
+
     if (period === ReportPeriod.Monthly && !dayOfMonth) {
       setError(t?.schedules?.validation?.dayOfMonthRequired ?? 'Day of month is required for monthly schedules')
-      return
+      
+return
     }
 
     setSaving(true)
@@ -221,6 +241,7 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
     } else {
       setError(result.error ?? t?.common?.saveFailed ?? 'Failed to save schedule')
     }
+
     setSaving(false)
   }
 
@@ -460,19 +481,21 @@ const AddScheduleModal = ({ open, schedule, onClose, onSuccess }: Props) => {
         <Button onClick={onClose} sx={{ textTransform: 'none', borderRadius: '6px' }}>
           {t?.common?.cancel ?? 'Cancel'}
         </Button>
-        <Button
-          variant='contained'
-          onClick={handleSave}
-          disabled={saving}
-          startIcon={saving ? <CircularProgress size={16} color='inherit' /> : undefined}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
-        >
-          {saving
-            ? (t?.common?.saving ?? 'Saving…')
-            : isEdit
-              ? (t?.common?.update ?? 'Update')
-              : (t?.common?.create ?? 'Create')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.REPORTS.SCHEDULE}>
+          <Button
+            variant='contained'
+            onClick={handleSave}
+            disabled={saving}
+            startIcon={saving ? <CircularProgress size={16} color='inherit' /> : undefined}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
+          >
+            {saving
+              ? (t?.common?.saving ?? 'Saving…')
+              : isEdit
+                ? (t?.common?.update ?? 'Update')
+                : (t?.common?.create ?? 'Create')}
+          </Button>
+        </PermissionGate>
       </DialogActions>
     </Dialog>
   )

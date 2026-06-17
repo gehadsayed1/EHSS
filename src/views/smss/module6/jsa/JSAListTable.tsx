@@ -47,6 +47,8 @@ import JSAForm from './JSAForm'
 import JSAStatusChip from './components/JSAStatusChip'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 // ─── Shared field height helper ───────────────────────────────────────────────
 const INPUT_HEIGHT = 40
@@ -337,14 +339,16 @@ return
             {j?.subtitle}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => setCreateOpen(true)}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-        >
-          {j?.createJsa}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.JSA.CREATE}>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => setCreateOpen(true)}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+          >
+            {j?.createJsa}
+          </Button>
+        </PermissionGate>
       </Box>
 
       {/* ── Filter Panel ── */}
@@ -820,24 +824,30 @@ return (
                       onClick={e => e.stopPropagation()}
                     >
                       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                        <Tooltip title={j?.tooltips?.viewDetails} arrow>
-                          <IconButton size='small' onClick={() => navigateTo(jsa.id)} sx={{ color: 'primary.main' }}>
-                            <i className='ri-eye-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
-                        {jsa.status === JSATaskStatus.Draft && (
-                          <Tooltip title={j?.tooltips?.edit} arrow>
-                            <IconButton size='small' onClick={() => setEditTarget(jsa)} sx={{ color: 'warning.main' }}>
-                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                        <PermissionGate permission={PERMISSIONS.JSA.VIEW}>
+                          <Tooltip title={j?.tooltips?.viewDetails} arrow>
+                            <IconButton size='small' onClick={() => navigateTo(jsa.id)} sx={{ color: 'primary.main' }}>
+                              <i className='ri-eye-line' style={{ fontSize: 16 }} />
                             </IconButton>
                           </Tooltip>
+                        </PermissionGate>
+                        {jsa.status === JSATaskStatus.Draft && (
+                          <PermissionGate permission={PERMISSIONS.JSA.EDIT}>
+                            <Tooltip title={j?.tooltips?.edit} arrow>
+                              <IconButton size='small' onClick={() => setEditTarget(jsa)} sx={{ color: 'warning.main' }}>
+                                <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                              </IconButton>
+                            </Tooltip>
+                          </PermissionGate>
                         )}
                         {jsa.status === JSATaskStatus.Draft && (
-                          <Tooltip title={j?.tooltips?.delete} arrow>
-                            <IconButton size='small' onClick={() => setDeleteTarget(jsa)} sx={{ color: 'error.main' }}>
-                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                            </IconButton>
-                          </Tooltip>
+                          <PermissionGate permission={PERMISSIONS.JSA.DELETE}>
+                            <Tooltip title={j?.tooltips?.delete} arrow>
+                              <IconButton size='small' onClick={() => setDeleteTarget(jsa)} sx={{ color: 'error.main' }}>
+                                <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                              </IconButton>
+                            </Tooltip>
+                          </PermissionGate>
                         )}
                       </Box>
                     </TableCell>

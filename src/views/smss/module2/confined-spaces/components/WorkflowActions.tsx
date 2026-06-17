@@ -3,6 +3,10 @@
 import { Box, Button, Tooltip, Chip, Typography, Paper } from '@mui/material'
 import { useSession } from 'next-auth/react'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import type { AppPermission } from '@/types/smss/permissionsTypes'
+
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 import {
   getActionConfig,
@@ -92,6 +96,12 @@ const ActionButton = ({
   return btn
 }
 
+const ACTION_PERMISSION: Partial<Record<WorkflowAction, AppPermission>> = {
+  signSafetySupervisor: PERMISSIONS.CONFINED_SPACES.APPROVE,
+  completeWork: PERMISSIONS.CONFINED_SPACES.CLOSE,
+  closePermit: PERMISSIONS.CONFINED_SPACES.CLOSE,
+}
+
 const WorkflowActions = ({ permit, onAction }: WorkflowActionsProps) => {
   const t = useConfinedSpaceTranslations()
   const { data: session } = useSession()
@@ -125,8 +135,9 @@ const WorkflowActions = ({ permit, onAction }: WorkflowActionsProps) => {
           const config = getActionConfig(action)
           const state = getActionState(action, permit)
           const label = t?.workflow?.[config.labelKey as keyof typeof t.workflow] ?? action
+          const perm = ACTION_PERMISSION[action]
 
-          return (
+          const btn = (
             <ActionButton
               key={action}
               action={action}
@@ -136,6 +147,12 @@ const WorkflowActions = ({ permit, onAction }: WorkflowActionsProps) => {
               onClick={() => onAction(action)}
             />
           )
+
+          return perm ? (
+            <PermissionGate key={action} permission={perm}>
+              {btn}
+            </PermissionGate>
+          ) : btn
         })}
       </Box>
 

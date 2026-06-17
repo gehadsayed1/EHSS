@@ -14,6 +14,9 @@ import { fetchRegionsPaged, fetchLookupAll } from '@/server/queries/regionQuerie
 import { fetchCitiesPaged } from '@/server/queries/cityQueries'
 import LookupsListTable from '@/views/smss/lookups/LookupsListTable'
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
@@ -21,6 +24,8 @@ type Props = {
 const LookupsPage = async ({ searchParams }: Props) => {
   // ✅ REQUIRED: await searchParams (Next.js 16 async searchParams)
   const params = await searchParams
+
+  await checkPagePermission(PERMISSIONS.USERS.MANAGE_PERMISSIONS)
 
   // Determine active tab from URL (default: activities)
   const activeTab = typeof params.tab === 'string' ? params.tab : 'activities'
@@ -31,8 +36,10 @@ const LookupsPage = async ({ searchParams }: Props) => {
   const isCitiesTab = activeTab === 'cities'
 
   const searchTerm = typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined
+
   const isActiveFilter =
     typeof params.isActive === 'string' && params.isActive !== '' ? params.isActive === 'true' : undefined
+
   const regionCodeFilter = typeof params.regionCode === 'string' ? params.regionCode : undefined
 
   // ✅ REQUIRED: Promise.allSettled — partial failures never break the page
@@ -40,6 +47,7 @@ const LookupsPage = async ({ searchParams }: Props) => {
     fetchActivitiesPaged({
       Page: parsePage(params),
       PageSize: parsePageSize(params),
+
       // Only apply filters when this is the active tab
       SearchTerm: isActivitiesTab ? searchTerm : undefined,
       isActive: isActivitiesTab ? isActiveFilter : undefined
@@ -57,6 +65,7 @@ const LookupsPage = async ({ searchParams }: Props) => {
       isActive: isCitiesTab ? isActiveFilter : undefined,
       regionCode: isCitiesTab ? regionCodeFilter : undefined
     }),
+
     // W2: Use /Lookup/all for dropdown data — single call for all lookup reference data
     fetchLookupAll()
   ])
@@ -65,6 +74,7 @@ const LookupsPage = async ({ searchParams }: Props) => {
   const initialActivities = activitiesResult.status === 'fulfilled' ? activitiesResult.value : undefined
   const initialRegions = regionsResult.status === 'fulfilled' ? regionsResult.value : undefined
   const initialCities = citiesResult.status === 'fulfilled' ? citiesResult.value : undefined
+
   const lookupAll =
     lookupAllResult.status === 'fulfilled' ? lookupAllResult.value : { activities: [], cities: [], regions: [] }
 
@@ -73,12 +83,15 @@ const LookupsPage = async ({ searchParams }: Props) => {
     if (activitiesResult.status === 'rejected') {
       console.warn('[LookupsPage] Failed to fetch activities:', activitiesResult.reason)
     }
+
     if (regionsResult.status === 'rejected') {
       console.warn('[LookupsPage] Failed to fetch regions:', regionsResult.reason)
     }
+
     if (citiesResult.status === 'rejected') {
       console.warn('[LookupsPage] Failed to fetch cities:', citiesResult.reason)
     }
+
     if (lookupAllResult.status === 'rejected') {
       console.warn('[LookupsPage] Failed to fetch lookup/all:', lookupAllResult.reason)
     }

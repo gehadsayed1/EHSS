@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useCallback, useRef } from 'react'
+
 import { useRouter, useParams } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -20,6 +22,9 @@ import {
   Alert,
   Snackbar
 } from '@mui/material'
+
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { PPMDTO, PagedResult, EquipmentTypeDTO } from '@/types/equipment'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 import CompletePPMDialog from '@/views/smss/module2/equipment/detail/CompletePPMDialog'
@@ -39,6 +44,7 @@ const PPMList = ({ initialPpms }: Props) => {
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
   const [completePpmTarget, setCompletePpmTarget] = useState<PPMDTO | null>(null)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -46,6 +52,7 @@ const PPMList = ({ initialPpms }: Props) => {
   })
 
   const routerRef = useRef(router)
+
   routerRef.current = router
 
   const showSnackbar = useCallback((message: string, severity: 'success' | 'error') => {
@@ -57,7 +64,8 @@ const PPMList = ({ initialPpms }: Props) => {
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return '—'
-    return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
+    
+return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric'
@@ -174,15 +182,17 @@ const PPMList = ({ initialPpms }: Props) => {
                     </TableCell>
                     <TableCell sx={{ py: 2, px: 2 }}>
                       {!ppm.isCompleted ? (
-                        <Button
-                          size='small'
-                          variant='outlined'
-                          color='success'
-                          onClick={() => setCompletePpmTarget(ppm)}
-                          sx={{ borderRadius: '8px', textTransform: 'none', fontSize: '0.75rem', fontWeight: 600 }}
-                        >
-                          {t?.ppms?.complete?.button ?? 'Complete'}
-                        </Button>
+                        <PermissionGate permission={PERMISSIONS.EQUIPMENT.PPM_MANAGE}>
+                          <Button
+                            size='small'
+                            variant='outlined'
+                            color='success'
+                            onClick={() => setCompletePpmTarget(ppm)}
+                            sx={{ borderRadius: '8px', textTransform: 'none', fontSize: '0.75rem', fontWeight: 600 }}
+                          >
+                            {t?.ppms?.complete?.button ?? 'Complete'}
+                          </Button>
+                        </PermissionGate>
                       ) : (
                         <Typography variant='body2' color='text.disabled' sx={{ ml: 1 }}>
                           <i className='ri-check-double-line' style={{ fontSize: '1.2rem' }} />

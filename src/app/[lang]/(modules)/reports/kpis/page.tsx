@@ -2,6 +2,9 @@
  * Report KPIs — SSR entry point.
  */
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { fetchKpis } from '@/server/queries/reportQueries'
 import ReportKpisView from '@/views/smss/reports/ReportKpisView'
@@ -11,6 +14,7 @@ type Props = {
 }
 
 const ReportKpisPage = async ({ searchParams }: Props) => {
+  await checkPagePermission(PERMISSIONS.REPORTS.VIEW)
   const params = await searchParams
 
   const [initialDataResult] = await Promise.allSettled([

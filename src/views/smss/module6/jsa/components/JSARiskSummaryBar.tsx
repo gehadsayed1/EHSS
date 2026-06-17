@@ -1,4 +1,5 @@
 import { Card, CardContent, Grid, Typography, Box } from '@mui/material'
+
 import type { JSARiskSummary } from '@/types/jsa/index'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 

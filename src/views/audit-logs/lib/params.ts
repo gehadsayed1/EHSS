@@ -22,6 +22,7 @@ import { toUrlPage, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import type { AuditLogParams } from '../types/auditLog.types'
 
 export interface BuildAuditLogParamsInput {
+
   /** 0-based page index (MUI convention). Converted to 1-based internally. */
   page: number
   pageSize: number
@@ -81,16 +82,22 @@ export function buildAuditLogQueryParamsFromUrl(
   // This round-trip is intentional — it keeps the single conversion path.
   const urlPage = (() => {
     const raw = sp.page
+
     if (typeof raw !== 'string' || raw === '') return 1
     const n = Number(raw)
-    return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 1
+
+    
+return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 1
   })()
 
   const urlPageSize = (() => {
     const raw = sp.pageSize
+
     if (typeof raw !== 'string' || raw === '') return DEFAULT_PAGE_SIZE
     const n = Number(raw)
-    return Number.isFinite(n) && n >= 1 ? Math.floor(n) : DEFAULT_PAGE_SIZE
+
+    
+return Number.isFinite(n) && n >= 1 ? Math.floor(n) : DEFAULT_PAGE_SIZE
   })()
 
   return buildAuditLogQueryParams({

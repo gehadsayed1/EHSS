@@ -30,6 +30,8 @@ import {
   completeWorkAction,
   closePermitAction
 } from '@/server/actions/confinedSpaceActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 import { useGasReadings } from '@/hooks/useGasReadings'
 
@@ -287,7 +289,9 @@ return {
         </Paper>
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <WorkflowActions permit={permit} onAction={handleWorkflowAction} />
+          <PermissionGate permission={PERMISSIONS.CONFINED_SPACES.VIEW}>
+            <WorkflowActions permit={permit} onAction={handleWorkflowAction} />
+          </PermissionGate>
         </Box>
 
         <Paper sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider' }}>

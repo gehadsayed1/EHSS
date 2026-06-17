@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+
 import {
   Box,
   Typography,
@@ -16,6 +17,9 @@ import {
   Drawer,
   IconButton
 } from '@mui/material'
+
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import EvacuationTemplateOverview from './EvacuationTemplateOverview'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 import type {
@@ -43,6 +47,7 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
 
   // ── Hydration guard — TablePagination generates IDs that differ SSR vs CSR ──
   const [mounted, setMounted] = useState(false)
+
   useEffect(() => {
     setMounted(true)
   }, [])
@@ -67,17 +72,21 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
   // Debounce search — wait 400ms after user stops typing before fetching
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search), 400)
-    return () => clearTimeout(timer)
+
+    
+return () => clearTimeout(timer)
   }, [search])
 
   // ── Modal + dialog state ──
   const [createOpen, setCreateOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState<EvacuationTemplateDto | null>(null)
+
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean
     item: EvacuationTemplateDto | null
     deleting: boolean
   }>({ open: false, item: null, deleting: false })
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -102,31 +111,39 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
 
   // ── Refs for stable async reads ──
   const searchRef = useRef(debouncedSearch)
+
   searchRef.current = debouncedSearch
   const isActiveRef = useRef(isActive)
+
   isActiveRef.current = isActive
   const pageRef = useRef(page)
+
   pageRef.current = page
   const pageSizeRef = useRef(pageSize)
+
   pageSizeRef.current = pageSize
 
   // ── Fetch data (CSR) — SearchTerm + isActive ──
   const fetchData = async () => {
     setLoading(true)
+
     try {
       const { default: axiosInstance } = await import('@/libs/axios')
       const { ENDPOINT_PATHS } = await import('@/configs/endpointPaths')
 
       const urlParams = new URLSearchParams()
+
       urlParams.set('Page', String(pageRef.current + 1))
       urlParams.set('PageSize', String(pageSizeRef.current))
       if (searchRef.current) urlParams.set('SearchTerm', searchRef.current)
+
       // isActive: only send when a specific value is selected
       if (isActiveRef.current === 'true') urlParams.set('isActive', 'true')
       if (isActiveRef.current === 'false') urlParams.set('isActive', 'false')
 
       const res = await axiosInstance.get(`${ENDPOINT_PATHS.evacuation.templates.list}/paged?${urlParams.toString()}`)
       const raw = res.data
+
       if (Array.isArray(raw)) {
         setData(raw)
         setTotalRows(raw.length)
@@ -144,8 +161,10 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
   useEffect(() => {
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
-      return
+      
+return
     }
+
     fetchData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, pageSize, debouncedSearch, isActive])
@@ -155,6 +174,7 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
     setSelectedItem(item)
     setCreateOpen(true)
   }
+
   const handleView = (item: EvacuationTemplateDto) => {
     setOverviewItem(item)
     setOverviewOpen(true)
@@ -163,7 +183,9 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
   const handleToggle = async (item: EvacuationTemplateDto) => {
     setTogglingId(item.id)
     const result = await toggleEvacuationTemplateAction(item.id, !item.isActive)
+
     setTogglingId(null)
+
     if (result.success) {
       setData(prev => prev.map(d => (d.id === item.id ? { ...d, isActive: !item.isActive } : d)))
       showSnackbar(tl.snackbar.toggled, 'success')
@@ -176,6 +198,7 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
     if (!deleteDialog.item) return
     setDeleteDialog(d => ({ ...d, deleting: true }))
     const result = await deleteEvacuationTemplateAction(deleteDialog.item.id)
+
     setDeleteDialog({ open: false, item: null, deleting: false })
     if (result.success) {
       showSnackbar(tl.delete.success, 'success')
@@ -224,18 +247,20 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
             {tl.subtitle}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          color='warning'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setSelectedItem(null)
-            setCreateOpen(true)
-          }}
-          sx={{ borderRadius: '12px', fontWeight: 700, height: 40, px: 2.5 }}
-        >
-          {tl.addNew}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.EVACUATION.TEMPLATES_MANAGE}>
+          <Button
+            variant='contained'
+            color='warning'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setSelectedItem(null)
+              setCreateOpen(true)
+            }}
+            sx={{ borderRadius: '12px', fontWeight: 700, height: 40, px: 2.5 }}
+          >
+            {tl.addNew}
+          </Button>
+        </PermissionGate>
       </Box>
 
       {/* Filters + Table — only render after mount to avoid TablePagination ID mismatch */}
@@ -275,6 +300,7 @@ const EvacuationTemplatesListTable = ({ initialData }: Props) => {
           />
         </>
       ) : (
+
         /* Skeleton placeholder while hydrating */
         <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '16px', p: 4, textAlign: 'center' }}>
           <i className='ri-loader-4-line' style={{ fontSize: 28, opacity: 0.2 }} />

@@ -8,6 +8,7 @@
  */
 
 import { useState } from 'react'
+
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid'
@@ -23,11 +24,14 @@ import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
+
 import { triggerBlobDownloadAndOpen } from '@/services/reportService'
 import { generateReport } from '@/services/reportExecutionEngine'
 import type { PrebuiltReportKey } from '@/types/reports'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 import { REPORT_TAXONOMY, getPrebuiltReports } from '@/configs/reportTaxonomy'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface PrebuiltCard {
   key: PrebuiltReportKey
@@ -261,7 +265,9 @@ const PREBUILT_CARD_DEFS: PrebuiltCard[] = [
 const PREBUILT_TAXONOMY_MAP = Object.fromEntries(
   getPrebuiltReports().map(r => {
     const cat = REPORT_TAXONOMY.find(c => c.reports.some(rr => rr.code === r.code))
-    return [r.prebuiltKey!, cat]
+
+    
+return [r.prebuiltKey!, cat]
   })
 )
 
@@ -329,17 +335,19 @@ const DateRangeDialog = ({
         <Button onClick={onClose} sx={{ textTransform: 'none', borderRadius: '6px' }}>
           {cancelLabel}
         </Button>
-        <Button
-          variant='contained'
-          onClick={() => onDownload(startDate, endDate)}
-          disabled={downloading}
-          startIcon={
-            downloading ? <CircularProgress size={16} color='inherit' /> : <i className='ri-download-cloud-line' />
-          }
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
-        >
-          {downloading ? downloadingLabel : downloadLabel}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.REPORTS.EXPORT}>
+          <Button
+            variant='contained'
+            onClick={() => onDownload(startDate, endDate)}
+            disabled={downloading}
+            startIcon={
+              downloading ? <CircularProgress size={16} color='inherit' /> : <i className='ri-download-cloud-line' />
+            }
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
+          >
+            {downloading ? downloadingLabel : downloadLabel}
+          </Button>
+        </PermissionGate>
       </DialogActions>
     </Dialog>
   )
@@ -349,6 +357,7 @@ const PrebuiltReportsView = () => {
   const t = useReportsTranslations()
   const [downloadingKey, setDownloadingKey] = useState<PrebuiltReportKey | null>(null)
   const [dialogCard, setDialogCard] = useState<PrebuiltCard | null>(null)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -361,9 +370,11 @@ const PrebuiltReportsView = () => {
   const handleDownload = async (key: PrebuiltReportKey, startDate?: string, endDate?: string) => {
     setDownloadingKey(key)
     setDialogCard(null)
+
     try {
       const reportCode = PREBUILT_KEY_TO_CODE[key]
       const params: Record<string, unknown> = {}
+
       if (startDate) params['StartDate'] = startDate
       if (endDate) params['EndDate'] = endDate
 
@@ -372,6 +383,7 @@ const PrebuiltReportsView = () => {
         parameters: params,
         format: 2
       })
+
       triggerBlobDownloadAndOpen(blob, `${key}-report.${extension}`)
       showSnackbar(t?.prebuilt?.snackbar?.success ?? 'Report downloaded successfully', 'success')
     } catch {
@@ -479,7 +491,9 @@ const PrebuiltReportsView = () => {
                       {/* Taxonomy category badge */}
                       {(() => {
                         const taxCat = PREBUILT_TAXONOMY_MAP[card.key]
-                        return taxCat ? (
+
+                        
+return taxCat ? (
                           <Chip
                             icon={<i className={taxCat.icon} style={{ fontSize: 12, color: taxCat.color }} />}
                             label={taxCat.name}
@@ -507,30 +521,32 @@ const PrebuiltReportsView = () => {
                       {t?.prebuilt?.csvExport ?? 'CSV Export'}
                       {card.hasDateRange && ` · ${t?.prebuilt?.dateRange ?? 'Date range'}`}
                     </Typography>
-                    <Button
-                      variant='contained'
-                      size='small'
-                      onClick={() => handleCardClick(card)}
-                      disabled={downloadingKey === card.key}
-                      startIcon={
-                        downloadingKey === card.key ? (
-                          <CircularProgress size={14} color='inherit' />
-                        ) : (
-                          <i className='ri-download-line' />
-                        )
-                      }
-                      sx={{
-                        textTransform: 'none',
-                        fontWeight: 600,
-                        borderRadius: '6px',
-                        bgcolor: card.color,
-                        '&:hover': { bgcolor: card.color, filter: 'brightness(0.9)' }
-                      }}
-                    >
-                      {downloadingKey === card.key
-                        ? (t?.common?.downloading ?? 'Downloading…')
-                        : (t?.prebuilt?.downloadButton ?? 'Download')}
-                    </Button>
+                    <PermissionGate permission={PERMISSIONS.REPORTS.EXPORT}>
+                      <Button
+                        variant='contained'
+                        size='small'
+                        onClick={() => handleCardClick(card)}
+                        disabled={downloadingKey === card.key}
+                        startIcon={
+                          downloadingKey === card.key ? (
+                            <CircularProgress size={14} color='inherit' />
+                          ) : (
+                            <i className='ri-download-line' />
+                          )
+                        }
+                        sx={{
+                          textTransform: 'none',
+                          fontWeight: 600,
+                          borderRadius: '6px',
+                          bgcolor: card.color,
+                          '&:hover': { bgcolor: card.color, filter: 'brightness(0.9)' }
+                        }}
+                      >
+                        {downloadingKey === card.key
+                          ? (t?.common?.downloading ?? 'Downloading…')
+                          : (t?.prebuilt?.downloadButton ?? 'Download')}
+                      </Button>
+                    </PermissionGate>
                   </Box>
                 </CardContent>
               </Card>

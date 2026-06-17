@@ -52,6 +52,9 @@ import AllSafetyStructureView from './AllSafetyStructureView'
 import SearchFilterBar from '../SearchFilterBar'
 import SafetyRoleView from './SafetyRoleView'
 
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 declare module '@tanstack/table-core' {
   interface FilterFns {
     fuzzy: FilterFn<unknown>
@@ -170,18 +173,20 @@ const SafetyStructureListTable = () => {
 
           return (
             <div className='flex items-center gap-1' onClick={e => e.stopPropagation()}>
-              <Tooltip title={dictionary['module_1'].safetyRoles.tooltips.view || 'عرض'}>
-                <span>
-                  <OpenDialogOnElementClick
-                    element={IconButton}
-                    elementProps={{
-                      children: <i className='ri-eye-line text-textSecondary' />
-                    }}
-                    dialog={SafetyRoleView}
-                    dialogProps={{ mode: 'view', roleId }}
-                  />
-                </span>
-              </Tooltip>
+              <PermissionGate permission={PERMISSIONS.SAFETY_ROLES.VIEW}>
+                <Tooltip title={dictionary['module_1'].safetyRoles.tooltips.view || 'عرض'}>
+                  <span>
+                    <OpenDialogOnElementClick
+                      element={IconButton}
+                      elementProps={{
+                        children: <i className='ri-eye-line text-textSecondary' />
+                      }}
+                      dialog={SafetyRoleView}
+                      dialogProps={{ mode: 'view', roleId }}
+                    />
+                  </span>
+                </Tooltip>
+              </PermissionGate>
               {/* تعديل الدور */}
               <Tooltip title={dictionary['module_1'].safetyRoles.tooltips.edit}>
                 <span>
@@ -196,18 +201,20 @@ const SafetyStructureListTable = () => {
                 </span>
               </Tooltip>
               {/* تعيين موظف */}
-              <Tooltip title={dictionary['module_1'].safetyRoles.tooltips.employeeAssign}>
-                <span>
-                  <OpenDialogOnElementClick
-                    element={IconButton}
-                    elementProps={{
-                      children: <i className='ri-user-add-line text-primary' />
-                    }}
-                    dialog={AssignEmployeeToRoleDialog}
-                    dialogProps={{ roleId, refetch, EmployeesList }}
-                  />
-                </span>
-              </Tooltip>
+              <PermissionGate permission={PERMISSIONS.SAFETY_ROLES.ASSIGN}>
+                <Tooltip title={dictionary['module_1'].safetyRoles.tooltips.employeeAssign}>
+                  <span>
+                    <OpenDialogOnElementClick
+                      element={IconButton}
+                      elementProps={{
+                        children: <i className='ri-user-add-line text-primary' />
+                      }}
+                      dialog={AssignEmployeeToRoleDialog}
+                      dialogProps={{ roleId, refetch, EmployeesList }}
+                    />
+                  </span>
+                </Tooltip>
+              </PermissionGate>
               <Tooltip title={isActive ? dictionary['shared'].archive : dictionary['shared'].activate}>
                 <span>
                   <OpenDialogOnElementClick
@@ -234,24 +241,26 @@ const SafetyStructureListTable = () => {
                 </span>
               </Tooltip>
               {/* حذف الدور */}
-              <Tooltip title={dictionary.module_1.safetyRoles.deleteRole}>
-                <span>
-                  <OpenDialogOnElementClick
-                    element={IconButton}
-                    elementProps={{
-                      children: <i className={`ri-delete-bin-7-line text-error`} />
-                    }}
-                    dialog={GlobalConfirmationDialog} //confirmatio ndialog
-                    dialogProps={{
-                      type: 'delete',
-                      id: roleId,
-                      title: dictionary.module_1.safetyRoles.deleteRole,
-                      actionService: () => safetyRolesService.deleteRole(roleId as number),
-                      refetch
-                    }}
-                  />
-                </span>
-              </Tooltip>
+              <PermissionGate permission={PERMISSIONS.SAFETY_ROLES.MANAGE}>
+                <Tooltip title={dictionary.module_1.safetyRoles.deleteRole}>
+                  <span>
+                    <OpenDialogOnElementClick
+                      element={IconButton}
+                      elementProps={{
+                        children: <i className={`ri-delete-bin-7-line text-error`} />
+                      }}
+                      dialog={GlobalConfirmationDialog} //confirmatio ndialog
+                      dialogProps={{
+                        type: 'delete',
+                        id: roleId,
+                        title: dictionary.module_1.safetyRoles.deleteRole,
+                        actionService: () => safetyRolesService.deleteRole(roleId as number),
+                        refetch
+                      }}
+                    />
+                  </span>
+                </Tooltip>
+              </PermissionGate>
             </div>
           )
         },
@@ -351,22 +360,26 @@ const SafetyStructureListTable = () => {
             </FormControl> */}
 
               <div className='flex items-center max-sm:flex-col gap-2 max-sm:is-full is-auto'>
-                <OpenDialogOnElementClick
-                  element={Button}
-                  elementProps={{
-                    ...buttonProps(dictionary['module_1'].safetyRoles.Add_New_Role, 'primary', 'contained'),
-                    className: 'h-full min-w-[140px]'
-                  }}
-                  dialog={AddSafetyRoleDialog}
-                  dialogProps={{ mode: 'add', refetch }}
-                />
+                <PermissionGate permission={PERMISSIONS.SAFETY_ROLES.MANAGE}>
+                  <OpenDialogOnElementClick
+                    element={Button}
+                    elementProps={{
+                      ...buttonProps(dictionary['module_1'].safetyRoles.Add_New_Role, 'primary', 'contained'),
+                      className: 'h-full min-w-[140px]'
+                    }}
+                    dialog={AddSafetyRoleDialog}
+                    dialogProps={{ mode: 'add', refetch }}
+                  />
+                </PermissionGate>
 
-                <Button
-                  {...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined')}
-                  startIcon={<i className='ri-upload-2-line' />}
-                  className='h-full min-w-[140px]'
-                  onClick={() => setIsStructureViewOpen(true)}
-                />
+                <PermissionGate permission={PERMISSIONS.SAFETY_ROLES.VIEW}>
+                  <Button
+                    {...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined')}
+                    startIcon={<i className='ri-upload-2-line' />}
+                    className='h-full min-w-[140px]'
+                    onClick={() => setIsStructureViewOpen(true)}
+                  />
+                </PermissionGate>
               </div>
             </div>
           }

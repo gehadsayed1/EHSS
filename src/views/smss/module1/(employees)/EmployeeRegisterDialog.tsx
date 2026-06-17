@@ -46,6 +46,8 @@ import { employeesService } from '@/services/(companyDataModule)/EmployeeService
 import { getSites } from '@/services/sitesService'
 import { formatDatesForInput } from '../(contracts)/ContractRegisterDialog'
 import BilingualField from '@/components/form/BilingualField'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type EmployeesProps = {
   open: boolean
@@ -916,20 +918,24 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
             </Button>
 
             {tabValue === 'basic' ? (
-              <Button variant='contained' type='button' onClick={handleSaveAndNext}>
-                {shared?.next || 'Next'}
-              </Button>
+              <PermissionGate permission={PERMISSIONS.EMPLOYEES.EDIT}>
+                <Button variant='contained' type='button' onClick={handleSaveAndNext}>
+                  {shared?.next || 'Next'}
+                </Button>
+              </PermissionGate>
             ) : (
-              <Button
-                variant='contained'
-                color='primary'
-                type='submit'
-                onClick={handleSaveAndNext}
-                disabled={isSubmitting}
-                startIcon={isSubmitting ? <CircularProgress size={20} color='inherit' /> : null}
-              >
-                {t.actions.save}
-              </Button>
+              <PermissionGate permission={PERMISSIONS.EMPLOYEES.EDIT}>
+                <Button
+                  variant='contained'
+                  color='primary'
+                  type='submit'
+                  onClick={handleSaveAndNext}
+                  disabled={isSubmitting}
+                  startIcon={isSubmitting ? <CircularProgress size={20} color='inherit' /> : null}
+                >
+                  {t.actions.save}
+                </Button>
+              </PermissionGate>
             )}
           </DialogActions>
         </form>

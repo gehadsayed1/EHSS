@@ -6,12 +6,17 @@ import { fetchTaskById, fetchTaskAttachments } from '@/server/queries/taskQuerie
 import { fetchUsers, fetchDepartments } from '@/server/queries/lookupQueries'
 import { getDictionary } from '@/utils/getDictionary'
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type Props = {
   params: Promise<{ lang: string; id: string }>
 }
 
 export default async function TaskDetailPage({ params }: Props) {
   const { lang, id } = await params
+
+  await checkPagePermission(PERMISSIONS.TASKS.VIEW)
 
   const [dictionary, taskData, attachmentsResult, usersResult, departmentsResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),

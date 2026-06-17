@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react'
 
 // Next Imports
-import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 
 // MUI Imports
 import Drawer from '@mui/material/Drawer'
@@ -17,6 +16,8 @@ import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid'
 import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
+
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 
 // Type Imports
 import type { RiskDataType } from '@/services/riskService'
@@ -124,10 +125,12 @@ const AddRiskDrawer = ({
     try {
       if (isEdit && riskData) {
         const result = await updateRiskAction(riskData.id, { ...formData, status: Number(formData.status) } as any)
+
         if (!result.success) throw new Error(result.error ?? 'Failed to update risk')
         console.log('Risk updated successfully')
       } else {
         const result = await createRiskAction({ ...formData, status: Number(formData.status) } as any)
+
         if (!result.success) throw new Error(result.error ?? 'Failed to create risk')
         console.log('Risk added successfully')
       }

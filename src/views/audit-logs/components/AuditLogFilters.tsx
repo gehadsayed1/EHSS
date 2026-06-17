@@ -8,6 +8,7 @@
  */
 
 import { Box, TextField, IconButton, Tooltip, InputAdornment, Typography, Chip, Button, MenuItem } from '@mui/material'
+
 import type { AuditLogFilters as FiltersType } from '../types/auditLog.types'
 import { EMPTY_FILTERS } from '../types/auditLog.types'
 import { useAuditLogTranslations } from '../hooks/useAuditLogTranslations'

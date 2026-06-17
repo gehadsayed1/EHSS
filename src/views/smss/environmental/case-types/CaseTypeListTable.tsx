@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
+
 import {
   Box,
   Typography,
@@ -34,6 +35,9 @@ import {
   Select,
   MenuItem
 } from '@mui/material'
+
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 import { useSSRSafeDate } from '@/utils/dateFormat'
 import { getCaseTypesPaged } from '@/services/operations-safety-services/environmental'
@@ -95,6 +99,7 @@ const CaseTypeListTable = ({ initialData }: Props) => {
   // ── Modal + dialog state ──
   const [modalOpen, setModalOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState<CaseTypeDetailType | null>(null)
+
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean
     item: CaseTypeDetailType | null
@@ -104,6 +109,7 @@ const CaseTypeListTable = ({ initialData }: Props) => {
     item: null,
     deleting: false
   })
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -129,12 +135,15 @@ const CaseTypeListTable = ({ initialData }: Props) => {
   // ── Fetch data ──
   const fetchData = async () => {
     setLoading(true)
+
     try {
       const params: Record<string, unknown> = { Page: page + 1, PageSize: pageSize }
+
       if (search) params.SearchTerm = search
       if (isActiveFilter !== '') params.isActive = isActiveFilter === 'true'
 
       const result = await getCaseTypesPaged(params as Parameters<typeof getCaseTypesPaged>[0])
+
       setData(result.items)
       setTotalRows(result.totalCount)
     } catch {
@@ -147,8 +156,10 @@ const CaseTypeListTable = ({ initialData }: Props) => {
   useEffect(() => {
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
-      return
+      
+return
     }
+
     fetchData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, pageSize, search, isActiveFilter])
@@ -163,7 +174,9 @@ const CaseTypeListTable = ({ initialData }: Props) => {
     if (!deleteDialog.item) return
     setDeleteDialog(d => ({ ...d, deleting: true }))
     const result = await deleteCaseTypeAction(deleteDialog.item.id)
+
     setDeleteDialog({ open: false, item: null, deleting: false })
+
     if (result.success) {
       showSnackbar(tl?.delete?.success ?? 'Case type deleted successfully', 'success')
       fetchData()
@@ -212,22 +225,24 @@ const CaseTypeListTable = ({ initialData }: Props) => {
             {tl?.subtitle ?? 'Define the categories used to classify environmental cases'}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setSelectedItem(null)
-            setModalOpen(true)
-          }}
-          sx={{
-            borderRadius: '12px',
-            background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
-            boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
-            '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
-          }}
-        >
-          {tl?.addNew ?? 'Add Case Type'}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.TEMPLATES_MANAGE}>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setSelectedItem(null)
+              setModalOpen(true)
+            }}
+            sx={{
+              borderRadius: '12px',
+              background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
+              '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
+            }}
+          >
+            {tl?.addNew ?? 'Add Case Type'}
+          </Button>
+        </PermissionGate>
       </Box>
 
       {/* ── Filters ── */}
@@ -407,20 +422,24 @@ const CaseTypeListTable = ({ initialData }: Props) => {
                     </TableCell>
                     <TableCell sx={{ py: 1.5 }} align='right'>
                       <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
-                        <Tooltip title={tc?.edit ?? 'Edit'}>
-                          <IconButton size='small' color='primary' onClick={() => handleEdit(row)}>
-                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title={tc?.delete ?? 'Delete'}>
-                          <IconButton
-                            size='small'
-                            color='error'
-                            onClick={() => setDeleteDialog({ open: true, item: row, deleting: false })}
-                          >
-                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.TEMPLATES_MANAGE}>
+                          <Tooltip title={tc?.edit ?? 'Edit'}>
+                            <IconButton size='small' color='primary' onClick={() => handleEdit(row)}>
+                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
+                        <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.TEMPLATES_MANAGE}>
+                          <Tooltip title={tc?.delete ?? 'Delete'}>
+                            <IconButton
+                              size='small'
+                              color='error'
+                              onClick={() => setDeleteDialog({ open: true, item: row, deleting: false })}
+                            >
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       </Box>
                     </TableCell>
                   </TableRow>

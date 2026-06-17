@@ -24,6 +24,8 @@ import * as v from 'valibot'
 import { DoorOpen } from 'lucide-react'
 
 import { createPermitAction } from '@/server/actions/confinedSpaceActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { getTemplates, generatePermitNumber } from '@/services/operations-safety-services/confinedSpace'
 import type { ConfinedSpaceTemplateListItemDTO } from '@/services/operations-safety-services/confinedSpace'
 import type { PermitFormEvents } from '../types/event-contracts'
@@ -406,11 +408,13 @@ return <Chip key={key} size='small' label={isAr ? u.fullNameAr || u.fullName : u
                 sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
                 {t?.form?.actions?.cancel ?? 'Cancel'}
               </Button>
-              <Button type='submit' variant='contained' color='warning' disabled={isSubmitting}
-                startIcon={isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />}
-                sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
-                {isSubmitting ? (t?.form?.actions?.creating ?? 'Creating...') : (t?.form?.actions?.create ?? 'Create Permit')}
-              </Button>
+              <PermissionGate permission={PERMISSIONS.CONFINED_SPACES.CREATE}>
+                <Button type='submit' variant='contained' color='warning' disabled={isSubmitting}
+                  startIcon={isSubmitting ? <CircularProgress size={16} color='inherit' /> : <i className='ri-add-line' />}
+                  sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
+                  {isSubmitting ? (t?.form?.actions?.creating ?? 'Creating...') : (t?.form?.actions?.create ?? 'Create Permit')}
+                </Button>
+              </PermissionGate>
             </Box>
           </form>
         </Box>

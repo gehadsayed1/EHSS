@@ -64,7 +64,8 @@ const SDS_SECTION_DEFS: SdsSectionDef[] = [
 
 function useSectionColor(colorKey: SdsSectionDef['colorKey'], theme: Theme) {
   if (colorKey === 'text') return theme.palette.text.secondary
-  return (theme.palette[colorKey] as { main: string }).main
+  
+return (theme.palette[colorKey] as { main: string }).main
 }
 
 // ─── Progress bar ─────────────────────────────────────────────────────────────
@@ -72,7 +73,9 @@ function useSectionColor(colorKey: SdsSectionDef['colorKey'], theme: Theme) {
 function countFilled(formData: Partial<ChemicalRiskData>): number {
   return SDS_SECTION_DEFS.filter(s => {
     const val = formData[s.field]
-    return typeof val === 'string' && val.trim().length > 0
+
+    
+return typeof val === 'string' && val.trim().length > 0
   }).length
 }
 
@@ -318,7 +321,9 @@ const ChemicalRiskForm = ({ formData, onInputChange }: ChemicalRiskFormProps) =>
       {/* ── SDS Sections ── */}
       {SDS_SECTION_DEFS.map(def => {
         const sectionTrans = chemical?.sections?.[String(def.number)]
-        return (
+
+        
+return (
           <SdsSectionAccordion
             key={def.number}
             def={def}

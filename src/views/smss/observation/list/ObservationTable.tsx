@@ -17,6 +17,8 @@ import type { ObservationListItemDTO } from '@/server/queries/observationQueries
 import ObservationStatusBadge from './ObservationStatusBadge'
 import ObservationTypeBadge from './ObservationTypeBadge'
 import { useObservationTranslations } from '@/hooks/useObservationTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface Props {
   data: ObservationListItemDTO[]
@@ -161,18 +163,22 @@ const ObservationTable = ({
                         </Link>
                       </Tooltip>
                       {onEdit && (
-                        <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
-                          <IconButton size='small' sx={{ color: 'warning.main' }} onClick={() => onEdit(obs)}>
-                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.OBSERVATIONS.VIEW}>
+                          <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
+                            <IconButton size='small' sx={{ color: 'warning.main' }} onClick={() => onEdit(obs)}>
+                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       )}
                       {onDelete && (
-                        <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
-                          <IconButton size='small' sx={{ color: 'error.main' }} onClick={() => onDelete(obs)}>
-                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.OBSERVATIONS.VIEW}>
+                          <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
+                            <IconButton size='small' sx={{ color: 'error.main' }} onClick={() => onDelete(obs)}>
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       )}
                     </Box>
                   </TableCell>

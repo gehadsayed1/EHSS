@@ -10,9 +10,12 @@ import TextField from '@mui/material/TextField'
 import Autocomplete from '@mui/material/Autocomplete'
 import Chip from '@mui/material/Chip'
 import Grid from '@mui/material/Grid'
+
 import { ControlType } from '@/types/risk/enums'
 import type { HazardFormState, HazardFormControl } from '../types'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 let _seq = 100
 const uid = () => `hcs${++_seq}`
@@ -78,6 +81,7 @@ const HazardStepControls = ({ form, patch }: Props) => {
 
   const addPPE = (key: string, value: string) => {
     const trimmed = value.trim()
+
     if (!trimmed) return
     patch({
       controls: form.controls.map(c =>
@@ -179,22 +183,24 @@ const HazardStepControls = ({ form, patch }: Props) => {
                 {(cs?.controlLabel ?? 'Control {n}').replace('{n}', String(ci + 1))}
               </Typography>
             </Box>
-            <Tooltip title={cs?.removeControl ?? 'Remove'} arrow>
-              <IconButton
-                size='small'
-                color='error'
-                onClick={() => removeControl(ctrl._key)}
-                sx={{
-                  border: '1px solid',
-                  borderColor: 'error.light',
-                  bgcolor: 'error.lighter',
-                  borderRadius: '8px',
-                  '&:hover': { bgcolor: 'error.main', color: '#fff' }
-                }}
-              >
-                <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
-              </IconButton>
-            </Tooltip>
+            <PermissionGate permission={PERMISSIONS.HAZARDS.EDIT}>
+              <Tooltip title={cs?.removeControl ?? 'Remove'} arrow>
+                <IconButton
+                  size='small'
+                  color='error'
+                  onClick={() => removeControl(ctrl._key)}
+                  sx={{
+                    border: '1px solid',
+                    borderColor: 'error.light',
+                    bgcolor: 'error.lighter',
+                    borderRadius: '8px',
+                    '&:hover': { bgcolor: 'error.main', color: '#fff' }
+                  }}
+                >
+                  <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
+                </IconButton>
+              </Tooltip>
+            </PermissionGate>
           </Box>
 
           <Grid container spacing={2} sx={{ mb: 2 }}>
@@ -209,7 +215,9 @@ const HazardStepControls = ({ form, patch }: Props) => {
                 disableClearable
                 renderOption={(props, o) => {
                   const { key, ...r } = props
-                  return (
+
+                  
+return (
                     <Box key={key} component='li' {...r}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <i className={o.icon} style={{ fontSize: 14, opacity: 0.6 }} />
@@ -292,23 +300,25 @@ const HazardStepControls = ({ form, patch }: Props) => {
       ))}
 
       {/* Add button */}
-      <Button
-        variant='outlined'
-        color='success'
-        fullWidth
-        startIcon={<i className='ri-add-line' />}
-        onClick={addControl}
-        sx={{
-          py: 1.25,
-          borderStyle: 'dashed',
-          fontWeight: 600,
-          borderRadius: '14px',
-          textTransform: 'none',
-          '&:hover': { borderStyle: 'solid', bgcolor: 'success.lighter' }
-        }}
-      >
-        {cs?.addControl ?? 'Add Control Measure'}
-      </Button>
+      <PermissionGate permission={PERMISSIONS.CONTROLS.CREATE}>
+        <Button
+          variant='outlined'
+          color='success'
+          fullWidth
+          startIcon={<i className='ri-add-line' />}
+          onClick={addControl}
+          sx={{
+            py: 1.25,
+            borderStyle: 'dashed',
+            fontWeight: 600,
+            borderRadius: '14px',
+            textTransform: 'none',
+            '&:hover': { borderStyle: 'solid', bgcolor: 'success.lighter' }
+          }}
+        >
+          {cs?.addControl ?? 'Add Control Measure'}
+        </Button>
+      </PermissionGate>
     </Box>
   )
 }

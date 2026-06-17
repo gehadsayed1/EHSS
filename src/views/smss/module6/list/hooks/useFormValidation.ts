@@ -30,6 +30,8 @@ export const useFormValidation = ({ currentStep, isEdit, riskType, baseFormData 
         s?.sdsSections ?? 'SDS Sections',
         s?.review ?? 'Review'
       ]
+
+
       // Create mode prepends Risk Type selector
       return isEdit ? steps : [s?.type ?? 'Risk Type', ...steps]
     }
@@ -41,7 +43,9 @@ export const useFormValidation = ({ currentStep, isEdit, riskType, baseFormData 
       s?.statusSubmit ?? 'Status & Submit',
       s?.review ?? 'Review'
     ]
-    return isEdit ? steps : [s?.type ?? 'Risk Type', ...steps]
+
+    
+return isEdit ? steps : [s?.type ?? 'Risk Type', ...steps]
   }
 
   return { isStepValid, getSteps }

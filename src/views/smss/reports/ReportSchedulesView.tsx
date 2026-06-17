@@ -8,7 +8,9 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
+
 import { useRouter, useSearchParams } from 'next/navigation'
+
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
@@ -29,6 +31,7 @@ import Tooltip from '@mui/material/Tooltip'
 import Switch from '@mui/material/Switch'
 import Alert from '@mui/material/Alert'
 import Snackbar from '@mui/material/Snackbar'
+
 import { getSchedules } from '@/services/reportService'
 import { deleteScheduleAction, toggleScheduleAction, runScheduleNowAction } from '@/server/actions/reportActions'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
@@ -36,6 +39,8 @@ import type { ReportScheduleListResponse, ReportSchedule } from '@/types/reports
 import { ScheduleStatus } from '@/types/reports'
 import AddScheduleModal from './AddScheduleModal'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface Props {
   initialData?: ReportScheduleListResponse
@@ -70,6 +75,7 @@ const ReportSchedulesView = ({ initialData }: Props) => {
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [editSchedule, setEditSchedule] = useState<ReportSchedule | null>(null)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -97,8 +103,10 @@ const ReportSchedulesView = ({ initialData }: Props) => {
 
   const fetchData = async () => {
     setLoading(true)
+
     try {
       const res = await getSchedules({ Page: toUrlPage(page), PageSize: pageSize, SearchTerm: search || undefined })
+
       setData(res.items ?? [])
       setTotalRows(res.totalCount ?? 0)
     } catch {
@@ -112,14 +120,17 @@ const ReportSchedulesView = ({ initialData }: Props) => {
   useEffect(() => {
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
-      return
+      
+return
     }
+
     fetchData()
   }, [page, pageSize, search])
 
   useEffect(() => {
     if (hasHydratedRef.current) return
     const params = new URLSearchParams()
+
     if (search) params.set('SearchTerm', search)
     if (page > 0) params.set('page', String(toUrlPage(page)))
     if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize))
@@ -128,9 +139,11 @@ const ReportSchedulesView = ({ initialData }: Props) => {
 
   const handleToggle = async (id: string, currentStatus: number) => {
     setTogglingId(id)
+
     // Pass the desired target state: true = activate, false = pause
     const isActive = currentStatus !== ScheduleStatus.Active
     const result = await toggleScheduleAction(id, isActive)
+
     if (result.success) {
       // Always re-fetch to get the real status/statusName from the server
       await fetchData()
@@ -138,29 +151,34 @@ const ReportSchedulesView = ({ initialData }: Props) => {
     } else {
       showSnackbar(result.error ?? t?.schedules?.snackbar?.toggleFailed ?? 'Failed to toggle schedule', 'error')
     }
+
     setTogglingId(null)
   }
 
   const handleRunNow = async (id: string) => {
     setRunningId(id)
     const result = await runScheduleNowAction(id)
+
     if (result.success) {
       showSnackbar(t?.schedules?.snackbar?.runSuccess ?? 'Schedule triggered successfully', 'success')
     } else {
       showSnackbar(result.error ?? t?.schedules?.snackbar?.runFailed ?? 'Failed to run schedule', 'error')
     }
+
     setRunningId(null)
   }
 
   const handleDelete = async (id: string) => {
     setDeletingId(id)
     const result = await deleteScheduleAction(id)
+
     if (result.success) {
       showSnackbar(t?.schedules?.snackbar?.deleted ?? 'Schedule deleted', 'success')
       fetchData()
     } else {
       showSnackbar(result.error ?? t?.schedules?.snackbar?.deleteFailed ?? 'Failed to delete schedule', 'error')
     }
+
     setDeletingId(null)
   }
 
@@ -193,17 +211,19 @@ const ReportSchedulesView = ({ initialData }: Props) => {
             </Typography>
           </Box>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setEditSchedule(null)
-            setModalOpen(true)
-          }}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-        >
-          {t?.schedules?.addButton ?? 'New Schedule'}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.REPORTS.SCHEDULE}>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setEditSchedule(null)
+              setModalOpen(true)
+            }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+          >
+            {t?.schedules?.addButton ?? 'New Schedule'}
+          </Button>
+        </PermissionGate>
       </Box>
 
       {/* Search */}
@@ -294,49 +314,57 @@ const ReportSchedulesView = ({ initialData }: Props) => {
                         />
                       </TableCell>
                       <TableCell>
-                        <Switch
-                          checked={row.status === ScheduleStatus.Active}
-                          onChange={() => handleToggle(row.id, row.status)}
-                          disabled={togglingId === row.id}
-                          size='small'
-                          color='success'
-                        />
+                        <PermissionGate permission={PERMISSIONS.REPORTS.SCHEDULE}>
+                          <Switch
+                            checked={row.status === ScheduleStatus.Active}
+                            onChange={() => handleToggle(row.id, row.status)}
+                            disabled={togglingId === row.id}
+                            size='small'
+                            color='success'
+                          />
+                        </PermissionGate>
                       </TableCell>
                       <TableCell align='right'>
-                        <Tooltip title={t?.schedules?.actions?.runNow ?? 'Run Now'}>
-                          <IconButton size='small' onClick={() => handleRunNow(row.id)} disabled={runningId === row.id}>
-                            {runningId === row.id ? (
-                              <CircularProgress size={16} />
-                            ) : (
-                              <i className='ri-play-line' style={{ fontSize: 18 }} />
-                            )}
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title={t?.schedules?.actions?.edit ?? 'Edit'}>
-                          <IconButton
-                            size='small'
-                            onClick={() => {
-                              setEditSchedule(row)
-                              setModalOpen(true)
-                            }}
-                          >
-                            <i className='ri-edit-line' style={{ fontSize: 18 }} />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title={t?.schedules?.actions?.delete ?? 'Delete'}>
-                          <IconButton
-                            size='small'
-                            color='error'
-                            onClick={() => handleDelete(row.id)}
-                            disabled={deletingId === row.id}
-                          >
-                            {deletingId === row.id ? (
-                              <CircularProgress size={16} />
-                            ) : (
-                              <i className='ri-delete-bin-line' style={{ fontSize: 18 }} />
-                            )}
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.REPORTS.SCHEDULE}>
+                          <Tooltip title={t?.schedules?.actions?.runNow ?? 'Run Now'}>
+                            <IconButton size='small' onClick={() => handleRunNow(row.id)} disabled={runningId === row.id}>
+                              {runningId === row.id ? (
+                                <CircularProgress size={16} />
+                              ) : (
+                                <i className='ri-play-line' style={{ fontSize: 18 }} />
+                              )}
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
+                        <PermissionGate permission={PERMISSIONS.REPORTS.SCHEDULE}>
+                          <Tooltip title={t?.schedules?.actions?.edit ?? 'Edit'}>
+                            <IconButton
+                              size='small'
+                              onClick={() => {
+                                setEditSchedule(row)
+                                setModalOpen(true)
+                              }}
+                            >
+                              <i className='ri-edit-line' style={{ fontSize: 18 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
+                        <PermissionGate permission={PERMISSIONS.REPORTS.SCHEDULE}>
+                          <Tooltip title={t?.schedules?.actions?.delete ?? 'Delete'}>
+                            <IconButton
+                              size='small'
+                              color='error'
+                              onClick={() => handleDelete(row.id)}
+                              disabled={deletingId === row.id}
+                            >
+                              {deletingId === row.id ? (
+                                <CircularProgress size={16} />
+                              ) : (
+                                <i className='ri-delete-bin-line' style={{ fontSize: 18 }} />
+                              )}
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       </TableCell>
                     </TableRow>
                   ))}

@@ -22,6 +22,8 @@ import type { User } from '@/services/usersService'
 import { DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pagination'
 import type { ObservationFilters } from './ObservationFilters'
 import { useObservationTranslations } from '@/hooks/useObservationTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const EmptyState = ({
   hasFilters, ssrDepartments, ssrSites, t, onCreateSuccess
@@ -199,17 +201,19 @@ return
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-          <OpenDialogOnElementClick
-            element={Button}
-            elementProps={{
-              variant: 'contained', color: 'info',
-              startIcon: <i className='ri-add-line' />,
-              sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
-              children: t?.list?.newObservation ?? 'New Observation'
-            }}
-            dialog={ObservationCreateForm}
-            dialogProps={{ ssrDepartments, ssrSites, onSuccess: handleCreateSuccess }}
-          />
+          <PermissionGate permission={PERMISSIONS.OBSERVATIONS.CREATE}>
+            <OpenDialogOnElementClick
+              element={Button}
+              elementProps={{
+                variant: 'contained', color: 'info',
+                startIcon: <i className='ri-add-line' />,
+                sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
+                children: t?.list?.newObservation ?? 'New Observation'
+              }}
+              dialog={ObservationCreateForm}
+              dialogProps={{ ssrDepartments, ssrSites, onSuccess: handleCreateSuccess }}
+            />
+          </PermissionGate>
         </Box>
       </Box>
 
@@ -237,7 +241,8 @@ return
       )}
 
       {/* Delete Confirmation */}
-      <Dialog open={deleteTarget !== null} onClose={() => !deleteSubmitting && setDeleteTarget(null)} maxWidth='xs' fullWidth>
+      <PermissionGate permission={PERMISSIONS.OBSERVATIONS.VIEW}>
+        <Dialog open={deleteTarget !== null} onClose={() => !deleteSubmitting && setDeleteTarget(null)} maxWidth='xs' fullWidth>
         <DialogTitle sx={{ fontWeight: 700 }}>{t?.common?.delete ?? 'Delete Observation'}</DialogTitle>
         <DialogContent>
           <Typography variant='body2'>
@@ -258,7 +263,8 @@ return
             {deleteSubmitting ? (isAr ? 'جاري الحذف...' : 'Deleting...') : (isAr ? 'حذف' : 'Delete')}
           </Button>
         </DialogActions>
-      </Dialog>
+        </Dialog>
+      </PermissionGate>
 
       <Snackbar open={snackbar.open} autoHideDuration={5000} onClose={() => setSnackbar(s => ({ ...s, open: false }))}
         anchorOrigin={{ vertical: 'top', horizontal: 'right' }}>

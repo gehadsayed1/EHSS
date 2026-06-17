@@ -32,6 +32,7 @@ import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import { useAppPermission } from '@/hooks/usePermissions'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 import type { FirstAidUsage } from '@/services/firstAidService'
 import { getUsagesPaged } from '@/services/firstAidService'
@@ -172,7 +173,7 @@ const UsageHistory = ({ boxId }: Props) => {
     }
   })
 
-  if (!hasPermission('FirstAid.View')) {
+  if (!hasPermission(PERMISSIONS.FIRST_AID.VIEW)) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
         <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />

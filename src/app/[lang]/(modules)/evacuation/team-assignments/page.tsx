@@ -17,12 +17,17 @@ import { fetchTeamAssignments } from '@/server/queries/evacuationQueries'
 import { fetchUsers } from '@/server/queries/lookupQueries'
 import { getDictionary } from '@/utils/getDictionary'
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type Props = {
   params: Promise<{ lang: string }>
 }
 
 export default async function TeamAssignmentsPage({ params }: Props) {
   const { lang } = await params
+
+  await checkPagePermission(PERMISSIONS.EVACUATION.VIEW)
 
   const [dictionaryResult, assignmentsResult, usersResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),
@@ -31,6 +36,7 @@ export default async function TeamAssignmentsPage({ params }: Props) {
   ])
 
   const initialAssignments = assignmentsResult.status === 'fulfilled' ? assignmentsResult.value : []
+
   const users =
     usersResult.status === 'fulfilled'
       ? usersResult.value.map(u => ({ id: u.id, name: u.fullName || u.userName || u.id }))

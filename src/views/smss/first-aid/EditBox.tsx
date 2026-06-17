@@ -24,6 +24,7 @@ import Box from '@mui/material/Box'
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { getBox, updateBox } from '@/services/firstAidService'
 import { getSites, type Site } from '@/services/sitesService'
 import { getUsers, type User } from '@/services/usersService'
@@ -90,7 +91,7 @@ const EditBox = ({ id }: Props) => {
     router.push(`/${locale}/first-aid/boxes/${id}`)
   }
 
-  if (!hasPermission('FirstAid.Manage')) {
+  if (!hasPermission(PERMISSIONS.FIRST_AID.MANAGE)) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: 2 }}>
         <i className='ri-lock-2-line' style={{ fontSize: 56, color: 'var(--mui-palette-text-disabled)' }} />

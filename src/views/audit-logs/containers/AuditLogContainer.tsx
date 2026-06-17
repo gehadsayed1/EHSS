@@ -29,9 +29,14 @@
  */
 
 import { useState, useEffect, useCallback } from 'react'
+
 import { QueryClientProvider } from '@tanstack/react-query'
 import { Alert, Box, Collapse, Snackbar, Typography, Button, Divider, Tooltip, LinearProgress } from '@mui/material'
+
 import { useAppDispatch, useAppSelector } from '@/libs/redux/hooks'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 import { openLogDetail, closeLogDetail, clearRealtimeQueue } from '../state/auditLogSlice'
 import { useAuditLogs, AUDIT_LOG_POLL_INTERVAL } from '../hooks/useAuditLogs'
 import { useAuditLogFilters } from '../hooks/useAuditLogFilters'
@@ -59,7 +64,9 @@ type StatusKey = keyof typeof STATUS_CONFIG
 
 const RealtimeStatusBadge = ({ status }: { status: StatusKey }) => {
   const cfg = STATUS_CONFIG[status]
-  return (
+
+  
+return (
     <Tooltip title={`Real-time updates: ${cfg.label}`} arrow>
       <Box
         sx={{
@@ -82,6 +89,7 @@ const RealtimeStatusBadge = ({ status }: { status: StatusKey }) => {
             height: 7,
             borderRadius: '50%',
             bgcolor: cfg.color,
+
             // Pulse animation only when connected
             ...(status === 'connected' && {
               animation: 'rtPulse 2s ease-in-out infinite'
@@ -153,7 +161,9 @@ const AuditLogInner = ({ initialData }: InnerProps) => {
     const id = setInterval(() => {
       setCountdown(prev => (prev <= 1 ? POLL_SECS : prev - 1))
     }, 1000)
-    return () => clearInterval(id)
+
+    
+return () => clearInterval(id)
   }, [POLL_SECS])
 
   useEffect(() => {
@@ -265,7 +275,9 @@ const AuditLogInner = ({ initialData }: InnerProps) => {
           >
             {showStats ? t.header.hideStats : t.header.showStats}
           </Button>
-          <AuditLogExportButton filters={filters} />
+          <PermissionGate permission={PERMISSIONS.AUDIT_LOG.EXPORT}>
+            <AuditLogExportButton filters={filters} />
+          </PermissionGate>
         </Box>
       </Box>
 

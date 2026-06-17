@@ -37,6 +37,8 @@ import {
 import type { IncidentAttachment } from '@/types/incidents'
 import { useAppPermission } from '@/hooks/usePermissions'
 
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type Props = {
   incidentId: string
   locale: string
@@ -55,7 +57,7 @@ const GeneralAttachmentsSection = ({ incidentId, locale }: Props) => {
   const [pageSize, setPageSize] = useState(10)
 
   const { hasPermission } = useAppPermission()
-  const canEdit = hasPermission('Incidents.Edit')
+  const canEdit = hasPermission(PERMISSIONS.INCIDENTS.EDIT)
 
   // Upload state
   const [showUploadDialog, setShowUploadDialog] = useState(false)

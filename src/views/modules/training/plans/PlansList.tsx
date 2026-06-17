@@ -34,6 +34,8 @@ import { getPlansPaged, deletePlan, createPlan, updatePlan } from '@/services/tr
 import type { TrainingPlan } from '@/types/training'
 import SharedTable from '@/components/table/SharedTable'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -275,16 +277,20 @@ return (
       header: shared.actions || 'Actions',
       cell: info => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <IconButton size='small' color='primary' onClick={() => {
-            setEditingPlan(info.row.original)
-            setPlanYear(info.row.original.year)
-            setDialogOpen(true)
-          }}>
-            <i className='ri-edit-box-line' />
-          </IconButton>
-          <IconButton size='small' color='error' onClick={() => handleDeleteClick(info.row.original)}>
-            <i className='ri-delete-bin-7-line' />
-          </IconButton>
+          <PermissionGate permission={PERMISSIONS.TRAINING_PLANS.EDIT}>
+            <IconButton size='small' color='primary' onClick={() => {
+              setEditingPlan(info.row.original)
+              setPlanYear(info.row.original.year)
+              setDialogOpen(true)
+            }}>
+              <i className='ri-edit-box-line' />
+            </IconButton>
+          </PermissionGate>
+          <PermissionGate permission={PERMISSIONS.TRAINING_PLANS.DELETE}>
+            <IconButton size='small' color='error' onClick={() => handleDeleteClick(info.row.original)}>
+              <i className='ri-delete-bin-7-line' />
+            </IconButton>
+          </PermissionGate>
         </Box>
       )
     })
@@ -399,26 +405,28 @@ return (
           )}
         </Box>
 
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setEditingPlan(null)
-            setPlanYear(new Date().getFullYear() + 1)
-            setDialogOpen(true)
-          }}
-          sx={{
-            borderRadius: '8px',
-            px: 6,
-            py: 2.5,
-            fontWeight: 700,
-            boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)',
-            marginRight: 10
-          }}
-          suppressHydrationWarning
-        >
-          {t.addNew || 'Add Plan'}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.TRAINING_PLANS.CREATE}>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setEditingPlan(null)
+              setPlanYear(new Date().getFullYear() + 1)
+              setDialogOpen(true)
+            }}
+            sx={{
+              borderRadius: '8px',
+              px: 6,
+              py: 2.5,
+              fontWeight: 700,
+              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel), 0.3)',
+              marginRight: 10
+            }}
+            suppressHydrationWarning
+          >
+            {t.addNew || 'Add Plan'}
+          </Button>
+        </PermissionGate>
       </Box>
 
       <SharedTable
@@ -474,9 +482,11 @@ return (
           <Button onClick={() => setDialogOpen(false)} disabled={saving} variant='outlined' color='secondary'>
             {shared.cancel || 'Cancel'}
           </Button>
-          <Button onClick={handleSavePlan} disabled={saving} variant='contained' color='primary'>
-            {saving ? <CircularProgress size={24} color='inherit' /> : (shared.save || 'Save')}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.TRAINING_PLANS.EDIT}>
+            <Button onClick={handleSavePlan} disabled={saving} variant='contained' color='primary'>
+              {saving ? <CircularProgress size={24} color='inherit' /> : (shared.save || 'Save')}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </Dialog>
     </Box>

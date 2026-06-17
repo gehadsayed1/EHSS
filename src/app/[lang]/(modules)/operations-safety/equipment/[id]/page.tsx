@@ -29,6 +29,8 @@ import {
 } from '@/server/queries/equipmentQueries'
 import { fetchUsers } from '@/server/queries/lookupQueries'
 import { getDictionary } from '@/utils/getDictionary'
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   params: Promise<{ lang: string; id: string }>
@@ -36,6 +38,8 @@ type Props = {
 
 export default async function EquipmentDetailPage({ params }: Props) {
   const { lang, id } = await params
+
+  await checkPagePermission(PERMISSIONS.EQUIPMENT.VIEW)
 
   const [
     dictionaryResult,

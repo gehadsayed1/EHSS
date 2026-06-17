@@ -61,6 +61,8 @@ import { getDepartments } from '@/services/departmentService'
 import { getSites } from '@/services/sitesService'
 import { buttonProps } from '../(contracts)/ContractsTableList'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
 
 // --- Types Definition ---
@@ -313,104 +315,116 @@ const EmployeeTableList = () => {
         cell: ({ row }) => (
           <div className='flex items-center gap-1'>
             {/* VIEW */}
-            <Tooltip title={t.actions.view}>
-              <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    size: 'small',
-                    className: 'text-info',
-                    children: <i className='ri-file-info-line' />
-                  }}
-                  dialogProps={{ employeeData: row.original }}
-                  dialog={EmployeeViewDialog}
-                />
-              </span>
-            </Tooltip>
+            <PermissionGate permission={PERMISSIONS.EMPLOYEES.VIEW}>
+              <Tooltip title={t.actions.view}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      size: 'small',
+                      className: 'text-info',
+                      children: <i className='ri-file-info-line' />
+                    }}
+                    dialogProps={{ employeeData: row.original }}
+                    dialog={EmployeeViewDialog}
+                  />
+                </span>
+              </Tooltip>
+            </PermissionGate>
             {/* EDIT */}
-            <Tooltip title={t.actions.edit}>
-              <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    size: 'small',
-                    className: 'text-primary',
-                    children: <i className='ri-edit-box-line' />
-                  }}
-                  dialogProps={{ mode: 'edit', employeeData: row.original, refetch: refetch }}
-                  dialog={EmployeeRegisterDialog}
-                />
-              </span>
-            </Tooltip>
+            <PermissionGate permission={PERMISSIONS.EMPLOYEES.EDIT}>
+              <Tooltip title={t.actions.edit}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      size: 'small',
+                      className: 'text-primary',
+                      children: <i className='ri-edit-box-line' />
+                    }}
+                    dialogProps={{ mode: 'edit', employeeData: row.original, refetch: refetch }}
+                    dialog={EmployeeRegisterDialog}
+                  />
+                </span>
+              </Tooltip>
+            </PermissionGate>
             {/* USER */}
-            <Tooltip title={t.userSettings.userSettings}>
-              <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    size: 'small',
-                    className: 'text-primary',
-                    children: <i className='ri-user-add-line' />
-                  }}
-                  dialogProps={{ mode: 'edit', employeeData: row.original, refetch: refetch }}
-                  dialog={EmployeeUserSettingsDialog}
-                />
-              </span>
-            </Tooltip>
-            <Tooltip title={t.performance.certification}>
-              <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    size: 'small',
-                    className: 'text-info',
-                    children: <i className='ri-award-line' />
-                  }}
-                  dialogProps={{
-                    type: 'certification',
-                    employeeData: row.original,
-                    refetch
-                  }}
-                  dialog={EmployeeExtraDialog}
-                />
-              </span>
-            </Tooltip>
-            <Tooltip title={t.performance.training}>
-              <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    size: 'small',
-                    className: 'text-success',
-                    children: <i className='ri-graduation-cap-line' />
-                  }}
-                  dialogProps={{
-                    type: 'training',
-                    employeeData: row.original,
-                    refetch
-                  }}
-                  dialog={EmployeeExtraDialog}
-                />
-              </span>
-            </Tooltip>
-            <Tooltip title={t.performance.violation}>
-              <span>
-                <OpenDialogOnElementClick
-                  element={IconButton}
-                  elementProps={{
-                    size: 'small',
-                    className: 'text-error',
-                    children: <i className='ri-error-warning-line' />
-                  }}
-                  dialogProps={{
-                    type: 'violation',
-                    employeeData: row.original,
-                    refetch
-                  }}
-                  dialog={EmployeeExtraDialog}
-                />
-              </span>
-            </Tooltip>
+            <PermissionGate permission={PERMISSIONS.EMPLOYEES.EDIT}>
+              <Tooltip title={t.userSettings.userSettings}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      size: 'small',
+                      className: 'text-primary',
+                      children: <i className='ri-user-add-line' />
+                    }}
+                    dialogProps={{ mode: 'edit', employeeData: row.original, refetch: refetch }}
+                    dialog={EmployeeUserSettingsDialog}
+                  />
+                </span>
+              </Tooltip>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.EMPLOYEES.EDIT}>
+              <Tooltip title={t.performance.certification}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      size: 'small',
+                      className: 'text-info',
+                      children: <i className='ri-award-line' />
+                    }}
+                    dialogProps={{
+                      type: 'certification',
+                      employeeData: row.original,
+                      refetch
+                    }}
+                    dialog={EmployeeExtraDialog}
+                  />
+                </span>
+              </Tooltip>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.EMPLOYEES.EDIT}>
+              <Tooltip title={t.performance.training}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      size: 'small',
+                      className: 'text-success',
+                      children: <i className='ri-graduation-cap-line' />
+                    }}
+                    dialogProps={{
+                      type: 'training',
+                      employeeData: row.original,
+                      refetch
+                    }}
+                    dialog={EmployeeExtraDialog}
+                  />
+                </span>
+              </Tooltip>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.EMPLOYEES.EDIT}>
+              <Tooltip title={t.performance.violation}>
+                <span>
+                  <OpenDialogOnElementClick
+                    element={IconButton}
+                    elementProps={{
+                      size: 'small',
+                      className: 'text-error',
+                      children: <i className='ri-error-warning-line' />
+                    }}
+                    dialogProps={{
+                      type: 'violation',
+                      employeeData: row.original,
+                      refetch
+                    }}
+                    dialog={EmployeeExtraDialog}
+                  />
+                </span>
+              </Tooltip>
+            </PermissionGate>
             {/* MEDICAL */}
             {/* <OpenDialogOnElementClick
               element={IconButton}
@@ -424,22 +438,24 @@ const EmployeeTableList = () => {
             /> */}
 
             {/* DELETE */}
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                size: 'small',
-                className: 'text-error',
-                children: <i className='ri-delete-bin-line' />
-              }}
-              dialog={GlobalConfirmationDialog}
-              dialogProps={{
-                title: t.delete.title,
-                description: t.delete.description,
-                refetch: refetch,
-                type: 'delete',
-                actionService: () => employeesService.deleteEmployee(row.original?.id) //console.log('Delete:', row.original.employeeId)
-              }}
-            />
+            <PermissionGate permission={PERMISSIONS.EMPLOYEES.DELETE}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  size: 'small',
+                  className: 'text-error',
+                  children: <i className='ri-delete-bin-line' />
+                }}
+                dialog={GlobalConfirmationDialog}
+                dialogProps={{
+                  title: t.delete.title,
+                  description: t.delete.description,
+                  refetch: refetch,
+                  type: 'delete',
+                  actionService: () => employeesService.deleteEmployee(row.original?.id) //console.log('Delete:', row.original.employeeId)
+                }}
+              />
+            </PermissionGate>
           </div>
         )
       })
@@ -579,38 +595,42 @@ const EmployeeTableList = () => {
                   <div className='flex items-center gap-2'>
                     <div className='flex items-center max-sm:flex-col gap-4 is-auto'>
                       {/* زر إضافة موظف جديد */}
-                      <OpenDialogOnElementClick
-                        element={Button}
-                        elementProps={{
-                          children: dictionary['module_1'].employees.actions.register,
-                          color: 'primary',
-                          variant: 'contained',
-                          startIcon: <i className='ri-user-add-line' />,
-                          className: 'h-full min-w-[140px]'
-                        }}
-                        dialog={EmployeeRegisterDialog}
-                        dialogProps={{ refetch: refetch }}
-                      />
+                      <PermissionGate permission={PERMISSIONS.EMPLOYEES.CREATE}>
+                        <OpenDialogOnElementClick
+                          element={Button}
+                          elementProps={{
+                            children: dictionary['module_1'].employees.actions.register,
+                            color: 'primary',
+                            variant: 'contained',
+                            startIcon: <i className='ri-user-add-line' />,
+                            className: 'h-full min-w-[140px]'
+                          }}
+                          dialog={EmployeeRegisterDialog}
+                          dialogProps={{ refetch: refetch }}
+                        />
+                      </PermissionGate>
 
                       {/* زر التصدير / الطباعة */}
-                      <OpenDialogOnElementClick
-                        element={Button}
-                        elementProps={{
-                          ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                          startIcon: <i className='ri-upload-2-line' />,
-                          className: 'h-full min-w-[140px]'
-                        }}
-                        dialog={ExporTableModal}
-                        dialogProps={{
-                          data: null,
-                          dataFn: () => employeesService.getPagedEmployees({ PageSize: 1000 }),
-                          columns: useMemo(() => {
-                            return columns.filter(col => col.id !== 'actions')
-                          }, [columns]),
-                          title: locale == 'ar' ? 'تقرير الموظفين' : 'Employees Report',
-                          isRtl: locale == 'ar' ? true : false
-                        }}
-                      />
+                      <PermissionGate permission={PERMISSIONS.EMPLOYEES.VIEW}>
+                        <OpenDialogOnElementClick
+                          element={Button}
+                          elementProps={{
+                            ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                            startIcon: <i className='ri-upload-2-line' />,
+                            className: 'h-full min-w-[140px]'
+                          }}
+                          dialog={ExporTableModal}
+                          dialogProps={{
+                            data: null,
+                            dataFn: () => employeesService.getPagedEmployees({ PageSize: 1000 }),
+                            columns: useMemo(() => {
+                              return columns.filter(col => col.id !== 'actions')
+                            }, [columns]),
+                            title: locale == 'ar' ? 'تقرير الموظفين' : 'Employees Report',
+                            isRtl: locale == 'ar' ? true : false
+                          }}
+                        />
+                      </PermissionGate>
                     </div>
                   </div>
                 }

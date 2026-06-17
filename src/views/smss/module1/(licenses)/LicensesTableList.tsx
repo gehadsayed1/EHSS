@@ -60,6 +60,8 @@ import type { FilterField } from '../SearchFilterBar'
 import SearchFilterBar from '../SearchFilterBar'
 import { licenseService } from '@/services/(companyDataModule)/licenseService'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -218,70 +220,80 @@ const LicensesTableList = () => {
         cell: ({ row }) => (
           <div className='flex items-center'>
             {/* View */}
-            <Link
-              href={`/${locale}/master-data-compliance-management/licenses/${row.original.id}`}
-              prefetch={false}
-              className='inline-flex'
-            >
-              <IconButton className='text-info' title={dictionary['module_1'].licenses.actions.view}>
-                <i className='ri-file-info-line text-[22px]' />
-              </IconButton>
-            </Link>
+            <PermissionGate permission={PERMISSIONS.LICENSES.VIEW}>
+              <Link
+                href={`/${locale}/master-data-compliance-management/licenses/${row.original.id}`}
+                prefetch={false}
+                className='inline-flex'
+              >
+                <IconButton className='text-info' title={dictionary['module_1'].licenses.actions.view}>
+                  <i className='ri-file-info-line text-[22px]' />
+                </IconButton>
+              </Link>
+            </PermissionGate>
             {/* Edit */}
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-primary',
-                title: dictionary['module_1'].licenses.actions.edit,
+            <PermissionGate permission={PERMISSIONS.LICENSES.EDIT}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-primary',
+                  title: dictionary['module_1'].licenses.actions.edit,
 
-                children: <i className='ri-edit-box-line text-[22px]' />
-              }}
-              dialogProps={{ mode: 'edit', licenseData: row.original }}
-              dialog={LicenseRegisterDialog}
-            />
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-info',
-                title: dictionary['module_1'].licenses.actions.view_attachments,
-                children: <i className='ri-eye-line text-[22px]' />
-              }}
-              dialog={ViewAttachmentsDialog}
-              dialogProps={{
-                licenseData: row.original,
-                locale: locale
-              }}
-            />
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-success',
-                title: dictionary['module_1'].licenses.actions.renew_license,
-                children: <i className='ri-refresh-line text-[22px]' />
-              }}
-              dialog={RenewLicenseDialog}
-              dialogProps={{
-                licenseData: row.original,
-                refreshData: () => refetch()
-              }}
-            />
+                  children: <i className='ri-edit-box-line text-[22px]' />
+                }}
+                dialogProps={{ mode: 'edit', licenseData: row.original }}
+                dialog={LicenseRegisterDialog}
+              />
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.LICENSES.VIEW}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-info',
+                  title: dictionary['module_1'].licenses.actions.view_attachments,
+                  children: <i className='ri-eye-line text-[22px]' />
+                }}
+                dialog={ViewAttachmentsDialog}
+                dialogProps={{
+                  licenseData: row.original,
+                  locale: locale
+                }}
+              />
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.LICENSES.RENEW}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-success',
+                  title: dictionary['module_1'].licenses.actions.renew_license,
+                  children: <i className='ri-refresh-line text-[22px]' />
+                }}
+                dialog={RenewLicenseDialog}
+                dialogProps={{
+                  licenseData: row.original,
+                  refreshData: () => refetch()
+                }}
+              />
+            </PermissionGate>
             {/* Delete */}
-            <OpenDialogOnElementClick
-              element={IconButton}
-              elementProps={{
-                className: 'text-error',
-                title: dictionary['module_1'].licenses.actions.deleteTitle,
-                children: <Trash2 />
-              }}
-              dialog={ConfirmDialog}
-              dialogProps={{
-                title: dictionary['module_1'].licenses.actions.deleteTitle,
-                description: dictionary['module_1'].licenses.actions.deleteDescription,
-                onConfirm: () => licenseService.deleteLicense(row.original.id!),
-                icon: Trash2,
-                btnColor: 'error'
-              }}
-            />
+            <PermissionGate permission={PERMISSIONS.LICENSES.DELETE}>
+              <OpenDialogOnElementClick
+                element={IconButton}
+                elementProps={{
+                  className: 'text-error',
+                  title: dictionary['module_1'].licenses.actions.deleteTitle,
+                  children: <Trash2 />
+                }}
+                dialog={ConfirmDialog}
+                dialogProps={{
+                  title: dictionary['module_1'].licenses.actions.deleteTitle,
+                  description: dictionary['module_1'].licenses.actions.deleteDescription,
+                  onConfirm: () => licenseService.deleteLicense(row.original.id!),
+                  icon: Trash2,
+                  btnColor: 'error'
+                }}
+              />
+            </PermissionGate>
           </div>
         )
       })
@@ -423,37 +435,41 @@ const LicensesTableList = () => {
                     /> */}
 
                     <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-                      <OpenDialogOnElementClick
-                        element={Button}
-                        elementProps={{
-                          ...buttonProps(
-                            dictionary['module_1'].licenses.actions.register_license,
-                            'primary',
-                            'contained'
-                          ),
-                          className: 'h-full min-w-[140px]'
-                        }}
-                        dialog={LicenseRegisterDialog}
-                        dialogProps={{ refetch: refetch }}
-                      />
-                      <OpenDialogOnElementClick
-                        element={Button}
-                        elementProps={{
-                          ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                          startIcon: <i className='ri-upload-2-line' />,
-                          className: 'h-full min-w-[140px]'
-                        }}
-                        dialog={ExporTableModal}
-                        dialogProps={{
-                          data: null,
-                          dataFn: () => licenseService.getPagedLicenses({ PageSize: 1000 }),
-                          columns: useMemo(() => {
-                            return columns.filter(col => col.id !== 'actions')
-                          }, [columns]),
-                          title: locale == 'ar' ? 'تقرير التراخيص' : 'Licenses Report',
-                          isRtl: locale == 'ar' ? true : false
-                        }}
-                      />
+                      <PermissionGate permission={PERMISSIONS.LICENSES.CREATE}>
+                        <OpenDialogOnElementClick
+                          element={Button}
+                          elementProps={{
+                            ...buttonProps(
+                              dictionary['module_1'].licenses.actions.register_license,
+                              'primary',
+                              'contained'
+                            ),
+                            className: 'h-full min-w-[140px]'
+                          }}
+                          dialog={LicenseRegisterDialog}
+                          dialogProps={{ refetch: refetch }}
+                        />
+                      </PermissionGate>
+                      <PermissionGate permission={PERMISSIONS.LICENSES.VIEW}>
+                        <OpenDialogOnElementClick
+                          element={Button}
+                          elementProps={{
+                            ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                            startIcon: <i className='ri-upload-2-line' />,
+                            className: 'h-full min-w-[140px]'
+                          }}
+                          dialog={ExporTableModal}
+                          dialogProps={{
+                            data: null,
+                            dataFn: () => licenseService.getPagedLicenses({ PageSize: 1000 }),
+                            columns: useMemo(() => {
+                              return columns.filter(col => col.id !== 'actions')
+                            }, [columns]),
+                            title: locale == 'ar' ? 'تقرير التراخيص' : 'Licenses Report',
+                            isRtl: locale == 'ar' ? true : false
+                          }}
+                        />
+                      </PermissionGate>
                     </div>
                   </div>
                 }

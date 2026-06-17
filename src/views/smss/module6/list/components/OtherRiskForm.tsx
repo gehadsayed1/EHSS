@@ -5,6 +5,7 @@ import TextField from '@mui/material/TextField'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Autocomplete from '@mui/material/Autocomplete'
+
 import { RiskStatus } from '@/types/risk/enums'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { OtherRiskData } from '../types'
@@ -169,7 +170,9 @@ const OtherRiskForm = ({ formData, onInputChange }: OtherRiskFormProps) => {
           renderOption={(props, option) => {
             const { key, ...rest } = props
             const meta = STATUS_META[option.value] ?? { icon: 'ri-circle-line', color: 'default', descKey: '' }
-            return (
+
+            
+return (
               <Box key={key} component='li' {...rest}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                   <Box

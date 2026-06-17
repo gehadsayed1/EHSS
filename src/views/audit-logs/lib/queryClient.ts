@@ -35,7 +35,9 @@ export function getAuditLogQueryClient(): QueryClient {
       }
     })
   }
-  return _queryClient
+
+  
+return _queryClient
 }
 
 /**

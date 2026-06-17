@@ -8,10 +8,9 @@
  */
 
 import { useEffect, useState } from 'react'
+
 import { useRouter } from 'next/navigation'
-import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
-import { getLocalizedUrl } from '@/utils/i18n'
-import type { Locale } from '@configs/i18n'
+
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -21,14 +20,20 @@ import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
+
+import type { Locale } from '@configs/i18n'
+import { getLocalizedUrl } from '@/utils/i18n'
+import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import type { ReportStatistics } from '@/types/reports'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
-import { REPORT_TAXONOMY } from '@/configs/reportTaxonomy'
+import { REPORT_TAXONOMY , getCategoryForReport } from '@/configs/reportTaxonomy'
 import { mapApiTypeToReportCode } from '@/utils/reportTypeMapper'
-import { getCategoryForReport } from '@/configs/reportTaxonomy'
+
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface Props {
   initialStatistics?: ReportStatistics | null
@@ -63,25 +68,29 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
       label: t?.dashboard?.quickActions?.generate ?? 'Generate Report',
       icon: 'ri-add-circle-line',
       color: ACCENT,
-      path: '/reports/generate'
+      path: '/reports/generate',
+      permission: PERMISSIONS.REPORTS.MANAGE
     },
     {
       label: t?.dashboard?.quickActions?.viewReports ?? 'View Reports',
       icon: 'ri-file-list-3-line',
       color: GREEN,
-      path: '/reports/reports-list'
+      path: '/reports/reports-list',
+      permission: PERMISSIONS.REPORTS.VIEW
     },
     {
       label: t?.dashboard?.quickActions?.manageSchedules ?? 'Manage Schedules',
       icon: 'ri-calendar-schedule-line',
       color: PURPLE,
-      path: '/reports/schedules'
+      path: '/reports/schedules',
+      permission: PERMISSIONS.REPORTS.SCHEDULE
     },
     {
       label: t?.dashboard?.quickActions?.prebuilt ?? 'Prebuilt Reports',
       icon: 'ri-download-cloud-line',
       color: ORANGE,
-      path: '/reports/prebuilt'
+      path: '/reports/prebuilt',
+      permission: PERMISSIONS.REPORTS.EXPORT
     }
   ]
 
@@ -238,27 +247,29 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
             <CardContent>
               <Grid container spacing={2}>
                 {quickActions.map(action => (
-                  <Grid key={action.label} size={{ xs: 12, sm: 6 }}>
-                    <Button
-                      fullWidth
-                      variant='outlined'
-                      onClick={() => nav(action.path)}
-                      sx={{
-                        borderRadius: '10px',
-                        borderColor: `${action.color}40`,
-                        color: action.color,
-                        py: 2,
-                        flexDirection: 'column',
-                        gap: 1,
-                        textTransform: 'none',
-                        fontWeight: 600,
-                        '&:hover': { bgcolor: `${action.color}08`, borderColor: action.color }
-                      }}
-                    >
-                      <i className={action.icon} style={{ fontSize: 24 }} />
-                      {action.label}
-                    </Button>
-                  </Grid>
+                  <PermissionGate key={action.label} permission={action.permission}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <Button
+                        fullWidth
+                        variant='outlined'
+                        onClick={() => nav(action.path)}
+                        sx={{
+                          borderRadius: '10px',
+                          borderColor: `${action.color}40`,
+                          color: action.color,
+                          py: 2,
+                          flexDirection: 'column',
+                          gap: 1,
+                          textTransform: 'none',
+                          fontWeight: 600,
+                          '&:hover': { bgcolor: `${action.color}08`, borderColor: action.color }
+                        }}
+                      >
+                        <i className={action.icon} style={{ fontSize: 24 }} />
+                        {action.label}
+                      </Button>
+                    </Grid>
+                  </PermissionGate>
                 ))}
               </Grid>
             </CardContent>
@@ -302,14 +313,16 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
             <CardHeader
               title={t?.dashboard?.sections?.kpiOverview ?? 'KPI Overview'}
               action={
-                <Button
-                  size='small'
-                  variant='text'
-                  onClick={() => nav('/reports/kpis')}
-                  sx={{ textTransform: 'none', borderRadius: '6px' }}
-                >
-                  {t?.dashboard?.sections?.viewAll ?? 'View All'}
-                </Button>
+                <PermissionGate permission={PERMISSIONS.REPORTS.KPIS}>
+                  <Button
+                    size='small'
+                    variant='text'
+                    onClick={() => nav('/reports/kpis')}
+                    sx={{ textTransform: 'none', borderRadius: '6px' }}
+                  >
+                    {t?.dashboard?.sections?.viewAll ?? 'View All'}
+                  </Button>
+                </PermissionGate>
               }
             />
             <CardContent>
@@ -378,12 +391,15 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
                 {REPORT_TAXONOMY.map(cat => {
                   // Aggregate generated report counts for this category from API data
                   let generatedCount = 0
+
                   if (data?.reportsByType) {
                     Object.entries(data.reportsByType).forEach(([apiTypeStr, count]) => {
                       const apiType = Number(apiTypeStr)
                       const code = mapApiTypeToReportCode(apiType)
+
                       if (code) {
                         const reportCat = getCategoryForReport(code)
+
                         if (reportCat?.key === cat.key) {
                           generatedCount += count as number
                         }

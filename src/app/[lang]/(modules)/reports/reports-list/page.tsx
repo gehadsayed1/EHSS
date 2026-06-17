@@ -5,6 +5,9 @@
  * Passes initialData to the client container which hydrates without a loading flash.
  */
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { fetchReports } from '@/server/queries/reportQueries'
 import ReportsListView from '@/views/smss/reports/ReportsListView'
@@ -14,6 +17,7 @@ type Props = {
 }
 
 const ReportsListPage = async ({ searchParams }: Props) => {
+  await checkPagePermission(PERMISSIONS.REPORTS.VIEW)
   const params = await searchParams
 
   const [initialDataResult] = await Promise.allSettled([

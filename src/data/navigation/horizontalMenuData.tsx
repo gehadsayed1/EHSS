@@ -7,24 +7,36 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
     {
       label: (dictionary['navigation'] as any)?.dashboards || 'Dashboards',
       icon: 'ri-home-smile-line',
+      permissionKey: 'Dashboard.View',
+      requiredRoles: ['Admin', 'CEO', 'SafetyManager'],
       children: [
         {
           label: (dictionary['navigation'] as any)?.companyProfile || 'Company Profile',
           href: '/dashboards/dashboard',
-          icon: 'ri-dashboard-3-line'
+          icon: 'ri-dashboard-3-line',
+          permissionKey: 'Dashboard.View'
         },
         {
           label: (dictionary['navigation'] as any)?.executiveDashboard || 'Executive Dashboard',
           href: '/dashboards/executive',
-          icon: 'ri-bar-chart-box-line'
+          icon: 'ri-bar-chart-box-line',
+          permissionKey: 'Dashboard.View'
         },
         {
           label: (dictionary['navigation'] as any)?.systemStatsDashboard || 'System Statistics Dashboard',
           href: '/dashboards/landing',
-          icon: 'ri-line-chart-line'
+          icon: 'ri-line-chart-line',
+          permissionKey: 'Dashboard.View'
+        },
+        {
+          label: (dictionary['navigation'] as any)?.businessDashboard || 'Business Dashboard',
+          href: '/dashboards/business',
+          icon: 'ri-bar-chart-grouped-line',
+          permissionKey: 'Dashboard.View'
         }
       ]
     },
+
     // ── Admin & Monitoring ────────────────────────────────────────────────────
     {
       label: (dictionary['navigation'] as any)?.admin_title || 'Admin & Monitoring',
@@ -47,33 +59,40 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           children: [
             {
               label: (dictionary['navigation'] as any)?.module1_services.company_info || 'Company Info',
-              href: '/master-data-compliance-management/company-info'
+              href: '/master-data-compliance-management/company-info',
+              permissionKey: 'Company.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module1_services.safety_policy || 'Safety Policy',
-              href: '/master-data-compliance-management/safety-policy'
+              href: '/master-data-compliance-management/safety-policy',
+              permissionKey: 'SafetyPolicy.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module1_services.safety_structure || 'Safety Structure',
-              href: '/master-data-compliance-management/safety-structure'
+              href: '/master-data-compliance-management/safety-structure',
+              permissionKey: 'SafetyRoles.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module1_services.licenses_management || 'Licenses Management',
-              href: '/master-data-compliance-management/licenses'
+              href: '/master-data-compliance-management/licenses',
+              permissionKey: 'Licenses.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module1_services.contracts_management || 'Contracts Management',
-              href: '/master-data-compliance-management/contracts'
+              href: '/master-data-compliance-management/contracts',
+              permissionKey: 'Contracts.View'
             },
             {
               label:
                 (dictionary['navigation'] as any)?.module1_services.external_entities_management ||
                 'External Entities Management',
-              href: '/master-data-compliance-management/external-entities'
+              href: '/master-data-compliance-management/external-entities',
+              permissionKey: 'External.ViewOnly'
             },
             {
               label: (dictionary['navigation'] as any)?.module1_services.employees_management || 'Employees Management',
-              href: '/master-data-compliance-management/employees'
+              href: '/master-data-compliance-management/employees',
+              permissionKey: 'Employees.View'
             }
 
             // {
@@ -94,11 +113,13 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           children: [
             {
               label: (dictionary['navigation'] as any)?.module2_services.work_permits || 'Work Permits',
-              href: '/operations-safety/work-permits'
+              href: '/operations-safety/work-permits',
+              permissionKey: 'Permits.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.inspection || 'Inspection',
               icon: 'ri-file-search-line',
+              permissionKey: 'Inspections.View',
               children: [
                 {
                   label: (dictionary['navigation'] as any)?.module2_services['inspections-list'] || 'Inspection List',
@@ -125,6 +146,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
             {
               label: (dictionary['navigation'] as any)?.module2_services.audit_review || 'Audit & Review',
               icon: 'ri-file-search-line',
+              permissionKey: 'Audits.View',
               children: [
                 {
                   label: (dictionary['navigation'] as any)?.module2_services['audit-settings'] || 'Audit Types',
@@ -158,6 +180,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
             {
               label: (dictionary['navigation'] as any)?.module2_services.ehs_management || 'EHS Management',
               icon: 'ri-plant-line',
+              permissionKey: 'Environmental.View',
               children: [
                 {
                   label:
@@ -170,6 +193,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
             {
               label: (dictionary['navigation'] as any)?.module2_services.confined_spaces || 'Confined Spaces',
               icon: 'ri-door-closed-line',
+              permissionKey: 'ConfinedSpaces.View',
               children: [
                 {
                   label: (dictionary['navigation'] as any)?.module2_services.confined_spaces || 'Confined Spaces',
@@ -185,15 +209,18 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.emergency_evacuation || 'Emergency Evacuation',
-              href: '/operations-safety/emergency-evacuation'
+              href: '/operations-safety/emergency-evacuation',
+              permissionKey: 'Evacuation.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.equipment_safety || 'Equipment Safety',
-              href: '/operations-safety/equipment-safety'
+              href: '/operations-safety/equipment-safety',
+              permissionKey: 'Equipment.View'
             },
               {
                 label: (dictionary['navigation'] as any)?.observation || 'Observation',
                 icon: 'ri-eye-line',
+                permissionKey: 'Observations.View',
                 children: [
                   {
                     label:
@@ -216,6 +243,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
                 (dictionary['navigation'] as any)?.module2_services.safety_tasks_evaluation ||
                 'Safety Tasks Evaluation',
               icon: 'ri-task-line',
+              permissionKey: 'Tasks.View',
               children: [
                 {
                   label: (dictionary['navigation'] as any)?.module2_services['task-dashboard'] || 'Task Dashboard',
@@ -247,18 +275,21 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           children: [
             {
               label: (dictionary['navigation'] as any)?.dashboard || 'Dashboard',
-              href: '/incidents/dashboard'
+              href: '/incidents/dashboard',
+              permissionKey: 'Incidents.View'
             },
             {
               label: (dictionary['navigation'] as any)?.incidentList || 'Incident List',
               href: '/incidents',
               exactMatch: false,
               activeUrl: '/incidents',
-              notActiveUrls: ['/incidents/dashboard', '/incidents/actions', '/incidents/report']
+              notActiveUrls: ['/incidents/dashboard', '/incidents/actions', '/incidents/report'],
+              permissionKey: 'Incidents.View'
             },
             {
               label: (dictionary['navigation'] as any)?.correctiveActions || 'Corrective Actions',
-              href: '/incidents/actions'
+              href: '/incidents/actions',
+              permissionKey: 'CorrectiveActions.View'
             }
           ]
         },
@@ -270,40 +301,48 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           children: [
             {
               label: (dictionary['navigation'] as any)?.trainingStatistics || 'Training Statistics',
-              href: '/apps/training/dashboard'
+              href: '/apps/training/dashboard',
+              permissionKey: 'TrainingPrograms.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module4_services.training_programs || 'Training Programs',
-              href: '/training-capacity-building/training-programs'
+              href: '/training-capacity-building/training-programs',
+              permissionKey: 'TrainingPrograms.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module4_services.training_planning || 'Training Planning',
-              href: '/training/plans'
+              href: '/training/plans',
+              permissionKey: 'TrainingPlans.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module4_services.training_sessions || 'Training Sessions',
               href: '/training/sessions',
               exactMatch: false,
-              activeUrl: '/training/sessions'
+              activeUrl: '/training/sessions',
+              permissionKey: 'TrainingSessions.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module4_services.training_record || 'My Training Record',
               href: '/training/employees/me/record',
               exactMatch: false,
-              activeUrl: '/training/employees'
+              activeUrl: '/training/employees',
+              permissionKey: 'TrainingAttendance.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module4_services.training_attendance || 'Training Attendance',
-              href: '/training-capacity-building/training-attendance'
+              href: '/training-capacity-building/training-attendance',
+              permissionKey: 'TrainingAttendance.View'
             },
             {
               label:
                 (dictionary['navigation'] as any)?.module4_services.training_certificates || 'Training Certificates',
-              href: '/training-capacity-building/training-certificates'
+              href: '/training-capacity-building/training-certificates',
+              permissionKey: 'TrainingCertificates.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module4_services.training_evaluation || 'Training Evaluation',
-              href: '/training-capacity-building/training-evaluation'
+              href: '/training-capacity-building/training-evaluation',
+              permissionKey: 'TrainingEvaluation.View'
             }
           ]
         },
@@ -315,23 +354,28 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           children: [
             {
               label: (dictionary['navigation'] as any)?.module5_services.operational_reports || 'Operational Reports',
-              href: '/reports-analytics/operational-reports'
+              href: '/reports-analytics/operational-reports',
+              permissionKey: 'Reports.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module5_services.incident_reports || 'Incident Reports',
-              href: '/reports-analytics/incident-reports'
+              href: '/reports-analytics/incident-reports',
+              permissionKey: 'Reports.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module5_services.training_reports || 'Training Reports',
-              href: '/reports-analytics/training-reports'
+              href: '/reports-analytics/training-reports',
+              permissionKey: 'Reports.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module5_services.executive_summaries || 'Executive Summaries',
-              href: '/reports-analytics/executive-summaries'
+              href: '/reports-analytics/executive-summaries',
+              permissionKey: 'Reports.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module5_services.dashboards_kpi || 'Dashboards & KPI',
-              href: '/reports-analytics/dashboards-kpi'
+              href: '/reports-analytics/dashboards-kpi',
+              permissionKey: 'Reports.View'
             }
           ]
         },
@@ -346,24 +390,29 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
                 (dictionary['navigation'] as any)?.risk ||
                 (dictionary['navigation'] as any)?.module6_services.risk_register ||
                 'Risk Register',
-              href: '/risk-management/risk-listing'
+              href: '/risk-management/risk-listing',
+              permissionKey: 'Risks.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module6_services.job_risk_analysis || 'Job Risk Analysis',
-              href: '/risk-management/job-risk-analysis'
+              href: '/risk-management/job-risk-analysis',
+              permissionKey: 'JSA.View'
             },
             {
               label:
                 (dictionary['navigation'] as any)?.module6_services.hazard_identification || 'Hazard Identification',
-              href: '/risk-management/hazard-identification'
+              href: '/risk-management/hazard-identification',
+              permissionKey: 'Hazards.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module6_services.controls_management || 'Controls Management',
-              href: '/risk-management/controls-management'
+              href: '/risk-management/controls-management',
+              permissionKey: 'Controls.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module6_services.risk_statistics || 'Risk Statistics',
-              href: '/risk-management/statistics'
+              href: '/risk-management/statistics',
+              permissionKey: 'Risks.View'
             }
           ]
         },
@@ -375,15 +424,18 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           children: [
             {
               label: (dictionary['navigation'] as any)?.firstAidDashboard || 'First Aid Dashboard',
-              href: '/first-aid/dashboard'
+              href: '/first-aid/dashboard',
+              permissionKey: 'FirstAid.View'
             },
             {
               label: (dictionary['navigation'] as any)?.firstAidBoxes || 'First Aid Boxes',
-              href: '/first-aid/boxes'
+              href: '/first-aid/boxes',
+              permissionKey: 'FirstAid.View'
             },
             {
               label: (dictionary['navigation'] as any)?.firstAidAlerts || 'First Aid Alerts',
-              href: '/first-aid/alerts'
+              href: '/first-aid/alerts',
+              permissionKey: 'FirstAid.View'
             }
           ]
         },
@@ -395,15 +447,18 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           children: [
             {
               label: (dictionary['navigation'] as any)?.documentLibrary_services.documents || 'Documents',
-              href: '/document-library'
+              href: '/document-library',
+              permissionKey: 'DocumentLibrary.View'
             },
             {
               label: (dictionary['navigation'] as any)?.documentLibrary_services.categories || 'Categories',
-              href: '/document-library/categories'
+              href: '/document-library/categories',
+              permissionKey: 'DocumentLibrary.View'
             },
             {
               label: (dictionary['navigation'] as any)?.documentLibrary_services.dashboard || 'Dashboard',
-              href: '/document-library/dashboard'
+              href: '/document-library/dashboard',
+              permissionKey: 'DocumentLibrary.View'
             }
           ]
         },
@@ -412,6 +467,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
         {
           label: (dictionary['navigation'] as any)?.spi_title || 'Service Performance Indicators',
           icon: 'ri-donut-chart-line',
+          requiredRoles: ['Admin', 'CEO', 'SafetyManager'],
           children: [
             {
               label: (dictionary['navigation'] as any)?.spi_dashboard || 'SPI Dashboard',

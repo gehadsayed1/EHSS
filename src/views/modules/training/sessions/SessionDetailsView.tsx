@@ -28,6 +28,8 @@ import SessionFormDrawer from './SessionFormDrawer'
 import SessionAttendanceView from './SessionAttendanceView'
 import SessionEvaluationView from './SessionEvaluationView'
 import SessionAttachmentsView from './SessionAttachmentsView'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const getStatusDisplay = (status: string | number, locale: string) => {
   const s = String(status).toLowerCase()
@@ -398,37 +400,45 @@ const SessionDetailsView = () => {
 
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'flex-end' }}>
         {planned && (
-          <Button
-            variant='contained'
-            color='primary'
-            disabled={!!actionLoading}
-            onClick={handleStart}
-            startIcon={
-              actionLoading === 'start' ? <CircularProgress size={18} color='inherit' /> : <i className='ri-play-line' />
-            }
-          >
-            {t.startSession || 'Start session'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.TRAINING_SESSIONS.START}>
+            <Button
+              variant='contained'
+              color='primary'
+              disabled={!!actionLoading}
+              onClick={handleStart}
+              startIcon={
+                actionLoading === 'start' ? <CircularProgress size={18} color='inherit' /> : <i className='ri-play-line' />
+              }
+            >
+              {t.startSession || 'Start session'}
+            </Button>
+          </PermissionGate>
         )}
         {inProgress && (
-          <Button
-            variant='contained'
-            color='error'
-            disabled={!!actionLoading}
-            onClick={handleEnd}
-            startIcon={
-              actionLoading === 'end' ? <CircularProgress size={18} color='inherit' /> : <i className='ri-stop-line' />
-            }
-          >
-            {t.endSession || 'End session'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.TRAINING_SESSIONS.END}>
+            <Button
+              variant='contained'
+              color='error'
+              disabled={!!actionLoading}
+              onClick={handleEnd}
+              startIcon={
+                actionLoading === 'end' ? <CircularProgress size={18} color='inherit' /> : <i className='ri-stop-line' />
+              }
+            >
+              {t.endSession || 'End session'}
+            </Button>
+          </PermissionGate>
         )}
-        <Button variant='outlined' startIcon={<i className='ri-edit-line' />} onClick={() => setDrawerOpen(true)}>
-          {t.edit || 'Edit'}
-        </Button>
-        <Button variant='outlined' color='error' startIcon={<i className='ri-delete-bin-line' />} onClick={() => setDeleteOpen(true)}>
-          {shared.delete || 'Delete'}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.TRAINING_SESSIONS.EDIT}>
+          <Button variant='outlined' startIcon={<i className='ri-edit-line' />} onClick={() => setDrawerOpen(true)}>
+            {t.edit || 'Edit'}
+          </Button>
+        </PermissionGate>
+        <PermissionGate permission={PERMISSIONS.TRAINING_SESSIONS.DELETE}>
+          <Button variant='outlined' color='error' startIcon={<i className='ri-delete-bin-line' />} onClick={() => setDeleteOpen(true)}>
+            {shared.delete || 'Delete'}
+          </Button>
+        </PermissionGate>
       </Box>
 
       <Divider />

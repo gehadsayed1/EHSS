@@ -49,6 +49,8 @@ import { getCaseById } from '@/services/operations-safety-services/environmental
 import type { CaseDetailType } from '@/services/operations-safety-services/environmental'
 import { useToast } from '../../useToast'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { User } from '@/services/usersService'
 import type { Department } from '@/server/queries/lookupQueries'
 
@@ -486,19 +488,21 @@ return
 
                 {/* status 0 = Open per API — only show close button when open */}
                 {caseData.status === 0 && (
-                  <Button
-                    variant='contained'
-                    color='error'
-                    startIcon={<Lock size={16} />}
-                    onClick={() => {
-                      setCloseSignature(null)
-                      setCloseError('')
-                      setCloseDialogOpen(true)
-                    }}
-                    sx={{ borderRadius: '10px', fontWeight: 600 }}
-                  >
-                    {t.closeCase.button}
-                  </Button>
+                  <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CLOSE}>
+                    <Button
+                      variant='contained'
+                      color='error'
+                      startIcon={<Lock size={16} />}
+                      onClick={() => {
+                        setCloseSignature(null)
+                        setCloseError('')
+                        setCloseDialogOpen(true)
+                      }}
+                      sx={{ borderRadius: '10px', fontWeight: 600 }}
+                    >
+                      {t.closeCase.button}
+                    </Button>
+                  </PermissionGate>
                 )}
               </Stack>
             </CardContent>

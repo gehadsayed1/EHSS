@@ -21,6 +21,7 @@ import { toast } from 'react-hot-toast'
 import StandardForm from '@components/form/StandardForm'
 import BilingualField from '@components/form/BilingualField'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { createProgram, updateProgram } from '@/services/training/programs'
 import {
   fetchDepartmentsForPrograms,
@@ -238,6 +239,7 @@ return fromDict || code
       loading={loading}
       onCancel={onCancel || (() => router.back())}
       onSubmit={handleSubmit(onSubmit)}
+      submitPermission={PERMISSIONS.TRAINING_PROGRAMS.EDIT}
     >
       <Box className='full-width'>
         <BilingualField

@@ -2,6 +2,7 @@ import Grid from '@mui/material/Grid'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Chip from '@mui/material/Chip'
+
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { RiskType } from '../types'
 

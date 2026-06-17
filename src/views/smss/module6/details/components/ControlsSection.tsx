@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+
 import {
   Typography,
   Box,
@@ -18,6 +19,7 @@ import {
   Alert,
   CircularProgress
 } from '@mui/material'
+
 import type { RiskDataType } from '@/services/riskService'
 import { getUsers, type User } from '@/services/usersService'
 import { getDepartments } from '@/services/departmentService'
@@ -53,6 +55,7 @@ const ControlsSection = ({ risk }: Props) => {
   const [departments, setDepartments] = useState<{ id: string; name: string }[]>(ctxDepartments)
   const [controls, setControls] = useState<RiskControlResponse[]>([])
   const [loading, setLoading] = useState(true)
+
   const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -77,13 +80,18 @@ const ControlsSection = ({ risk }: Props) => {
 
   const getUserName = (id: string) => {
     const u = users.find(u => u.id === id)
+
     if (u) return isAr ? u.fullNameAr || u.fullName : u.fullName
-    return ''
+    
+return ''
   }
+
   const getDepartmentName = (id: string) => {
     const d = departments.find(d => d.id === id)
+
     if (d) return isAr ? (d as any).nameAr || d.name : d.name
-    return ''
+    
+return ''
   }
 
   const refreshControls = () =>
@@ -98,8 +106,10 @@ const ControlsSection = ({ risk }: Props) => {
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return
     setDeleting(true)
+
     try {
       const result = await deleteControlAction(deleteTarget.id)
+
       if (!result.success) throw new Error(result.error ?? 'Failed to delete control')
       setDeleteTarget(null)
       refreshControls()
@@ -351,9 +361,11 @@ const ControlsSection = ({ risk }: Props) => {
                         {/* Step-wise verification — same logic as ControlsListTable */}
                         {(() => {
                           const status = control.verificationStatus ?? 0
+
                           const hasMethod = !!(
                             control.verificationMethod?.trim() || control.verificationMethodAr?.trim()
                           )
+
                           const vt = t?.controls?.verification ?? {}
 
                           if (status === 2) {

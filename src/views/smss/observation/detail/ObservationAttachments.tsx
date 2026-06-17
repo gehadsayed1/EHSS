@@ -10,6 +10,8 @@ import {
 } from '@mui/material'
 
 import { useObservationTranslations } from '@/hooks/useObservationTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { uploadAttachmentAction, deleteAttachmentAction } from '@/server/actions/observationActions'
 import { isImageFile, getFileIcon, formatFileSize, resolveFileUrl } from '@/services/attachmentService'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
@@ -62,11 +64,13 @@ const ActionBar = ({ attachment, fileUrl, onPreview, onDelete, overlay = false }
         </IconButton>
       </span>
     </Tooltip>
-    <Tooltip title='Delete'>
-      <IconButton size='small' onClick={() => onDelete(attachment)} sx={{ color: overlay ? 'rgba(255,100,100,0.9)' : 'error.main', '&:hover': { bgcolor: overlay ? 'rgba(239,68,68,0.18)' : 'error.lighter' } }}>
-        <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
-      </IconButton>
-    </Tooltip>
+    <PermissionGate permission={PERMISSIONS.OBSERVATIONS.VIEW}>
+      <Tooltip title='Delete'>
+        <IconButton size='small' onClick={() => onDelete(attachment)} sx={{ color: overlay ? 'rgba(255,100,100,0.9)' : 'error.main', '&:hover': { bgcolor: overlay ? 'rgba(239,68,68,0.18)' : 'error.lighter' } }}>
+          <i className='ri-delete-bin-line' style={{ fontSize: 15 }} />
+        </IconButton>
+      </Tooltip>
+    </PermissionGate>
   </Box>
 )
 
@@ -296,17 +300,19 @@ const ObservationAttachments = ({ observationId, initialAttachments = [] }: Prop
             </Typography>
           </Box>
         </Box>
-        <Button
-          component='label'
-          variant='outlined'
-          size='small'
-          startIcon={uploading ? <CircularProgress size={14} /> : <i className='ri-upload-line' />}
-          disabled={uploading}
-          sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}
-        >
-          {uploading ? 'Uploading...' : (attT?.upload ?? 'Upload File')}
-          <input type='file' hidden onChange={handleUpload} accept='.jpg,.jpeg,.png,.gif,.webp,.svg,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.mp4,.avi,.mov,.mkv' />
-        </Button>
+        <PermissionGate permission={PERMISSIONS.OBSERVATIONS.CREATE}>
+          <Button
+            component='label'
+            variant='outlined'
+            size='small'
+            startIcon={uploading ? <CircularProgress size={14} /> : <i className='ri-upload-line' />}
+            disabled={uploading}
+            sx={{ borderRadius: '10px', fontWeight: 600, textTransform: 'none' }}
+          >
+            {uploading ? 'Uploading...' : (attT?.upload ?? 'Upload File')}
+            <input type='file' hidden onChange={handleUpload} accept='.jpg,.jpeg,.png,.gif,.webp,.svg,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.mp4,.avi,.mov,.mkv' />
+          </Button>
+        </PermissionGate>
       </Box>
 
       {error && (

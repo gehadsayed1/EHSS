@@ -5,6 +5,7 @@ import CardContent from '@mui/material/CardContent'
 import Box from '@mui/material/Box'
 import Chip from '@mui/material/Chip'
 import Divider from '@mui/material/Divider'
+
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { BaseRiskData, ChemicalRiskData, OtherRiskData, RiskType } from '../types'
 import type { Department } from '@/server/queries/lookupQueries'
@@ -21,7 +22,8 @@ type ReviewStepProps = {
 
 const Field = ({ label, value }: { label: string; value?: string | null }) => {
   if (!value) return null
-  return (
+  
+return (
     <Grid size={{ xs: 12, md: 6 }}>
       <Typography variant='caption' color='text.secondary' display='block' sx={{ mb: 0.25 }}>
         {label}

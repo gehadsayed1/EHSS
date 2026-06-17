@@ -1,6 +1,8 @@
+import { useMemo } from 'react'
+
 import { Typography, Box, Chip, Avatar, Divider, Grid } from '@mui/material'
 import { alpha, useTheme } from '@mui/material/styles'
-import { useMemo } from 'react'
+
 import type { RiskDataType } from '@/services/riskService'
 import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
@@ -68,6 +70,7 @@ const OverviewSection = ({ risk, locale }: Props) => {
     2: t?.enums?.riskStatus?.['2'],
     3: t?.enums?.riskStatus?.['3']
   }
+
   const lifecycle = getRiskLifecycleStatus(risk, statusLabels)
   const o = t?.overview
 
@@ -84,17 +87,23 @@ const OverviewSection = ({ risk, locale }: Props) => {
   ) => {
     if (id) {
       const entry = map.get(id)
+
       if (entry) return isAr ? entry.nameAr || entry.name : entry.name
     }
-    return fallback ?? t?.common?.notSpecified ?? '—'
+
+    
+return fallback ?? t?.common?.notSpecified ?? '—'
   }
 
   const resolveUser = (id: string | null | undefined, fallback: string | null | undefined) => {
     if (id) {
       const u = userMap.get(id)
+
       if (u) return isAr ? u.fullNameAr || u.fullName : u.fullName
     }
-    return fallback ?? t?.common?.notSpecified ?? '—'
+
+    
+return fallback ?? t?.common?.notSpecified ?? '—'
   }
 
   return (
@@ -392,7 +401,8 @@ const ChemicalSdsSections = ({ risk, t }: { risk: RiskDataType; t: ReturnType<ty
 
   const getColor = (colorKey: string) => {
     if (colorKey === 'text') return theme.palette.text.secondary
-    return (
+    
+return (
       (theme.palette[colorKey as keyof typeof theme.palette] as { main: string })?.main ?? theme.palette.primary.main
     )
   }

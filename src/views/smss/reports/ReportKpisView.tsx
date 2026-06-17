@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+
 import { useRouter, useSearchParams } from 'next/navigation'
+
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
@@ -24,12 +26,15 @@ import Alert from '@mui/material/Alert'
 import Snackbar from '@mui/material/Snackbar'
 import Divider from '@mui/material/Divider'
 import MenuItem from '@mui/material/MenuItem'
+
 import { getKpis } from '@/services/reportService'
 import { deleteKpiAction, toggleKpiAction } from '@/server/actions/reportActions'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import type { KPIListResponse, KPI } from '@/types/reports'
 import AddKpiModal from './AddKpiModal'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const INPUT_HEIGHT = 40
 
@@ -65,6 +70,7 @@ const ReportKpisView = ({ initialData }: Props) => {
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [editKpi, setEditKpi] = useState<KPI | null>(null)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -74,9 +80,12 @@ const ReportKpisView = ({ initialData }: Props) => {
   const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
   const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [search, setSearch] = useState(() => searchParams.get('SearchTerm') || '')
+
   const [categoryFilter, setCategoryFilter] = useState<number | ''>(() => {
     const c = searchParams.get('category')
-    return c !== null ? Number(c) : ''
+
+    
+return c !== null ? Number(c) : ''
   })
 
   const hasHydratedRef = useRef(initialData !== undefined)
@@ -96,6 +105,7 @@ const ReportKpisView = ({ initialData }: Props) => {
 
   const fetchData = async () => {
     setLoading(true)
+
     try {
       const res = await getKpis({
         Page: toUrlPage(page),
@@ -103,6 +113,7 @@ const ReportKpisView = ({ initialData }: Props) => {
         SearchTerm: search || undefined,
         category: categoryFilter !== '' ? categoryFilter : undefined
       })
+
       setData(res.items ?? [])
       setTotalRows(res.totalCount ?? 0)
     } catch {
@@ -116,14 +127,17 @@ const ReportKpisView = ({ initialData }: Props) => {
   useEffect(() => {
     if (hasHydratedRef.current) {
       hasHydratedRef.current = false
-      return
+      
+return
     }
+
     fetchData()
   }, [page, pageSize, search, categoryFilter])
 
   useEffect(() => {
     if (hasHydratedRef.current) return
     const params = new URLSearchParams()
+
     if (search) params.set('SearchTerm', search)
     if (categoryFilter !== '') params.set('category', String(categoryFilter))
     if (page > 0) params.set('page', String(toUrlPage(page)))
@@ -137,24 +151,28 @@ const ReportKpisView = ({ initialData }: Props) => {
     setTogglingId(id)
     setData(prev => prev.map(kpi => (kpi.id === id ? { ...kpi, isActive: !kpi.isActive } : kpi)))
     const result = await toggleKpiAction(id, !currentIsActive)
+
     if (!result.success) {
       setData(prev => prev.map(kpi => (kpi.id === id ? { ...kpi, isActive: currentIsActive } : kpi)))
       showSnackbar(result.error ?? t?.kpis?.snackbar?.toggleFailed ?? 'Failed to toggle KPI', 'error')
     } else {
       showSnackbar(t?.kpis?.snackbar?.toggleSuccess ?? 'KPI updated', 'success')
     }
+
     setTogglingId(null)
   }
 
   const handleDelete = async (id: string) => {
     setDeletingId(id)
     const result = await deleteKpiAction(id)
+
     if (result.success) {
       showSnackbar(t?.kpis?.snackbar?.deleted ?? 'KPI deleted', 'success')
       fetchData()
     } else {
       showSnackbar(result.error ?? t?.kpis?.snackbar?.deleteFailed ?? 'Failed to delete KPI', 'error')
     }
+
     setDeletingId(null)
   }
 
@@ -187,17 +205,19 @@ const ReportKpisView = ({ initialData }: Props) => {
             </Typography>
           </Box>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setEditKpi(null)
-            setModalOpen(true)
-          }}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-        >
-          {t?.kpis?.addButton ?? 'New KPI'}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.REPORTS.KPIS}>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setEditKpi(null)
+              setModalOpen(true)
+            }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+          >
+            {t?.kpis?.addButton ?? 'New KPI'}
+          </Button>
+        </PermissionGate>
       </Box>
 
       {/* Filter bar */}
@@ -555,13 +575,15 @@ const ReportKpisView = ({ initialData }: Props) => {
                         </Typography>
                       </TableCell>
                       <TableCell sx={{ py: 2, px: 2 }}>
-                        <Switch
-                          checked={row.isActive}
-                          onChange={() => handleToggle(row.id, row.isActive)}
-                          disabled={togglingId === row.id}
-                          size='small'
-                          color='success'
-                        />
+                        <PermissionGate permission={PERMISSIONS.REPORTS.KPIS}>
+                          <Switch
+                            checked={row.isActive}
+                            onChange={() => handleToggle(row.id, row.isActive)}
+                            disabled={togglingId === row.id}
+                            size='small'
+                            color='success'
+                          />
+                        </PermissionGate>
                       </TableCell>
                       <TableCell
                         align='right'
@@ -577,32 +599,36 @@ const ReportKpisView = ({ initialData }: Props) => {
                         }}
                         onClick={e => e.stopPropagation()}
                       >
-                        <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
-                          <IconButton
-                            size='small'
-                            sx={{ color: 'warning.main' }}
-                            onClick={() => {
-                              setEditKpi(row)
-                              setModalOpen(true)
-                            }}
-                          >
-                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
-                          <IconButton
-                            size='small'
-                            sx={{ color: 'error.main' }}
-                            onClick={() => handleDelete(row.id)}
-                            disabled={deletingId === row.id}
-                          >
-                            {deletingId === row.id ? (
-                              <CircularProgress size={14} color='inherit' />
-                            ) : (
-                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                            )}
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.REPORTS.KPIS}>
+                          <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
+                            <IconButton
+                              size='small'
+                              sx={{ color: 'warning.main' }}
+                              onClick={() => {
+                                setEditKpi(row)
+                                setModalOpen(true)
+                              }}
+                            >
+                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
+                        <PermissionGate permission={PERMISSIONS.REPORTS.KPIS}>
+                          <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
+                            <IconButton
+                              size='small'
+                              sx={{ color: 'error.main' }}
+                              onClick={() => handleDelete(row.id)}
+                              disabled={deletingId === row.id}
+                            >
+                              {deletingId === row.id ? (
+                                <CircularProgress size={14} color='inherit' />
+                              ) : (
+                                <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                              )}
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       </TableCell>
                     </TableRow>
                   ))}

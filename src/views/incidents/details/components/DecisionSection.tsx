@@ -32,6 +32,8 @@ import { decideInvestigation } from '@/services/incident'
 import type { IncidentDetails } from '@/types/incidents'
 import { useAppPermission } from '@/hooks/usePermissions'
 
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 const schema = v.object({
   requiresInvestigation: v.boolean(),
   decisionJustification: v.pipe(v.string(), v.nonEmpty('Justification is required'))
@@ -54,7 +56,7 @@ const DecisionSection = ({ incident, onSuccess }: Props) => {
   const isDecisionSaved = Boolean(incident.decisionJustification)
 
   const { hasPermission } = useAppPermission()
-  const canDecide = hasPermission('Incidents.Approve')
+  const canDecide = hasPermission(PERMISSIONS.INCIDENTS.APPROVE)
 
   const {
     control,

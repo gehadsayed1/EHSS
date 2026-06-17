@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useCallback, useRef } from 'react'
-import { useRouter } from 'next/navigation'
+
+import { useRouter , useParams } from 'next/navigation'
+
 import {
   Box,
   Typography,
@@ -27,7 +29,9 @@ import {
   DialogActions,
   CircularProgress
 } from '@mui/material'
-import { useParams } from 'next/navigation'
+
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { ChecklistDTO, PagedResult } from '@/types/equipment'
 import { deleteChecklistAction } from '@/server/actions/equipmentActions'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
@@ -51,6 +55,7 @@ const ChecklistListTable = ({ initialChecklists }: Props) => {
   const [editTarget, setEditTarget] = useState<ChecklistDTO | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ChecklistDTO | null>(null)
   const [deleting, setDeleting] = useState(false)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -58,6 +63,7 @@ const ChecklistListTable = ({ initialChecklists }: Props) => {
   })
 
   const routerRef = useRef(router)
+
   routerRef.current = router
 
   const showSnackbar = useCallback((message: string, severity: 'success' | 'error') => {
@@ -67,8 +73,10 @@ const ChecklistListTable = ({ initialChecklists }: Props) => {
   const handleDelete = async () => {
     if (!deleteTarget) return
     setDeleting(true)
+
     try {
       const result = await deleteChecklistAction(deleteTarget.id)
+
       if (result.success) {
         showSnackbar(t?.checklists?.list?.delete?.success ?? 'Checklist deleted', 'success')
         routerRef.current.refresh()
@@ -148,17 +156,19 @@ const ChecklistListTable = ({ initialChecklists }: Props) => {
           </Tooltip>
 
           {/* Add Checklist */}
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setEditTarget(null)
-              setModalOpen(true)
-            }}
-            sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
-          >
-            {t?.checklists?.list?.addNew ?? 'Add Checklist'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.EQUIPMENT.TYPES_MANAGE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setEditTarget(null)
+                setModalOpen(true)
+              }}
+              sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
+            >
+              {t?.checklists?.list?.addNew ?? 'Add Checklist'}
+            </Button>
+          </PermissionGate>
         </Box>
       </Box>
 
@@ -247,27 +257,31 @@ const ChecklistListTable = ({ initialChecklists }: Props) => {
                     </TableCell>
                     <TableCell sx={{ py: 2, px: 2 }} align='right'>
                       <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
-                        <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
-                          <IconButton
-                            size='small'
-                            sx={{ color: 'warning.main' }}
-                            onClick={() => {
-                              setEditTarget(checklist)
-                              setModalOpen(true)
-                            }}
-                          >
-                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
-                          <IconButton
-                            size='small'
-                            sx={{ color: 'error.main' }}
-                            onClick={() => setDeleteTarget(checklist)}
-                          >
-                            <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.EQUIPMENT.TYPES_MANAGE}>
+                          <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
+                            <IconButton
+                              size='small'
+                              sx={{ color: 'warning.main' }}
+                              onClick={() => {
+                                setEditTarget(checklist)
+                                setModalOpen(true)
+                              }}
+                            >
+                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
+                        <PermissionGate permission={PERMISSIONS.EQUIPMENT.TYPES_MANAGE}>
+                          <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
+                            <IconButton
+                              size='small'
+                              sx={{ color: 'error.main' }}
+                              onClick={() => setDeleteTarget(checklist)}
+                            >
+                              <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       </Box>
                     </TableCell>
                   </TableRow>

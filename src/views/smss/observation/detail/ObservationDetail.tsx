@@ -20,6 +20,8 @@ import ObservationCompleteDialog from '../forms/ObservationCompleteDialog'
 import ObservationCloseDialog from '../forms/ObservationCloseDialog'
 import type { ObservationListItemDTO, AttachmentDTO } from '@/server/queries/observationQueries'
 import { useObservationTranslations } from '@/hooks/useObservationTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { ObservationStatus } from '../constants/observationConstants'
 import type { User } from '@/services/usersService'
 import type { Department } from '@/server/queries/lookupQueries'
@@ -99,34 +101,40 @@ const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUse
 
           <Box sx={{ display: 'flex', gap: 1 }}>
             {canReview && (
-              <Tooltip title={t?.workflow?.review ?? 'Review'} arrow>
-                <Button variant='contained' color='info' size='small'
-                  startIcon={<i className='ri-mental-health-line' />}
-                  onClick={() => setReviewOpen(true)}
-                  sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}>
-                  {t?.workflow?.review ?? 'Review'}
-                </Button>
-              </Tooltip>
+              <PermissionGate permission={PERMISSIONS.OBSERVATIONS.REVIEW}>
+                <Tooltip title={t?.workflow?.review ?? 'Review'} arrow>
+                  <Button variant='contained' color='info' size='small'
+                    startIcon={<i className='ri-mental-health-line' />}
+                    onClick={() => setReviewOpen(true)}
+                    sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}>
+                    {t?.workflow?.review ?? 'Review'}
+                  </Button>
+                </Tooltip>
+              </PermissionGate>
             )}
             {canComplete && (
-              <Tooltip title={t?.workflow?.complete ?? 'Complete'} arrow>
-                <Button variant='contained' color='success' size='small'
-                  startIcon={<i className='ri-check-double-line' />}
-                  onClick={() => setCompleteOpen(true)}
-                  sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}>
-                  {t?.workflow?.complete ?? 'Complete'}
-                </Button>
-              </Tooltip>
+              <PermissionGate permission={PERMISSIONS.OBSERVATIONS.REVIEW}>
+                <Tooltip title={t?.workflow?.complete ?? 'Complete'} arrow>
+                  <Button variant='contained' color='success' size='small'
+                    startIcon={<i className='ri-check-double-line' />}
+                    onClick={() => setCompleteOpen(true)}
+                    sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}>
+                    {t?.workflow?.complete ?? 'Complete'}
+                  </Button>
+                </Tooltip>
+              </PermissionGate>
             )}
             {canClose && (
-              <Tooltip title={t?.workflow?.close ?? 'Close'} arrow>
-                <Button variant='contained' size='small'
-                  startIcon={<i className='ri-lock-line' />}
-                  onClick={() => setCloseOpen(true)}
-                  sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}>
-                  {t?.workflow?.close ?? 'Close'}
-                </Button>
-              </Tooltip>
+              <PermissionGate permission={PERMISSIONS.OBSERVATIONS.CLOSE}>
+                <Tooltip title={t?.workflow?.close ?? 'Close'} arrow>
+                  <Button variant='contained' size='small'
+                    startIcon={<i className='ri-lock-line' />}
+                    onClick={() => setCloseOpen(true)}
+                    sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}>
+                    {t?.workflow?.close ?? 'Close'}
+                  </Button>
+                </Tooltip>
+              </PermissionGate>
             )}
           </Box>
         </Box>

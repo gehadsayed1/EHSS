@@ -1,8 +1,13 @@
 'use client'
 
 import { useState } from 'react'
+
 import { Button, CircularProgress, Tooltip } from '@mui/material'
+
 import { useSession } from 'next-auth/react'
+
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { verifyControlAction } from '@/server/actions/controlActions'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 
@@ -15,6 +20,7 @@ const NEXT_STATUS: Record<number, { status: number; color: 'warning' | 'success'
 type Props = {
   controlId: string
   currentStatus: number
+
   /** Whether a verificationMethod has been set on this control */
   hasMethod?: boolean
   onSuccess: (controlId: string, newStatus: number) => void
@@ -76,11 +82,15 @@ const VerifyControlButton = ({ controlId, currentStatus, hasMethod = true, onSuc
   const handleClick = async () => {
     if (!session?.user?.id) {
       onError?.('No active session. Please log in again.')
-      return
+      
+return
     }
+
     setLoading(true)
+
     try {
       const result = await verifyControlAction(controlId, next.status, session.user.id)
+
       if (!result.success) throw new Error(result.error ?? 'Failed to verify control')
       onSuccess(controlId, next.status)
     } catch {
@@ -97,30 +107,32 @@ const VerifyControlButton = ({ controlId, currentStatus, hasMethod = true, onSuc
   const icon = currentStatus === 0 ? 'ri-time-line' : 'ri-checkbox-circle-line'
 
   return (
-    <Tooltip title={label} arrow>
-      <span>
-        <Button
-          size='small'
-          variant='outlined'
-          color={next.color}
-          onClick={handleClick}
-          disabled={loading}
-          startIcon={
-            loading ? <CircularProgress size={11} color='inherit' /> : <i className={icon} style={{ fontSize: 13 }} />
-          }
-          sx={{
-            textTransform: 'none',
-            fontSize: '0.72rem',
-            fontWeight: 600,
-            minWidth: 110,
-            height: 32,
-            px: 1.5
-          }}
-        >
-          {label}
-        </Button>
-      </span>
-    </Tooltip>
+    <PermissionGate permission={PERMISSIONS.CONTROLS.VERIFY}>
+      <Tooltip title={label} arrow>
+        <span>
+          <Button
+            size='small'
+            variant='outlined'
+            color={next.color}
+            onClick={handleClick}
+            disabled={loading}
+            startIcon={
+              loading ? <CircularProgress size={11} color='inherit' /> : <i className={icon} style={{ fontSize: 13 }} />
+            }
+            sx={{
+              textTransform: 'none',
+              fontSize: '0.72rem',
+              fontWeight: 600,
+              minWidth: 110,
+              height: 32,
+              px: 1.5
+            }}
+          >
+            {label}
+          </Button>
+        </span>
+      </Tooltip>
+    </PermissionGate>
   )
 }
 

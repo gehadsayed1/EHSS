@@ -56,6 +56,8 @@ import { getUsers, type User } from '@/services/usersService'
 import EditBoxDialog from './EditBoxDialog'
 import BoxExportDialog from './BoxExportDialog'
 import SearchableSelect from './SearchableSelect'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const filterCatalogOptions = (options: ItemCatalog[], { inputValue }: FilterOptionsState<ItemCatalog>): ItemCatalog[] => {
   const input = inputValue.trim().toLowerCase()
@@ -745,9 +747,9 @@ const BoxDetails = ({ id }: Props) => {
   const { lang: locale } = params
   const { hasPermission } = useAppPermission()
 
-  const canManageBox = hasPermission('FirstAid.Manage')
-  const canEditItems = hasPermission('FirstAid.Edit')
-  const canRecordUsage = hasPermission('FirstAid.Use')
+  const canManageBox = hasPermission(PERMISSIONS.FIRST_AID.MANAGE)
+  const canEditItems = hasPermission(PERMISSIONS.FIRST_AID.EDIT)
+  const canRecordUsage = hasPermission(PERMISSIONS.FIRST_AID.USE)
   const canViewAlerts = canEditItems || canManageBox
   const canViewUsageHistory = canEditItems || canManageBox
 
@@ -923,7 +925,7 @@ const BoxDetails = ({ id }: Props) => {
                 >
                   {(dictionary['shared'] as any).Export ?? 'Export'}
                 </Button>
-                {canManageBox && (
+                <PermissionGate permission={PERMISSIONS.FIRST_AID.MANAGE}>
                   <Button
                     variant='outlined'
                     color='primary'
@@ -932,7 +934,7 @@ const BoxDetails = ({ id }: Props) => {
                   >
                     {t.boxes.actions.edit}
                   </Button>
-                )}
+                </PermissionGate>
               </div>
             </div>
           </div>
