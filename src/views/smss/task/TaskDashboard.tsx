@@ -17,6 +17,8 @@ import Button from '@mui/material/Button'
 
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
+import TaskStatusBadge from '@/views/smss/task/list/TaskStatusBadge'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 import type { TaskStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import { fetchMyTasksClient, fetchMyRatingsClient } from '@/services/taskService'

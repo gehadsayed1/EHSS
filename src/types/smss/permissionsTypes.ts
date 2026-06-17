@@ -59,6 +59,7 @@ export type AppPermission =
   | 'Permits.Edit'
   | 'Permits.Approve'
   | 'Permits.Close'
+  | 'Permits.Delete'
   | 'Inspections.Create'
   | 'Inspections.View'
   | 'Inspections.Edit'

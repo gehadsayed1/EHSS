@@ -17,7 +17,7 @@ interface Props {
 }
 
 interface InfoField {
-  key: string
+  key?: string
   icon: string
   label: string
   color: string
