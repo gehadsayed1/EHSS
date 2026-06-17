@@ -165,7 +165,8 @@ const ROUTE_TITLES: [string, string, string][] = [
   ['niosh', 'NIOSH Analysis', 'تحليل NIOSH'],
 
   // Admin Tasks
-  ['admin-tasks', 'Task Tracking', 'تتبع المهام']
+  ['admin-tasks', 'Task Tracking', 'تتبع المهام'],
+  ['dashboards/business', 'Business Dashboard', 'لوحة الأعمال']
 ]
 
 const APP_NAME = 'SSMS'

@@ -49,6 +49,15 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       activeUrls: ['/dashboards/landing'],
       permissionKey: 'Dashboard.View'
     },
+    {
+      label: (dictionary['navigation'] as any)?.businessDashboard || 'Business Dashboard',
+      href: '/dashboards/business',
+      icon: 'ri-bar-chart-grouped-line',
+      color: MENU_COLORS.teal,
+      exactMatch: false,
+      activeUrls: ['/dashboards/business'],
+      permissionKey: 'Dashboard.View'
+    },
 
     // ── Admin & Monitoring ────────────────────────────────────────────────────
     {

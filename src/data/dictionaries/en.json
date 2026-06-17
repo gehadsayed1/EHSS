@@ -8,6 +8,7 @@
     "dashboards": "Dashboards",
     "mainPage": "Main Page",
     "executiveDashboard": "Executive Dashboard",
+    "businessDashboard": "Business Dashboard",
     "crm": "CRM",
     "analytics": "Analytics",
     "eCommerce": "eCommerce",
@@ -4463,7 +4464,21 @@
     "message": "You need to be logged in to access this page. Please sign in to continue.",
     "login": "Sign In",
     "home": "Home",
-    "help": "If you believe this is an error, please contact your administrator."
+    "help": "If you believe this is an error, please contact your administrator.",
+    "contact": "Contact your system administrator to request access, or call the company at",
+    "phone": "+966 11 234 5678"
+  },
+  "businessDashboard": {
+    "title": "Business Dashboard",
+    "subtitle": "Company overview and quick task summary",
+    "companyInfo": "Company Information",
+    "quickStats": "Quick Overview",
+    "tasks": "My Tasks",
+    "openTasks": "Open Tasks",
+    "completedTasks": "Completed",
+    "overdueTasks": "Overdue",
+    "noCompanyData": "No company information available",
+    "loading": "Loading..."
   },
   "landing": {
     "hero": {

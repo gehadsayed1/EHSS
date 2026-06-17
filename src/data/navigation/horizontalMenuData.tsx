@@ -26,6 +26,12 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           href: '/dashboards/landing',
           icon: 'ri-line-chart-line',
           permissionKey: 'Dashboard.View'
+        },
+        {
+          label: (dictionary['navigation'] as any)?.businessDashboard || 'Business Dashboard',
+          href: '/dashboards/business',
+          icon: 'ri-bar-chart-grouped-line',
+          permissionKey: 'Dashboard.View'
         }
       ]
     },
