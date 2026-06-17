@@ -34,6 +34,7 @@ import {
 
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { useAppPermission } from '@/hooks/usePermissions'
 import type { RiskListItemDTO } from '@/services/riskService'
 import type { Department } from '@/server/queries/lookupQueries'
 import type { User } from '@/services/usersService'
@@ -86,6 +87,7 @@ const RiskTable = ({
   const t = useRiskTranslations()
   const dictionary = useDictionary()
   const locale = useLocale()
+  const { hasPermission } = useAppPermission()
 
   // Build lookup maps for fast O(1) resolution
   const deptMap = useMemo(() => new Map(departments.map(d => [d.id, d])), [departments])
@@ -413,49 +415,56 @@ return (
                     ) : null}
                   </TableCell>
 
-                  {/* Status inline select */}
+                  {/* Status inline select — always visible, editable only with EDIT permission */}
                   <TableCell
                     sx={{ py: 2, px: 2, minWidth: 150, verticalAlign: 'top' }}
                     onClick={e => e.stopPropagation()}
                   >
-                    <PermissionGate permission={PERMISSIONS.RISKS.EDIT}>
+                    {hasPermission(PERMISSIONS.RISKS.EDIT) ? (
                       <Select
                         size='small'
                         value={lifecycle.status}
                         disabled={statusUpdatingId === risk.id}
                         onChange={e => onStatusChange(risk, Number(e.target.value))}
-                      renderValue={() => (
-                        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-                          {statusUpdatingId === risk.id ? (
-                            <CircularProgress size={12} />
-                          ) : (
-                            <span style={{ fontSize: 12, lineHeight: 1 }}>{lifecycle.statusColor}</span>
-                          )}
-                          <Typography variant='caption' fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
-                            {lifecycle.statusName}
-                          </Typography>
-                        </Box>
-                      )}
-                      sx={{
-                        borderRadius: '100px',
-                        bgcolor: 'action.selected',
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
-                        '& .MuiSelect-select': { py: 0.5, px: 1.25 },
-                        fontSize: '0.75rem',
-                        minWidth: 130
-                      }}
-                    >
-                      {statuses.map(s => (
-                        <MenuItem key={s.status} value={s.status}>
-                          <Typography variant='caption' fontWeight={600}>
-                            {s.statusName}
-                          </Typography>
-                        </MenuItem>
-                      ))}
-                    </Select>
-                    </PermissionGate>
+                        renderValue={() => (
+                          <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+                            {statusUpdatingId === risk.id ? (
+                              <CircularProgress size={12} />
+                            ) : (
+                              <span style={{ fontSize: 12, lineHeight: 1 }}>{lifecycle.statusColor}</span>
+                            )}
+                            <Typography variant='caption' fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
+                              {lifecycle.statusName}
+                            </Typography>
+                          </Box>
+                        )}
+                        sx={{
+                          borderRadius: '100px',
+                          bgcolor: 'action.selected',
+                          border: '1px solid',
+                          borderColor: 'divider',
+                          '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                          '& .MuiSelect-select': { py: 0.5, px: 1.25 },
+                          fontSize: '0.75rem',
+                          minWidth: 130
+                        }}
+                      >
+                        {statuses.map(s => (
+                          <MenuItem key={s.status} value={s.status}>
+                            <Typography variant='caption' fontWeight={600}>
+                              {s.statusName}
+                            </Typography>
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    ) : (
+                      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
+                        <span style={{ fontSize: 12, lineHeight: 1 }}>{lifecycle.statusColor}</span>
+                        <Typography variant='caption' fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>
+                          {lifecycle.statusName}
+                        </Typography>
+                      </Box>
+                    )}
                   </TableCell>
 
                   {/* Created */}

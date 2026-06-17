@@ -4,186 +4,253 @@ import Avatar from '@mui/material/Avatar'
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Divider from '@mui/material/Divider'
 import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
 
-import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { CompanyInfo } from '@/server/queries/companyQueries'
-import type { UnifiedTaskSummary } from '@/types/unified-task.types'
 
 interface Props {
   company: CompanyInfo | null
-  taskSummary: UnifiedTaskSummary | null
   lang: string
 }
 
-const CompanyInfoRow = ({ label, value }: { label: string; value?: string | number | null }) => (
-  <Box sx={{ display: 'flex', justifyContent: 'space-between', py: 0.75, borderBottom: '1px solid', borderColor: 'divider' }}>
-    <Typography variant='body2' fontWeight={600} color='text.secondary'>
-      {label}
-    </Typography>
-    <Typography variant='body2' fontWeight={500} textAlign='right' sx={{ maxWidth: '60%', wordBreak: 'break-word' }}>
-      {value ?? '-'}
-    </Typography>
-  </Box>
+interface InfoField {
+  key: string
+  icon: string
+  label: string
+  color: string
+  bgColor: string
+  value: string | number | null | undefined
+}
+
+const DecorativeBlob = ({ size, top, right, color, opacity = 0.06 }: { size: number; top: number; right: number; color: string; opacity?: number }) => (
+  <Box
+    sx={{
+      position: 'absolute',
+      width: size,
+      height: size,
+      borderRadius: '50%',
+      background: `radial-gradient(circle at 30% 30%, ${color}, transparent 70%)`,
+      top,
+      right,
+      opacity,
+      pointerEvents: 'none'
+    }}
+  />
 )
 
-const SectionHeader = ({ icon, title, color }: { icon: string; title: string; color: string }) => (
-  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+const DecorativeHex = ({ size, top, left, color, opacity = 0.04 }: { size: number; top: number; left: number; color: string; opacity?: number }) => (
+  <Box
+    sx={{
+      position: 'absolute',
+      width: size,
+      height: size * 0.866,
+      top,
+      left,
+      opacity,
+      pointerEvents: 'none',
+      transform: 'rotate(30deg)',
+      background: `linear-gradient(135deg, ${color}, transparent)`,
+      clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)'
+    }}
+  />
+)
+
+const InfoTile = ({ icon, label, value, color, bgColor }: InfoField) => (
+  <Box
+    sx={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 1.5,
+      p: 1.75,
+      borderRadius: '14px',
+      bgcolor: bgColor,
+      border: '1px solid',
+      borderColor: `${color}18`,
+      transition: 'transform 0.15s, box-shadow 0.15s',
+      height: '100%',
+      '&:hover': {
+        transform: 'translateY(-2px)',
+        boxShadow: `0 6px 20px ${color}20`
+      }
+    }}
+  >
     <Box
       sx={{
-        width: 36,
-        height: 36,
-        borderRadius: '10px',
-        background: `linear-gradient(135deg, ${color}, ${color}BB)`,
+        width: 40,
+        height: 40,
+        borderRadius: '12px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        boxShadow: `0 4px 12px ${color}30`
+        flexShrink: 0,
+        background: `linear-gradient(135deg, ${color}, ${color}BB)`,
+        boxShadow: `0 4px 10px ${color}30`,
+        '& i': { fontSize: 20, color: '#fff' }
       }}
     >
-      <i className={icon} style={{ fontSize: 18, color: '#fff' }} />
+      <i className={icon} />
     </Box>
-    <Typography variant='h6' fontWeight={700} color={color}>
-      {title}
-    </Typography>
+    <Box sx={{ minWidth: 0, flex: 1 }}>
+      <Typography variant='caption' color='text.secondary' fontWeight={500} sx={{ display: 'block', mb: 0.25 }}>
+        {label}
+      </Typography>
+      <Typography variant='body2' fontWeight={700} noWrap sx={{ lineHeight: 1.2 }}>
+        {value ?? '-'}
+      </Typography>
+    </Box>
   </Box>
 )
 
-export default function BusinessDashboardView({ company, taskSummary, lang }: Props) {
+export default function BusinessDashboardView({ company, lang }: Props) {
   const dictionary = useDictionary()
   const locale = lang === 'ar' ? 'ar' : 'en'
   const t = dictionary?.businessDashboard ?? {}
   const companyName = locale === 'ar' ? company?.nameAr || company?.name || '-' : company?.name || company?.nameAr || '-'
   const activityName = locale === 'ar' ? company?.activityNameAr || company?.activityName || '-' : company?.activityName || company?.activityNameAr || '-'
-  const cityName = locale === 'ar' ? company?.cityNameAr || company?.cityName || '-' : company?.cityName || company?.cityNameAr || '-'
-  const regionName = locale === 'ar' ? company?.regionNameAr || company?.regionName || '-' : company?.regionName || company?.regionNameAr || '-'
+  const address = locale === 'ar' ? company?.addressAr || company?.address : company?.address || company?.addressAr
   const logoUrl = company?.logoUrl ? `${process.env.NEXT_PUBLIC_DATABASE_URL}${company.logoUrl}` : null
 
+  const infoFields: InfoField[] = [
+    { key: 'cr', icon: 'ri-file-list-3-line', label: locale === 'ar' ? 'السجل التجاري' : 'Commercial Register', color: '#1E88E5', bgColor: '#1E88E508', value: company?.commercialRegister },
+    { key: 'tax', icon: 'ri-receipt-line', label: locale === 'ar' ? 'الرقم الضريبي' : 'Tax Number', color: '#8C57FF', bgColor: '#8C57FF08', value: company?.taxNumber },
+    { key: 'license', icon: 'ri-file-shield-2-line', label: locale === 'ar' ? 'الرخصة الصناعية' : 'Industrial License', color: '#00BFA6', bgColor: '#00BFA608', value: company?.industrialLicense },
+    { key: 'activity', icon: 'ri-bar-chart-2-line', label: locale === 'ar' ? 'النشاط' : 'Activity', color: '#FF8C00', bgColor: '#FF8C0008', value: activityName },
+    { key: 'phone', icon: 'ri-phone-line', label: locale === 'ar' ? 'الهاتف' : 'Phone', color: '#00E396', bgColor: '#00E39608', value: company?.phoneNumber || company?.phone },
+    { key: 'email', icon: 'ri-mail-line', label: 'Email', color: '#FF4560', bgColor: '#FF456008', value: company?.email },
+    { key: 'website', icon: 'ri-global-line', label: 'Website', color: '#FEB019', bgColor: '#FEB01908', value: company?.website },
+    { key: 'city', icon: 'ri-map-pin-line', label: locale === 'ar' ? 'المدينة' : 'City', color: '#1E88E5', bgColor: '#1E88E508', value: locale === 'ar' ? company?.cityNameAr || company?.cityName : company?.cityName || company?.cityNameAr },
+    { key: 'region', icon: 'ri-earth-line', label: locale === 'ar' ? 'المنطقة' : 'Region', color: '#8C57FF', bgColor: '#8C57FF08', value: locale === 'ar' ? company?.regionNameAr || company?.regionName : company?.regionName || company?.regionNameAr },
+    { key: 'address', icon: 'ri-building-4-line', label: locale === 'ar' ? 'العنوان' : 'Address', color: '#00BFA6', bgColor: '#00BFA608', value: address },
+    { key: 'postal', icon: 'ri-mail-open-line', label: locale === 'ar' ? 'الرمز البريدي' : 'Postal Code', color: '#FF8C00', bgColor: '#FF8C0008', value: company?.postalCode },
+    { key: 'employees', icon: 'ri-group-line', label: locale === 'ar' ? 'الموظفين' : 'Employees', color: '#FEB019', bgColor: '#FEB01908', value: company?.employeeCount ?? company?.totalEmployees }
+  ]
+
   return (
-    <Box sx={{ p: { xs: 2, sm: 3 }, maxWidth: 1200, mx: 'auto' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+    <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 96px)' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4 }}>
         <Box
           sx={{
-            width: 46,
-            height: 46,
-            borderRadius: 2,
-            background: 'linear-gradient(135deg, #1E88E5, #1E88E5BB)',
+            width: 50,
+            height: 50,
+            borderRadius: '14px',
+            background: 'linear-gradient(135deg, #1E88E5, #005CB8)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 6px 18px #1E88E535'
+            boxShadow: '0 8px 24px #1E88E540'
           }}
         >
-          <i className='ri-bar-chart-grouped-line' style={{ fontSize: 22, color: '#fff' }} />
+          <i className='ri-bar-chart-grouped-line' style={{ fontSize: 24, color: '#fff' }} />
         </Box>
         <Box sx={{ flex: 1 }}>
-          <Typography variant='h5' fontWeight={800} color='#1E88E5'>
+          <Typography variant='h4' fontWeight={800} sx={{ color: '#1E88E5', lineHeight: 1.2 }}>
             {t.title}
           </Typography>
-          <Typography variant='caption' color='text.secondary'>
+          <Typography variant='body2' color='text.secondary' fontWeight={500}>
             {t.subtitle}
           </Typography>
         </Box>
-        <Divider sx={{ flex: 1, borderColor: '#1E88E520' }} />
       </Box>
 
-      {/* Company Info Split Card */}
+      {/* Company Profile Card */}
       <Card
         elevation={0}
         sx={{
           border: '1px solid',
           borderColor: 'divider',
-          mb: 3,
+          borderRadius: '20px',
           overflow: 'hidden',
+          position: 'relative',
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
           '&::before': {
             content: '""',
             position: 'absolute',
             top: 0,
             left: 0,
             right: 0,
-            height: 4,
-            background: 'linear-gradient(90deg, #1E88E5, #00E396)'
+            height: 5,
+            background: 'linear-gradient(90deg, #1E88E5, #8C57FF, #00E396)'
           }
         }}
       >
-        <CardContent sx={{ p: { xs: 2.5, sm: 3.5 }, '&:last-child': { pb: { xs: 2.5, sm: 3.5 } }, pt: '28px!important' }}>
-          <Grid container spacing={3}>
-            {/* Left column — Logo + Identity */}
-            <Grid size={{ xs: 12, md: 4 }}>
+        <DecorativeBlob size={500} top={-120} right={-80} color='#1E88E5' opacity={0.07} />
+        <DecorativeBlob size={300} top={200} right={100} color='#8C57FF' opacity={0.05} />
+        <DecorativeHex size={160} top={60} left={-30} color='#00E396' opacity={0.06} />
+
+        <CardContent sx={{ p: { xs: 3, sm: 4, md: 5 }, '&:last-child': { pb: { xs: 3, sm: 4, md: 5 } }, pt: '34px!important' }}>
+          {/* Logo + Identity Row */}
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              alignItems: { xs: 'center', sm: 'flex-start' },
+              gap: { xs: 2, sm: 3.5 },
+              mb: 4,
+              pb: 3.5,
+              borderBottom: '2px solid',
+              borderColor: 'divider'
+            }}
+          >
+            <Avatar
+              src={logoUrl ?? undefined}
+              alt={companyName}
+              sx={{
+                width: { xs: 100, sm: 130 },
+                height: { xs: 100, sm: 130 },
+                bgcolor: 'action.hover',
+                fontSize: { xs: 34, sm: 44 },
+                fontWeight: 700,
+                color: 'primary.main',
+                borderRadius: '20px',
+                boxShadow: '0 12px 40px rgba(0,0,0,0.1)',
+                border: '3px solid',
+                borderColor: '#1E88E515',
+                flexShrink: 0,
+                '& img': { objectFit: 'contain', p: 0.5 }
+              }}
+            >
+              {companyName.charAt(0)}
+            </Avatar>
+            <Box sx={{ textAlign: { xs: 'center', sm: 'left' }, flex: 1 }}>
+              <Typography variant='h3' fontWeight={800} sx={{ lineHeight: 1.15, fontSize: { xs: '1.5rem', sm: '1.8rem', md: '2.1rem' } }}>
+                {companyName}
+              </Typography>
               <Box
                 sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
+                  display: 'inline-flex',
                   alignItems: 'center',
-                  textAlign: 'center',
-                  gap: 2,
-                  py: 2
+                  gap: 1,
+                  mt: 0.75,
+                  px: 2,
+                  py: 0.5,
+                  borderRadius: '100px',
+                  bgcolor: '#1E88E508',
+                  border: '1px solid',
+                  borderColor: '#1E88E520'
                 }}
               >
-                <Avatar
-                  src={logoUrl ?? undefined}
-                  alt={companyName}
-                  sx={{
-                    width: 120,
-                    height: 120,
-                    bgcolor: 'action.hover',
-                    fontSize: 40,
-                    fontWeight: 700,
-                    color: 'primary.main',
-                    boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-                    '& img': { objectFit: 'contain' }
-                  }}
-                >
-                  {companyName.charAt(0)}
-                </Avatar>
-                <Box>
-                  <Typography variant='h6' fontWeight={700}>
-                    {companyName}
-                  </Typography>
-                  <Typography variant='caption' color='text.secondary'>
-                    {activityName}
-                  </Typography>
-                </Box>
-                <Box sx={{ width: '100%', maxWidth: 260, mt: 1 }}>
-                  <CompanyInfoRow label='Email' value={company?.email} />
-                  <CompanyInfoRow
-                    label={locale === 'ar' ? 'هاتف' : 'Phone'}
-                    value={company?.phoneNumber || company?.phone}
-                  />
-                  <CompanyInfoRow label='Website' value={company?.website} />
-                </Box>
+                <i className='ri-bar-chart-2-line' style={{ fontSize: 14, color: '#1E88E5' }} />
+                <Typography variant='body2' fontWeight={600} color='#1E88E5'>
+                  {activityName}
+                </Typography>
               </Box>
-            </Grid>
+            </Box>
+          </Box>
 
-            {/* Right column — Company Details */}
-            <Grid size={{ xs: 12, md: 8 }}>
-              <SectionHeader icon='ri-building-2-line' title={t.companyInfo} color='#1E88E5' />
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1 }}>
-                <Box>
-                  <CompanyInfoRow label={locale === 'ar' ? 'السجل التجاري' : 'Commercial Register'} value={company?.commercialRegister} />
-                  <CompanyInfoRow label={locale === 'ar' ? 'الرقم الضريبي' : 'Tax Number'} value={company?.taxNumber} />
-                  <CompanyInfoRow label={locale === 'ar' ? 'الرخصة الصناعية' : 'Industrial License'} value={company?.industrialLicense} />
-                  <CompanyInfoRow label={locale === 'ar' ? 'النشاط' : 'Activity'} value={activityName} />
-                </Box>
-                <Box>
-                  <CompanyInfoRow label={locale === 'ar' ? 'المدينة' : 'City'} value={cityName} />
-                  <CompanyInfoRow label={locale === 'ar' ? 'المنطقة' : 'Region'} value={regionName} />
-                  <CompanyInfoRow label={locale === 'ar' ? 'العنوان' : 'Address'} value={locale === 'ar' ? company?.addressAr || company?.address : company?.address || company?.addressAr} />
-                  <CompanyInfoRow label={locale === 'ar' ? 'الموظفين' : 'Employees'} value={company?.employeeCount ?? company?.totalEmployees} />
-                </Box>
-              </Box>
-            </Grid>
+          {/* Info Fields Grid */}
+          <Grid container spacing={2}>
+            {infoFields.map(field => (
+              <Grid key={field.key} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+                <InfoTile {...field} />
+              </Grid>
+            ))}
           </Grid>
         </CardContent>
       </Card>
-
-      {/* Task Summary */}
-      {taskSummary && (
-        <TaskSummaryCard summary={taskSummary} lang={lang} locale={locale} />
-      )}
     </Box>
   )
 }
