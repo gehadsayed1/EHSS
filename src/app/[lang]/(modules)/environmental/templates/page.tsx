@@ -8,11 +8,19 @@
 import { fetchEnvironmentalTemplates } from '@/server/queries/environmentalQueries'
 import EnvTemplatesListTable from '@/views/smss/environmental/templates/EnvTemplatesListTable'
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import type { EnvironmentalTemplateListItemDTO } from '@/services/operations-safety-services/environmental'
+
 const EnvironmentalTemplatesPage = async () => {
+  await checkPagePermission(PERMISSIONS.ENVIRONMENTAL.VIEW)
+
   let initialData: Awaited<ReturnType<typeof fetchEnvironmentalTemplates>> | undefined
 
   try {
     const templates = await fetchEnvironmentalTemplates()
+
+
     // Wrap flat array into paginated shape for the client container
     initialData = templates as unknown as Awaited<ReturnType<typeof fetchEnvironmentalTemplates>>
   } catch (error) {
@@ -33,7 +41,7 @@ const EnvironmentalTemplatesPage = async () => {
       }
     : (initialData as unknown as
         | {
-            items: import('@/services/operations-safety-services/environmental').EnvironmentalTemplateListItemDTO[]
+            items: EnvironmentalTemplateListItemDTO[]
             totalCount: number
             page: number
             pageSize: number

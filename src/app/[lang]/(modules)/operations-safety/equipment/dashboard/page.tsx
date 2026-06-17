@@ -10,6 +10,8 @@ import DictionaryProvider from '@/contexts/DictionaryContext'
 import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import EquipmentDashboard from '@/views/smss/equipment/EquipmentDashboard'
 import { getDictionary } from '@/utils/getDictionary'
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   params: Promise<{ lang: string }>
@@ -17,6 +19,8 @@ type Props = {
 
 export default async function EquipmentDashboardPage({ params }: Props) {
   const { lang } = await params
+
+  await checkPagePermission(PERMISSIONS.EQUIPMENT.VIEW)
 
   const dictionaryResult = await getDictionary(lang as 'ar' | 'en').catch(() => ({}) as Record<string, unknown>)
 

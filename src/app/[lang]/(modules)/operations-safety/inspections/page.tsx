@@ -18,6 +18,8 @@ import type { Department } from '@/server/queries/lookupQueries'
 import type { InspectionTemplateType } from '@/services/operations-safety-services/inspections'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -27,6 +29,8 @@ type Props = {
 const InspectionsPage = async ({ searchParams, params }: Props) => {
   const searchParamsResolved = await searchParams
   const { lang } = await params
+
+  await checkPagePermission(PERMISSIONS.INSPECTIONS.VIEW)
 
   const serverParams: InspectionsParams = {
     Page: parsePage(searchParamsResolved),
@@ -57,12 +61,15 @@ const InspectionsPage = async ({ searchParams, params }: Props) => {
     if (initialDataResult.status === 'rejected') {
       console.warn('Failed to fetch initialData:', initialDataResult.reason)
     }
+
     if (inspectorsResult.status === 'rejected') {
       console.warn('Failed to fetch inspectors:', inspectorsResult.reason)
     }
+
     if (departmentsResult.status === 'rejected') {
       console.warn('Failed to fetch departments:', departmentsResult.reason)
     }
+
     if (templatesResult.status === 'rejected') {
       console.warn('Failed to fetch templates:', templatesResult.reason)
     }

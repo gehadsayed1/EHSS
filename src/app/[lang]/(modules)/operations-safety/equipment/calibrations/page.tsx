@@ -11,6 +11,8 @@ import CalibrationList from '@/views/smss/equipment/calibrations/CalibrationList
 import { fetchEquipmentCalibrationsPaged, fetchEquipmentTypes } from '@/server/queries/equipmentQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -20,6 +22,8 @@ type Props = {
 export default async function EquipmentCalibrationsPage({ searchParams, params }: Props) {
   const sp = await searchParams
   const { lang } = await params
+
+  await checkPagePermission(PERMISSIONS.EQUIPMENT.VIEW)
 
   const [dictionaryResult, calibrationsResult, typesResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),

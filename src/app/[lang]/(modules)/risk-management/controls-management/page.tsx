@@ -1,3 +1,6 @@
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 import ControlsListTable from '@/views/smss/module6/controls/ControlsListTable'
 import { fetchControls } from '@/server/queries/controlQueries'
 import { fetchUsers, fetchDepartments } from '@/server/queries/lookupQueries'
@@ -15,7 +18,11 @@ export default async function ControlsManagementPage({
 }: Props) {
   // SSR pages independently compute same normalized value for server logic consistency
   const { lang } = await params
+
+  await checkPagePermission(PERMISSIONS.CONTROLS.VIEW)
+
   const locale = normalizeLocale(lang)
+
   console.log('[SSR] locale:', locale)
 
   const resolvedSearchParams = await searchParams

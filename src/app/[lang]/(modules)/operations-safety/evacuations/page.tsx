@@ -24,6 +24,8 @@ import { fetchUsers, fetchSites, fetchDepartments } from '@/server/queries/looku
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
 import type { EvacuationQueryParams } from '@/server/queries/evacuationQueries'
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -34,9 +36,12 @@ export default async function EvacuationsPage({ searchParams, params }: Props) {
   const sp = await searchParams
   const { lang } = await params
 
+  await checkPagePermission(PERMISSIONS.EVACUATION.VIEW)
+
   const queryParams: EvacuationQueryParams = {
     Page: parsePage(sp),
     PageSize: parsePageSize(sp),
+
     // Only pass numeric values when the param is a non-empty string
     status: typeof sp.status === 'string' && sp.status !== '' ? Number(sp.status) : undefined,
     type: typeof sp.type === 'string' && sp.type !== '' ? Number(sp.type) : undefined,
@@ -65,6 +70,7 @@ export default async function EvacuationsPage({ searchParams, params }: Props) {
 
   const initialEvacuations = evacuationsResult.status === 'fulfilled' ? evacuationsResult.value : undefined
   const initialTeamAssignments = teamAssignmentsResult.status === 'fulfilled' ? teamAssignmentsResult.value : []
+
   const initialUsers =
     usersResult.status === 'fulfilled'
       ? usersResult.value.map(u => ({
@@ -74,23 +80,28 @@ export default async function EvacuationsPage({ searchParams, params }: Props) {
           userName: u.userName || u.id
         }))
       : []
+
   const initialSites =
     sitesResult.status === 'fulfilled'
       ? sitesResult.value.map(s => ({ id: s.id, name: s.name || s.id, nameAr: s.nameAr || s.name || s.id }))
       : []
+
   const initialDepartments =
     departmentsResult.status === 'fulfilled'
       ? departmentsResult.value.map(d => ({ id: d.id, name: d.name || d.id, nameAr: d.nameAr || d.name }))
       : []
+
   const initialTemplates = templatesResult.status === 'fulfilled' ? templatesResult.value : []
 
   if (process.env.NODE_ENV === 'development') {
     if (evacuationsResult.status === 'rejected') {
       console.warn('[EvacuationsPage] Failed to fetch evacuations:', evacuationsResult.reason)
     }
+
     if (teamAssignmentsResult.status === 'rejected') {
       console.warn('[EvacuationsPage] Failed to fetch team assignments:', teamAssignmentsResult.reason)
     }
+
     if (usersResult.status === 'rejected') {
       console.warn('[EvacuationsPage] Failed to fetch users:', usersResult.reason)
     }

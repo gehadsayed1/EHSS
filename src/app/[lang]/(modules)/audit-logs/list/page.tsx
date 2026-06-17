@@ -20,12 +20,17 @@ import AuditLogContainer from '@/views/audit-logs/containers/AuditLogContainer'
 import { fetchAuditLogs } from '@/server/queries/auditLogQueries'
 import { buildAuditLogQueryParamsFromUrl } from '@/views/audit-logs/lib/params'
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
 const AuditLogsListPage = async ({ searchParams }: Props) => {
   const sp = await searchParams
+
+  await checkPagePermission(PERMISSIONS.AUDIT_LOG.VIEW)
 
   // Single shared function — identical param construction as the client hook.
   // No divergence possible between SSR and React Query.
@@ -34,6 +39,7 @@ const AuditLogsListPage = async ({ searchParams }: Props) => {
   // Graceful degradation — if SSR fetch fails, the client container
   // fetches on mount via React Query. The page never hard-errors.
   let initialData
+
   try {
     initialData = await fetchAuditLogs(params)
   } catch (err) {

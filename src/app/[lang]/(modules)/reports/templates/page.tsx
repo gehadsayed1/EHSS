@@ -2,6 +2,9 @@
  * Report Templates — SSR entry point.
  */
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { fetchTemplates } from '@/server/queries/reportQueries'
 import ReportTemplatesView from '@/views/smss/reports/ReportTemplatesView'
@@ -11,6 +14,7 @@ type Props = {
 }
 
 const ReportTemplatesPage = async ({ searchParams }: Props) => {
+  await checkPagePermission(PERMISSIONS.REPORTS.VIEW)
   const params = await searchParams
 
   const [initialDataResult] = await Promise.allSettled([

@@ -20,6 +20,8 @@ import { fetchDepartments } from '@/server/queries/lookupQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
 import type { EquipmentPagedParams } from '@/types/equipment'
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -29,6 +31,8 @@ type Props = {
 export default async function EquipmentPage({ searchParams, params }: Props) {
   const sp = await searchParams
   const { lang } = await params
+
+  await checkPagePermission(PERMISSIONS.EQUIPMENT.VIEW)
 
   const queryParams: EquipmentPagedParams = {
     Page: parsePage(sp),
@@ -49,6 +53,7 @@ export default async function EquipmentPage({ searchParams, params }: Props) {
     if (equipmentResult.status === 'rejected') {
       console.warn('[EquipmentPage] Failed to fetch equipment:', equipmentResult.reason)
     }
+
     if (typesResult.status === 'rejected') {
       console.warn('[EquipmentPage] Failed to fetch types:', typesResult.reason)
     }

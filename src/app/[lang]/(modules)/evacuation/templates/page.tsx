@@ -17,6 +17,9 @@ import { fetchEvacuationTemplates } from '@/server/queries/evacuationQueries'
 import { getDictionary } from '@/utils/getDictionary'
 import { generatePageMetadata } from '@/utils/generatePageMetadata'
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type Props = { params: Promise<{ lang: string }> }
 
 export const generateMetadata = ({ params }: Props) =>
@@ -25,6 +28,8 @@ export const generateMetadata = ({ params }: Props) =>
 export default async function EvacuationTemplatesPage({ params }: Props) {
   const { lang } = await params
 
+  await checkPagePermission(PERMISSIONS.EVACUATION.VIEW)
+
   const [dictionaryResult, templatesResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),
     fetchEvacuationTemplates()
@@ -32,6 +37,7 @@ export default async function EvacuationTemplatesPage({ params }: Props) {
 
   // Normalise: API may return flat array or paginated object
   const raw = templatesResult.status === 'fulfilled' ? templatesResult.value : undefined
+
   const initialData = raw
     ? Array.isArray(raw)
       ? {

@@ -17,6 +17,8 @@ import EvacuationDetail from '@/views/smss/module2/evacuations/detail/Evacuation
 import { fetchEvacuationById, fetchTeamAssignments } from '@/server/queries/evacuationQueries'
 import { fetchUsers, fetchSites, fetchDepartments } from '@/server/queries/lookupQueries'
 import { getDictionary } from '@/utils/getDictionary'
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   params: Promise<{ lang: string; id: string }>
@@ -24,6 +26,8 @@ type Props = {
 
 export default async function EvacuationDetailPage({ params }: Props) {
   const { lang, id } = await params
+
+  await checkPagePermission(PERMISSIONS.EVACUATION.VIEW)
 
   const [dictionaryResult, evacuationResult, teamAssignmentsResult, usersResult, sitesResult, departmentsResult] =
     await Promise.allSettled([
@@ -44,10 +48,12 @@ export default async function EvacuationDetailPage({ params }: Props) {
           userName: u.userName || u.id
         }))
       : []
+
   const ssrSites =
     sitesResult.status === 'fulfilled'
       ? sitesResult.value.map(s => ({ id: s.id, name: s.name || s.id, nameAr: s.nameAr || s.name || s.id }))
       : []
+
   const ssrDepartments =
     departmentsResult.status === 'fulfilled'
       ? departmentsResult.value.map(d => ({ id: d.id, name: d.name || d.id, nameAr: d.nameAr || d.name }))

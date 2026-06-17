@@ -16,6 +16,9 @@
  *   → subsequent filter/page changes run client-side as before
  */
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 import RiskList from '@/views/smss/module6/list'
 import { fetchRisks } from '@/server/queries/riskQueries'
 import { fetchDepartments, fetchUsers, fetchSites, fetchActivities } from '@/server/queries/lookupQueries'
@@ -34,6 +37,7 @@ type Props = {
 }
 
 const RiskRegisterPage = async ({ searchParams }: Props) => {
+  await checkPagePermission(PERMISSIONS.RISKS.VIEW)
   const params = await searchParams
 
   const serverParams: RiskParams = {
@@ -69,15 +73,19 @@ const RiskRegisterPage = async ({ searchParams }: Props) => {
     if (initialDataResult.status === 'rejected') {
       console.warn('Failed to fetch initialData:', initialDataResult.reason)
     }
+
     if (departmentsResult.status === 'rejected') {
       console.warn('Failed to fetch departments:', departmentsResult.reason)
     }
+
     if (usersResult.status === 'rejected') {
       console.warn('Failed to fetch users:', usersResult.reason)
     }
+
     if (sitesResult.status === 'rejected') {
       console.warn('Failed to fetch sites:', sitesResult.reason)
     }
+
     if (activitiesResult.status === 'rejected') {
       console.warn('Failed to fetch activities:', activitiesResult.reason)
     }

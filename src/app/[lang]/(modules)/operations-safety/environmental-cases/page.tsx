@@ -19,6 +19,8 @@ import { fetchEnvironmentalCases, fetchEnvironmentalTemplates } from '@/server/q
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
 import type { EnvironmentalCasesParams } from '@/server/queries/environmentalQueries'
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -28,6 +30,8 @@ type Props = {
 export default async function EnvironmentalCasesPage({ searchParams, params }: Props) {
   const sp = await searchParams
   const { lang } = await params
+
+  await checkPagePermission(PERMISSIONS.ENVIRONMENTAL.VIEW)
 
   const queryParams: EnvironmentalCasesParams = {
     Page: parsePage(sp),
@@ -52,6 +56,7 @@ export default async function EnvironmentalCasesPage({ searchParams, params }: P
     if (casesResult.status === 'rejected') {
       console.warn('[EnvironmentalCasesPage] Failed to fetch cases:', casesResult.reason)
     }
+
     if (templatesResult.status === 'rejected') {
       console.warn('[EnvironmentalCasesPage] Failed to fetch templates:', templatesResult.reason)
     }

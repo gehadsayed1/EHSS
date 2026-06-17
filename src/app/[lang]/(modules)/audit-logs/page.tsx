@@ -1,5 +1,8 @@
 import { redirect } from 'next/navigation'
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 /**
  * Root redirect for /[lang]/audit-logs → /[lang]/audit-logs/dashboard
  *
@@ -12,6 +15,8 @@ type Props = {
 
 const AuditLogsRootPage = async ({ params }: Props) => {
   const { lang } = await params
+
+  await checkPagePermission(PERMISSIONS.AUDIT_LOG.VIEW)
   redirect(`/${lang}/audit-logs/dashboard`)
 }
 

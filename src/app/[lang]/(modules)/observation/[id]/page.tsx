@@ -6,12 +6,17 @@ import { fetchObservationById, fetchObservationAttachments } from '@/server/quer
 import { fetchUsers, fetchDepartments } from '@/server/queries/lookupQueries'
 import { getDictionary } from '@/utils/getDictionary'
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 type Props = {
   params: Promise<{ lang: string; id: string }>
 }
 
 export default async function ObservationDetailPage({ params }: Props) {
   const { lang, id } = await params
+
+  await checkPagePermission(PERMISSIONS.OBSERVATIONS.VIEW)
 
   const [dictionary, observationData, attachmentsResult, usersResult, departmentsResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),

@@ -11,13 +11,19 @@
  * No searchParams needed — statistics are aggregate, not filtered by URL state.
  */
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+
 import RiskStatisticsView from '@/views/smss/module6/statistics/RiskStatisticsView'
 import { fetchStatistics } from '@/server/queries/statisticsQueries'
 
 const RiskStatisticsPage = async () => {
+  await checkPagePermission(PERMISSIONS.RISKS.VIEW)
+
   const initialData = await fetchStatistics().catch(err => {
     console.error('[RiskStatisticsPage] Server-side prefetch failed:', err)
-    return undefined
+    
+return undefined
   })
 
   return <RiskStatisticsView initialData={initialData} />
