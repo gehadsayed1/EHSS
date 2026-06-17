@@ -23,6 +23,7 @@ declare module 'next-auth' {
       employeeId?: string | null
       gender?: number
       roles?: string[]
+      permissions?: string[]
     } & DefaultSession['user']
   }
 
@@ -56,5 +57,6 @@ declare module 'next-auth/jwt' {
     employeeId?: string | null
     gender?: number
     roles?: string[]
+    permissions?: string[]
   }
 }

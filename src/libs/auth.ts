@@ -137,6 +137,7 @@ export const authOptions: NextAuthOptions = {
         token.employeeId = userData.employeeId
         token.gender = userData.gender
         token.roles = userData.roles
+        token.permissions = userData.permissions
       }
 
       if (Date.now() < (token.accessTokenExpires as number) - 30 * 1000) {
@@ -167,7 +168,8 @@ export const authOptions: NextAuthOptions = {
           jobTitleAr: token.jobTitleAr,
           employeeId: token.employeeId,
           gender: token.gender,
-          roles: token.roles
+          roles: token.roles,
+          permissions: token.permissions
         }
       }
 

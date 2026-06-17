@@ -7,6 +7,10 @@ import type { AppPermission } from '@/types/smss/permissionsTypes'
 
 export const useAppPermission = () => {
   const permissionsSet = useSelector(selectPermissionsSet)
+  const status = useSelector((state: any) => state.user?.status)
+
+  const isLoading = status === 'idle' || status === 'loading'
+  const isReady = status === 'succeeded'
 
   const hasPermission = useCallback((permissionName: AppPermission | (string & {})): boolean => {
     if (!permissionName) return false
@@ -21,8 +25,10 @@ export const useAppPermission = () => {
   return useMemo(() => ({
     hasPermission,
     hasAnyPermission,
-    permissions: permissionsSet
-  }), [hasPermission, hasAnyPermission, permissionsSet])
+    permissions: permissionsSet,
+    isLoading,
+    isReady
+  }), [hasPermission, hasAnyPermission, permissionsSet, isLoading, isReady])
 }
 
 /*
