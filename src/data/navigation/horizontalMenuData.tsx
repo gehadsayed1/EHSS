@@ -33,7 +33,8 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
         {
           label: (dictionary['navigation'] as any)?.admin_tasks_title || 'Task Tracking',
           href: '/admin-tasks',
-          icon: 'ri-radar-line'
+          icon: 'ri-radar-line',
+          permissionKey: 'Tasks.View'
         }
       ]
     },

@@ -56,6 +56,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           icon: 'ri-radar-line',
           href: '/admin-tasks',
           color: MENU_COLORS.blue,
+          permissionKey: 'Tasks.View',
           rootStyles: {
             [`& .${menuClasses.label}`]: { fontWeight: 800, fontSize: '15px' }
           }

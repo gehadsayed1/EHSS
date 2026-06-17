@@ -4,9 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useSearchParams, useRouter } from 'next/navigation'
 
+import { useSession } from 'next-auth/react'
+
 import Box from '@mui/material/Box'
+import Chip from '@mui/material/Chip'
 import Typography from '@mui/material/Typography'
 
+import { useAppPermission } from '@/hooks/usePermissions'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import AdminSummaryBar from '@/views/smss/admin-tasks/components/AdminSummaryBar'
 import AdminTaskTable from '@/views/smss/admin-tasks/components/AdminTaskTable'
 import AdminTaskFilters from '@/views/smss/admin-tasks/components/AdminTaskFilters'
@@ -23,6 +28,11 @@ const AdminTaskList = ({ initialData }: Props) => {
   const t = (dict as any)?.adminTasks?.list ?? {}
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { data: session } = useSession()
+  const { hasPermission } = useAppPermission()
+
+  const canViewAll = hasPermission(PERMISSIONS.USERS.MANAGE_PERMISSIONS)
+  const currentUserId = session?.user?.id ?? ''
 
   const [data, setData] = useState<UnifiedTaskListResponse | null>(initialData ?? null)
   const [loading, setLoading] = useState(false)
@@ -32,13 +42,15 @@ const AdminTaskList = ({ initialData }: Props) => {
 
     return raw ? raw.split(',').map(Number) : []
   })
+
   const [statuses, setStatuses] = useState<number[]>(() => {
     const raw = searchParams.get('statuses')
 
     return raw ? raw.split(',').map(Number) : []
   })
+
   const [searchKeyword, setSearchKeyword] = useState(() => searchParams.get('search') ?? '')
-  const [userId, setUserId] = useState(() => searchParams.get('userId') ?? '')
+  const [userId, setUserId] = useState(() => (canViewAll ? searchParams.get('userId') ?? '' : currentUserId))
   const [departmentId, setDepartmentId] = useState(() => searchParams.get('departmentId') ?? '')
   const [sortBy, setSortBy] = useState(() => searchParams.get('sortBy') ?? 'DueDate')
   const [sortDescending, setSortDescending] = useState(() => searchParams.get('sortDesc') === 'true')
@@ -47,6 +59,8 @@ const AdminTaskList = ({ initialData }: Props) => {
 
   const hasHydratedRef = useRef(initialData !== undefined)
   const prevInitialDataRef = useRef(initialData)
+
+  const effectiveUserId = canViewAll ? userId : currentUserId
 
   const fetchData = useCallback(async () => {
     setLoading(true)
@@ -64,8 +78,8 @@ const AdminTaskList = ({ initialData }: Props) => {
       if (sourceTypes.length) params.sourceTypes = sourceTypes.join(',')
       if (statuses.length) params.statuses = statuses.join(',')
       if (searchKeyword) params.searchKeyword = searchKeyword
-      if (userId) params.userId = userId
-      if (departmentId) params.departmentId = departmentId
+      if (effectiveUserId) params.userId = effectiveUserId
+      if (canViewAll && departmentId) params.departmentId = departmentId
 
       const res = await axiosInstance.get<UnifiedTaskListResponse>('/Tasks', { params })
 
@@ -75,7 +89,7 @@ const AdminTaskList = ({ initialData }: Props) => {
     } finally {
       setLoading(false)
     }
-  }, [sourceTypes, statuses, searchKeyword, userId, departmentId, sortBy, sortDescending, page, pageSize])
+  }, [sourceTypes, statuses, searchKeyword, effectiveUserId, departmentId, sortBy, sortDescending, page, pageSize, canViewAll])
 
   useEffect(() => {
     if (hasHydratedRef.current) {
@@ -83,6 +97,7 @@ const AdminTaskList = ({ initialData }: Props) => {
 
       return
     }
+
     fetchData()
   }, [fetchData])
 
@@ -100,17 +115,18 @@ const AdminTaskList = ({ initialData }: Props) => {
 
   const syncUrl = useCallback(() => {
     const extra: Record<string, string> = {}
+
     if (searchKeyword) extra.search = searchKeyword
     if (sourceTypes.length) extra.sourceTypes = sourceTypes.join(',')
     if (statuses.length) extra.statuses = statuses.join(',')
-    if (userId) extra.userId = userId
-    if (departmentId) extra.departmentId = departmentId
+    if (canViewAll && userId) extra.userId = userId
+    if (canViewAll && departmentId) extra.departmentId = departmentId
     if (sortBy !== 'DueDate') extra.sortBy = sortBy
     if (sortDescending) extra.sortDesc = 'true'
     const qs = buildPageParams(page, pageSize, extra)
 
     router.replace(`?${qs}`, { scroll: false })
-  }, [searchKeyword, sourceTypes, statuses, userId, departmentId, sortBy, sortDescending, page, pageSize, router])
+  }, [searchKeyword, sourceTypes, statuses, userId, departmentId, sortBy, sortDescending, page, pageSize, router, canViewAll])
 
   useEffect(() => {
     if (hasHydratedRef.current) return
@@ -145,17 +161,31 @@ const AdminTaskList = ({ initialData }: Props) => {
         </Box>
       </Box>
 
+      {!canViewAll && (
+        <Box sx={{ mb: 3 }}>
+          <Chip
+            icon={<i className='ri-lock-line' style={{ fontSize: 14 }} />}
+            label={t.myTasksOnly ?? 'Viewing my tasks only'}
+            color='primary'
+            variant='outlined'
+            size='small'
+            sx={{ height: 26, borderRadius: '8px', fontWeight: 600, fontSize: '0.75rem' }}
+          />
+        </Box>
+      )}
+
       <Box sx={{ mb: 4 }}>
         <AdminSummaryBar data={data?.summary ?? null} loading={loading} />
       </Box>
 
       <Box sx={{ mb: 3 }}>
         <AdminTaskFilters
+          isAdmin={canViewAll}
           sourceTypes={sourceTypes}
           statuses={statuses}
           searchKeyword={searchKeyword}
-          userId={userId}
-          departmentId={departmentId}
+          userId={canViewAll ? userId : ''}
+          departmentId={canViewAll ? departmentId : ''}
           sortBy={sortBy}
           sortDescending={sortDescending}
           onSourceTypesChange={v => { setSourceTypes(v); setPage(0) }}
