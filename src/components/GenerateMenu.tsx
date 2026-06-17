@@ -36,12 +36,17 @@ export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataT
   const { lang: locale } = useParams()
   const { hasPermission } = useAppPermission()
 
-  const renderMenuItems = (data: VerticalMenuDataType[]) => {
-    const visible = data.filter(item => {
-      const permKey = (item as any).permissionKey as string | undefined
+  const isVisible = (item: any): boolean => {
+    const permKey = item.permissionKey as string | undefined
 
-      return !permKey || hasPermission(permKey)
-    })
+    if (permKey && !hasPermission(permKey)) return false
+    if (item.children?.length) return item.children.some(isVisible)
+
+    return true
+  }
+
+  const renderMenuItems = (data: VerticalMenuDataType[]) => {
+    const visible = data.filter(isVisible)
 
     // Use the map method to iterate through the array of menu data
     return visible.map((item: VerticalMenuDataType, index) => {
@@ -136,16 +141,28 @@ export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataT
 export const GenerateHorizontalMenu = ({ menuData }: { menuData: HorizontalMenuDataType[] }) => {
   // Hooks
   const { lang: locale } = useParams()
+  const { hasPermission } = useAppPermission()
+
+  const isVisible = (item: any): boolean => {
+    const permKey = item.permissionKey as string | undefined
+
+    if (permKey && !hasPermission(permKey)) return false
+    if (item.children?.length) return item.children.some(isVisible)
+
+    return true
+  }
 
   const renderMenuItems = (data: HorizontalMenuDataType[]) => {
-    // Use the map method to iterate through the array of menu data
-    return data.map((item: HorizontalMenuDataType, index) => {
+    const visible = data.filter(isVisible)
+
+    return visible.map((item: HorizontalMenuDataType, index) => {
       const subMenuItem = item as HorizontalSubMenuDataType
       const menuItem = item as HorizontalMenuItemDataType
 
       // Check if the current item is a sub menu
       if (subMenuItem.children) {
-        const { children, icon, prefix, suffix, ...rest } = subMenuItem
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { children, icon, prefix, suffix, permissionKey, ...rest } = subMenuItem
 
         const Icon = icon ? <i className={icon} /> : null
 
@@ -178,7 +195,8 @@ export const GenerateHorizontalMenu = ({ menuData }: { menuData: HorizontalMenuD
       }
 
       // If the current item is not a sub menu, return a MenuItem component
-      const { label, excludeLang, icon, prefix, suffix, ...rest } = menuItem
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { label, excludeLang, icon, prefix, suffix, permissionKey, ...rest } = menuItem
 
       // Localize the href
       const href = rest.href?.startsWith('http')
