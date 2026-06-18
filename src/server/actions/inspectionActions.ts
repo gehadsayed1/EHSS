@@ -1,8 +1,10 @@
 'use server'
 
 import { updateTag } from 'next/cache'
+
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
+import { requirePermission } from '@/features/permissions/utils/requirePermission'
 import type { InspectionDataType } from '@/services/operations-safety-services/inspections'
 
 /**
@@ -10,6 +12,9 @@ import type { InspectionDataType } from '@/services/operations-safety-services/i
  */
 export async function createInspectionAction(data: Partial<InspectionDataType>) {
   try {
+    await requirePermission('Inspections.Create')
+
+
     // The API requires templateId in the URL path
     if (!data.templateId) {
       throw new Error('Template ID is required')
@@ -26,7 +31,8 @@ export async function createInspectionAction(data: Partial<InspectionDataType>) 
     return { success: true, data: result }
   } catch (error) {
     console.error('Failed to create inspection:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -35,6 +41,7 @@ export async function createInspectionAction(data: Partial<InspectionDataType>) 
  */
 export async function deleteInspectionAction(id: string) {
   try {
+    await requirePermission('Inspections.Delete')
     await serverFetch<void>(`/Inspections/${id}`, {
       method: 'DELETE'
     })
@@ -45,7 +52,8 @@ export async function deleteInspectionAction(id: string) {
     return { success: true }
   } catch (error) {
     console.error('Failed to delete inspection:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -54,6 +62,9 @@ export async function deleteInspectionAction(id: string) {
  */
 export async function updateInspectionAction(id: string, data: Partial<InspectionDataType>) {
   try {
+    await requirePermission('Inspections.Edit')
+
+
     // Extract only the fields that can be updated - API expects id at root level
     const payload = {
       id: data.id,
@@ -78,7 +89,8 @@ export async function updateInspectionAction(id: string, data: Partial<Inspectio
     return { success: true, data: result }
   } catch (error) {
     console.error('Failed to update inspection:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -87,6 +99,8 @@ export async function updateInspectionAction(id: string, data: Partial<Inspectio
  */
 export async function inspectionStartAction(inspectionId: string) {
   try {
+    await requirePermission('Inspections.Approve')
+
     const result = await serverFetch<InspectionDataType>(`/Inspections/${inspectionId}/start`, {
       method: 'POST'
     })
@@ -97,6 +111,7 @@ export async function inspectionStartAction(inspectionId: string) {
     return { success: true, data: result }
   } catch (error) {
     console.error('Failed to start inspection:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }

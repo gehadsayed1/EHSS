@@ -463,113 +463,126 @@ const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
 
       {/* ── Alert Banner ── */}
       {hasAlerts && (
-        <Box
+        <Card
+          elevation={0}
           sx={{
-            p: 2,
-            borderRadius: 2,
             border: '1px solid',
-            borderColor: '#FF456030',
-            bgcolor: '#FF45600A',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 2,
-            flexWrap: 'wrap'
+            borderColor: 'divider',
+            width: '100%',
+            position: 'relative',
+            overflow: 'hidden',
+            transition: 'transform 0.15s, box-shadow 0.15s',
+            '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 8px 24px #1E88E520' }
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <i className='ri-alarm-warning-line' style={{ fontSize: 20, color: '#FF4560' }} />
-            <Typography variant='body2' fontWeight={700} color='#FF4560'>
-              {ta.actionRequired ?? 'Action Required'}
-            </Typography>
-          </Box>
-          <Divider orientation='vertical' flexItem />
-          {overdueTotal > 0 && (
-            <Chip
-              label={(ta.overdueTasks ?? '{count} Overdue Tasks').replace('{count}', String(overdueTotal))}
-              size='small'
-              sx={{ bgcolor: '#FF456018', color: '#FF4560', fontWeight: 700, height: 24 }}
-            />
-          )}
-          {n(s.firstAid?.expiredItems) > 0 && (
-            <Chip
-              label={(ta.expiredFirstAidItems ?? '{count} Expired First Aid Items').replace(
-                '{count}',
-                String(n(s.firstAid?.expiredItems))
-              )}
-              size='small'
-              sx={{ bgcolor: '#FEB01918', color: '#FEB019', fontWeight: 700, height: 24 }}
-            />
-          )}
-          {highRisks > 0 && (
-            <Chip
-              label={(ta.highVeryHighRisks ?? '{count} High/Very High Risks').replace('{count}', String(highRisks))}
-              size='small'
-              sx={{ bgcolor: '#FF456018', color: '#FF4560', fontWeight: 700, height: 24 }}
-            />
-          )}
-          {n(s.incident?.openIncidents) > 0 && (
-            <Chip
-              label={(ta.openIncidents ?? '{count} Open Incidents').replace(
-                '{count}',
-                String(n(s.incident?.openIncidents))
-              )}
-              size='small'
-              sx={{ bgcolor: '#FEB01918', color: '#FEB019', fontWeight: 700, height: 24 }}
-            />
-          )}
-          {n(s.firstAid?.activeAlerts) > 0 && (
-            <Chip
-              label={(ta.firstAidAlerts ?? '{count} First Aid Alerts').replace(
-                '{count}',
-                String(n(s.firstAid?.activeAlerts))
-              )}
-              size='small'
-              sx={{ bgcolor: '#FF456018', color: '#FF4560', fontWeight: 700, height: 24 }}
-            />
-          )}
-          {openAuditFindings > 0 && (
-            <Chip
-              label={(ta.openAuditFindings ?? '{count} Open Audit Findings').replace('{count}', String(openAuditFindings))}
-              size='small'
-              sx={{ bgcolor: '#FEB01918', color: '#FEB019', fontWeight: 700, height: 24 }}
-            />
-          )}
-          {overdueAuditFindings > 0 && (
-            <Chip
-              label={(ta.overdueAuditFindings ?? '{count} Overdue Audit Findings').replace('{count}', String(overdueAuditFindings))}
-              size='small'
-              sx={{ bgcolor: '#FF456018', color: '#FF4560', fontWeight: 700, height: 24 }}
-            />
-          )}
-          {unsafeObservations > 0 && (
-            <Chip
-              label={(ta.unsafeObservations ?? '{count} Unsafe Observations').replace('{count}', String(unsafeObservations))}
-              size='small'
-              sx={{ bgcolor: '#FEB01918', color: '#FEB019', fontWeight: 700, height: 24 }}
-            />
-          )}
-          {overdueEnvReqs > 0 && (
-            <Chip
-              label={(ta.overdueRequirements ?? '{count} Overdue Environmental Requirements').replace('{count}', String(overdueEnvReqs))}
-              size='small'
-              sx={{ bgcolor: '#FF456018', color: '#FF4560', fontWeight: 700, height: 24 }}
-            />
-          )}
-          {damagedEquipment > 0 && (
-            <Chip
-              label={(ta.damagedEquipment ?? '{count} Damaged Equipment Items').replace('{count}', String(damagedEquipment))}
-              size='small'
-              sx={{ bgcolor: '#FF456018', color: '#FF4560', fontWeight: 700, height: 24 }}
-            />
-          )}
-          {openInspFindings > 0 && (
-            <Chip
-              label={(ta.openInspectionFindings ?? '{count} Open Inspection Findings').replace('{count}', String(openInspFindings))}
-              size='small'
-              sx={{ bgcolor: '#FEB01918', color: '#FEB019', fontWeight: 700, height: 24 }}
-            />
-          )}
-        </Box>
+          <Box sx={{ height: 4, background: 'linear-gradient(135deg,#1E88E5,#1E88E5BB)' }} />
+          <CardContent sx={{ p: { xs: 2, sm: 2.5 }, '&:last-child': { pb: { xs: 2, sm: 2.5 } } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.5 }}>
+              <Box
+                sx={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: '10px',
+                  flexShrink: 0,
+                  background: '#1E88E516',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: 'inset 0 -2px 4px rgba(0,0,0,0.06)'
+                }}
+              >
+                <i className='ri-alarm-warning-line' style={{ fontSize: 18, color: '#1E88E5' }} />
+              </Box>
+              <Typography noWrap sx={{ fontWeight: 800, fontSize: '0.88rem', lineHeight: 1.2 }}>
+                {ta.actionRequired ?? 'Action Required'}
+              </Typography>
+            </Box>
+
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'stretch',
+                justifyContent: 'space-between',
+                flexWrap: 'nowrap',
+                overflow: 'visible',
+                gap: 0.5,
+              }}
+            >
+              {[
+                { show: overdueTotal > 0, count: overdueTotal, raw: ta.overdueTasks ?? '{count} Overdue Tasks', icon: 'ri-alarm-warning-line', color: '#E53935' },
+                { show: n(s.firstAid?.expiredItems) > 0, count: n(s.firstAid?.expiredItems), raw: ta.expiredFirstAidItems ?? '{count} Expired First Aid Items', icon: 'ri-first-aid-kit-line', color: '#FB8C00' },
+                { show: highRisks > 0, count: highRisks, raw: ta.highVeryHighRisks ?? '{count} High/Very High Risks', icon: 'ri-shield-line', color: '#8E24AA' },
+                { show: n(s.incident?.openIncidents) > 0, count: n(s.incident?.openIncidents), raw: ta.openIncidents ?? '{count} Open Incidents', icon: 'ri-fire-line', color: '#F4511E' },
+                { show: n(s.firstAid?.activeAlerts) > 0, count: n(s.firstAid?.activeAlerts), raw: ta.firstAidAlerts ?? '{count} First Aid Alerts', icon: 'ri-heart-pulse-line', color: '#D81B60' },
+                { show: openAuditFindings > 0, count: openAuditFindings, raw: ta.openAuditFindings ?? '{count} Open Audit Findings', icon: 'ri-folder-check-line', color: '#00897B' },
+                { show: overdueAuditFindings > 0, count: overdueAuditFindings, raw: ta.overdueAuditFindings ?? '{count} Overdue Audit Findings', icon: 'ri-time-line', color: '#D84315' },
+                { show: unsafeObservations > 0, count: unsafeObservations, raw: ta.unsafeObservations ?? '{count} Unsafe Observations', icon: 'ri-eye-line', color: '#E65100' },
+                { show: overdueEnvReqs > 0, count: overdueEnvReqs, raw: ta.overdueRequirements ?? '{count} Overdue Environmental Requirements', icon: 'ri-leaf-line', color: '#43A047' },
+                { show: damagedEquipment > 0, count: damagedEquipment, raw: ta.damagedEquipment ?? '{count} Damaged Equipment Items', icon: 'ri-tools-line', color: '#546E7A' },
+                { show: openInspFindings > 0, count: openInspFindings, raw: ta.openInspectionFindings ?? '{count} Open Inspection Findings', icon: 'ri-search-eye-line', color: '#1E88E5' },
+              ].map(item => {
+                if (!item.show) return null
+                const isAr = lang === 'ar'
+                const labelOnly = item.raw.replace(/^\{count\}\s*/, '').replace(/\s*\{count\}$/, '')
+                return (
+                  <Box
+                    key={item.raw}
+                    title={`${item.count} ${labelOnly}`}
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: 0.5,
+                      flex: 1,
+                      px: 0.5,
+                      py: 0.75,
+                      borderRadius: '10px',
+                      bgcolor: `${item.color}0C`,
+                      border: `1px solid ${item.color}18`,
+                      minWidth: 0,
+                      transition: 'transform 0.15s',
+                      '&:hover': { transform: 'translateY(-2px)' },
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: 30,
+                        height: 30,
+                        borderRadius: '8px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        bgcolor: `${item.color}18`,
+                        flexShrink: 0,
+                      }}
+                    >
+                      <i className={item.icon} style={{ fontSize: isAr ? 17 : 15, color: item.color }} />
+                    </Box>
+                    <Typography sx={{ fontWeight: 950, fontSize: isAr ? '1.15rem' : '1rem', lineHeight: 1.1, color: item.color }}>
+                      {item.count}
+                    </Typography>
+                    <Typography
+                      variant='caption'
+                      sx={{
+                        fontWeight: 700,
+                        color: 'text.secondary',
+                        fontSize: isAr ? '0.78rem' : '0.68rem',
+                        textAlign: 'center',
+                        overflow: 'hidden',
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                        wordBreak: 'break-word',
+                      }}
+                    >
+                      {labelOnly}
+                    </Typography>
+                  </Box>
+                )
+              })}
+            </Box>
+          </CardContent>
+        </Card>
       )}
 
       {/* ── Unified Tasks Summary ── */}

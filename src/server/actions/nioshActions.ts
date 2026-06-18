@@ -12,6 +12,7 @@
  */
 
 import { updateTag } from 'next/cache'
+
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import type { NioshCalculatePayload, NioshCalculateResult } from '@/services/nioshService'
@@ -37,16 +38,21 @@ export async function calculateNioshAction(
 ): Promise<ActionResult<NioshCalculateResult>> {
   try {
     console.log('[calculateNioshAction] payload →', JSON.stringify(payload))
+
     const data = await serverFetch<NioshCalculateResult>('/Niosh/calculate', {
       method: 'POST',
       body: JSON.stringify(payload)
     })
+
     console.log('[calculateNioshAction] response →', JSON.stringify(data))
-    return { success: true, data }
+    
+return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to calculate NIOSH lifting index'
+
     console.error('[calculateNioshAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -64,10 +70,12 @@ export async function calculateAndSaveNioshAction(
 ): Promise<ActionResult<NioshCalculateResult>> {
   try {
     console.log('[calculateAndSaveNioshAction] payload →', JSON.stringify(payload))
+
     const data = await serverFetch<NioshCalculateResult>('/Niosh/calculate-and-save', {
       method: 'POST',
       body: JSON.stringify(payload)
     })
+
     console.log('[calculateAndSaveNioshAction] response →', JSON.stringify(data))
 
     updateTag(CACHE_TAGS.niosh)
@@ -75,8 +83,10 @@ export async function calculateAndSaveNioshAction(
     return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to save NIOSH analysis'
+
     console.error('[calculateAndSaveNioshAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -98,7 +108,9 @@ export async function deleteNioshAction(id: string): Promise<ActionResult> {
     return { success: true }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to delete NIOSH analysis'
+
     console.error('[deleteNioshAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }

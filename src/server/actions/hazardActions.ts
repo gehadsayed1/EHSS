@@ -11,8 +11,10 @@
  */
 
 import { updateTag } from 'next/cache'
+
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
+import { requirePermission } from '@/features/permissions/utils/requirePermission'
 import type { HazardCreatePayload, HazardUpdatePayload, HazardListItem } from '@/services/hazardService'
 
 export interface ActionResult<T = void> {
@@ -25,6 +27,8 @@ export interface ActionResult<T = void> {
 
 export async function createHazardAction(payload: HazardCreatePayload): Promise<ActionResult<HazardListItem>> {
   try {
+    await requirePermission('Hazards.Create')
+
     const data = await serverFetch<HazardListItem>('/Risk/hazards', {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -36,8 +40,10 @@ export async function createHazardAction(payload: HazardCreatePayload): Promise<
     return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to create hazard'
+
     console.error('[createHazardAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -48,6 +54,8 @@ export async function updateHazardAction(
   payload: HazardUpdatePayload
 ): Promise<ActionResult<HazardListItem>> {
   try {
+    await requirePermission('Hazards.Edit')
+
     const data = await serverFetch<HazardListItem>(`/Risk/hazards/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload)
@@ -59,8 +67,10 @@ export async function updateHazardAction(
     return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to update hazard'
+
     console.error('[updateHazardAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -68,6 +78,7 @@ export async function updateHazardAction(
 
 export async function deleteHazardAction(id: string): Promise<ActionResult> {
   try {
+    await requirePermission('Hazards.Delete')
     await serverFetch(`/Risk/hazards/${id}`, { method: 'DELETE' })
 
     updateTag(CACHE_TAGS.hazardById(id))
@@ -77,8 +88,10 @@ export async function deleteHazardAction(id: string): Promise<ActionResult> {
     return { success: true }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to delete hazard'
+
     console.error('[deleteHazardAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -86,6 +99,7 @@ export async function deleteHazardAction(id: string): Promise<ActionResult> {
 
 export async function linkHazardToRiskAction(hazardId: string, riskId: string): Promise<ActionResult<HazardListItem>> {
   try {
+    await requirePermission('Hazards.Link')
     const data = await serverFetch<HazardListItem>(`/Risk/hazards/${hazardId}/link/${riskId}`, { method: 'POST' })
 
     updateTag(CACHE_TAGS.hazardById(hazardId))
@@ -95,7 +109,9 @@ export async function linkHazardToRiskAction(hazardId: string, riskId: string): 
     return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to link hazard to risk'
+
     console.error('[linkHazardToRiskAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }

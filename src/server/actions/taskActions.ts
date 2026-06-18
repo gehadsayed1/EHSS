@@ -5,6 +5,7 @@ import { updateTag } from 'next/cache'
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
+import { requirePermission } from '@/features/permissions/utils/requirePermission'
 import type { TaskListItemDTO } from '@/server/queries/taskQueries'
 
 const EP = ENDPOINT_PATHS.task
@@ -43,6 +44,8 @@ export interface CreateTaskPayload {
 
 export async function createTaskAction(payload: Omit<CreateTaskPayload, 'model'>) {
   try {
+    await requirePermission('Tasks.Create')
+
     const result = await serverFetch<TaskListItemDTO>(EP.create, {
       method: 'POST',
       body: JSON.stringify({ model: '', ...payload })
@@ -66,6 +69,7 @@ export interface ReviewTaskPayload {
 
 export async function reviewTaskAction(id: string, payload: ReviewTaskPayload) {
   try {
+    await requirePermission('Tasks.Edit')
     const { fetchTaskById } = await import('@/server/queries/taskQueries')
     const current = await fetchTaskById(id)
 
@@ -105,6 +109,7 @@ return { success: true, data: result }
 
 export async function completeTaskAction(id: string, payload: { taskId: string; signature: string }) {
   try {
+    await requirePermission('Tasks.Complete')
     const { fetchTaskById } = await import('@/server/queries/taskQueries')
     const current = await fetchTaskById(id)
 
@@ -130,6 +135,7 @@ export async function approveTaskAction(id: string, payload: {
   ratingNotesAr?: string | null
 }) {
   try {
+    await requirePermission('Tasks.Approve')
     const { fetchTaskById } = await import('@/server/queries/taskQueries')
     const current = await fetchTaskById(id)
 
@@ -172,6 +178,7 @@ export interface ReassignTaskPayload {
 
 export async function reassignTaskAction(id: string, payload: ReassignTaskPayload) {
   try {
+    await requirePermission('Tasks.Reassign')
     const { fetchTaskById } = await import('@/server/queries/taskQueries')
     const current = await fetchTaskById(id)
 
@@ -211,6 +218,8 @@ return { success: true, data: result }
 
 export async function deleteTaskAction(id: string) {
   try {
+    await requirePermission('Tasks.Delete')
+
     const result = await serverFetch<{ success: boolean }>(`${EP.list}/${id}`, {
       method: 'DELETE'
     })
@@ -226,6 +235,8 @@ return { success: true, data: result }
 
 export async function uploadTaskAttachmentAction(taskId: string, formData: FormData) {
   try {
+    await requirePermission('Tasks.Edit')
+
     const result = await serverFetch<AttachmentResult>(EP.attachments.upload(taskId), {
       method: 'POST',
       body: formData
@@ -247,6 +258,7 @@ interface AttachmentResult {
 
 export async function deleteTaskAttachmentAction(taskId: string, attachmentId: string) {
   try {
+    await requirePermission('Tasks.Edit')
     await serverFetch<void>(EP.attachments.delete(attachmentId), { method: 'DELETE' })
     updateTag(CACHE_TAGS.tasks)
     updateTag(CACHE_TAGS.taskById(taskId))

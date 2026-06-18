@@ -5,6 +5,7 @@ import { updateTag } from 'next/cache'
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
+import { requirePermission } from '@/features/permissions/utils/requirePermission'
 import type {
   ConfinedSpacePermitDetailType,
   CreatePermitPayload,
@@ -19,6 +20,8 @@ const EP = ENDPOINT_PATHS.operationsSafety.confinedSpace
 
 export async function createPermitAction(payload: CreatePermitPayload) {
   try {
+    await requirePermission('ConfinedSpaces.Create')
+
     const result = await serverFetch<ConfinedSpacePermitDetailType>(EP.permits.create, {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -34,6 +37,8 @@ return { success: true, data: result }
 
 export async function updatePermitAction(id: string, payload: UpdatePermitPayload) {
   try {
+    await requirePermission('ConfinedSpaces.Approve')
+
     const result = await serverFetch<ConfinedSpacePermitDetailType>(EP.permits.update(id), {
       method: 'PUT',
       body: JSON.stringify(payload)
@@ -50,6 +55,7 @@ return { success: true, data: result }
 
 export async function deletePermitAction(id: string) {
   try {
+    await requirePermission('ConfinedSpaces.Create')
     await serverFetch<void>(EP.permits.delete(id), { method: 'DELETE' })
     updateTag(CACHE_TAGS.confinedSpaces)
     updateTag(CACHE_TAGS.confinedSpaceById(id))
@@ -80,6 +86,8 @@ return message
 
 export async function signSafetySupervisorAction(id: string, signature: string) {
   try {
+    await requirePermission('ConfinedSpaces.Approve')
+
     const result = await serverFetch<ConfinedSpacePermitDetailType>(EP.permits.signSafetySupervisor(id), {
       method: 'POST',
       body: JSON.stringify(signature)
@@ -96,6 +104,8 @@ return { success: true, data: result }
 
 export async function startWorkAction(id: string, signature: string) {
   try {
+    await requirePermission('ConfinedSpaces.Approve')
+
     const result = await serverFetch<ConfinedSpacePermitDetailType>(EP.permits.startWork(id), {
       method: 'POST',
       body: JSON.stringify(signature)
@@ -112,6 +122,8 @@ return { success: true, data: result }
 
 export async function completeWorkAction(id: string, signature: string) {
   try {
+    await requirePermission('ConfinedSpaces.Close')
+
     const result = await serverFetch<ConfinedSpacePermitDetailType>(EP.permits.completeWork(id), {
       method: 'POST',
       body: JSON.stringify(signature)
@@ -128,6 +140,8 @@ return { success: true, data: result }
 
 export async function closePermitAction(id: string, signature: string) {
   try {
+    await requirePermission('ConfinedSpaces.Close')
+
     const result = await serverFetch<ConfinedSpacePermitDetailType>(EP.permits.close(id), {
       method: 'POST',
       body: JSON.stringify(signature)
@@ -177,6 +191,8 @@ return { success: true, data: result }
 
 export async function updatePermitStatusAction(id: string, payload: UpdatePermitStatusPayload) {
   try {
+    await requirePermission('ConfinedSpaces.Approve')
+
     const result = await serverFetch<ConfinedSpacePermitDetailType>(EP.permits.updateStatus(id), {
       method: 'PATCH',
       body: JSON.stringify(payload)

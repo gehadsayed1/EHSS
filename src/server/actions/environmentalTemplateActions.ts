@@ -16,9 +16,11 @@
  */
 
 import { updateTag } from 'next/cache'
+
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
+import { requirePermission } from '@/features/permissions/utils/requirePermission'
 import type {
   EnvironmentalTemplateDetailType,
   CreateTemplatePayload,
@@ -34,6 +36,8 @@ const EP = ENDPOINT_PATHS.operationsSafety.environmental
  */
 export async function createTemplateAction(payload: CreateTemplatePayload) {
   try {
+    await requirePermission('Environmental.Templates.Manage')
+
     const result = await serverFetch<EnvironmentalTemplateDetailType>(EP.templates.create, {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -44,7 +48,8 @@ export async function createTemplateAction(payload: CreateTemplatePayload) {
     return { success: true, data: result }
   } catch (error) {
     console.error('[environmentalTemplateActions] createTemplateAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -54,6 +59,8 @@ export async function createTemplateAction(payload: CreateTemplatePayload) {
  */
 export async function updateTemplateAction(id: string, payload: UpdateTemplatePayload) {
   try {
+    await requirePermission('Environmental.Templates.Manage')
+
     const result = await serverFetch<EnvironmentalTemplateDetailType>(EP.templates.update(id), {
       method: 'PUT',
       body: JSON.stringify(payload)
@@ -64,7 +71,8 @@ export async function updateTemplateAction(id: string, payload: UpdateTemplatePa
     return { success: true, data: result }
   } catch (error) {
     console.error('[environmentalTemplateActions] updateTemplateAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -74,6 +82,7 @@ export async function updateTemplateAction(id: string, payload: UpdateTemplatePa
  */
 export async function deleteTemplateAction(id: string) {
   try {
+    await requirePermission('Environmental.Templates.Manage')
     await serverFetch<void>(EP.templates.delete(id), { method: 'DELETE' })
 
     updateTag(CACHE_TAGS.envTemplates)
@@ -81,6 +90,7 @@ export async function deleteTemplateAction(id: string) {
     return { success: true }
   } catch (error) {
     console.error('[environmentalTemplateActions] deleteTemplateAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }

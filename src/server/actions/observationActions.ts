@@ -5,6 +5,7 @@ import { updateTag } from 'next/cache'
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
+import { requirePermission } from '@/features/permissions/utils/requirePermission'
 import type { ObservationListItemDTO } from '@/server/queries/observationQueries'
 
 const EP = ENDPOINT_PATHS.observation
@@ -38,6 +39,8 @@ export interface CreateObservationPayload {
 
 export async function createObservationAction(payload: CreateObservationPayload) {
   try {
+    await requirePermission('Observations.Create')
+
     const result = await serverFetch<ObservationListItemDTO>(EP.create, {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -66,6 +69,8 @@ export interface ReviewObservationPayload {
 
 export async function reviewObservationAction(id: string, payload: ReviewObservationPayload) {
   try {
+    await requirePermission('Observations.Review')
+
       const result = await serverFetch<ObservationListItemDTO>(EP.review(id), {
         method: 'POST',
         body: JSON.stringify({ ...payload, observationId: id })
@@ -82,6 +87,8 @@ return { success: true, data: result }
 
 export async function completeObservationAction(id: string, completionSignature: string) {
   try {
+    await requirePermission('Observations.Create')
+
     const result = await serverFetch<ObservationListItemDTO>(EP.complete(id), {
       method: 'POST',
       body: JSON.stringify({ observationId: id, completionSignature })
@@ -98,6 +105,8 @@ return { success: true, data: result }
 
 export async function closeObservationAction(id: string) {
   try {
+    await requirePermission('Observations.Close')
+
     const result = await serverFetch<ObservationListItemDTO>(EP.close(id), {
       method: 'POST'
     })
@@ -114,6 +123,8 @@ return { success: true, data: result }
 
 export async function deleteObservationAction(id: string) {
   try {
+    await requirePermission('Observations.Create')
+
     const result = await serverFetch<{ success: boolean }>(`${EP.list}/${id}`, {
       method: 'DELETE'
     })
@@ -130,6 +141,8 @@ return { success: true, data: result }
 
 export async function uploadAttachmentAction(observationId: string, formData: FormData) {
   try {
+    await requirePermission('Observations.Edit')
+
     const result = await serverFetch<AttachmentResult>(EP.attachments.upload(observationId), {
       method: 'POST',
       body: formData
@@ -151,6 +164,7 @@ interface AttachmentResult {
 
 export async function deleteAttachmentAction(observationId: string, attachmentId: string) {
   try {
+    await requirePermission('Observations.Edit')
     await serverFetch<void>(EP.attachments.delete(attachmentId), { method: 'DELETE' })
     updateTag(CACHE_TAGS.observations)
     updateTag(CACHE_TAGS.observationById(observationId))
