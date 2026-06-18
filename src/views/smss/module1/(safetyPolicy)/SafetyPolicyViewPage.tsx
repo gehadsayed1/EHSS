@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useMemo } from 'react'
 
 import { useRouter, useParams } from 'next/navigation'
 
@@ -24,6 +24,7 @@ import {
   TableRow,
   Typography
 } from '@mui/material'
+import { ThemeProvider, createTheme } from '@mui/material/styles'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServices'
@@ -81,25 +82,17 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
 
         const [policyResult, sectionsResult, approvalsResult, distributionsResult] = results
 
-        if (policyResult.status === 'fulfilled' && policyResult.value?.data)
-          setPolicy(policyResult.value.data)
-        else
-          console.error('getPolicyById failed:', (policyResult as PromiseRejectedResult).reason)
+        if (policyResult.status === 'fulfilled' && policyResult.value?.data) setPolicy(policyResult.value.data)
+        else console.error('getPolicyById failed:', (policyResult as PromiseRejectedResult).reason)
 
-        if (sectionsResult.status === 'fulfilled')
-          setSections(sectionsResult.value?.data?.items || [])
-        else
-          console.error('getPolicySections failed:', (sectionsResult as PromiseRejectedResult).reason)
+        if (sectionsResult.status === 'fulfilled') setSections(sectionsResult.value?.data?.items || [])
+        else console.error('getPolicySections failed:', (sectionsResult as PromiseRejectedResult).reason)
 
-        if (approvalsResult.status === 'fulfilled')
-          setApprovals(approvalsResult.value?.data?.items || [])
-        else
-          console.error('getPolicyApprovals failed:', (approvalsResult as PromiseRejectedResult).reason)
+        if (approvalsResult.status === 'fulfilled') setApprovals(approvalsResult.value?.data?.items || [])
+        else console.error('getPolicyApprovals failed:', (approvalsResult as PromiseRejectedResult).reason)
 
-        if (distributionsResult.status === 'fulfilled')
-          setDistributions(distributionsResult.value?.data?.items || [])
-        else
-          console.error('getPolicyDistributions failed:', (distributionsResult as PromiseRejectedResult).reason)
+        if (distributionsResult.status === 'fulfilled') setDistributions(distributionsResult.value?.data?.items || [])
+        else console.error('getPolicyDistributions failed:', (distributionsResult as PromiseRejectedResult).reason)
       } catch (error) {
         console.error('Failed to fetch full policy data for view', error)
       } finally {
@@ -129,6 +122,16 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
 
     await exportToPdfWithFileName(printRef.current, fileName)
   }
+
+  const lightPrintTheme = useMemo(
+    () =>
+      createTheme({
+        palette: { mode: 'light' },
+        typography: { fontSize: 13.125 },
+        spacing: (factor: number) => `${0.25 * factor}rem`
+      }),
+    []
+  )
 
   const renderPrintableContent = (printMode = false) => (
     <Box
@@ -168,6 +171,12 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
             letter-spacing: 0 !important;
             text-rendering: optimizeLegibility !important;
             font-variant-ligatures: common-ligatures !important;
+        }
+        #pdf-root .MuiTypography-colorTextSecondary {
+          color: #666666 !important;
+        }
+        #pdf-root .MuiTypography-colorPrimary {
+          color: #1a73e8 !important;
         }
         @media print {
           body { background: #fff; }
@@ -248,11 +257,25 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
         <Divider sx={{ mb: 3, borderBottomWidth: 2 }} />
       </Box>
 
-      <Box data-pdf-content sx={{ px: 4 }}>
+      <Box
+        data-pdf-content
+        sx={{
+          px: 4,
+          ...(printMode
+            ? {
+                // ensure content is clearly visible when printed
+                pt: 6,
+                pb: 6,
+                bgcolor: '#ffffff !important',
+                color: '#000000 !important'
+              }
+            : {})
+        }}
+      >
         <Stack spacing={2.5}>
           <Card variant='outlined'>
             <CardContent sx={{ p: '16px !important' }}>
-              <Typography variant='h6' sx={{ fontSize: '14px', fontWeight: 700, mb: 2, color: 'text.primary' }}>
+              <Typography variant='h6' sx={{ fontSize: '14px', fontWeight: 700, mb: 2 }}>
                 {dict.basicInfo}
               </Typography>
               <Grid container spacing={2}>
@@ -291,7 +314,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                   </Typography>
                 </Grid>
 
-                {policy?.pdfUrl && (
+                {policy?.pdfUrl && !printMode && (
                   <Grid size={{ xs: 12 }}>
                     <Box sx={{ mt: 1 }}>
                       <Typography variant='caption' color='textSecondary' display='block' sx={{ mb: 1 }}>
@@ -327,7 +350,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
           </Card>
 
           <Stack spacing={2}>
-            <Typography variant='h6' sx={{ fontSize: '14px', fontWeight: 700, color: 'text.primary' }}>
+            <Typography variant='h6' sx={{ fontSize: '14px', fontWeight: 700 }}>
               {dict.content}
             </Typography>
 
@@ -482,7 +505,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                                 • {distributedDepartments[index].departmentName}
                               </Typography>
                             ) : index === 0 ? (
-                              <Typography sx={{ fontSize: '11px', color: 'textSecondary' }}>-</Typography>
+                              <Typography sx={{ fontSize: '11px', color: '#999' }}>-</Typography>
                             ) : null}
                           </TableCell>
                           <TableCell align='left' sx={{ verticalAlign: 'top', py: 0.8, fontSize: '11px' }}>
@@ -491,7 +514,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                                 • {distributedEmployees[index].employeeName}
                               </Typography>
                             ) : index === 0 ? (
-                              <Typography sx={{ fontSize: '11px', color: 'textSecondary' }}>-</Typography>
+                              <Typography sx={{ fontSize: '11px', color: '#999' }}>-</Typography>
                             ) : null}
                           </TableCell>
                           <TableCell align='left' sx={{ verticalAlign: 'top', py: 0.8, fontSize: '11px' }}>
@@ -500,7 +523,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                                 • {distributedEntities[index].externalEntityName}
                               </Typography>
                             ) : index === 0 ? (
-                              <Typography sx={{ fontSize: '11px', color: 'textSecondary' }}>-</Typography>
+                              <Typography sx={{ fontSize: '11px', color: '#999' }}>-</Typography>
                             ) : null}
                           </TableCell>
                         </TableRow>
@@ -667,7 +690,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                   <Stack spacing={2}>
                     <Typography variant='h6'>{dict.content}</Typography>
                     {sections.map((section, index) => (
-                      <Card key={section.id || index} variant='outlined'>
+                      <Card key={section.id || index} variant='outlined' sx={{ bgcolor: 'background.paper' }}>
                         <CardContent>
                           <Typography variant='subtitle1' color='primary' gutterBottom>
                             {section.sectionNumber || index + 1}.{' '}
@@ -745,7 +768,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
 
                           return (
                             <Grid size={{ xs: 12, md: 6 }} key={item.id || idx}>
-                              <Card variant='outlined' sx={{ height: '100%' }}>
+                              <Card variant='outlined' sx={{ height: '100%', bgcolor: 'background.paper' }}>
                                 <CardContent>
                                   <Typography variant='subtitle2' gutterBottom>
                                     {locale === 'ar' ? item.approverRoleAr || item.approverRole : item.approverRole}
@@ -790,7 +813,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                       </Typography>
 
                       <Stack spacing={3}>
-                        <TableContainer component={Paper} variant='outlined'>
+                        <TableContainer component={Paper} variant='outlined' sx={{ bgcolor: 'background.paper' }}>
                           <Table size='small'>
                             <TableHead sx={{ backgroundColor: 'action.hover' }}>
                               <TableRow>
@@ -873,7 +896,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
         </Box>
       </Box>
 
-      {mounted && createPortal(renderPrintableContent(true), document.body)}
+      {mounted && createPortal(<ThemeProvider theme={lightPrintTheme}>{renderPrintableContent(true)}</ThemeProvider>, document.body)}
     </>
   )
 }
