@@ -150,7 +150,10 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
               minHeight: '297mm',
               bgcolor: '#ffffff',
               color: '#000000',
-              p: 8,
+              pt: 10,
+              pb: 8,
+              pl: 8,
+              pr: 8,
               zIndex: -1,
               overflow: 'visible',
               '& *': {
@@ -264,7 +267,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
           ...(printMode
             ? {
                 // ensure content is clearly visible when printed
-                pt: 6,
+                pt: 10,
                 pb: 6,
                 bgcolor: '#ffffff !important',
                 color: '#000000 !important'
@@ -272,9 +275,16 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
             : {})
         }}
       >
-        <Stack spacing={2.5}>
-          <Card variant='outlined'>
-            <CardContent sx={{ p: '16px !important' }}>
+        <Stack spacing={2}>
+          <Card
+            elevation={0}
+            sx={{
+              border: 'none',
+              boxShadow: 'none',
+              borderInlineStart: '4px solid #1976d2'
+            }}
+          >
+            <CardContent sx={{ p: '14px !important' }}>
               <Typography variant='h6' sx={{ fontSize: '14px', fontWeight: 700, mb: 2 }}>
                 {dict.basicInfo}
               </Typography>
@@ -349,7 +359,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
             </CardContent>
           </Card>
 
-          <Stack spacing={2}>
+          <Stack spacing={1.5}>
             <Typography variant='h6' sx={{ fontSize: '14px', fontWeight: 700 }}>
               {dict.content}
             </Typography>
@@ -357,27 +367,25 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
             {sections.map((section, index) => (
               <Card
                 key={section.id || index}
-                variant='outlined'
+                elevation={0}
                 sx={{
+                  border: 'none',
+                  boxShadow: 'none',
+                  borderBottom: '1px solid #1976d2',
+
+                  /* borderInlineStart: '4px solid #1976d2', */
                   breakInside: 'avoid',
                   pageBreakInside: 'avoid',
                   mb: 2
                 }}
               >
-                <CardContent sx={{ p: '16px !important' }}>
+                <CardContent sx={{ p: '12px !important' }}>
                   <Typography variant='subtitle1' color='primary' sx={{ fontSize: '13px', fontWeight: 700, mb: 1.5 }}>
                     {section.sectionNumber || index + 1}.{' '}
                     {locale === 'ar' ? section.titleAr || section.title : section.title}
                   </Typography>
                   <Grid container spacing={3} sx={{ flexDirection: isRtl ? 'row' : 'row' }}>
-                    <Grid
-                      size={{ xs: 6 }}
-                      sx={{
-                        borderRight: isRtl ? 'none' : '1px solid #f0f0f0',
-                        borderLeft: isRtl ? '1px solid #f0f0f0' : 'none',
-                        px: 1
-                      }}
-                    >
+                    <Grid size={{ xs: 6 }} sx={{ px: 1 }}>
                       <Typography
                         variant='caption'
                         color='textSecondary'
@@ -410,8 +418,18 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
             ))}
           </Stack>
 
-          <Card variant='outlined' sx={{ pageBreakInside: 'avoid' }}>
-            <CardContent sx={{ p: '16px !important' }}>
+          <Card
+            elevation={0}
+            sx={{
+              border: 'none',
+              boxShadow: 'none',
+              borderBottom: '1px solid #1976d2',
+
+              /* borderInlineStart: '4px solid #1976d2', */
+              pageBreakInside: 'avoid'
+            }}
+          >
+            <CardContent sx={{ p: '14px !important' }}>
               <Typography variant='h6' sx={{ fontSize: '14px', fontWeight: 700, mb: 2 }}>
                 {dict.approvals}
               </Typography>
@@ -426,7 +444,15 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
 
                   return (
                     <Grid size={{ xs: 6 }} key={item.id || idx}>
-                      <Card variant='outlined' sx={{ height: '100%', bgcolor: '#fafafa' }}>
+                      <Card
+                        elevation={0}
+                        sx={{
+                          border: 'none',
+                          boxShadow: 'none',
+                          height: '100%',
+                          bgcolor: '#ffffff'
+                        }}
+                      >
                         <CardContent sx={{ p: '12px !important' }}>
                           <Typography variant='subtitle2' sx={{ fontSize: '12px', fontWeight: 700, color: '#333' }}>
                             {locale === 'ar' ? item.approverRoleAr || item.approverRole : item.approverRole}
@@ -467,14 +493,24 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
             </CardContent>
           </Card>
 
-          <Card variant='outlined' sx={{ pageBreakInside: 'avoid' }}>
-            <CardContent sx={{ p: '16px !important' }}>
+          <Card
+            elevation={0}
+            sx={{
+              border: 'none',
+              boxShadow: 'none',
+              borderBottom: '1px solid #1976d2',
+
+              /* borderInlineStart: '4px solid #1976d2', */
+              pageBreakInside: 'avoid'
+            }}
+          >
+            <CardContent sx={{ p: '14px !important' }}>
               <Typography variant='h6' sx={{ fontSize: '14px', fontWeight: 700, mb: 2 }}>
                 {dict.distribution}
               </Typography>
 
               <Stack spacing={2}>
-                <TableContainer component={Paper} variant='outlined'>
+                <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e0e0e0', boxShadow: 'none' }}>
                   <Table size='small'>
                     <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
                       <TableRow>
@@ -533,7 +569,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                 </TableContainer>
 
                 {distributions[0]?.notes && (
-                  <Box sx={{ mt: 0.5, p: 1.5, bgcolor: '#f9f9f9', borderRadius: 1, border: '1px dashed #e0e0e0' }}>
+                  <Box sx={{ mt: 0.5, p: 1.5, bgcolor: '#f9f9f9' }}>
                     <Typography sx={{ fontSize: '11px', lineHeight: 1.4 }}>
                       <strong>{dict.notes}:</strong> {distributions[0].notes}
                     </Typography>
@@ -837,7 +873,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                                   1
                                 )
                               }).map((_, index) => (
-                                <TableRow key={index} hover>
+                                <TableRow key={index}>
                                   <TableCell align='left' sx={{ verticalAlign: 'top' }}>
                                     {distributedDepartments[index] ? (
                                       <Typography variant='body2'>
@@ -896,7 +932,11 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
         </Box>
       </Box>
 
-      {mounted && createPortal(<ThemeProvider theme={lightPrintTheme}>{renderPrintableContent(true)}</ThemeProvider>, document.body)}
+      {mounted &&
+        createPortal(
+          <ThemeProvider theme={lightPrintTheme}>{renderPrintableContent(true)}</ThemeProvider>,
+          document.body
+        )}
     </>
   )
 }
