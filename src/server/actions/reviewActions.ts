@@ -11,8 +11,10 @@
  */
 
 import { updateTag } from 'next/cache'
+
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
+import { requirePermission } from '@/features/permissions/utils/requirePermission'
 import type { RiskReviewCreateData, RiskReviewResponse } from '@/services/riskReviewService'
 import type { RiskDataType } from '@/services/riskService'
 
@@ -26,6 +28,8 @@ export interface ActionResult<T = void> {
 
 export async function createReviewAction(payload: RiskReviewCreateData): Promise<ActionResult<RiskReviewResponse>> {
   try {
+    await requirePermission('RiskReviews.Create')
+
     const data = await serverFetch<RiskReviewResponse>('/Risk/reviews', {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -37,8 +41,10 @@ export async function createReviewAction(payload: RiskReviewCreateData): Promise
     return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to create review'
+
     console.error('[createReviewAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -46,9 +52,11 @@ export async function createReviewAction(payload: RiskReviewCreateData): Promise
 
 export async function deleteReviewAction(id: string, riskId?: string): Promise<ActionResult> {
   try {
+    await requirePermission('RiskReviews.Delete')
     await serverFetch(`/Risk/reviews/${id}`, { method: 'DELETE' })
 
     updateTag(CACHE_TAGS.reviews)
+
     if (riskId) {
       updateTag(CACHE_TAGS.reviewsByRisk(riskId))
     }
@@ -56,8 +64,10 @@ export async function deleteReviewAction(id: string, riskId?: string): Promise<A
     return { success: true }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to delete review'
+
     console.error('[deleteReviewAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -65,6 +75,7 @@ export async function deleteReviewAction(id: string, riskId?: string): Promise<A
 
 export async function closeRiskAction(riskId: string, signature: string): Promise<ActionResult> {
   try {
+    await requirePermission('Risks.Close')
     await serverFetch(`/Risk/${riskId}/close`, {
       method: 'POST',
       body: JSON.stringify({ riskId, signature })
@@ -78,8 +89,10 @@ export async function closeRiskAction(riskId: string, signature: string): Promis
     return { success: true }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to close risk'
+
     console.error('[closeRiskAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -87,6 +100,8 @@ export async function closeRiskAction(riskId: string, signature: string): Promis
 
 export async function reopenRiskAction(risk: RiskDataType): Promise<ActionResult<RiskDataType>> {
   try {
+    await requirePermission('Risks.Edit')
+
     const payload = {
       ...risk,
       status: 0,
@@ -109,7 +124,9 @@ export async function reopenRiskAction(risk: RiskDataType): Promise<ActionResult
     return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to reopen risk'
+
     console.error('[reopenRiskAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }

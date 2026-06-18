@@ -12,8 +12,10 @@
  */
 
 import { updateTag } from 'next/cache'
+
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
+import { requirePermission } from '@/features/permissions/utils/requirePermission'
 import type { RiskDataType } from '@/services/riskService'
 
 // ─── Shared result shape ──────────────────────────────────────────────────────
@@ -28,6 +30,7 @@ export interface ActionResult<T = void> {
 
 export async function deleteRiskAction(id: string): Promise<ActionResult> {
   try {
+    await requirePermission('Risks.Delete')
     await serverFetch(`/Risk/${id}`, { method: 'DELETE' })
 
     updateTag(CACHE_TAGS.risks)
@@ -36,8 +39,10 @@ export async function deleteRiskAction(id: string): Promise<ActionResult> {
     return { success: true }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to delete risk'
+
     console.error('[deleteRiskAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -51,6 +56,8 @@ export async function deleteRiskAction(id: string): Promise<ActionResult> {
  */
 export async function createRiskAction(payload: Partial<RiskDataType>): Promise<ActionResult<RiskDataType>> {
   try {
+    await requirePermission('Risks.Create')
+
     const data = await serverFetch<RiskDataType>('/Risk', {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -62,8 +69,10 @@ export async function createRiskAction(payload: Partial<RiskDataType>): Promise<
     return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to create risk'
+
     console.error('[createRiskAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -80,6 +89,8 @@ export async function updateRiskAction(
   payload: Partial<RiskDataType>
 ): Promise<ActionResult<RiskDataType>> {
   try {
+    await requirePermission('Risks.Edit')
+
     const data = await serverFetch<RiskDataType>(`/Risk/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload)
@@ -91,8 +102,10 @@ export async function updateRiskAction(
     return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to update risk'
+
     console.error('[updateRiskAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -108,6 +121,8 @@ export async function updateRiskStatusAction(
   payload: Partial<RiskDataType>
 ): Promise<ActionResult<RiskDataType>> {
   try {
+    await requirePermission('Risks.Assess')
+
     const data = await serverFetch<RiskDataType>(`/Risk/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload)
@@ -119,7 +134,9 @@ export async function updateRiskStatusAction(
     return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to update risk status'
+
     console.error('[updateRiskStatusAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }

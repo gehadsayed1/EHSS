@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import { useRouter } from 'next/navigation'
 
@@ -23,7 +23,12 @@ export function RouteGuard({
   children
 }: RouteGuardProps) {
   const { hasPermission, hasAnyRole, isReady } = useAppPermission()
+  const [hydrated, setHydrated] = useState(false)
   const router = useRouter()
+
+  useEffect(() => {
+    setHydrated(true)
+  }, [])
 
   const isAuthorized = isReady && hasPermission(permission) && (!requiredRoles?.length || hasAnyRole(...requiredRoles))
 
@@ -33,7 +38,7 @@ export function RouteGuard({
     }
   }, [isReady, isAuthorized, redirectTo, router])
 
-  if (!isReady) return <>{fallback}</>
+  if (!hydrated || !isReady) return <>{fallback}</>
   if (!isAuthorized) return null
 
   return <>{children}</>

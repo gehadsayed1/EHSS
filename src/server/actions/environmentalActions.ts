@@ -28,9 +28,11 @@
  */
 
 import { updateTag } from 'next/cache'
+
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
+import { requirePermission } from '@/features/permissions/utils/requirePermission'
 import type {
   CaseDetailType,
   RequirementType,
@@ -52,6 +54,8 @@ const EP = ENDPOINT_PATHS.operationsSafety.environmental
  */
 export async function createCaseAction(payload: CreateCasePayload) {
   try {
+    await requirePermission('Environmental.Create')
+
     const result = await serverFetch<CaseDetailType>(EP.cases.create, {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -62,7 +66,8 @@ export async function createCaseAction(payload: CreateCasePayload) {
     return { success: true, data: result }
   } catch (error) {
     console.error('[environmentalActions] createCaseAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -72,6 +77,8 @@ export async function createCaseAction(payload: CreateCasePayload) {
  */
 export async function updateCaseAction(id: string, payload: UpdateCasePayload) {
   try {
+    await requirePermission('Environmental.Edit')
+
     const result = await serverFetch<CaseDetailType>(EP.cases.update(id), {
       method: 'PUT',
       body: JSON.stringify(payload)
@@ -83,7 +90,8 @@ export async function updateCaseAction(id: string, payload: UpdateCasePayload) {
     return { success: true, data: result }
   } catch (error) {
     console.error('[environmentalActions] updateCaseAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -93,6 +101,8 @@ export async function updateCaseAction(id: string, payload: UpdateCasePayload) {
  */
 export async function closeCaseAction(id: string, payload: CloseCasePayload) {
   try {
+    await requirePermission('Environmental.Close')
+
     const result = await serverFetch<CaseDetailType>(EP.cases.close(id), {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -105,7 +115,8 @@ export async function closeCaseAction(id: string, payload: CloseCasePayload) {
     return { success: true, data: result }
   } catch (error) {
     console.error('[environmentalActions] closeCaseAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -118,6 +129,8 @@ export async function closeCaseAction(id: string, payload: CloseCasePayload) {
  */
 export async function assignRequirementAction(id: string, caseId: string, payload: AssignRequirementPayload) {
   try {
+    await requirePermission('Environmental.Edit')
+
     const result = await serverFetch<RequirementType>(EP.requirements.update(id), {
       method: 'PUT',
       body: JSON.stringify(payload)
@@ -129,7 +142,8 @@ export async function assignRequirementAction(id: string, caseId: string, payloa
     return { success: true, data: result }
   } catch (error) {
     console.error('[environmentalActions] assignRequirementAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -140,6 +154,8 @@ export async function assignRequirementAction(id: string, caseId: string, payloa
  */
 export async function completeRequirementAction(id: string, caseId: string, payload: CompleteRequirementPayload) {
   try {
+    await requirePermission('Environmental.Edit')
+
     const result = await serverFetch<RequirementType>(EP.requirements.complete(id), {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -151,12 +167,16 @@ export async function completeRequirementAction(id: string, caseId: string, payl
     return { success: true, data: result }
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error'
+
+
     // Surface the backend's assignment error as a clean user-facing message
     const userMessage = message.includes('not assigned')
       ? 'You are not assigned to this requirement. Only the assigned user can complete it.'
       : message
+
     console.error('[environmentalActions] completeRequirementAction failed:', message)
-    return { success: false, error: userMessage }
+    
+return { success: false, error: userMessage }
   }
 }
 
@@ -166,6 +186,8 @@ export async function completeRequirementAction(id: string, caseId: string, payl
  */
 export async function approveRequirementAction(id: string, caseId: string, payload: ApproveRequirementPayload) {
   try {
+    await requirePermission('Environmental.Close')
+
     const result = await serverFetch<RequirementType>(EP.requirements.approve(id), {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -178,7 +200,8 @@ export async function approveRequirementAction(id: string, caseId: string, paylo
     return { success: true, data: result }
   } catch (error) {
     console.error('[environmentalActions] approveRequirementAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -195,6 +218,8 @@ export async function rejectRequirementAction(
   payload: { approverSignature: string; rejectionReason: string }
 ) {
   try {
+    await requirePermission('Environmental.Close')
+
     const result = await serverFetch<RequirementType>(EP.requirements.approve(id), {
       method: 'POST',
       body: JSON.stringify({
@@ -210,6 +235,7 @@ export async function rejectRequirementAction(
     return { success: true, data: result }
   } catch (error) {
     console.error('[environmentalActions] rejectRequirementAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }

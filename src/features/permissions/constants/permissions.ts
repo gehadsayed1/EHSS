@@ -139,6 +139,7 @@ export const PERMISSIONS = {
   OBSERVATIONS: {
     CREATE: 'Observations.Create' as const,
     VIEW: 'Observations.View' as const,
+    EDIT: 'Observations.Edit' as const,
     REVIEW: 'Observations.Review' as const,
     CLOSE: 'Observations.Close' as const,
     REJECT: 'Observations.Reject' as const,

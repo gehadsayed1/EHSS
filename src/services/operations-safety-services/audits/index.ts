@@ -252,19 +252,6 @@ export const getAuditTemplatesPaged = async (
 }
 
 export const getAuditTemplatesAll = async (): Promise<AuditTemplateListItemDTO[]> => {
-  try {
-    const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.audits.templates.all)
-    const data = response.data
-
-    if (Array.isArray(data)) return data
-
-    if (data && typeof data === 'object' && 'items' in data) {
-      return (data as AuditTemplatesResponse).items
-    }
-  } catch {
-    // fall through to base list
-  }
-
   const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.audits.templates.base)
   const data = response.data
 

@@ -11,8 +11,10 @@
  */
 
 import { updateTag } from 'next/cache'
+
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
+import { requirePermission } from '@/features/permissions/utils/requirePermission'
 import type { JSACreateData, JSAUpdateData, JSAResponse, JSAApprovePayload } from '@/services/jsaService'
 
 export interface ActionResult<T = void> {
@@ -25,6 +27,8 @@ export interface ActionResult<T = void> {
 
 export async function createJSAAction(payload: JSACreateData): Promise<ActionResult<JSAResponse>> {
   try {
+    await requirePermission('JSA.Create')
+
     const data = await serverFetch<JSAResponse>('/Risk/jsas', {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -36,8 +40,10 @@ export async function createJSAAction(payload: JSACreateData): Promise<ActionRes
     return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to create JSA'
+
     console.error('[createJSAAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -45,6 +51,8 @@ export async function createJSAAction(payload: JSACreateData): Promise<ActionRes
 
 export async function updateJSAAction(id: string, payload: JSAUpdateData): Promise<ActionResult<JSAResponse>> {
   try {
+    await requirePermission('JSA.Edit')
+
     const data = await serverFetch<JSAResponse>(`/Risk/jsas/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload)
@@ -56,8 +64,10 @@ export async function updateJSAAction(id: string, payload: JSAUpdateData): Promi
     return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to update JSA'
+
     console.error('[updateJSAAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -65,6 +75,7 @@ export async function updateJSAAction(id: string, payload: JSAUpdateData): Promi
 
 export async function deleteJSAAction(id: string): Promise<ActionResult> {
   try {
+    await requirePermission('JSA.Delete')
     await serverFetch(`/Risk/jsas/${id}`, { method: 'DELETE' })
 
     updateTag(CACHE_TAGS.jsaById(id))
@@ -74,8 +85,10 @@ export async function deleteJSAAction(id: string): Promise<ActionResult> {
     return { success: true }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to delete JSA'
+
     console.error('[deleteJSAAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -83,6 +96,8 @@ export async function deleteJSAAction(id: string): Promise<ActionResult> {
 
 export async function approveJSAAction(id: string, payload: JSAApprovePayload): Promise<ActionResult<JSAResponse>> {
   try {
+    await requirePermission('JSA.Approve')
+
     const data = await serverFetch<JSAResponse>(`/Risk/jsas/${id}/approve`, {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -94,8 +109,10 @@ export async function approveJSAAction(id: string, payload: JSAApprovePayload): 
     return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to approve JSA'
+
     console.error('[approveJSAAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -108,6 +125,7 @@ export async function approveJSAAction(id: string, payload: JSAApprovePayload): 
  */
 export async function expireJSAAction(id: string): Promise<ActionResult> {
   try {
+    await requirePermission('JSA.Delete')
     await serverFetch(`/Risk/jsas/${id}`, { method: 'DELETE' })
 
     updateTag(CACHE_TAGS.jsaById(id))
@@ -117,8 +135,10 @@ export async function expireJSAAction(id: string): Promise<ActionResult> {
     return { success: true }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to expire JSA'
+
     console.error('[expireJSAAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 

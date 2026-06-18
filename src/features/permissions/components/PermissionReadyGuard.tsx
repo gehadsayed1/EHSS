@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import Box from '@mui/material/Box'
 import CircularProgress from '@mui/material/CircularProgress'
@@ -13,8 +13,13 @@ interface PermissionReadyGuardProps {
 
 export function PermissionReadyGuard({ children }: PermissionReadyGuardProps) {
   const { isReady } = useAppPermission()
+  const [hydrated, setHydrated] = useState(false)
 
-  if (!isReady) {
+  useEffect(() => {
+    setHydrated(true)
+  }, [])
+
+  if (!hydrated || !isReady) {
     return (
       <Box
         sx={{

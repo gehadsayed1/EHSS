@@ -101,6 +101,7 @@ export type AppPermission =
   | 'Equipment.Types.Manage'
   | 'Observations.Create'
   | 'Observations.View'
+  | 'Observations.Edit'
   | 'Observations.Review'
   | 'Observations.Close'
   | 'Observations.Reject'

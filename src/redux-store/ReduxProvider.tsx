@@ -9,7 +9,7 @@ import { Provider } from 'react-redux'
 import { signOut } from 'next-auth/react'
 
 import { store } from '@/redux-store'
-import { setUser } from './slices/userSlice'
+import { setUser, setPermissions } from './slices/userSlice'
 import { setCompany } from './slices/companySlice'
 
 const ReduxProvider = ({
@@ -36,6 +36,11 @@ const ReduxProvider = ({
       lastFetchedUserId.current = userId
 
       store.dispatch(setUser(session?.user || session))
+
+      const perms = session?.user?.permissions
+      if (Array.isArray(perms) && perms.length > 0) {
+        store.dispatch(setPermissions(perms))
+      }
     }
 
     if (session?.error === 'RefreshAccessTokenError') {

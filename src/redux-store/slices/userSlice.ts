@@ -45,9 +45,10 @@ export const selectCurrentUser = (state: any) => {
   return state.user?.data
 }
 
-export const selectCurrentUserRoles = (state: any): string[] => {
-  return state.user?.data?.roles ?? []
-}
+export const selectCurrentUserRoles = createSelector(
+  [(state: any) => state.user?.data?.roles],
+  (roles): string[] => roles ?? []
+)
 
 export const selectCurrentUserPermissions = (state: any) => {
   return state.user?.permissions

@@ -11,8 +11,10 @@
  */
 
 import { updateTag } from 'next/cache'
+
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
+import { requirePermission } from '@/features/permissions/utils/requirePermission'
 import type { RiskAssessmentData, RiskAssessmentResponse } from '@/services/riskAssessmentService'
 
 export interface ActionResult<T = void> {
@@ -27,6 +29,8 @@ export async function createAssessmentAction(
   payload: RiskAssessmentData
 ): Promise<ActionResult<RiskAssessmentResponse>> {
   try {
+    await requirePermission('Risks.Assess')
+
     const data = await serverFetch<RiskAssessmentResponse>('/Risk/assessments', {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -39,8 +43,10 @@ export async function createAssessmentAction(
     return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to create assessment'
+
     console.error('[createAssessmentAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -51,6 +57,8 @@ export async function updateAssessmentAction(
   payload: RiskAssessmentData
 ): Promise<ActionResult<RiskAssessmentResponse>> {
   try {
+    await requirePermission('Risks.Assess')
+
     const data = await serverFetch<RiskAssessmentResponse>(`/Risk/assessments/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload)
@@ -62,8 +70,10 @@ export async function updateAssessmentAction(
     return { success: true, data }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to update assessment'
+
     console.error('[updateAssessmentAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }
 
@@ -71,6 +81,7 @@ export async function updateAssessmentAction(
 
 export async function deleteAssessmentAction(id: string, riskId: string): Promise<ActionResult> {
   try {
+    await requirePermission('Risks.Assess')
     await serverFetch(`/Risk/assessments/${id}`, { method: 'DELETE' })
 
     updateTag(CACHE_TAGS.assessments)
@@ -80,7 +91,9 @@ export async function deleteAssessmentAction(id: string, riskId: string): Promis
     return { success: true }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to delete assessment'
+
     console.error('[deleteAssessmentAction]', message)
-    return { success: false, error: message }
+    
+return { success: false, error: message }
   }
 }

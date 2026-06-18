@@ -24,9 +24,11 @@
  */
 
 import { updateTag } from 'next/cache'
+
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
+import { requirePermission } from '@/features/permissions/utils/requirePermission'
 import type {
   EvacuationDetailDto,
   TeamAssignmentDto,
@@ -45,6 +47,8 @@ const EP = ENDPOINT_PATHS.evacuation
  */
 export async function createEvacuationAction(payload: CreateEvacuationPayload) {
   try {
+    await requirePermission('Evacuation.Create')
+
     const result = await serverFetch<EvacuationDetailDto>(EP.create, {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -56,7 +60,8 @@ export async function createEvacuationAction(payload: CreateEvacuationPayload) {
     return { success: true, data: result }
   } catch (error) {
     console.error('[evacuationActions] createEvacuationAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -65,6 +70,8 @@ export async function createEvacuationAction(payload: CreateEvacuationPayload) {
  */
 export async function updateEvacuationAction(id: string, payload: UpdateEvacuationPayload) {
   try {
+    await requirePermission('Evacuation.Edit')
+
     const result = await serverFetch<EvacuationDetailDto>(EP.update(id), {
       method: 'PUT',
       body: JSON.stringify(payload)
@@ -76,7 +83,8 @@ export async function updateEvacuationAction(id: string, payload: UpdateEvacuati
     return { success: true, data: result }
   } catch (error) {
     console.error('[evacuationActions] updateEvacuationAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -85,6 +93,7 @@ export async function updateEvacuationAction(id: string, payload: UpdateEvacuati
  */
 export async function deleteEvacuationAction(id: string) {
   try {
+    await requirePermission('Evacuation.Create')
     await serverFetch(EP.delete(id), { method: 'DELETE' })
 
     updateTag(CACHE_TAGS.evacuations)
@@ -93,7 +102,8 @@ export async function deleteEvacuationAction(id: string) {
     return { success: true }
   } catch (error) {
     console.error('[evacuationActions] deleteEvacuationAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -105,6 +115,8 @@ export async function deleteEvacuationAction(id: string) {
  */
 export async function startEvacuationAction(id: string, startTime: string) {
   try {
+    await requirePermission('Evacuation.Start')
+
     const result = await serverFetch<EvacuationDetailDto>(EP.start(id), {
       method: 'POST',
       body: JSON.stringify(startTime)
@@ -116,7 +128,8 @@ export async function startEvacuationAction(id: string, startTime: string) {
     return { success: true, data: result }
   } catch (error) {
     console.error('[evacuationActions] startEvacuationAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -126,6 +139,8 @@ export async function startEvacuationAction(id: string, startTime: string) {
  */
 export async function endEvacuationAction(id: string, payload: EndEvacuationPayload) {
   try {
+    await requirePermission('Evacuation.End')
+
     const result = await serverFetch<EvacuationDetailDto>(EP.end(id), {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -138,7 +153,8 @@ export async function endEvacuationAction(id: string, payload: EndEvacuationPayl
     return { success: true, data: result }
   } catch (error) {
     console.error('[evacuationActions] endEvacuationAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -148,6 +164,7 @@ export async function endEvacuationAction(id: string, payload: EndEvacuationPayl
  */
 export async function cancelEvacuationAction(id: string, reason: string) {
   try {
+    await requirePermission('Evacuation.Cancel')
     await serverFetch(EP.cancel(id), {
       method: 'POST',
       body: JSON.stringify(reason)
@@ -160,7 +177,8 @@ export async function cancelEvacuationAction(id: string, reason: string) {
     return { success: true }
   } catch (error) {
     console.error('[evacuationActions] cancelEvacuationAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -171,6 +189,7 @@ export async function cancelEvacuationAction(id: string, reason: string) {
  */
 export async function completeTeamMemberAction(evacuationId: string, memberId: string) {
   try {
+    await requirePermission('Evacuation.Start')
     await serverFetch(EP.completeMember(evacuationId, memberId), {
       method: 'POST'
     })
@@ -180,7 +199,8 @@ export async function completeTeamMemberAction(evacuationId: string, memberId: s
     return { success: true }
   } catch (error) {
     console.error('[evacuationActions] completeTeamMemberAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -191,6 +211,8 @@ export async function completeTeamMemberAction(evacuationId: string, memberId: s
  */
 export async function createTeamAssignmentAction(payload: CreateTeamAssignmentPayload) {
   try {
+    await requirePermission('Evacuation.Team.Assign')
+
     const result = await serverFetch<TeamAssignmentDto>(EP.createTeamAssignment, {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -201,7 +223,8 @@ export async function createTeamAssignmentAction(payload: CreateTeamAssignmentPa
     return { success: true, data: result }
   } catch (error) {
     console.error('[evacuationActions] createTeamAssignmentAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -210,6 +233,7 @@ export async function createTeamAssignmentAction(payload: CreateTeamAssignmentPa
  */
 export async function patchTeamAssignmentAction(id: string, isActive: boolean) {
   try {
+    await requirePermission('Evacuation.Team.Assign')
     await serverFetch(EP.patchTeamAssignment(id, isActive), {
       method: 'PATCH'
     })
@@ -219,7 +243,8 @@ export async function patchTeamAssignmentAction(id: string, isActive: boolean) {
     return { success: true }
   } catch (error) {
     console.error('[evacuationActions] patchTeamAssignmentAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }
 
@@ -228,6 +253,7 @@ export async function patchTeamAssignmentAction(id: string, isActive: boolean) {
  */
 export async function deleteTeamAssignmentAction(id: string) {
   try {
+    await requirePermission('Evacuation.Team.Assign')
     await serverFetch(EP.deleteTeamAssignment(id), {
       method: 'DELETE'
     })
@@ -237,6 +263,7 @@ export async function deleteTeamAssignmentAction(id: string) {
     return { success: true }
   } catch (error) {
     console.error('[evacuationActions] deleteTeamAssignmentAction failed:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
 }

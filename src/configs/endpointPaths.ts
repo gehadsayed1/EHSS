@@ -433,7 +433,7 @@ export const ENDPOINT_PATHS = {
       templates: {
         base: '/Audits/templates',
         paged: '/Audits/templates/paged',
-        all: '/Audits/templates/all',
+
         byId: (id: string) => `/Audits/templates/${id}`
       },
       findings: {
