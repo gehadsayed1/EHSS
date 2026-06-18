@@ -1,5 +1,5 @@
 // React Imports
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 // Next Imports
 import { useParams } from 'next/navigation'
@@ -35,8 +35,13 @@ export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataT
   // Hooks
   const { lang: locale } = useParams()
   const { hasPermission, hasAnyRole, isReady } = useAppPermission()
+  const [hydrated, setHydrated] = useState(false)
 
-  if (!isReady) return null
+  useEffect(() => {
+    setHydrated(true)
+  }, [])
+
+  if (!hydrated || !isReady) return null
 
   const isVisible = (item: any): boolean => {
     const permKey = item.permissionKey as string | undefined
@@ -149,8 +154,13 @@ export const GenerateHorizontalMenu = ({ menuData }: { menuData: HorizontalMenuD
   // Hooks
   const { lang: locale } = useParams()
   const { hasPermission, hasAnyRole, isReady } = useAppPermission()
+  const [hydrated, setHydrated] = useState(false)
 
-  if (!isReady) return null
+  useEffect(() => {
+    setHydrated(true)
+  }, [])
+
+  if (!hydrated || !isReady) return null
 
   const isVisible = (item: any): boolean => {
     const permKey = item.permissionKey as string | undefined

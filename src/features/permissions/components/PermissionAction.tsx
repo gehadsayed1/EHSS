@@ -1,7 +1,6 @@
 'use client'
 
-import type { ReactElement, ReactNode } from 'react'
-import { cloneElement } from 'react'
+import { cloneElement, useEffect, useState, type ReactElement, type ReactNode } from 'react'
 
 import { useAppPermission } from '@/hooks/usePermissions'
 import type { AppPermission } from '@/types/smss/permissionsTypes'
@@ -20,8 +19,13 @@ export function PermissionAction({
   children
 }: PermissionActionProps) {
   const { hasPermission, isLoading } = useAppPermission()
+  const [hydrated, setHydrated] = useState(false)
 
-  if (isLoading) return <>{fallback}</>
+  useEffect(() => {
+    setHydrated(true)
+  }, [])
+
+  if (!hydrated || isLoading) return <>{fallback}</>
 
   if (!hasPermission(permission)) {
     if (mode === 'hide') return null
