@@ -21,9 +21,11 @@ import { toUiPage, parsePage, parsePageSize, buildPageParams } from '@/lib/pagin
 
 interface Props {
   initialData?: UnifiedTaskListResponse
+  sessionUserId?: string
+  isAdminUser?: boolean
 }
 
-const AdminTaskList = ({ initialData }: Props) => {
+const AdminTaskList = ({ initialData, sessionUserId, isAdminUser: isAdminUserProp }: Props) => {
   const dict = useDictionary()
   const t = (dict as any)?.adminTasks?.list ?? {}
   const router = useRouter()
@@ -31,8 +33,11 @@ const AdminTaskList = ({ initialData }: Props) => {
   const { data: session } = useSession()
   const { hasPermission } = useAppPermission()
 
-  const canViewAll = hasPermission(PERMISSIONS.USERS.MANAGE_PERMISSIONS)
-  const currentUserId = session?.user?.id ?? ''
+  const clientRoles = (session?.user?.roles ?? []) as string[]
+  const clientIsAdmin = clientRoles.includes('Admin')
+
+  const canViewAll = isAdminUserProp ?? clientIsAdmin ?? hasPermission(PERMISSIONS.USERS.MANAGE_PERMISSIONS)
+  const currentUserId = sessionUserId || session?.user?.id || ''
 
   const [data, setData] = useState<UnifiedTaskListResponse | null>(initialData ?? null)
   const [loading, setLoading] = useState(false)
@@ -57,7 +62,7 @@ const AdminTaskList = ({ initialData }: Props) => {
   const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
   const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
 
-  const hasHydratedRef = useRef(initialData !== undefined)
+  const isHydratedRef = useRef(false)
   const prevInitialDataRef = useRef(initialData)
 
   const effectiveUserId = canViewAll ? userId : currentUserId
@@ -92,8 +97,8 @@ const AdminTaskList = ({ initialData }: Props) => {
   }, [sourceTypes, statuses, searchKeyword, effectiveUserId, departmentId, sortBy, sortDescending, page, pageSize, canViewAll])
 
   useEffect(() => {
-    if (hasHydratedRef.current) {
-      hasHydratedRef.current = false
+    if (isHydratedRef.current) {
+      isHydratedRef.current = false
 
       return
     }
@@ -105,7 +110,7 @@ const AdminTaskList = ({ initialData }: Props) => {
     if (initialData && initialData !== prevInitialDataRef.current) {
       prevInitialDataRef.current = initialData
       setData(initialData)
-      hasHydratedRef.current = false
+      isHydratedRef.current = false
     }
   }, [initialData])
 
@@ -116,6 +121,7 @@ const AdminTaskList = ({ initialData }: Props) => {
   const syncUrl = useCallback(() => {
     const extra: Record<string, string> = {}
 
+    if (!canViewAll && currentUserId) extra.userId = currentUserId
     if (searchKeyword) extra.search = searchKeyword
     if (sourceTypes.length) extra.sourceTypes = sourceTypes.join(',')
     if (statuses.length) extra.statuses = statuses.join(',')
@@ -126,10 +132,9 @@ const AdminTaskList = ({ initialData }: Props) => {
     const qs = buildPageParams(page, pageSize, extra)
 
     router.replace(`?${qs}`, { scroll: false })
-  }, [searchKeyword, sourceTypes, statuses, userId, departmentId, sortBy, sortDescending, page, pageSize, router, canViewAll])
+  }, [searchKeyword, sourceTypes, statuses, userId, departmentId, sortBy, sortDescending, page, pageSize, router, canViewAll, currentUserId])
 
   useEffect(() => {
-    if (hasHydratedRef.current) return
     syncUrl()
   }, [syncUrl])
 

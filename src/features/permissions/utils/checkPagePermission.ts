@@ -8,7 +8,15 @@ import type { AppPermission } from '@/types/smss/permissionsTypes'
 export async function checkPagePermission(permission: AppPermission) {
   const session = await getServerSession(authOptions)
 
-  if (!session?.user?.permissions?.includes(permission)) {
+  if (!session?.user) {
+    redirect('/unauthorized')
+  }
+
+  const userRoles = session.user.roles as string[] | undefined
+
+  if (userRoles?.includes('Admin')) return
+
+  if (!session.user.permissions?.includes(permission)) {
     redirect('/unauthorized')
   }
 }

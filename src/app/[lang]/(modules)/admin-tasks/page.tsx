@@ -1,7 +1,11 @@
 import { Suspense } from 'react'
 
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 
+import { getServerSession } from 'next-auth'
+
+import { authOptions } from '@/libs/auth'
 import DictionaryProvider from '@/contexts/DictionaryContext'
 import AdminTaskList from '@/views/smss/admin-tasks/AdminTaskList'
 import { getDictionary } from '@/utils/getDictionary'
@@ -27,6 +31,16 @@ const AdminTasksPage = async ({ params, searchParams }: Props) => {
   const { lang } = await params
   const dictionary = await getDictionary(lang as 'ar' | 'en')
   const sp = await searchParams
+  const session = await getServerSession(authOptions)
+
+  if (!session?.user?.id) {
+    redirect('/login')
+  }
+
+  const userRoles = (session.user.roles ?? []) as string[]
+  const isAdminUser = userRoles.includes('Admin')
+
+  const explicitUserId = typeof sp.userId === 'string' && sp.userId !== '' ? sp.userId : undefined
 
   const serverParams: UnifiedTaskParams = {
     pageNumber: parsePage(sp),
@@ -34,7 +48,7 @@ const AdminTasksPage = async ({ params, searchParams }: Props) => {
     searchKeyword: typeof sp.search === 'string' && sp.search !== '' ? sp.search : undefined,
     sourceTypes: typeof sp.sourceTypes === 'string' && sp.sourceTypes !== '' ? sp.sourceTypes.split(',').map(Number) : undefined,
     statuses: typeof sp.statuses === 'string' && sp.statuses !== '' ? sp.statuses.split(',').map(Number) : undefined,
-    userId: typeof sp.userId === 'string' && sp.userId !== '' ? sp.userId : undefined,
+    userId: isAdminUser ? explicitUserId : session.user.id,
     departmentId: typeof sp.departmentId === 'string' && sp.departmentId !== '' ? sp.departmentId : undefined,
     sortBy: (typeof sp.sortBy === 'string' && ['DueDate', 'CreatedAt', 'Title'].includes(sp.sortBy) ? sp.sortBy : 'DueDate') as UnifiedTaskParams['sortBy'],
     sortDescending: typeof sp.sortDesc === 'string' ? sp.sortDesc === 'true' : undefined
@@ -53,7 +67,7 @@ const AdminTasksPage = async ({ params, searchParams }: Props) => {
   return (
     <DictionaryProvider dictionary={dictionary}>
       <Suspense fallback={<></>}>
-        <AdminTaskList initialData={initialData} />
+        <AdminTaskList initialData={initialData} sessionUserId={session.user.id} isAdminUser={isAdminUser} />
       </Suspense>
     </DictionaryProvider>
   )
