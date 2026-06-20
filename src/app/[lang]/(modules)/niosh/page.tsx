@@ -30,8 +30,10 @@ const NioshPage = async ({ searchParams }: Props) => {
     pageNumber: parsePage(params),
     pageSize: parsePageSize(params),
     SearchTerm: typeof params.SearchTerm === 'string' ? params.SearchTerm : undefined,
-    riskLevel:
-      typeof params.riskLevel === 'string' && params.riskLevel !== '' ? parseInt(params.riskLevel, 10) : undefined,
+    riskStatus:
+      typeof params.riskStatus === 'string' && params.riskStatus !== ''
+        ? String(parseInt(params.riskStatus, 10) + 1)
+        : undefined,
     departmentId: typeof params.departmentId === 'string' ? params.departmentId : undefined
   }
 

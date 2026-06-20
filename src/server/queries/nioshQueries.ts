@@ -25,7 +25,7 @@ export async function fetchNioshAnalyses(params: NioshParams = {}): Promise<Nios
     pageNumber: params.pageNumber,
     pageSize: params.pageSize,
     SearchTerm: params.SearchTerm,
-    riskLevel: params.riskLevel,
+    riskStatus: params.riskStatus,
     departmentId: params.departmentId,
     SortBy: params.SortBy,
     SortOrder: params.SortOrder

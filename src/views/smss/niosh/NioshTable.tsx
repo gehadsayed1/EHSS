@@ -15,6 +15,8 @@
  *   locationName  → Location string
  */
 
+import { useParams } from 'next/navigation'
+
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
@@ -31,6 +33,7 @@ import TableRow from '@mui/material/TableRow'
 import Paper from '@mui/material/Paper'
 import Card from '@mui/material/Card'
 import Divider from '@mui/material/Divider'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { NioshListItemDTO } from '@/services/nioshService'
 
@@ -40,20 +43,23 @@ function getRiskChipColor(lRiskStatus: number | null | undefined): 'success' | '
   if (lRiskStatus === 1) return 'success'
   if (lRiskStatus === 2) return 'warning'
   if (lRiskStatus === 3) return 'error'
-  return 'default'
+  
+return 'default'
 }
 
 function getRiskIcon(lRiskStatus: number | null | undefined): string {
   if (lRiskStatus === 1) return 'ri-checkbox-circle-fill'
   if (lRiskStatus === 2) return 'ri-alert-fill'
   if (lRiskStatus === 3) return 'ri-error-warning-fill'
-  return 'ri-question-line'
+  
+return 'ri-question-line'
 }
 
 /** Safe toFixed — returns '—' when value is null/undefined/NaN */
 function safeFixed(value: number | null | undefined, decimals: number): string {
   if (value == null || isNaN(value)) return '—'
-  return value.toFixed(decimals)
+  
+return value.toFixed(decimals)
 }
 
 /** LI color — derived from the numeric value */
@@ -61,7 +67,8 @@ function getLiColor(li: number | null | undefined): string {
   if (li == null) return 'text.disabled'
   if (li < 1) return 'success.main'
   if (li <= 3) return 'warning.main'
-  return 'error.main'
+  
+return 'error.main'
 }
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -91,6 +98,8 @@ const NioshTable = ({
   onPageChange,
   onPageSizeChange
 }: Props) => {
+  const { lang } = useParams()
+  const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const dict = useDictionary()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const t = (dict as any)?.niosh
@@ -220,13 +229,13 @@ const NioshTable = ({
                     )}
                   </TableCell>
 
-                  {/* Analyst — API field: "analystName" (not employeeName) */}
+                  {/* Analyst — locale-aware name */}
                   <TableCell sx={{ py: 2, px: 2, minWidth: 150, verticalAlign: 'top' }}>
                     {analysis.analystName ? (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                         <i className='ri-user-star-line' style={{ fontSize: 13, opacity: 0.5 }} />
                         <Typography variant='body2' color='text.secondary'>
-                          {analysis.analystName}
+                          {isAr && analysis.analystNameAr ? analysis.analystNameAr : analysis.analystName}
                         </Typography>
                       </Box>
                     ) : (
@@ -236,13 +245,13 @@ const NioshTable = ({
                     )}
                   </TableCell>
 
-                  {/* Department */}
+                  {/* Department — locale-aware name */}
                   <TableCell sx={{ py: 2, px: 2, minWidth: 150, verticalAlign: 'top' }}>
                     {analysis.departmentName ? (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                         <i className='ri-building-line' style={{ fontSize: 13, opacity: 0.5 }} />
                         <Typography variant='body2' color='text.secondary'>
-                          {analysis.departmentName}
+                          {isAr && analysis.departmentNameAr ? analysis.departmentNameAr : analysis.departmentName}
                         </Typography>
                       </Box>
                     ) : (
@@ -286,11 +295,13 @@ const NioshTable = ({
                     </Typography>
                   </TableCell>
 
-                  {/* Date */}
+                  {/* Date — locale-aware */}
                   <TableCell sx={{ py: 2, px: 2, minWidth: 130, verticalAlign: 'top' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                       <i className='ri-calendar-line' style={{ fontSize: 13, opacity: 0.5 }} />
-                      <Typography variant='body2'>{new Date(analysis.createdAt).toLocaleDateString()}</Typography>
+                      <Typography variant='body2'>
+                        {new Date(analysis.createdAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                      </Typography>
                     </Box>
                   </TableCell>
 

@@ -17,7 +17,9 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
+
 import { useSearchParams, useRouter } from 'next/navigation'
+
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
@@ -30,6 +32,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogContentText from '@mui/material/DialogContentText'
 import DialogActions from '@mui/material/DialogActions'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
 import NioshFilters from './NioshFilters'
 import NioshTable from './NioshTable'
@@ -139,6 +142,7 @@ const NioshListTable = ({
 
   // ── Hydration guard — prevents SSR/client ID mismatch in MUI Autocomplete ──
   const [isMounted, setIsMounted] = useState(false)
+
   useEffect(() => {
     setIsMounted(true)
   }, [])
@@ -152,8 +156,9 @@ const NioshListTable = ({
   const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
   const [pageSize, setPageSize] = useState(() => parsePageSize(Object.fromEntries(searchParams)))
   const [globalFilter, setGlobalFilter] = useState(() => searchParams.get('SearchTerm') || '')
+
   const [filters, setFilters] = useState(() => ({
-    riskLevel: searchParams.get('riskLevel') || '',
+    riskStatus: searchParams.get('riskStatus') || '',
     departmentId: searchParams.get('departmentId') || ''
   }))
 
@@ -175,12 +180,15 @@ const NioshListTable = ({
   // ── Modal + dialog state ──
   const [addModalOpen, setAddModalOpen] = useState(false)
   const [viewAnalysisId, setViewAnalysisId] = useState<string | null>(null)
+
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean
     analysis: NioshListItemDTO | null
     deleting: boolean
   }>({ open: false, analysis: null, deleting: false })
+
   const [deleteLoadingId, setDeleteLoadingId] = useState<string | null>(null)
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -205,15 +213,18 @@ const NioshListTable = ({
 
   const fetchAnalyses = async () => {
     setLoading(true)
+
     try {
       const params: NioshParams = {
         pageNumber: toUrlPage(pageRef.current),
         pageSize: pageSizeRef.current,
         SearchTerm: globalFilterRef.current || undefined,
-        ...(filtersRef.current.riskLevel !== '' && { riskLevel: parseInt(filtersRef.current.riskLevel, 10) }),
+        ...(filtersRef.current.riskStatus !== '' && { riskStatus: String(parseInt(filtersRef.current.riskStatus, 10) + 1) }),
         ...(filtersRef.current.departmentId !== '' && { departmentId: filtersRef.current.departmentId })
       }
+
       const response: NioshListResponse = await getNioshAnalyses(params)
+
       setData(response.items ?? [])
       setTotalRows(response.totalCount ?? 0)
     } catch {
@@ -246,8 +257,10 @@ const NioshListTable = ({
     if (hasHydratedRef.current) {
       // Skip the very first run when SSR data was provided.
       hasHydratedRef.current = false
-      return
+      
+return
     }
+
     fetchAnalyses()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, pageSize, filters, globalFilter])
@@ -255,8 +268,9 @@ const NioshListTable = ({
   // ── URL sync (state → URL only) ──
   useEffect(() => {
     const params = new URLSearchParams()
+
     if (globalFilter) params.set('SearchTerm', globalFilter)
-    if (filters.riskLevel) params.set('riskLevel', filters.riskLevel)
+    if (filters.riskStatus) params.set('riskStatus', filters.riskStatus)
     if (filters.departmentId) params.set('departmentId', filters.departmentId)
     if (page > 0) params.set('page', String(toUrlPage(page)))
     if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize))
@@ -270,17 +284,19 @@ const NioshListTable = ({
     setDeleteDialog(d => ({ ...d, deleting: true }))
     setDeleteLoadingId(String(deleteDialog.analysis.id))
     const result = await deleteNioshAction(String(deleteDialog.analysis.id))
+
     if (result.success) {
       showSnackbar(t?.table?.delete?.success ?? 'Analysis deleted successfully', 'success')
       fetchAnalyses()
     } else {
       showSnackbar(t?.table?.delete?.failed ?? 'Failed to delete analysis', 'error')
     }
+
     setDeleteLoadingId(null)
     setDeleteDialog({ open: false, analysis: null, deleting: false })
   }
 
-  const hasFilters = !!globalFilter || !!filters.riskLevel || !!filters.departmentId
+  const hasFilters = !!globalFilter || !!filters.riskStatus || !!filters.departmentId
 
   // Don't render until client-side hydration is complete.
   // MUI Autocomplete generates different internal IDs on server vs client,
@@ -385,6 +401,7 @@ const NioshListTable = ({
         open={viewAnalysisId !== null}
         analysisId={viewAnalysisId}
         onClose={() => setViewAnalysisId(null)}
+        users={users}
       />
 
       {/* ── Snackbar ── */}

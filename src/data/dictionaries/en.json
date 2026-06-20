@@ -5529,6 +5529,11 @@
         "1": "Moderate Risk",
         "2": "High Risk"
       },
+      "riskStatus": {
+        "1": "Acceptable",
+        "2": "Moderate Risk",
+        "3": "High Risk"
+      },
       "unitSystem": {
         "0": "Metric",
         "1": "Imperial"
@@ -5547,6 +5552,7 @@
       "noAnalysesHint": "Create your first NIOSH lifting analysis to get started.",
       "columns": {
         "taskName": "Task Name",
+        "analyst": "Analyst",
         "employee": "Employee",
         "department": "Department",
         "riskLevel": "Risk Level",
@@ -5556,6 +5562,7 @@
         "actions": "Actions"
       },
       "actions": {
+        "view": "View",
         "delete": "Delete Analysis"
       },
       "delete": {
@@ -5690,6 +5697,35 @@
       "liSafe": "LI < 1 — Safe",
       "liModerate": "LI 1–3 — Moderate Risk",
       "liHigh": "LI > 3 — High Risk"
+    },
+    "detail": {
+      "createdLabel": "Created",
+      "employee": "Employee",
+      "analyst": "Analyst",
+      "taskDetails": "Task Details",
+      "description": "Description",
+      "location": "Location",
+      "notes": "Notes",
+      "parameters": "Parameters",
+      "h": "H (cm)",
+      "v": "V (cm)",
+      "d": "D (cm)",
+      "a": "A (°)",
+      "f": "F (lifts/min)",
+      "duration": "Duration",
+      "hours": "hrs",
+      "coupling": "Coupling",
+      "loadWeight": "Load Weight",
+      "kg": "kg",
+      "unitSystem": "Unit System",
+      "multipliers": "NIOSH Multipliers",
+      "formula": "RWL = LC × HM × VM × DM × AM × FM × CM  |  LI = Load Weight ÷ RWL",
+      "loadFailed": "Failed to load analysis details",
+      "legend": {
+        "safe": "LI < 1 — Safe",
+        "moderate": "1 ≤ LI ≤ 3 — Moderate",
+        "high": "LI > 3 — High Risk"
+      }
     }
   },
   "observationModule": {
