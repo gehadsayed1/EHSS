@@ -203,7 +203,7 @@ return (
     : new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 
   return (
-    <RouteGuard permission='Dashboard.View' requiredRoles={['Admin', 'CEO', 'SafetyManager']}>
+    <RouteGuard permission='Dashboard.View' requiredRoles={['Admin', 'CEO', 'SafetyManager']} redirectTo='/dashboards/business'>
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, pb: 6 }}>
       {/* ── Company banner ── */}
       <CompanyHeader company={company} lang={lang} />

@@ -58,9 +58,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       icon: 'ri-bar-chart-grouped-line',
       color: MENU_COLORS.teal,
       exactMatch: false,
-      activeUrls: ['/dashboards/business'],
-      permissionKey: 'Dashboard.View',
-      requiredRoles: ['Admin', 'CEO', 'SafetyManager']
+      activeUrls: ['/dashboards/business']
     },
 
     // ── Admin & Monitoring ────────────────────────────────────────────────────

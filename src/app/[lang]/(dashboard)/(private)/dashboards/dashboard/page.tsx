@@ -114,7 +114,7 @@ const Dashboard = async (props: { params: Promise<{ lang: string }> }) => {
   const ml = d.moduleLabels
 
   return (
-    <RouteGuard permission='Dashboard.View' requiredRoles={['Admin', 'CEO', 'SafetyManager']}>
+    <RouteGuard permission='Dashboard.View' requiredRoles={['Admin', 'CEO', 'SafetyManager']} redirectTo='/dashboards/business'>
     <DictionaryProvider dictionary={dictionary}>
       <DashboardPrintButton>
           <Grid container spacing={6}>
