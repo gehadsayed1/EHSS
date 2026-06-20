@@ -85,13 +85,26 @@ return { success: true, data: result }
   }
 }
 
-export async function completeObservationAction(id: string, completionSignature: string) {
+export interface CompleteObservationPayload {
+  completionSignature: string
+  actionNote?: string | null
+  actionSource?: number | null
+  actionNumber?: string | null
+}
+
+export async function completeObservationAction(id: string, payload: CompleteObservationPayload) {
   try {
     await requirePermission('Observations.Create')
 
     const result = await serverFetch<ObservationListItemDTO>(EP.complete(id), {
       method: 'POST',
-      body: JSON.stringify({ observationId: id, completionSignature })
+      body: JSON.stringify({
+        observationId: id,
+        completionSignature: payload.completionSignature,
+        actionNote: payload.actionNote ?? null,
+        actionSource: payload.actionSource ?? null,
+        actionNumber: payload.actionNumber ?? null
+      })
     })
 
     updateTag(CACHE_TAGS.observations)

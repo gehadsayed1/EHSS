@@ -199,6 +199,12 @@ export interface ObservationTranslations {
   }
   complete: {
     dialogTitle: string
+    actionNoteLabel: string
+    actionNotePlaceholder: string
+    actionSourceLabel: string
+    actionSourcePlaceholder: string
+    actionNumberLabel: string
+    actionNumberPlaceholder: string
     signaturePrompt: string
     signatureRequired: string
     completing: string

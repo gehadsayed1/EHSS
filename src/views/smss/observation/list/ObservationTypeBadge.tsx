@@ -15,6 +15,7 @@ const TYPE_COLORS: Record<string, { color: string; bgcolor: string }> = {
   error: { color: 'error.dark', bgcolor: 'error.lighter' },
   success: { color: 'success.dark', bgcolor: 'success.lighter' },
   info: { color: 'info.dark', bgcolor: 'info.lighter' },
+  primary: { color: 'primary.dark', bgcolor: 'primary.lighter' },
   default: { color: 'text.secondary', bgcolor: 'action.hover' }
 }
 
@@ -26,7 +27,7 @@ const ObservationTypeBadge = ({ type, size = 'small' }: Props) => {
 
   const colors = TYPE_COLORS[obsType.color] ?? TYPE_COLORS.default
   const typeKeys = t?.observationTypes
-  const labelKey = ['hazard', 'incident', 'complain', 'suggestion', 'question', 'general']
+  const labelKey = ['hazard', 'incident', 'complain', 'suggestion', 'question', 'general', 'workPermit']
   const label = typeKeys?.[labelKey[type] as keyof typeof typeKeys] as string ?? obsType.labelEn
 
   return (

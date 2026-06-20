@@ -4,7 +4,8 @@ export const OBSERVATION_TYPES = [
   { value: 2, labelEn: 'Complaint', labelAr: 'شكوى', color: 'warning', icon: 'ri-feedback-line' },
   { value: 3, labelEn: 'Suggestion', labelAr: 'اقتراح', color: 'success', icon: 'ri-lightbulb-line' },
   { value: 4, labelEn: 'Question', labelAr: 'تساؤل', color: 'info', icon: 'ri-question-line' },
-  { value: 5, labelEn: 'General', labelAr: 'ملاحظة عامة', color: 'default', icon: 'ri-chat-1-line' }
+  { value: 5, labelEn: 'General', labelAr: 'ملاحظة عامة', color: 'default', icon: 'ri-chat-1-line' },
+  { value: 6, labelEn: 'Work Permit', labelAr: 'تصريح عمل', color: 'primary', icon: 'ri-file-text-line' }
 ] as const
 
 export enum ObservationStatus {

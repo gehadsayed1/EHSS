@@ -180,6 +180,7 @@ const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUse
             open={completeOpen}
             setOpen={setCompleteOpen}
             observationId={initialObservation.id}
+            lang={lang as string}
             onSuccess={() => handleWorkflowSuccess(t?.complete?.success ?? 'Observation completed successfully')}
           />
           <ObservationCloseDialog
