@@ -23,9 +23,9 @@ interface Props {
 }
 
 const CompleteSchema = v.object({
-  actionNote: v.optional(v.string()),
-  actionSource: v.optional(v.string()),
-  actionNumber: v.optional(v.string()),
+  actionNote: v.string(),
+  actionSource: v.string(),
+  actionNumber: v.string(),
   signature: v.pipe(v.string(), v.minLength(1, 'Signature is required'))
 })
 
