@@ -234,7 +234,7 @@ return (
           subtitle=''
         />
         <Grid container spacing={2.5}>
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Grid size={{ xs: 12, md: 12 }}>
             <MyTasksWidget lang={lang} tasks={myTasks} />
           </Grid>
         </Grid>
