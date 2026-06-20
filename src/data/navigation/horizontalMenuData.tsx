@@ -8,31 +8,32 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
       label: (dictionary['navigation'] as any)?.dashboards || 'Dashboards',
       icon: 'ri-home-smile-line',
       permissionKey: 'Dashboard.View',
-      requiredRoles: ['Admin', 'CEO', 'SafetyManager'],
       children: [
         {
           label: (dictionary['navigation'] as any)?.companyProfile || 'Company Profile',
           href: '/dashboards/dashboard',
           icon: 'ri-dashboard-3-line',
-          permissionKey: 'Dashboard.View'
+          permissionKey: 'Dashboard.View',
+          requiredRoles: ['Admin', 'CEO', 'SafetyManager']
         },
         {
           label: (dictionary['navigation'] as any)?.executiveDashboard || 'Executive Dashboard',
           href: '/dashboards/executive',
           icon: 'ri-bar-chart-box-line',
-          permissionKey: 'Dashboard.View'
+          permissionKey: 'Dashboard.View',
+          requiredRoles: ['Admin', 'CEO', 'SafetyManager']
         },
         {
           label: (dictionary['navigation'] as any)?.systemStatsDashboard || 'System Statistics Dashboard',
           href: '/dashboards/landing',
           icon: 'ri-line-chart-line',
-          permissionKey: 'Dashboard.View'
+          permissionKey: 'Dashboard.View',
+          requiredRoles: ['Admin', 'CEO', 'SafetyManager']
         },
         {
           label: (dictionary['navigation'] as any)?.businessDashboard || 'Business Dashboard',
           href: '/dashboards/business',
-          icon: 'ri-bar-chart-grouped-line',
-          permissionKey: 'Dashboard.View'
+          icon: 'ri-bar-chart-grouped-line'
         }
       ]
     },
