@@ -62,6 +62,7 @@ export interface NioshBaseDTO {
   departmentNameAr?: string | null
   employeeId?: string | null
   unitSystem: number
+
   /** Raw input values as entered by user */
   inputH?: number | null
   inputV?: number | null
@@ -71,6 +72,7 @@ export interface NioshBaseDTO {
   inputDuration?: number | null
   inputLoadWeight?: number | null
   coupling: number
+
   /** Converted values (always in cm/kg/deg) */
   h_cm?: number | null
   v_cm?: number | null
@@ -79,12 +81,14 @@ export interface NioshBaseDTO {
   f_perMin?: number | null
   durationHours?: number | null
   loadWeightKg?: number | null
+
   /** Results */
   rwL_Kg?: number | null
   li?: number | null
   lRiskStatus?: number | null
   riskStatusName?: string | null
   riskStatusNameAr?: string | null
+
   /** Multipliers */
   hm?: number | null
   vm?: number | null
@@ -92,6 +96,7 @@ export interface NioshBaseDTO {
   am?: number | null
   fm?: number | null
   cm?: number | null
+
   /** Dates */
   analysisDate?: string | null
   createdAt: string
@@ -110,6 +115,7 @@ export interface NioshAnalysisDTO extends NioshBaseDTO {}
 export interface NioshListResponse {
   items: NioshListItemDTO[]
   totalCount: number
+
   /** API field: pageNumber (not page) */
   pageNumber: number
   pageSize: number
@@ -123,7 +129,7 @@ export interface NioshParams {
   pageNumber?: number
   pageSize?: number
   SearchTerm?: string
-  riskLevel?: number
+  riskStatus?: string
   departmentId?: string
   SortBy?: string
   SortOrder?: 'asc' | 'desc'
@@ -158,22 +164,31 @@ export interface NioshCalculatePayload {
  * Field names taken directly from the Swagger response body.
  */
 export interface NioshCalculateResult {
+
   /** Horizontal multiplier */
   hm?: number | null
+
   /** Vertical multiplier */
   vm?: number | null
+
   /** Distance multiplier */
   dm?: number | null
+
   /** Asymmetry multiplier */
   am?: number | null
+
   /** Frequency multiplier */
   fm?: number | null
+
   /** Coupling multiplier */
   cm?: number | null
+
   /** Recommended Weight Limit */
   rwl?: number | null
+
   /** Lifting Index */
   li?: number | null
+
   /** Risk status enum: 1=Acceptable, 2=ModerateRisk, 3=HighRisk */
   lRiskStatus?: number | null
   riskStatusName?: string | null
@@ -182,6 +197,7 @@ export interface NioshCalculateResult {
   riskMessageAr?: string | null
   warnings?: string[] | null
   warningsAr?: string[] | null
+
   /** Populated only when calculate-and-save is used */
   savedAnalysisId?: string | null
 }
@@ -195,7 +211,9 @@ export interface NioshCalculateResult {
 export const getNioshAnalyses = async (params: NioshParams = {}): Promise<NioshListResponse> => {
   try {
     const response = await axiosInstance.get('/Niosh/analyses', { params })
-    return response.data
+
+    
+return response.data
   } catch (error) {
     console.error('[getNioshAnalyses] Error:', error)
     throw error
@@ -208,7 +226,9 @@ export const getNioshAnalyses = async (params: NioshParams = {}): Promise<NioshL
 export const getNioshById = async (id: string): Promise<NioshAnalysisDTO> => {
   try {
     const response = await axiosInstance.get(`/Niosh/analysis/${id}`)
-    return response.data
+
+    
+return response.data
   } catch (error) {
     console.error('[getNioshById] Error:', error)
     throw error

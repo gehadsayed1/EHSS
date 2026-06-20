@@ -10,6 +10,9 @@
  */
 
 import { useState, useEffect, useRef } from 'react'
+
+import { useParams } from 'next/navigation'
+
 import Modal from '@mui/material/Modal'
 import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid'
@@ -28,8 +31,9 @@ import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
 import Chip from '@mui/material/Chip'
 import { useTheme } from '@mui/material/styles'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { useNioshForm } from './hooks/useNioshForm'
+import { useNioshForm, type NioshFormData } from './hooks/useNioshForm'
 import NioshResultCard from './NioshResultCard'
 import { calculateNioshAction, calculateAndSaveNioshAction } from '@/server/actions/nioshActions'
 import type { Department } from '@/server/queries/lookupQueries'
@@ -41,11 +45,13 @@ import type { Site } from '@/services/sitesService'
 const GuidancePanel = ({ t }: { t: Record<string, unknown> | undefined }) => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tg = (t as any)?.guidance
+
   const LI_LEVELS = [
     { color: 'success', label: tg?.liSafe ?? 'LI < 1 — Safe', icon: 'ri-checkbox-circle-fill' },
     { color: 'warning', label: tg?.liModerate ?? 'LI 1–3 — Moderate Risk', icon: 'ri-alert-fill' },
     { color: 'error', label: tg?.liHigh ?? 'LI > 3 — High Risk', icon: 'ri-error-warning-fill' }
   ]
+
   const tips: string[] = tg?.tips ?? ['Keep load close', 'Bend knees', 'No twisting', 'Smooth motion']
 
   return (
@@ -271,9 +277,13 @@ const StepTaskInfo = ({
   users: User[]
   sites: Site[]
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  handleInputChange: (f: keyof import('./hooks/useNioshForm').NioshFormData) => (e: any) => void
+  handleInputChange: (f: keyof NioshFormData) => (e: any) => void
   t: any
-}) => (
+}) => {
+  const { lang } = useParams()
+  const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
+
+  return (
   <Grid container spacing={1.5}>
     {/* Task Name */}
     <Grid size={{ xs: 12 }}>
@@ -325,7 +335,9 @@ const StepTaskInfo = ({
         onChange={(_, val) => handleInputChange('locationName')({ target: { value: val?.name ?? '' } })}
         renderOption={(props, s) => {
           const { key, ...rest } = props
-          return (
+
+          
+return (
             <Box component='li' key={s.id} {...rest}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                 <i className='ri-map-pin-line' style={{ fontSize: 13, opacity: 0.5 }} />
@@ -383,7 +395,7 @@ const StepTaskInfo = ({
         </MenuItem>
         {departments.map(d => (
           <MenuItem key={d.id} value={d.id}>
-            {d.name}
+            {isAr && d.nameAr ? d.nameAr : d.name}
           </MenuItem>
         ))}
       </TextField>
@@ -408,7 +420,7 @@ const StepTaskInfo = ({
         </MenuItem>
         {users.map(u => (
           <MenuItem key={u.id} value={u.id}>
-            {u.fullName}
+            {isAr && u.fullNameAr ? u.fullNameAr : u.fullName}
           </MenuItem>
         ))}
       </TextField>
@@ -433,7 +445,7 @@ const StepTaskInfo = ({
         </MenuItem>
         {users.map(u => (
           <MenuItem key={u.id} value={u.id}>
-            {u.fullName}
+            {isAr && u.fullNameAr ? u.fullNameAr : u.fullName}
           </MenuItem>
         ))}
       </TextField>
@@ -455,7 +467,8 @@ const StepTaskInfo = ({
       />
     </Grid>
   </Grid>
-)
+  )
+}
 
 // ─── Step 1: Lifting Parameters ───────────────────────────────────────────────
 // Each parameter rendered as a compact card with icon badge + short label + unit
@@ -481,7 +494,7 @@ const StepLiftingParams = ({
   errors: any
   isLoading: boolean
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  handleInputChange: (f: keyof import('./hooks/useNioshForm').NioshFormData) => (e: any) => void
+  handleInputChange: (f: keyof NioshFormData) => (e: any) => void
   t: any
 }) => {
   const isMetric = formData.unitSystem === '0'
@@ -751,6 +764,8 @@ const AddNioshModal = ({
   users: ssrUsers = [],
   sites: ssrSites = []
 }: AddNioshModalProps) => {
+  const { lang } = useParams()
+  const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const dict = useDictionary()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const t = (dict as any)?.niosh
@@ -781,6 +796,7 @@ const AddNioshModal = ({
   useEffect(() => {
     if (ssrDepartments.length > 0) setDepartments(ssrDepartments)
     if (ssrUsers.length > 0) setUsers(ssrUsers)
+
     if (ssrSites.length > 0) setSites(ssrSites)
     else {
       // CSR fallback — fetch sites if SSR didn't provide them
@@ -789,6 +805,7 @@ const AddNioshModal = ({
           .get('/Sites/paged', { params: { Page: 1, PageSize: 500 } })
           .then(r => {
             const data = r.data
+
             setSites(Array.isArray(data) ? data : (data?.items ?? data?.data ?? []))
           })
           .catch(() => {})
@@ -820,16 +837,20 @@ const AddNioshModal = ({
   ]
 
   const isStep0Valid = () => formData.taskName.trim().length > 0 && formData.analystUserId.trim().length > 0
+
   const isStep1Valid = () =>
     (['h', 'v', 'd', 'a', 'f', 'loadWeight'] as const).every(k => formData[k] !== '' && !isNaN(parseFloat(formData[k])))
+
   const isCurrentStepValid = () =>
     currentStep === 0 ? isStep0Valid() : currentStep === 1 ? isStep1Valid() : hasCalculated
 
   const handleNext = () => {
     if (currentStep === 1 && !isStep1Valid()) {
       validate()
-      return
+      
+return
     }
+
     setSubmitError(null)
     setCurrentStep(s => s + 1)
   }
@@ -842,9 +863,11 @@ const AddNioshModal = ({
   const handleCalculate = async () => {
     setCalculating(true)
     setSubmitError(null)
+
     try {
       const payload = getFinalPayload()
       const res = await calculateNioshAction(payload)
+
       if (!res.success || !res.data) throw new Error(res.error ?? t?.form?.calculateFailed ?? 'Calculation failed')
       setCalculationResult(res.data)
     } catch (err: unknown) {
@@ -852,6 +875,7 @@ const AddNioshModal = ({
         (err as { response?: { data?: { message?: string; title?: string } } })?.response?.data?.message ||
         (err as { response?: { data?: { message?: string; title?: string } } })?.response?.data?.title ||
         (err instanceof Error ? err.message : 'An unexpected error occurred')
+
       setSubmitError(msg)
     } finally {
       setCalculating(false)
@@ -861,14 +885,19 @@ const AddNioshModal = ({
   const handleSave = async () => {
     setSaving(true)
     setSubmitError(null)
+
     try {
       const payload = getFinalPayload()
       const res = await calculateAndSaveNioshAction(payload)
+
       if (!res.success) throw new Error(res.error ?? t?.form?.saveFailed ?? 'Failed to save analysis')
+
       if (!res.data?.savedAnalysisId) {
         setSubmitError(t?.form?.saveNotPersisted ?? 'Analysis was calculated but could not be saved. Please try again.')
-        return
+        
+return
       }
+
       onSuccess()
       onClose()
     } catch (err: unknown) {
@@ -876,6 +905,7 @@ const AddNioshModal = ({
         (err as { response?: { data?: { message?: string; title?: string } } })?.response?.data?.message ||
         (err as { response?: { data?: { message?: string; title?: string } } })?.response?.data?.title ||
         (err instanceof Error ? err.message : 'An unexpected error occurred')
+
       setSubmitError(msg)
     } finally {
       setSaving(false)
@@ -892,6 +922,7 @@ const AddNioshModal = ({
 
   // ── Step 2 input summary pills ──
   const isMetric = formData.unitSystem === '0'
+
   const summaryItems = [
     { label: 'H', value: formData.h, unit: isMetric ? 'cm' : 'in', color: '#6366f1' },
     { label: 'V', value: formData.v, unit: isMetric ? 'cm' : 'in', color: '#8b5cf6' },
@@ -1109,32 +1140,32 @@ const AddNioshModal = ({
                           color='primary.main'
                           sx={{ textTransform: 'uppercase', letterSpacing: 0.6, fontSize: '0.68rem' }}
                         >
-                          Task Information
+                          {t?.form?.sections?.taskInfo ?? 'Task Information'}
                         </Typography>
                       </Box>
                       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
                         {[
-                          { icon: 'ri-clipboard-line', label: 'Task', value: formData.taskName, full: true },
+                          { icon: 'ri-clipboard-line', label: t?.form?.fields?.taskName ?? 'Task', value: formData.taskName, full: true },
                           {
                             icon: 'ri-user-star-line',
-                            label: 'Analyst',
+                            label: t?.form?.fields?.analyst ?? 'Analyst',
                             value:
-                              users.find(u => u.id === formData.analystUserId)?.fullName ||
+                              users.find(u => u.id === formData.analystUserId)?.[isAr ? 'fullNameAr' : 'fullName'] ||
                               formData.analystUserId ||
                               '—'
                           },
                           {
                             icon: 'ri-building-line',
-                            label: 'Department',
-                            value: departments.find(d => d.id === formData.departmentId)?.name || '—'
+                            label: t?.form?.fields?.department ?? 'Department',
+                            value: departments.find(d => d.id === formData.departmentId)?.[isAr ? 'nameAr' : 'name'] || '—'
                           },
                           {
                             icon: 'ri-user-line',
-                            label: 'Employee',
-                            value: users.find(u => u.id === formData.employeeId)?.fullName || '—'
+                            label: t?.form?.fields?.employee ?? 'Employee',
+                            value: users.find(u => u.id === formData.employeeId)?.[isAr ? 'fullNameAr' : 'fullName'] || '—'
                           },
-                          { icon: 'ri-map-pin-2-line', label: 'Location', value: formData.locationName || '—' },
-                          { icon: 'ri-sticky-note-line', label: 'Notes', value: formData.notes || '—' }
+                          { icon: 'ri-map-pin-2-line', label: t?.form?.fields?.locationName ?? 'Location', value: formData.locationName || '—' },
+                          { icon: 'ri-sticky-note-line', label: t?.form?.fields?.notes ?? 'Notes', value: formData.notes || '—' }
                         ].map(({ icon, label, value, full }) => (
                           <Box key={label} sx={{ gridColumn: full ? '1 / -1' : 'auto' }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.6 }}>
@@ -1191,7 +1222,7 @@ const AddNioshModal = ({
                           color='primary.main'
                           sx={{ textTransform: 'uppercase', letterSpacing: 0.6, fontSize: '0.68rem' }}
                         >
-                          Lifting Parameters
+                          {t?.form?.sections?.measurements ?? 'Lifting Parameters'}
                         </Typography>
                         <Box
                           sx={{
@@ -1213,7 +1244,9 @@ const AddNioshModal = ({
                             color='text.secondary'
                             sx={{ fontSize: '0.68rem', fontWeight: 600 }}
                           >
-                            {isMetric ? 'Metric' : 'Imperial'}
+                            {isMetric
+                              ? (t?.enums?.unitSystem?.['0'] ?? 'Metric')
+                              : (t?.enums?.unitSystem?.['1'] ?? 'Imperial')}
                           </Typography>
                         </Box>
                       </Box>
@@ -1222,42 +1255,42 @@ const AddNioshModal = ({
                           {
                             icon: 'ri-arrow-left-right-line',
                             color: '#6366f1',
-                            label: 'Horizontal (H)',
+                            label: t?.form?.fields?.h ?? 'Horizontal (H)',
                             value: formData.h,
                             unit: isMetric ? 'cm' : 'in'
                           },
                           {
                             icon: 'ri-arrow-up-down-line',
                             color: '#8b5cf6',
-                            label: 'Vertical (V)',
+                            label: t?.form?.fields?.v ?? 'Vertical (V)',
                             value: formData.v,
                             unit: isMetric ? 'cm' : 'in'
                           },
                           {
                             icon: 'ri-route-line',
                             color: '#06b6d4',
-                            label: 'Travel (D)',
+                            label: t?.form?.fields?.d ?? 'Travel (D)',
                             value: formData.d,
                             unit: isMetric ? 'cm' : 'in'
                           },
                           {
                             icon: 'ri-rotate-lock-line',
                             color: '#f59e0b',
-                            label: 'Angle (A)',
+                            label: t?.form?.fields?.a ?? 'Angle (A)',
                             value: formData.a,
                             unit: '°'
                           },
                           {
                             icon: 'ri-repeat-line',
                             color: '#10b981',
-                            label: 'Frequency (F)',
+                            label: t?.form?.fields?.f ?? 'Frequency (F)',
                             value: formData.f,
                             unit: '/min'
                           },
                           {
                             icon: 'ri-scales-3-line',
                             color: '#ef4444',
-                            label: 'Load Weight',
+                            label: t?.form?.fields?.loadWeight ?? 'Load Weight',
                             value: formData.loadWeight,
                             unit: isMetric ? 'kg' : 'lb'
                           }
@@ -1320,7 +1353,7 @@ const AddNioshModal = ({
                         {[
                           {
                             icon: 'ri-time-line',
-                            label: 'Duration',
+                            label: t?.form?.fields?.duration ?? 'Duration',
                             value:
                               formData.duration === '1'
                                 ? (t?.form?.durationOptions?.short ?? '≤ 1 hour')
@@ -1330,7 +1363,7 @@ const AddNioshModal = ({
                           },
                           {
                             icon: 'ri-hand-coin-line',
-                            label: 'Coupling',
+                            label: t?.form?.fields?.coupling ?? 'Coupling',
                             value:
                               formData.coupling === '1'
                                 ? (t?.form?.couplingOptions?.good ?? 'Good')

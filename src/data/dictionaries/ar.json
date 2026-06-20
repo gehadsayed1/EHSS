@@ -5604,6 +5604,11 @@
         "1": "خطر متوسط",
         "2": "خطر مرتفع"
       },
+      "riskStatus": {
+        "1": "مقبول",
+        "2": "خطر متوسط",
+        "3": "خطر مرتفع"
+      },
       "unitSystem": {
         "0": "متري",
         "1": "إمبراطوري"
@@ -5622,6 +5627,7 @@
       "noAnalysesHint": "أنشئ أول تحليل رفع وفق معادلة NIOSH للبدء.",
       "columns": {
         "taskName": "اسم المهمة",
+        "analyst": "المحلل",
         "employee": "الموظف",
         "department": "القسم",
         "riskLevel": "مستوى الخطر",
@@ -5631,6 +5637,7 @@
         "actions": "الإجراءات"
       },
       "actions": {
+        "view": "عرض",
         "delete": "حذف التحليل"
       },
       "delete": {
@@ -5765,6 +5772,35 @@
       "liSafe": "LI < 1 — آمن",
       "liModerate": "LI من 1 إلى 3 — خطر متوسط",
       "liHigh": "LI > 3 — خطر مرتفع"
+    },
+    "detail": {
+      "createdLabel": "تاريخ الإنشاء",
+      "employee": "الموظف",
+      "analyst": "المحلل",
+      "taskDetails": "تفاصيل المهمة",
+      "description": "الوصف",
+      "location": "الموقع",
+      "notes": "ملاحظات",
+      "parameters": "المعاملات",
+      "h": "H (سم)",
+      "v": "V (سم)",
+      "d": "D (سم)",
+      "a": "A (°)",
+      "f": "F (رفعة/دقيقة)",
+      "duration": "المدة",
+      "hours": "ساعة",
+      "coupling": "جودة الإمساك",
+      "loadWeight": "وزن الحمل",
+      "kg": "كجم",
+      "unitSystem": "نظام الوحدات",
+      "multipliers": "مضاعفات NIOSH",
+      "formula": "RWL = LC × HM × VM × DM × AM × FM × CM  |  LI = وزن الحمل ÷ RWL",
+      "loadFailed": "فشل تحميل تفاصيل التحليل",
+      "legend": {
+        "safe": "LI < 1 — آمن",
+        "moderate": "1 ≥ LI ≥ 3 — متوسط",
+        "high": "LI > 3 — خطر مرتفع"
+      }
     }
   },
   "observationModule": {

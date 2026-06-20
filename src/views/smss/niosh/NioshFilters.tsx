@@ -8,6 +8,8 @@
  * Follows RiskTableFilters pattern exactly.
  */
 
+import { useParams } from 'next/navigation'
+
 import Box from '@mui/material/Box'
 import TextField from '@mui/material/TextField'
 import IconButton from '@mui/material/IconButton'
@@ -17,6 +19,7 @@ import Typography from '@mui/material/Typography'
 import Autocomplete from '@mui/material/Autocomplete'
 import Chip from '@mui/material/Chip'
 import Button from '@mui/material/Button'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
 
 // ─── Shared input height token ────────────────────────────────────────────────
@@ -45,7 +48,7 @@ const makeFieldSx = (active: boolean) => ({
 // ─── Props ────────────────────────────────────────────────────────────────────
 
 export type NioshFiltersState = {
-  riskLevel: string
+  riskStatus: string
   departmentId: string
 }
 
@@ -72,31 +75,33 @@ const NioshFilters = ({
   onFiltersChange,
   onRefresh
 }: Props) => {
+  const { lang } = useParams()
+  const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const dict = useDictionary()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const t = (dict as any)?.niosh
 
   const RISK_LEVEL_OPTIONS = [
     { value: '', label: t?.filters?.allRiskLevels ?? 'All Risk Levels' },
-    { value: '0', label: t?.enums?.riskLevel?.['0'] ?? 'Safe' },
-    { value: '1', label: t?.enums?.riskLevel?.['1'] ?? 'Moderate' },
-    { value: '2', label: t?.enums?.riskLevel?.['2'] ?? 'High' }
+    { value: '0', label: t?.enums?.riskStatus?.['1'] ?? 'Acceptable' },
+    { value: '1', label: t?.enums?.riskStatus?.['2'] ?? 'Moderate Risk' },
+    { value: '2', label: t?.enums?.riskStatus?.['3'] ?? 'High Risk' }
   ]
 
   const DEPARTMENT_OPTIONS = [
     { value: '', label: t?.filters?.allDepartments ?? 'All Departments' },
-    ...departments.map(d => ({ value: d.id, label: d.name }))
+    ...departments.map(d => ({ value: d.id, label: isAr && d.nameAr ? d.nameAr : d.name }))
   ]
 
-  const selectedRiskLevel = RISK_LEVEL_OPTIONS.find(o => o.value === filters.riskLevel) ?? RISK_LEVEL_OPTIONS[0]
+  const selectedRiskLevel = RISK_LEVEL_OPTIONS.find(o => o.value === filters.riskStatus) ?? RISK_LEVEL_OPTIONS[0]
   const selectedDepartment = DEPARTMENT_OPTIONS.find(o => o.value === filters.departmentId) ?? DEPARTMENT_OPTIONS[0]
 
   const activeFilterCount =
-    (filters.riskLevel !== '' ? 1 : 0) + (filters.departmentId !== '' ? 1 : 0) + (globalFilter ? 1 : 0)
+    (filters.riskStatus !== '' ? 1 : 0) + (filters.departmentId !== '' ? 1 : 0) + (globalFilter ? 1 : 0)
 
   const handleClearAll = () => {
     onGlobalFilterChange('')
-    onFiltersChange({ riskLevel: '', departmentId: '' })
+    onFiltersChange({ riskStatus: '', departmentId: '' })
   }
 
   return (
@@ -235,23 +240,20 @@ const NioshFilters = ({
             getOptionLabel={o => o.label}
             isOptionEqualToValue={(o, v) => o.value === v.value}
             value={selectedRiskLevel}
-            onChange={(_, v) => onFiltersChange({ ...filters, riskLevel: v?.value ?? '' })}
+            onChange={(_, v) => onFiltersChange({ ...filters, riskStatus: v?.value ?? '' })}
             disableClearable
-            renderOption={(props, o) => {
-              const { key, ...r } = props
-              return (
-                <Box key={key} component='li' {...r}>
-                  <Typography variant='body2' fontWeight={500}>
-                    {o.label}
-                  </Typography>
-                </Box>
-              )
-            }}
+            renderOption={(props, o) => (
+              <Box component='li' {...props} key={o.value}>
+                <Typography variant='body2' fontWeight={500}>
+                  {o.label}
+                </Typography>
+              </Box>
+            )}
             renderInput={params => (
               <TextField
                 {...params}
                 placeholder={t?.filters?.allRiskLevels ?? 'All Risk Levels'}
-                sx={makeFieldSx(filters.riskLevel !== '')}
+                sx={makeFieldSx(filters.riskStatus !== '')}
               />
             )}
           />
@@ -275,16 +277,13 @@ const NioshFilters = ({
             value={selectedDepartment}
             onChange={(_, v) => onFiltersChange({ ...filters, departmentId: v?.value ?? '' })}
             disableClearable
-            renderOption={(props, o) => {
-              const { key, ...r } = props
-              return (
-                <Box key={key} component='li' {...r}>
-                  <Typography variant='body2' fontWeight={500}>
-                    {o.label}
-                  </Typography>
-                </Box>
-              )
-            }}
+            renderOption={(props, o) => (
+              <Box component='li' {...props} key={o.value}>
+                <Typography variant='body2' fontWeight={500}>
+                  {o.label}
+                </Typography>
+              </Box>
+            )}
             renderInput={params => (
               <TextField
                 {...params}
@@ -309,11 +308,11 @@ const NioshFilters = ({
               sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}
             />
           )}
-          {filters.riskLevel !== '' && (
+          {filters.riskStatus !== '' && (
             <Chip
               size='small'
-              label={`${t?.table?.columns?.riskLevel ?? 'Risk Level'}: ${RISK_LEVEL_OPTIONS.find(o => o.value === filters.riskLevel)?.label}`}
-              onDelete={() => onFiltersChange({ ...filters, riskLevel: '' })}
+              label={`${t?.table?.columns?.riskLevel ?? 'Risk Level'}: ${RISK_LEVEL_OPTIONS.find(o => o.value === filters.riskStatus)?.label}`}
+              onDelete={() => onFiltersChange({ ...filters, riskStatus: '' })}
               color='primary'
               variant='outlined'
               sx={{ height: 24, fontSize: '0.75rem', borderRadius: '6px' }}

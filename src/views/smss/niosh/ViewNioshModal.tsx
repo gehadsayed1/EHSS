@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+
 import { useParams } from 'next/navigation'
+
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
@@ -16,9 +18,11 @@ import Stack from '@mui/material/Stack'
 import Alert from '@mui/material/Alert'
 import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { getNioshById } from '@/services/nioshService'
 import type { NioshAnalysisDTO } from '@/services/nioshService'
+import type { User } from '@/services/usersService'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -26,37 +30,48 @@ function getRiskChipColor(lRiskStatus: number | null | undefined): 'success' | '
   if (lRiskStatus === 1) return 'success'
   if (lRiskStatus === 2) return 'warning'
   if (lRiskStatus === 3) return 'error'
-  return 'default'
+  
+return 'default'
 }
 
 function getRiskIcon(lRiskStatus: number | null | undefined): string {
   if (lRiskStatus === 1) return 'ri-checkbox-circle-fill'
   if (lRiskStatus === 2) return 'ri-alert-fill'
   if (lRiskStatus === 3) return 'ri-error-warning-fill'
-  return 'ri-question-line'
+  
+return 'ri-question-line'
 }
 
 function getLiColor(li: number | null | undefined): string {
   if (li == null) return 'text.disabled'
   if (li < 1) return 'success.main'
   if (li <= 3) return 'warning.main'
-  return 'error.main'
+  
+return 'error.main'
 }
 
 function safeFixed(value: number | null | undefined, decimals: number): string {
   if (value == null || isNaN(value)) return '\u2014'
-  return value.toFixed(decimals)
+  
+return value.toFixed(decimals)
 }
 
-function couplingLabel(value: number | null | undefined): string {
-  const labels: Record<number, string> = { 1: 'Good', 2: 'Fair', 3: 'Poor' }
-  return value != null ? (labels[value] ?? '\u2014') : '\u2014'
+function couplingLabel(value: number | null | undefined, t: any): string {
+  const labels: Record<number, string> = {
+    1: t?.form?.couplingOptions?.good ?? 'Good',
+    2: t?.form?.couplingOptions?.fair ?? 'Fair',
+    3: t?.form?.couplingOptions?.poor ?? 'Poor'
+  }
+
+  
+return value != null ? (labels[value] ?? '\u2014') : '\u2014'
 }
 
-function unitSystemLabel(value: number | null | undefined): string {
-  if (value === 0) return 'Metric'
-  if (value === 1) return 'Imperial'
-  return '\u2014'
+function unitSystemLabel(value: number | null | undefined, t: any): string {
+  if (value === 0) return t?.enums?.unitSystem?.['0'] ?? 'Metric'
+  if (value === 1) return t?.enums?.unitSystem?.['1'] ?? 'Imperial'
+  
+return '\u2014'
 }
 
 // ─── DetailItem — matches Confined Space overview pattern ─────────────────────
@@ -125,11 +140,12 @@ type ViewNioshModalProps = {
   open: boolean
   analysisId: string | null
   onClose: () => void
+  users?: User[]
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-const ViewNioshModal = ({ open, analysisId, onClose }: ViewNioshModalProps) => {
+const ViewNioshModal = ({ open, analysisId, onClose, users = [] }: ViewNioshModalProps) => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const dict = useDictionary()
@@ -142,8 +158,10 @@ const ViewNioshModal = ({ open, analysisId, onClose }: ViewNioshModalProps) => {
   const fetchDetail = useCallback(async (id: string) => {
     setLoading(true)
     setError(null)
+
     try {
       const data = await getNioshById(id)
+
       setAnalysis(data)
     } catch {
       setError('Failed to load analysis details')
@@ -260,29 +278,33 @@ const ViewNioshModal = ({ open, analysisId, onClose }: ViewNioshModalProps) => {
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <DetailItem
                         icon='ri-user-star-line'
-                        label={t?.table?.columns?.analyst ?? 'Analyst'}
-                        value={analysis.analystName ?? '\u2014'}
+                        label={t?.detail?.analyst ?? t?.table?.columns?.analyst ?? 'Analyst'}
+                        value={isAr && analysis.analystNameAr ? analysis.analystNameAr : (analysis.analystName ?? '\u2014')}
                       />
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <DetailItem
                         icon='ri-building-line'
                         label={t?.table?.columns?.department ?? 'Department'}
-                        value={analysis.departmentName ?? '\u2014'}
+                        value={isAr && analysis.departmentNameAr ? analysis.departmentNameAr : (analysis.departmentName ?? '\u2014')}
                       />
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <DetailItem
                         icon='ri-user-line'
                         label={t?.detail?.employee ?? 'Employee'}
-                        value={analysis.employeeId ?? '\u2014'}
+                        value={
+                          analysis.employeeId
+                            ? (users.find(u => u.id === analysis.employeeId)?.[isAr ? 'fullNameAr' : 'fullName'] ?? '\u2014')
+                            : '\u2014'
+                        }
                       />
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <DetailItem
                         icon='ri-calendar-line'
                         label={t?.table?.columns?.date ?? 'Date'}
-                        value={new Date(analysis.createdAt).toLocaleDateString()}
+                        value={new Date(analysis.createdAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                       />
                     </Grid>
                   </Grid>
@@ -334,44 +356,44 @@ const ViewNioshModal = ({ open, analysisId, onClose }: ViewNioshModalProps) => {
                 <SectionTitle icon='ri-settings-4-line' label={t?.detail?.parameters ?? 'Parameters'} />
                 <Grid container spacing={2}>
                   <Grid size={{ xs: 6, sm: 4, md: 3 }}>
-                    <ParamBox label='H (cm)' value={safeFixed(analysis.h_cm, 2)} />
+                    <ParamBox label={t?.detail?.h ?? 'H (cm)'} value={safeFixed(analysis.h_cm, 2)} />
                   </Grid>
                   <Grid size={{ xs: 6, sm: 4, md: 3 }}>
-                    <ParamBox label='V (cm)' value={safeFixed(analysis.v_cm, 2)} />
+                    <ParamBox label={t?.detail?.v ?? 'V (cm)'} value={safeFixed(analysis.v_cm, 2)} />
                   </Grid>
                   <Grid size={{ xs: 6, sm: 4, md: 3 }}>
-                    <ParamBox label='D (cm)' value={safeFixed(analysis.d_cm, 2)} />
+                    <ParamBox label={t?.detail?.d ?? 'D (cm)'} value={safeFixed(analysis.d_cm, 2)} />
                   </Grid>
                   <Grid size={{ xs: 6, sm: 4, md: 3 }}>
-                    <ParamBox label='A (°)' value={safeFixed(analysis.a_deg, 2)} />
+                    <ParamBox label={t?.detail?.a ?? 'A (°)'} value={safeFixed(analysis.a_deg, 2)} />
                   </Grid>
                   <Grid size={{ xs: 6, sm: 4, md: 3 }}>
-                    <ParamBox label='F (lifts/min)' value={safeFixed(analysis.f_perMin, 2)} />
+                    <ParamBox label={t?.detail?.f ?? 'F (lifts/min)'} value={safeFixed(analysis.f_perMin, 2)} />
                   </Grid>
                   <Grid size={{ xs: 6, sm: 4, md: 3 }}>
                     <ParamBox
                       label={t?.detail?.duration ?? 'Duration'}
                       value={safeFixed(analysis.durationHours, 2)}
-                      unit='hrs'
+                      unit={t?.detail?.hours ?? 'hrs'}
                     />
                   </Grid>
                   <Grid size={{ xs: 6, sm: 4, md: 3 }}>
                     <ParamBox
                       label={t?.detail?.coupling ?? 'Coupling'}
-                      value={couplingLabel(analysis.coupling)}
+                      value={couplingLabel(analysis.coupling, t)}
                     />
                   </Grid>
                   <Grid size={{ xs: 6, sm: 4, md: 3 }}>
                     <ParamBox
                       label={t?.detail?.loadWeight ?? 'Load Weight'}
                       value={safeFixed(analysis.loadWeightKg, 2)}
-                      unit='kg'
+                      unit={t?.detail?.kg ?? 'kg'}
                     />
                   </Grid>
                   <Grid size={{ xs: 12 }}>
                     <Box sx={{ mt: 1 }}>
                       <Chip
-                        label={`${t?.detail?.unitSystem ?? 'Unit System'}: ${unitSystemLabel(analysis.unitSystem)}`}
+                        label={`${t?.detail?.unitSystem ?? 'Unit System'}: ${unitSystemLabel(analysis.unitSystem, t)}`}
                         size='small'
                         variant='outlined'
                         sx={{ fontWeight: 600, fontSize: '0.75rem' }}
@@ -410,7 +432,7 @@ const ViewNioshModal = ({ open, analysisId, onClose }: ViewNioshModalProps) => {
                   <Box sx={{ mt: 2, px: 1.5, py: 1, borderRadius: '8px', bgcolor: 'info.lighter', display: 'flex', alignItems: 'center', gap: 1 }}>
                     <i className='ri-information-line' style={{ fontSize: 14, color: 'var(--mui-palette-info-main)' }} />
                     <Typography variant='caption' color='info.main' fontWeight={500}>
-                      RWL = LC × HM × VM × DM × AM × FM × CM &nbsp;|&nbsp; LI = Load Weight ÷ RWL
+                      {t?.detail?.formula ?? 'RWL = LC × HM × VM × DM × AM × FM × CM  |  LI = Load Weight ÷ RWL'}
                     </Typography>
                   </Box>
                 </CardContent>
@@ -501,15 +523,15 @@ const ViewNioshModal = ({ open, analysisId, onClose }: ViewNioshModalProps) => {
                 <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', mt: 2, flexWrap: 'wrap' }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'success.main' }} />
-                    <Typography variant='caption' color='text.secondary'>LI &lt; 1 — Safe</Typography>
+                    <Typography variant='caption' color='text.secondary'>{t?.detail?.legend?.safe ?? 'LI < 1 — Safe'}</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'warning.main' }} />
-                    <Typography variant='caption' color='text.secondary'>1 ≤ LI ≤ 3 — Moderate</Typography>
+                    <Typography variant='caption' color='text.secondary'>{t?.detail?.legend?.moderate ?? '1 ≤ LI ≤ 3 — Moderate'}</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'error.main' }} />
-                    <Typography variant='caption' color='text.secondary'>LI &gt; 3 — High Risk</Typography>
+                    <Typography variant='caption' color='text.secondary'>{t?.detail?.legend?.high ?? 'LI > 3 — High Risk'}</Typography>
                   </Box>
                 </Box>
               </CardContent>
