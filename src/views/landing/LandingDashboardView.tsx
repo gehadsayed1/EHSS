@@ -15,6 +15,7 @@ import type { AllDashboardStatistics } from '@/server/queries/dashboardStatistic
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
 
 import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
+import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { RouteGuard } from '@/features/permissions/components/RouteGuard'
 
@@ -379,6 +380,7 @@ const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
 
   return (
     <RouteGuard permission='Dashboard.View' requiredRoles={['Admin', 'CEO', 'SafetyManager']} redirectTo='/dashboards/business'>
+    <DashboardPrintButton>
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5, pb: 6 }}>
       {/* ── Hero Banner ── */}
       <Box
@@ -458,7 +460,7 @@ const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
               {th.subtitle ?? 'Unified executive overview across all safety, risk, compliance, and operations domains'}
             </Typography>
           </Box>
-          <Box sx={{ display: 'flex', gap: 1.5, flexShrink: 0, ml: 'auto' }}>
+          <Box className='no-print' sx={{ display: 'flex', gap: 1.5, flexShrink: 0, ml: 'auto' }}>
             <Button
               variant='contained'
               size='small'
@@ -1711,6 +1713,7 @@ const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
         </Grid>
       </Box>
     </Box>
+    </DashboardPrintButton>
     </RouteGuard>
   )
 }

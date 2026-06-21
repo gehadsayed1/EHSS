@@ -166,7 +166,7 @@ const CompanyBanner = ({ company, lang }: Props) => {
           </Box>
         </Box>
 
-        <Box sx={{ display: 'flex', gap: 2, mt: 2.5, flexWrap: 'wrap' }}>
+        <Box className='no-print' sx={{ display: 'flex', gap: 2, mt: 2.5, flexWrap: 'wrap' }}>
           <Button
             variant='contained'
             size='small'

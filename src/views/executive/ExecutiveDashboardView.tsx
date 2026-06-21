@@ -11,6 +11,7 @@ import type { CompanyInfo, CompanyGovernanceStatistics } from '@/server/queries/
 import type { TaskListItemDTO } from '@/server/queries/taskQueries'
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
 import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
+import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
 import { RouteGuard } from '@/features/permissions/components/RouteGuard'
 import CompanyBanner from '@/components/dashboard/CompanyBanner'
 import HealthScoreBanner from './HealthScoreBanner'
@@ -204,6 +205,7 @@ return (
 
   return (
     <RouteGuard permission='Dashboard.View' requiredRoles={['Admin', 'CEO', 'SafetyManager']} redirectTo='/dashboards/business'>
+    <DashboardPrintButton>
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, pb: 6 }}>
       {/* ── Company banner ── */}
       <CompanyBanner company={company} lang={lang} />
@@ -258,6 +260,7 @@ return (
         </Typography>
       </Box>
     </Box>
+    </DashboardPrintButton>
     </RouteGuard>
   )
 }
