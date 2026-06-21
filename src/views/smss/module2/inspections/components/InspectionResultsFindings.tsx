@@ -14,7 +14,7 @@ const InspectionResultsFindings: React.FC<InspectionResultsFindingsProps> = ({ d
   return (
     <Box>
       <Typography variant='h6' fontWeight={600} mb={3}>
-        {t?.detail?.resultsFindings?.title ?? 'Inspection Results & Findings Management'}
+        {t?.detail?.resultsFindings?.title ?? 'Finding Management'}
       </Typography>
 
       {hasResults && (

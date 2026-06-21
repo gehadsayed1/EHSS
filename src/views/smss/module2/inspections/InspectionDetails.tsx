@@ -413,7 +413,7 @@ const InspectionDetails = ({
                     <Tab
                       icon={<Settings2 />}
                       iconPosition='start'
-                      label={t?.detail?.tabs?.resultsFindings || 'Inspection Results & Findings Management'}
+                      label={t?.detail?.tabs?.resultsFindings || 'Finding Management'}
                       value='results-findings'
                     />
                   )}

@@ -8,6 +8,13 @@ import InspectionPerform from '../InspectionPerform'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
+const parseSig = (v: string | null | undefined): string | null => {
+  if (!v) return null
+  let result: string
+  try { result = JSON.parse(v) } catch { result = v }
+  return result.startsWith('data:image/') ? result : null
+}
+
 interface InspectionExecutionProps {
   data: any
   isAr: boolean
@@ -146,7 +153,7 @@ const InspectionExecution: React.FC<InspectionExecutionProps> = ({
               : ''}
           </Typography>
 
-          {data.inspectorSignature && (
+          {parseSig(data.inspectorSignature) && (
             <Box sx={{ display: 'flex', justifyContent: 'center' }}>
               <Box
                 sx={{
@@ -159,7 +166,7 @@ const InspectionExecution: React.FC<InspectionExecutionProps> = ({
                 }}
               >
                 <img
-                  src={data.inspectorSignature}
+                  src={parseSig(data.inspectorSignature) ?? undefined}
                   alt='inspector signature'
                   style={{
                     maxWidth: '100%',

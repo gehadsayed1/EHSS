@@ -2523,7 +2523,7 @@
           "overview": "Overview",
           "findings": "Findings",
           "execution": "Inspection Execution",
-          "resultsFindings": "Inspection Results & Findings Management",
+          "resultsFindings": "Finding Management",
           "history": "Inspection Timeline"
         },
         "breadcrumb": "Inspection Details",
@@ -2557,7 +2557,7 @@
           }
         },
         "resultsFindings": {
-          "title": "Inspection Results & Findings Management",
+          "title": "Finding Management",
           "noResults": "No inspection results available",
           "executeFirst": "Execute the inspection first to manage results and findings"
         },
@@ -6573,7 +6573,7 @@
         "overview": "Overview",
         "findings": "Findings",
         "execution": "Execution",
-        "resultsFindings": "Inspection Results & Findings Management",
+        "resultsFindings": "Finding Management",
         "history": "History"
       },
       "timeline": {
@@ -6599,7 +6599,7 @@
         "nonCompliant": "Non-Compliant"
       },
       "resultsFindings": {
-        "title": "Inspection Results & Findings Management",
+        "title": "Finding Management",
         "noResults": "No inspection results available",
         "executeFirst": "Execute the inspection first to manage results and findings"
       },
@@ -6866,7 +6866,7 @@
     "inspector": {
       "loading": "Fetching Inspection Results...",
       "header": {
-        "title": "Inspection Results & Findings Management",
+        "title": "Finding Management",
         "subtitle": "Review non-compliant results and take corrective actions"
       },
       "stats": {
@@ -7013,7 +7013,7 @@
       },
       "loading": "Fetching Inspection Results...",
       "header": {
-        "title": "Inspection Results & Findings Management",
+        "title": "Finding Management",
         "subtitle": "Review non-compliant results and take corrective actions"
       },
       "stats": {

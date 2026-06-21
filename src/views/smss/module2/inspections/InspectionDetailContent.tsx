@@ -1,10 +1,13 @@
 'use client'
 
 import { useMemo } from 'react'
+
 import { useParams } from 'next/navigation'
+
 import { Box, Typography, Chip, Card, CardContent, Grid, Stack, Button } from '@mui/material'
 import { alpha, useTheme } from '@mui/material/styles'
 import { InspectionPanel, Form, MapPin, Building2, User, Info, Calendar, PenLine } from 'lucide-react'
+
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useLocale } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import { useInspectionDetail } from './InspectionDetailContext'
@@ -26,13 +29,22 @@ const InfoItem = ({
         <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 0.5 }}>
           {label}
         </Typography>
-        <Typography variant='body2' color='text.primary'>
+        <Typography variant='body2' color='text.primary' component='div'>
           {value}
         </Typography>
       </Box>
     </Box>
   </Grid>
 )
+
+const parseSig = (v: string | null | undefined): string | null => {
+  if (!v) return null
+  let result: string
+
+  try { result = JSON.parse(v) } catch { result = v }
+  
+return result.startsWith('data:image/') ? result : null
+}
 
 const InspectionDetailContent = () => {
   const { locale } = useParams()
@@ -56,11 +68,14 @@ const InspectionDetailContent = () => {
   ) => {
     if (id) {
       const entry = map.get(id)
+
       if (entry) {
         return isAr ? entry.nameAr || entry.name : entry.name
       }
     }
-    return fallback ?? t?.common?.notSpecified ?? '—'
+
+    
+return fallback ?? t?.common?.notSpecified ?? '—'
   }
 
   // Arabic-only detection function (same as risk module)
@@ -72,12 +87,14 @@ const InspectionDetailContent = () => {
 
     // First try to find in templates
     const template = templateMap.get(templateId)
+
     if (template) {
       return isAr ? template.nameAr || template.name : template.name
     }
 
     // Fallback to inspection types if template not found
     const inspectionType = inspectionTypeMap.get(templateId)
+
     if (inspectionType) {
       return isAr ? inspectionType.nameAr || inspectionType.name : inspectionType.name
     }
@@ -120,7 +137,9 @@ const InspectionDetailContent = () => {
                   if (!isAr && isArabicOnly(locationValue)) {
                     return t?.common?.notSpecified ?? '—'
                   }
-                  return locationValue || (t?.common?.notSpecified ?? '—')
+
+                  
+return locationValue || (t?.common?.notSpecified ?? '—')
                 })()}
               />
               <InfoItem
@@ -130,6 +149,7 @@ const InspectionDetailContent = () => {
                   // First try to resolve from lookup maps
                   if (inspection.departmentId) {
                     const dept = deptMap.get(inspection.departmentId)
+
                     if (dept) {
                       return isAr ? dept.nameAr || dept.name : dept.name
                     }
@@ -142,6 +162,7 @@ const InspectionDetailContent = () => {
 
                   // Use English API name, but hide Arabic-only text on English locale
                   let fallbackName = inspection.departmentName
+
                   if (!isAr && isArabicOnly(fallbackName)) {
                     return t?.common?.notSpecified ?? '—'
                   }
@@ -175,7 +196,7 @@ const InspectionDetailContent = () => {
                 icon={<PenLine size={20} />}
                 label={t?.detail?.signature ?? 'Inspector Signature'}
                 value={
-                  inspection.isInspectorSigned && inspection.inspectorSignature ? (
+                  inspection.isInspectorSigned && parseSig(inspection.inspectorSignature) ? (
                     <Box
                       sx={{
                         p: 1,
@@ -188,22 +209,19 @@ const InspectionDetailContent = () => {
                       }}
                     >
                       <img
-                        src={inspection.inspectorSignature}
+                        src={parseSig(inspection.inspectorSignature) ?? undefined}
                         alt='signature'
                         style={{
                           maxWidth: '100%',
                           height: 'auto',
                           maxHeight: 56,
                           display: 'block',
-                          objectFit: 'contain'
                         }}
                       />
                     </Box>
                   ) : (
                     <Typography variant='body2' color='text.secondary' component='span'>
-                      {inspection.isInspectorSigned
-                        ? (t?.detail?.signaturePending ?? 'Signature pending load')
-                        : (t?.detail?.notSigned ?? 'Not signed')}
+                      {t?.detail?.notSigned ?? 'Not signed'}
                     </Typography>
                   )
                 }
