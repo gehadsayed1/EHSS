@@ -24,69 +24,6 @@ export interface ModuleItem {
 // Popular Searches data
 export const popularSearches: PopularSearchItem[] = [
   {
-    id: 'analytics',
-    name: 'Analytics',
-    url: '/dashboards/analytics',
-    icon: 'ri-bar-chart-line',
-    shortcut: '⌘1'
-  },
-  {
-    id: 'crm',
-    name: 'CRM',
-    url: '/apps/crm',
-    icon: 'ri-customer-service-line',
-    shortcut: '⌘2'
-  },
-  {
-    id: 'ecommerce',
-    name: 'eCommerce',
-    url: '/apps/ecommerce',
-    icon: 'ri-shopping-cart-line',
-    shortcut: '⌘3'
-  },
-  {
-    id: 'user-list',
-    name: 'User List',
-    url: '/apps/user/list',
-    icon: 'ri-user-line',
-    shortcut: '⌘4'
-  },
-  {
-    id: 'apps',
-    name: 'Apps',
-    url: '/apps',
-    icon: 'ri-apps-line',
-    shortcut: '⌘5'
-  },
-  {
-    id: 'calendar',
-    name: 'Calendar',
-    url: '/apps/calendar',
-    icon: 'ri-calendar-line',
-    shortcut: '⌘6'
-  },
-  {
-    id: 'invoice-list',
-    name: 'Invoice List',
-    url: '/apps/invoice/list',
-    icon: 'ri-file-list-line',
-    shortcut: '⌘7'
-  },
-  {
-    id: 'roles-permissions',
-    name: 'Roles & Permissions',
-    url: '/apps/roles',
-    icon: 'ri-lock-line',
-    shortcut: '⌘8'
-  },
-  {
-    id: 'pages',
-    name: 'Pages',
-    url: '/pages',
-    icon: 'ri-file-line',
-    shortcut: '⌘9'
-  },
-  {
     id: 'user-profile',
     name: 'User Profile',
     url: '/pages/user-profile',
@@ -98,42 +35,6 @@ export const popularSearches: PopularSearchItem[] = [
     name: 'Account Settings',
     url: '/pages/account-settings',
     icon: 'ri-settings-3-line'
-  },
-  {
-    id: 'pricing',
-    name: 'Pricing',
-    url: '/pages/pricing',
-    icon: 'ri-price-tag-line'
-  },
-  {
-    id: 'faq',
-    name: 'FAQ',
-    url: '/pages/faq',
-    icon: 'ri-question-line'
-  },
-  {
-    id: 'forms-layouts',
-    name: 'Form Layouts',
-    url: '/forms/form-layouts',
-    icon: 'ri-layout-line'
-  },
-  {
-    id: 'form-validation',
-    name: 'Form Validation',
-    url: '/forms/form-validation',
-    icon: 'ri-checkbox-circle-line'
-  },
-  {
-    id: 'form-wizard',
-    name: 'Form Wizard',
-    url: '/forms/form-wizard',
-    icon: 'ri-magic-line'
-  },
-  {
-    id: 'apex-charts',
-    name: 'Apex Charts',
-    url: '/charts/apex-charts',
-    icon: 'ri-line-chart-line'
   }
 ]
 
@@ -274,23 +175,8 @@ export const getLocalizedModules = (locale: string): ModuleItem[] => {
 // Helper functions for localization (can be extended with actual translations)
 const getLocalizedName = (id: string, locale: string): string | null => {
   const translations: Record<string, Record<string, string>> = {
-    'analytics': { en: 'Analytics', ar: 'التحليلات' },
-    'crm': { en: 'CRM', ar: 'إدارة علاقات العملاء' },
-    'ecommerce': { en: 'eCommerce', ar: 'التجارة الإلكترونية' },
-    'user-list': { en: 'User List', ar: 'قائمة المستخدمين' },
-    'apps': { en: 'Apps', ar: 'التطبيقات' },
-    'calendar': { en: 'Calendar', ar: 'التقويم' },
-    'invoice-list': { en: 'Invoice List', ar: 'قائمة الفواتير' },
-    'roles-permissions': { en: 'Roles & Permissions', ar: 'الأدوار والصلاحيات' },
-    'pages': { en: 'Pages', ar: 'الصفحات' },
     'user-profile': { en: 'User Profile', ar: 'ملف المستخدم' },
-    'account-settings': { en: 'Account Settings', ar: 'إعدادات الحساب' },
-    'pricing': { en: 'Pricing', ar: 'الأسعار' },
-    'faq': { en: 'FAQ', ar: 'الأسئلة الشائعة' },
-    'forms-layouts': { en: 'Form Layouts', ar: 'تخطيطات النماذج' },
-    'form-validation': { en: 'Form Validation', ar: 'التحقق من النماذج' },
-    'form-wizard': { en: 'Form Wizard', ar: 'معالج النماذج' },
-    'apex-charts': { en: 'Apex Charts', ar: 'مخططات Apex' }
+    'account-settings': { en: 'Account Settings', ar: 'إعدادات الحساب' }
   }
   
   return translations[id]?.[locale] || null
