@@ -20,7 +20,7 @@ npm run clean        # rm -rf .next
 npm run clear        # rm -rf node_modules .next
 ```
 - **postinstall** runs `prisma generate && npm run build:icons` — always run `npm install` after pulling.
-- Build uses `--webpack`, dev uses `--turbopack`. Do not mix flags.
+- Build uses Turbopack (default in Next 16), dev uses `--turbopack`. If build fails, add `--webpack` flag back.
 
 ## Architecture
 ### App routing
