@@ -51,7 +51,9 @@ const AdminTasksPage = async ({ params, searchParams }: Props) => {
     userId: isAdminUser ? explicitUserId : session.user.id,
     departmentId: typeof sp.departmentId === 'string' && sp.departmentId !== '' ? sp.departmentId : undefined,
     sortBy: (typeof sp.sortBy === 'string' && ['DueDate', 'CreatedAt', 'Title'].includes(sp.sortBy) ? sp.sortBy : 'DueDate') as UnifiedTaskParams['sortBy'],
-    sortDescending: typeof sp.sortDesc === 'string' ? sp.sortDesc === 'true' : undefined
+    sortDescending: typeof sp.sortDesc === 'string' ? sp.sortDesc === 'true' : undefined,
+    dueDateFrom: typeof sp.dateFrom === 'string' && sp.dateFrom !== '' ? sp.dateFrom : undefined,
+    dueDateTo: typeof sp.dateTo === 'string' && sp.dateTo !== '' ? sp.dateTo : undefined
   }
 
   const [initialDataResult] = await Promise.allSettled([

@@ -45,11 +45,17 @@ export const UNIFIED_TASK_STATUSES: Record<number, StatusConfig> = {
   8: { labelEn: 'Rejected', labelAr: 'مرفوض', color: 'error' }
 }
 
-export const UNIFIED_TASK_SORT_OPTIONS = [
-  { label: 'Due Date', value: 'DueDate' },
-  { label: 'Created At', value: 'CreatedAt' },
-  { label: 'Title', value: 'Title' }
-] as const
+interface SortOption {
+  label: string
+  labelAr: string
+  value: string
+}
+
+export const UNIFIED_TASK_SORT_OPTIONS: SortOption[] = [
+  { label: 'Due Date', labelAr: 'تاريخ الاستحقاق', value: 'DueDate' },
+  { label: 'Created At', labelAr: 'تاريخ الإنشاء', value: 'CreatedAt' },
+  { label: 'Title', labelAr: 'العنوان', value: 'Title' }
+]
 
 export function getSourceTypeLabel(key: number): string {
   return UNIFIED_SOURCE_TYPES[key]?.labelEn ?? `Source ${key}`

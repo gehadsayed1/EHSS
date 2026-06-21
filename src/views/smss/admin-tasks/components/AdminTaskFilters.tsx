@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 
 import { useParams } from 'next/navigation'
 
+import { format } from 'date-fns'
+
 import Box from '@mui/material/Box'
 import Chip from '@mui/material/Chip'
 import CircularProgress from '@mui/material/CircularProgress'
@@ -17,6 +19,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import Autocomplete from '@mui/material/Autocomplete'
 
+import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import { getDepartments } from '@/services/departmentService'
 import { getUsersPaged } from '@/services/userService'
 import { UNIFIED_SOURCE_TYPES, UNIFIED_TASK_STATUSES, UNIFIED_TASK_SORT_OPTIONS } from '@/views/smss/admin-tasks/constants/unifiedTaskConstants'
@@ -28,6 +31,8 @@ interface Props {
   searchKeyword: string
   userId: string
   departmentId: string
+  dueDateFrom: string
+  dueDateTo: string
   sortBy: string
   sortDescending: boolean
   onSourceTypesChange: (v: number[]) => void
@@ -35,6 +40,8 @@ interface Props {
   onSearchChange: (v: string) => void
   onUserIdChange: (v: string) => void
   onDepartmentIdChange: (v: string) => void
+  onDueDateFromChange: (v: string) => void
+  onDueDateToChange: (v: string) => void
   onSortByChange: (v: string) => void
   onSortDescendingChange: (v: boolean) => void
 }
@@ -67,6 +74,8 @@ const AdminTaskFilters = ({
   searchKeyword,
   userId,
   departmentId,
+  dueDateFrom,
+  dueDateTo,
   sortBy,
   sortDescending,
   onSourceTypesChange,
@@ -74,6 +83,8 @@ const AdminTaskFilters = ({
   onSearchChange,
   onUserIdChange,
   onDepartmentIdChange,
+  onDueDateFromChange,
+  onDueDateToChange,
   onSortByChange,
   onSortDescendingChange
 }: Props) => {
@@ -195,7 +206,9 @@ return true
     (statuses.length > 0 ? 1 : 0) +
     (searchKeyword ? 1 : 0) +
     (isAdmin && userId ? 1 : 0) +
-    (isAdmin && departmentId ? 1 : 0)
+    (isAdmin && departmentId ? 1 : 0) +
+    (dueDateFrom ? 1 : 0) +
+    (dueDateTo ? 1 : 0)
 
   const handleClearAll = () => {
     onSourceTypesChange([])
@@ -203,6 +216,8 @@ return true
     onSearchChange('')
     if (isAdmin) onUserIdChange('')
     if (isAdmin) onDepartmentIdChange('')
+    onDueDateFromChange('')
+    onDueDateToChange('')
   }
 
   return (
@@ -509,6 +524,68 @@ return true
               />
             </Box>
           )}
+
+          {/* Date Range */}
+          <Box sx={{ width: '100%' }}>
+            <Typography
+              variant='caption'
+              fontWeight={700}
+              color='text.secondary'
+              sx={{ display: 'block', mb: 1, ml: 0.5 }}
+            >
+              {isAr ? 'نطاق تاريخ الاستحقاق' : 'Due Date Range'}
+            </Typography>
+            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+              <Box sx={{ flex: '0 0 170px' }}>
+                <AppReactDatepicker
+                  selected={dueDateFrom ? new Date(dueDateFrom) : null}
+                  onChange={(date: Date | null) => onDueDateFromChange(date ? format(date, 'yyyy-MM-dd') : '')}
+                  placeholderText={isAr ? 'من تاريخ' : 'From Date'}
+                  customInput={
+                    <TextField
+                      fullWidth
+                      size='small'
+                      autoComplete='off'
+                      suppressHydrationWarning
+                      inputProps={{ suppressHydrationWarning: true }}
+                      sx={makeFieldSx(!!dueDateFrom)}
+                      InputProps={{
+                        startAdornment: (
+                          <InputAdornment position='start'>
+                            <i className='ri-calendar-event-line' style={{ fontSize: 15, opacity: 0.5 }} />
+                          </InputAdornment>
+                        )
+                      }}
+                    />
+                  }
+                />
+              </Box>
+              <Box sx={{ flex: '0 0 170px' }}>
+                <AppReactDatepicker
+                  selected={dueDateTo ? new Date(dueDateTo) : null}
+                  onChange={(date: Date | null) => onDueDateToChange(date ? format(date, 'yyyy-MM-dd') : '')}
+                  placeholderText={isAr ? 'إلى تاريخ' : 'To Date'}
+                  customInput={
+                    <TextField
+                      fullWidth
+                      size='small'
+                      autoComplete='off'
+                      suppressHydrationWarning
+                      inputProps={{ suppressHydrationWarning: true }}
+                      sx={makeFieldSx(!!dueDateTo)}
+                      InputProps={{
+                        startAdornment: (
+                          <InputAdornment position='start'>
+                            <i className='ri-calendar-event-line' style={{ fontSize: 15, opacity: 0.5 }} />
+                          </InputAdornment>
+                        )
+                      }}
+                    />
+                  }
+                />
+              </Box>
+            </Box>
+          </Box>
         </Box>
       </Box>
 
@@ -621,7 +698,7 @@ return true
             >
               {UNIFIED_TASK_SORT_OPTIONS.map(opt => (
                 <MenuItem key={opt.value} value={opt.value}>
-                  {opt.label}
+                  {isAr ? opt.labelAr : opt.label}
                 </MenuItem>
               ))}
             </Select>

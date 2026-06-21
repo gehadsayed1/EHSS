@@ -1,6 +1,9 @@
 export interface UnifiedTaskItemDTO {
   taskId: string
+  taskNumber: string | null
   title: string
+  titleAr?: string
+  description?: string | null
   sourceType: number
   sourceTypeNameAr: string
   sourceId: string
@@ -10,12 +13,15 @@ export interface UnifiedTaskItemDTO {
   assignedToUserName?: string
   assignedToDepartmentId?: string
   assignedToDepartmentName?: string
-  dueDate: string
+  dueDate: string | null
+  startDate: string | null
+  completedAt: string | null
   createdAt: string
   status: number
   statusAr: string
   statusColor: string
-  location: string
+  priority: number | null
+  location: string | null
   icon: string
   detailsUrl: string
 }
@@ -33,8 +39,13 @@ export interface UnifiedTaskSummary {
   total: number
   open: number
   inProgress: number
+  pending: number
   completed: number
+  approved: number
+  closed: number
   overdue: number
+  rejected: number
+  draft: number
 }
 
 export interface UnifiedTaskParams {
