@@ -6,6 +6,15 @@ import { PlayCircle, CheckCircle2, AlertTriangle, FileText, Activity, CheckCircl
 
 import type { InspectionDataType } from '@/services/operations-safety-services/inspections'
 
+const parseSig = (v: string | null | undefined): string | null => {
+  if (!v) return null
+  let result: string
+
+  try { result = JSON.parse(v) } catch { result = v }
+  
+return result.startsWith('data:image/') ? result : null
+}
+
 interface InspectionTimelineProps {
   data: InspectionDataType
   isAr: boolean
@@ -105,7 +114,7 @@ const InspectionTimeline: React.FC<InspectionTimelineProps> = ({ data, isAr, t }
       condition: !!data?.isInspectorSigned,
       content: {
         description: t?.detail?.timeline?.inspectorSignedDescription ?? 'Inspection has been signed by the inspector',
-        signature: data?.inspectorSignature ?? null
+        signature: parseSig(data?.inspectorSignature) ?? null
       }
     }
   ]

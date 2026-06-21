@@ -442,7 +442,7 @@ const Inspector = ({
           </Avatar>
           <Box>
             <Typography variant='h4' fontWeight={800} color='primary.main'>
-              {t?.inspector?.header?.title ?? 'Inspection Results & Findings Management'}
+              {t?.inspector?.header?.title ?? 'Finding Management'}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
               {t?.inspector?.header?.subtitle ?? 'Review non-compliant results and take corrective actions'}

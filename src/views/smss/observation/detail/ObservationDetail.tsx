@@ -4,6 +4,8 @@ import { useState, useCallback } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
+import { useSession } from 'next-auth/react'
+
 import {
   Box, Typography, IconButton, Paper, Button, Tab, Alert, Snackbar, Tooltip
 } from '@mui/material'
@@ -38,6 +40,11 @@ const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUse
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
   const router = useRouter()
   const t = useObservationTranslations()
+  const { data: session } = useSession()
+
+  const sessionName = isAr
+    ? (session?.user as any)?.fullNameAr || session?.user?.fullName || session?.user?.name || ''
+    : session?.user?.fullName || session?.user?.name || ''
 
   const [activeTab, setActiveTab] = useState('0')
 
@@ -157,7 +164,7 @@ const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUse
             <ObservationOverviewContent observation={initialObservation} />
           </TabPanel>
           <TabPanel value='1' sx={{ px: 3, py: 3 }}>
-            <ObservationTimeline observation={initialObservation} />
+            <ObservationTimeline observation={initialObservation} sessionName={sessionName} />
           </TabPanel>
           <TabPanel value='2' sx={{ px: 3, py: 3 }}>
             <ObservationAttachments observationId={initialObservation.id} initialAttachments={initialAttachments} />
