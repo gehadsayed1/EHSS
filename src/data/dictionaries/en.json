@@ -5809,7 +5809,8 @@
       "complaint": "Complaint",
       "suggestion": "Suggestion",
       "question": "Question",
-      "general": "General"
+      "general": "General",
+      "workPermit": "Work Permit"
     },
     "workflow": {
       "review": "Review",
@@ -5926,6 +5927,12 @@
     },
     "complete": {
       "dialogTitle": "Complete Corrective Action",
+      "actionNoteLabel": "Action Note",
+      "actionNotePlaceholder": "Enter any additional notes about the corrective action",
+      "actionSourceLabel": "Action Source",
+      "actionSourcePlaceholder": "Select action source",
+      "actionNumberLabel": "Action Number",
+      "actionNumberPlaceholder": "Enter action number",
       "signaturePrompt": "Sign to confirm completion of corrective action",
       "signatureRequired": "Signature is required",
       "completing": "Completing...",

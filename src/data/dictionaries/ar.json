@@ -5884,7 +5884,8 @@
       "complaint": "شكوى",
       "suggestion": "اقتراح",
       "question": "تساؤل",
-      "general": "ملاحظة عامة"
+      "general": "ملاحظة عامة",
+      "workPermit": "تصريح عمل"
     },
     "workflow": {
       "review": "مراجعة",
@@ -6001,6 +6002,12 @@
     },
     "complete": {
       "dialogTitle": "تنفيذ الإجراء التصحيحي",
+      "actionNoteLabel": "ملاحظة الإجراء",
+      "actionNotePlaceholder": "أدخل أي ملاحظات إضافية حول الإجراء التصحيحي",
+      "actionSourceLabel": "مصدر الإجراء",
+      "actionSourcePlaceholder": "اختر مصدر الإجراء",
+      "actionNumberLabel": "رقم الإجراء",
+      "actionNumberPlaceholder": "أدخل رقم الإجراء",
       "signaturePrompt": "وقع لتأكيد تنفيذ الإجراء التصحيحي",
       "signatureRequired": "التوقيع مطلوب",
       "completing": "جارٍ التنفيذ...",

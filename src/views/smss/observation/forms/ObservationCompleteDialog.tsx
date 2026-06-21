@@ -3,48 +3,57 @@
 import { useState } from 'react'
 
 import {
-  Dialog, DialogContent, DialogTitle, Button, Box, Typography, Alert, CircularProgress, FormControl, FormHelperText
+  Dialog, DialogContent, DialogTitle, Button, Box, Typography, Alert, CircularProgress
 } from '@mui/material'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
 
 import { completeObservationAction } from '@/server/actions/observationActions'
 import { useObservationTranslations } from '@/hooks/useObservationTranslations'
-import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
+import CorrectiveActionCompleteForm from './CorrectiveActionCompleteForm'
+import type { CorrectiveActionFormValues } from './CorrectiveActionCompleteForm'
 
 interface Props {
   open: boolean
   setOpen: (open: boolean) => void
   observationId: string
+  lang: string
   onSuccess?: () => void
 }
 
-const ObservationCompleteDialog = ({ open, setOpen, observationId, onSuccess }: Props) => {
+const CompleteSchema = v.object({
+  actionNote: v.string(),
+  actionSource: v.string(),
+  actionNumber: v.string(),
+  signature: v.pipe(v.string(), v.minLength(1, 'Signature is required'))
+})
+
+const ObservationCompleteDialog = ({ open, setOpen, observationId, lang, onSuccess }: Props) => {
   const t = useObservationTranslations()
-
-  const CompleteSchema = v.object({
-    signature: v.pipe(v.string(), v.minLength(1, t?.complete?.signatureRequired ?? 'Signature is required'))
-  })
-
   const [submitError, setSubmitError] = useState<string | null>(null)
 
-  const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm<{ signature: string }>({
+  const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm<CorrectiveActionFormValues>({
     resolver: valibotResolver(CompleteSchema),
-    defaultValues: { signature: '' }
+    defaultValues: { actionNote: '', actionSource: '', actionNumber: '', signature: '' }
   })
 
   const handleClose = () => { if (!isSubmitting) setOpen(false) }
 
-  const onSubmit = async (data: { signature: string }) => {
+  const onSubmit = async (data: CorrectiveActionFormValues) => {
     setSubmitError(null)
 
     try {
-      const result = await completeObservationAction(observationId, data.signature)
+      const result = await completeObservationAction(observationId, {
+        completionSignature: data.signature,
+        actionNote: data.actionNote || null,
+        actionSource: data.actionSource !== '' ? Number(data.actionSource) : null,
+        actionNumber: data.actionNumber || null
+      })
 
       if (!result.success) {
         setSubmitError(result.error || (t?.complete?.failed ?? 'Failed to complete observation'))
-        
+
 return
       }
 
@@ -73,12 +82,13 @@ return
         </Typography>
 
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Controller name='signature' control={control} render={({ field: { value, onChange } }) => (
-            <FormControl error={!!errors.signature} fullWidth>
-              <SignaturePadField value={value} onChange={onChange} label={t?.complete?.dialogTitle ?? 'Signature'} />
-              {errors.signature?.message && <FormHelperText>{errors.signature.message}</FormHelperText>}
-            </FormControl>
-          )} />
+          <CorrectiveActionCompleteForm
+            control={control}
+            errors={errors}
+            lang={lang}
+            t={t?.complete}
+            isSubmitting={isSubmitting}
+          />
 
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 4 }}>
             <Button variant='outlined' onClick={handleClose} disabled={isSubmitting}
