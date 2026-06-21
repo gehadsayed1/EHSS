@@ -458,6 +458,28 @@ const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
               {th.subtitle ?? 'Unified executive overview across all safety, risk, compliance, and operations domains'}
             </Typography>
           </Box>
+          <Box sx={{ display: 'flex', gap: 1.5, flexShrink: 0, ml: 'auto' }}>
+            <Button
+              variant='contained'
+              size='small'
+              component='a'
+              href={`/${lang}/master-data-compliance-management/company-info`}
+              startIcon={<i className='ri-building-4-line' />}
+              sx={{ borderRadius: '10px', fontWeight: 600, px: 2.5, bgcolor: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(10px)', color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' } }}
+            >
+              {th.companyInfo ?? 'Company Information'}
+            </Button>
+            <Button
+              variant='contained'
+              size='small'
+              component='a'
+              href={`/${lang}/master-data-compliance-management/safety-policy`}
+              startIcon={<i className='ri-shield-check-line' />}
+              sx={{ borderRadius: '10px', fontWeight: 600, px: 2.5, bgcolor: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(10px)', color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' } }}
+            >
+              {th.safetyPolicy ?? 'Safety Policy'}
+            </Button>
+          </Box>
         </Box>
       </Box>
 
