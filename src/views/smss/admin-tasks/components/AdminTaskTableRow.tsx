@@ -43,11 +43,31 @@ const AdminTaskTableRow = ({ row, isAr }: Props) => {
   const statusLabel = isAr ? row.statusAr : getStatusLabel(row.status)
   const statusColor = getStatusColor(row.status)
 
+  const priorityConfig: Record<number, { label: string; labelAr: string; color: string }> = {
+    0: { label: 'Low', labelAr: 'منخفضة', color: 'success.main' },
+    1: { label: 'Medium', labelAr: 'متوسطة', color: 'warning.main' },
+    2: { label: 'High', labelAr: 'عالية', color: 'error.main' }
+  }
+
+  const priorityLabel = row.priority !== null && row.priority !== undefined
+    ? (isAr ? priorityConfig[row.priority]?.labelAr : priorityConfig[row.priority]?.label) ?? '-'
+    : '-'
+
+  const priorityColor = row.priority !== null && row.priority !== undefined
+    ? priorityConfig[row.priority]?.color ?? 'text.secondary'
+    : 'text.disabled'
+
   const dueDate = row.dueDate ? new Date(row.dueDate) : null
   const isOverdue = dueDate && dueDate < new Date() && row.status !== 4 && row.status !== 5 && row.status !== 6
 
-  const formattedDate = dueDate
+  const formattedDueDate = dueDate
     ? formatDate(dueDate, isAr ? 'ar-SA' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+    : '-'
+
+  const createdDate = row.createdAt ? new Date(row.createdAt) : null
+
+  const formattedCreatedDate = createdDate
+    ? formatDate(createdDate, isAr ? 'ar-SA' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })
     : '-'
 
   return (
@@ -150,6 +170,11 @@ const AdminTaskTableRow = ({ row, isAr }: Props) => {
         />
       </TableCell>
       <TableCell sx={{ px: 2, py: 1.5 }}>
+        <Typography variant='body2' sx={{ fontWeight: 600, fontSize: '0.8125rem', color: priorityColor }}>
+          {priorityLabel}
+        </Typography>
+      </TableCell>
+      <TableCell sx={{ px: 2, py: 1.5 }}>
         {row.myRole ? (
           <Chip
             label={row.myRole}
@@ -181,6 +206,11 @@ const AdminTaskTableRow = ({ row, isAr }: Props) => {
         </Typography>
       </TableCell>
       <TableCell sx={{ px: 2, py: 1.5 }}>
+        <Typography variant='body2' color='text.secondary' fontSize='0.8125rem'>
+          {formattedCreatedDate}
+        </Typography>
+      </TableCell>
+      <TableCell sx={{ px: 2, py: 1.5 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
           <i
             className='ri-calendar-event-line'
@@ -198,7 +228,7 @@ const AdminTaskTableRow = ({ row, isAr }: Props) => {
               fontSize: '0.8125rem'
             }}
           >
-            {formattedDate}
+            {formattedDueDate}
           </Typography>
         </Box>
       </TableCell>

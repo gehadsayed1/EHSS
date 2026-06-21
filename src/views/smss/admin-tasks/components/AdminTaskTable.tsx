@@ -45,9 +45,11 @@ const AdminTaskTable = ({ items, totalCount, page, pageSize, loading, onPageChan
     { key: 'title', label: isAr ? 'العنوان' : 'Title', width: 200 },
     { key: 'reference', label: isAr ? 'المرجع' : 'Reference', width: 120 },
     { key: 'status', label: isAr ? 'الحالة' : 'Status', width: 120 },
+    { key: 'priority', label: isAr ? 'الأولوية' : 'Priority', width: 90 },
     { key: 'role', label: isAr ? 'الدور' : 'Role', width: 100 },
     { key: 'assignedUser', label: isAr ? 'المسند إليه' : 'Assigned User', width: 150 },
     { key: 'assignedDept', label: isAr ? 'القسم المسند إليه' : 'Assigned Dept', width: 150 },
+    { key: 'createdAt', label: isAr ? 'تاريخ الإنشاء' : 'Created At', width: 130 },
     { key: 'dueDate', label: isAr ? 'تاريخ الاستحقاق' : 'Due Date', width: 130 },
     { key: 'location', label: isAr ? 'الموقع' : 'Location', width: 150 },
     { key: 'actions', label: '', width: 48, sticky: 'right' as const }

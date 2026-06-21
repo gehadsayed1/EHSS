@@ -57,6 +57,8 @@ const AdminTaskList = ({ initialData, sessionUserId, isAdminUser: isAdminUserPro
   const [searchKeyword, setSearchKeyword] = useState(() => searchParams.get('search') ?? '')
   const [userId, setUserId] = useState(() => (canViewAll ? searchParams.get('userId') ?? '' : currentUserId))
   const [departmentId, setDepartmentId] = useState(() => searchParams.get('departmentId') ?? '')
+  const [dueDateFrom, setDueDateFrom] = useState(() => searchParams.get('dateFrom') ?? '')
+  const [dueDateTo, setDueDateTo] = useState(() => searchParams.get('dateTo') ?? '')
   const [sortBy, setSortBy] = useState(() => searchParams.get('sortBy') ?? 'DueDate')
   const [sortDescending, setSortDescending] = useState(() => searchParams.get('sortDesc') === 'true')
   const [page, setPage] = useState(() => toUiPage(parsePage(Object.fromEntries(searchParams))))
@@ -85,6 +87,8 @@ const AdminTaskList = ({ initialData, sessionUserId, isAdminUser: isAdminUserPro
       if (searchKeyword) params.searchKeyword = searchKeyword
       if (effectiveUserId) params.userId = effectiveUserId
       if (canViewAll && departmentId) params.departmentId = departmentId
+      if (dueDateFrom) params.dueDateFrom = dueDateFrom
+      if (dueDateTo) params.dueDateTo = dueDateTo
 
       const res = await axiosInstance.get<UnifiedTaskListResponse>('/Tasks', { params })
 
@@ -94,7 +98,7 @@ const AdminTaskList = ({ initialData, sessionUserId, isAdminUser: isAdminUserPro
     } finally {
       setLoading(false)
     }
-  }, [sourceTypes, statuses, searchKeyword, effectiveUserId, departmentId, sortBy, sortDescending, page, pageSize, canViewAll])
+  }, [sourceTypes, statuses, searchKeyword, effectiveUserId, departmentId, dueDateFrom, dueDateTo, sortBy, sortDescending, page, pageSize, canViewAll])
 
   useEffect(() => {
     if (isHydratedRef.current) {
@@ -116,7 +120,7 @@ const AdminTaskList = ({ initialData, sessionUserId, isAdminUser: isAdminUserPro
 
   useEffect(() => {
     setPage(0)
-  }, [sourceTypes, statuses, searchKeyword, userId, departmentId])
+  }, [sourceTypes, statuses, searchKeyword, userId, departmentId, dueDateFrom, dueDateTo])
 
   const syncUrl = useCallback(() => {
     const extra: Record<string, string> = {}
@@ -127,12 +131,14 @@ const AdminTaskList = ({ initialData, sessionUserId, isAdminUser: isAdminUserPro
     if (statuses.length) extra.statuses = statuses.join(',')
     if (canViewAll && userId) extra.userId = userId
     if (canViewAll && departmentId) extra.departmentId = departmentId
+    if (dueDateFrom) extra.dateFrom = dueDateFrom
+    if (dueDateTo) extra.dateTo = dueDateTo
     if (sortBy !== 'DueDate') extra.sortBy = sortBy
     if (sortDescending) extra.sortDesc = 'true'
     const qs = buildPageParams(page, pageSize, extra)
 
     router.replace(`?${qs}`, { scroll: false })
-  }, [searchKeyword, sourceTypes, statuses, userId, departmentId, sortBy, sortDescending, page, pageSize, router, canViewAll, currentUserId])
+  }, [searchKeyword, sourceTypes, statuses, userId, departmentId, dueDateFrom, dueDateTo, sortBy, sortDescending, page, pageSize, router, canViewAll, currentUserId])
 
   useEffect(() => {
     syncUrl()
@@ -191,6 +197,8 @@ const AdminTaskList = ({ initialData, sessionUserId, isAdminUser: isAdminUserPro
           searchKeyword={searchKeyword}
           userId={canViewAll ? userId : ''}
           departmentId={canViewAll ? departmentId : ''}
+          dueDateFrom={dueDateFrom}
+          dueDateTo={dueDateTo}
           sortBy={sortBy}
           sortDescending={sortDescending}
           onSourceTypesChange={v => { setSourceTypes(v); setPage(0) }}
@@ -198,6 +206,8 @@ const AdminTaskList = ({ initialData, sessionUserId, isAdminUser: isAdminUserPro
           onSearchChange={v => { setSearchKeyword(v); setPage(0) }}
           onUserIdChange={v => { setUserId(v); setPage(0) }}
           onDepartmentIdChange={v => { setDepartmentId(v); setPage(0) }}
+          onDueDateFromChange={v => { setDueDateFrom(v); setPage(0) }}
+          onDueDateToChange={v => { setDueDateTo(v); setPage(0) }}
           onSortByChange={v => { setSortBy(v); setPage(0) }}
           onSortDescendingChange={v => { setSortDescending(v); setPage(0) }}
         />
