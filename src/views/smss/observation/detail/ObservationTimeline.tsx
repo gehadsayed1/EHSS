@@ -42,9 +42,10 @@ const TimelineEvent = ({
 
 interface Props {
   observation: ObservationListItemDTO
+  sessionName?: string
 }
 
-const ObservationTimeline = ({ observation }: Props) => {
+const ObservationTimeline = ({ observation, sessionName }: Props) => {
   const t = useObservationTranslations()
   const tl = t?.detail?.timeline
 
@@ -55,7 +56,7 @@ const ObservationTimeline = ({ observation }: Props) => {
       title: tl?.observationCreated ?? 'Observation Created',
       description: (tl?.observationCreatedDesc ?? 'Observation {number} submitted by {name}')
         .replace('{number}', observation.observationNumber)
-        .replace('{name}', observation.createdByName),
+        .replace('{name}', observation.createdByName || sessionName || '—'),
       date: observation.createdAt,
       active: true
     }
@@ -79,7 +80,7 @@ const ObservationTimeline = ({ observation }: Props) => {
       icon: 'ri-check-double-line',
       title: tl?.completed ?? 'Corrective Action Completed',
       description: (tl?.completedDesc ?? 'Corrective action completed by {name}')
-        .replace('{name}', observation.completedByName ?? ''),
+        .replace('{name}', observation.completedByName || sessionName || '—'),
       date: observation.completedAt,
       active: true
     })
