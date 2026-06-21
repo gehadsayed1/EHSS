@@ -4484,7 +4484,9 @@
     "hero": {
       "overline": "Enterprise Safety Platform",
       "title": "System Global Statistics",
-      "subtitle": "Unified executive overview across all safety, risk, compliance, and operations domains"
+      "subtitle": "Unified executive overview across all safety, risk, compliance, and operations domains",
+      "companyInfo": "Company Information",
+      "safetyPolicy": "Safety Policy"
     },
     "alert": {
       "actionRequired": "Action Required",

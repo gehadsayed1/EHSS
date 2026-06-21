@@ -15,6 +15,7 @@ import type { AllDashboardStatistics } from '@/server/queries/dashboardStatistic
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
 
 import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
+import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { RouteGuard } from '@/features/permissions/components/RouteGuard'
 
@@ -379,6 +380,7 @@ const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
 
   return (
     <RouteGuard permission='Dashboard.View' requiredRoles={['Admin', 'CEO', 'SafetyManager']} redirectTo='/dashboards/business'>
+    <DashboardPrintButton>
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5, pb: 6 }}>
       {/* ── Hero Banner ── */}
       <Box
@@ -457,6 +459,28 @@ const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
             <Typography variant='body2' sx={{ color: 'rgba(255,255,255,0.75)', mt: 0.5 }} suppressHydrationWarning>
               {th.subtitle ?? 'Unified executive overview across all safety, risk, compliance, and operations domains'}
             </Typography>
+          </Box>
+          <Box className='no-print' sx={{ display: 'flex', gap: 1.5, flexShrink: 0, ml: 'auto' }}>
+            <Button
+              variant='contained'
+              size='small'
+              component='a'
+              href={`/${lang}/master-data-compliance-management/company-info`}
+              startIcon={<i className='ri-building-4-line' />}
+              sx={{ borderRadius: '10px', fontWeight: 600, px: 2.5, bgcolor: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(10px)', color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' } }}
+            >
+              {th.companyInfo ?? 'Company Information'}
+            </Button>
+            <Button
+              variant='contained'
+              size='small'
+              component='a'
+              href={`/${lang}/master-data-compliance-management/safety-policy`}
+              startIcon={<i className='ri-shield-check-line' />}
+              sx={{ borderRadius: '10px', fontWeight: 600, px: 2.5, bgcolor: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(10px)', color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' } }}
+            >
+              {th.safetyPolicy ?? 'Safety Policy'}
+            </Button>
           </Box>
         </Box>
       </Box>
@@ -1689,6 +1713,7 @@ const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
         </Grid>
       </Box>
     </Box>
+    </DashboardPrintButton>
     </RouteGuard>
   )
 }
