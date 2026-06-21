@@ -28,7 +28,7 @@ import themeConfig from '@configs/themeConfig'
 import { useSettings } from '@core/hooks/useSettings'
 
 // Core Theme Imports
-import defaultCoreTheme from '@core/theme'
+import mergedTheme from './mergedTheme'
 
 type Props = ChildrenType & {
   direction: Direction
@@ -92,7 +92,7 @@ const CustomThemeProvider = (props: Props) => {
       }
     }
 
-    const coreTheme = deepmerge(defaultCoreTheme(settings, currentMode, direction), newTheme)
+    const coreTheme = deepmerge(mergedTheme(settings, currentMode, direction), newTheme)
 
     return createTheme(coreTheme)
 

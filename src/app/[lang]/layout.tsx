@@ -1,7 +1,7 @@
 // Next Imports
 import { headers } from 'next/headers'
 
-import { Plus_Jakarta_Sans, IBM_Plex_Sans_Arabic } from 'next/font/google'
+import { Plus_Jakarta_Sans, Cairo } from 'next/font/google'
 
 import type { Metadata } from 'next'
 
@@ -19,11 +19,11 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   preload: false
 })
 
-const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
+const cairoFont = Cairo({
   subsets: ['arabic'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
-  variable: '--font-ibm-plex-sans-arabic',
+  variable: '--font-cairo',
   preload: false
 })
 
@@ -233,7 +233,7 @@ const RootLayout = async (props: ChildrenType & { params: Promise<{ lang: string
         lang={lang}
         dir={direction}
         suppressHydrationWarning
-        className={`${plusJakartaSans.variable} ${ibmPlexSansArabic.variable}`}
+        className={`${plusJakartaSans.variable} ${cairoFont.variable}`}
       >
         <body className='flex is-full min-bs-full flex-auto flex-col' suppressHydrationWarning>
           <InitColorSchemeScript attribute='data' defaultMode={systemMode} />

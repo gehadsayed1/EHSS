@@ -210,12 +210,12 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.emergency_evacuation || 'Emergency Evacuation',
-              href: '/operations-safety/emergency-evacuation',
+              href: '/operations-safety/evacuations',
               permissionKey: 'Evacuation.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.equipment_safety || 'Equipment Safety',
-              href: '/operations-safety/equipment-safety',
+              href: '/operations-safety/equipment',
               permissionKey: 'Equipment.View'
             },
               {
@@ -307,7 +307,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
             },
             {
               label: (dictionary['navigation'] as any)?.module4_services.training_programs || 'Training Programs',
-              href: '/training-capacity-building/training-programs',
+              href: '/training/programs',
               permissionKey: 'TrainingPrograms.View'
             },
             {
@@ -330,20 +330,10 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
               permissionKey: 'TrainingAttendance.View'
             },
             {
-              label: (dictionary['navigation'] as any)?.module4_services.training_attendance || 'Training Attendance',
-              href: '/training-capacity-building/training-attendance',
-              permissionKey: 'TrainingAttendance.View'
-            },
-            {
               label:
                 (dictionary['navigation'] as any)?.module4_services.training_certificates || 'Training Certificates',
-              href: '/training-capacity-building/training-certificates',
+              href: '/training/certificates',
               permissionKey: 'TrainingCertificates.View'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module4_services.training_evaluation || 'Training Evaluation',
-              href: '/training-capacity-building/training-evaluation',
-              permissionKey: 'TrainingEvaluation.View'
             }
           ]
         },
@@ -354,28 +344,28 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           icon: 'ri-file-ai-2-line',
           children: [
             {
-              label: (dictionary['navigation'] as any)?.module5_services.operational_reports || 'Operational Reports',
-              href: '/reports-analytics/operational-reports',
+              label: (dictionary['navigation'] as any)?.module5_services.operational_reports || 'Reports List',
+              href: '/reports/reports-list',
               permissionKey: 'Reports.View'
             },
             {
-              label: (dictionary['navigation'] as any)?.module5_services.incident_reports || 'Incident Reports',
-              href: '/reports-analytics/incident-reports',
+              label: (dictionary['navigation'] as any)?.module5_services.incident_reports || 'Generate Report',
+              href: '/reports/generate',
               permissionKey: 'Reports.View'
             },
             {
-              label: (dictionary['navigation'] as any)?.module5_services.training_reports || 'Training Reports',
-              href: '/reports-analytics/training-reports',
+              label: (dictionary['navigation'] as any)?.module5_services.training_reports || 'Prebuilt Reports',
+              href: '/reports/prebuilt',
               permissionKey: 'Reports.View'
             },
             {
-              label: (dictionary['navigation'] as any)?.module5_services.executive_summaries || 'Executive Summaries',
-              href: '/reports-analytics/executive-summaries',
+              label: (dictionary['navigation'] as any)?.module5_services.executive_summaries || 'Report Templates',
+              href: '/reports/templates',
               permissionKey: 'Reports.View'
             },
             {
               label: (dictionary['navigation'] as any)?.module5_services.dashboards_kpi || 'Dashboards & KPI',
-              href: '/reports-analytics/dashboards-kpi',
+              href: '/reports/kpis',
               permissionKey: 'Reports.View'
             }
           ]
