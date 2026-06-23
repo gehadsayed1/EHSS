@@ -30,8 +30,9 @@ interface InfoField {
   value: string | number | null | undefined
 }
 
-const DecorativeBlob = ({ size, top, right, color, opacity = 0.06 }: { size: number; top: number; right: number; color: string; opacity?: number }) => (
+const DecorativeBlob = ({ size, top, right, color, opacity = 0.06, className }: { size: number; top: number; right: number; color: string; opacity?: number; className?: string }) => (
   <Box
+    className={className}
     sx={{
       position: 'absolute',
       width: size,
@@ -46,8 +47,9 @@ const DecorativeBlob = ({ size, top, right, color, opacity = 0.06 }: { size: num
   />
 )
 
-const DecorativeHex = ({ size, top, left, color, opacity = 0.04 }: { size: number; top: number; left: number; color: string; opacity?: number }) => (
+const DecorativeHex = ({ size, top, left, color, opacity = 0.04, className }: { size: number; top: number; left: number; color: string; opacity?: number; className?: string }) => (
   <Box
+    className={className}
     sx={{
       position: 'absolute',
       width: size,
@@ -138,8 +140,8 @@ export default function BusinessDashboardView({ company, lang, latestPolicy }: P
   ]
 
   return (
-    <DashboardPrintButton>
-    <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 96px)' }}>
+    <DashboardPrintButton headerless>
+    <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 96px)', '@media print': { minHeight: 'auto' } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4 }}>
         <Box
           sx={{
@@ -200,6 +202,7 @@ export default function BusinessDashboardView({ company, lang, latestPolicy }: P
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
+          '@media print': { flex: 'none' },
           '&::before': {
             content: '""',
             position: 'absolute',
@@ -211,9 +214,9 @@ export default function BusinessDashboardView({ company, lang, latestPolicy }: P
           }
         }}
       >
-        <DecorativeBlob size={500} top={-120} right={-80} color='#1E88E5' opacity={0.07} />
-        <DecorativeBlob size={300} top={200} right={100} color='#8C57FF' opacity={0.05} />
-        <DecorativeHex size={160} top={60} left={-30} color='#00E396' opacity={0.06} />
+        <DecorativeBlob size={500} top={-120} right={-80} color='#1E88E5' opacity={0.07} className='no-print' />
+        <DecorativeBlob size={300} top={200} right={100} color='#8C57FF' opacity={0.05} className='no-print' />
+        <DecorativeHex size={160} top={60} left={-30} color='#00E396' opacity={0.06} className='no-print' />
 
         <CardContent sx={{ p: { xs: 3, sm: 4, md: 5 }, '&:last-child': { pb: { xs: 3, sm: 4, md: 5 } }, pt: '34px!important' }}>
           {/* Logo + Identity Row */}
