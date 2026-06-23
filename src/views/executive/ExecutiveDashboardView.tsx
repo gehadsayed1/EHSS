@@ -10,6 +10,7 @@ import type { AllDashboardStatistics } from '@/server/queries/dashboardStatistic
 import type { CompanyInfo, CompanyGovernanceStatistics } from '@/server/queries/companyQueries'
 import type { TaskListItemDTO } from '@/server/queries/taskQueries'
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
+import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
 import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
 import { RouteGuard } from '@/features/permissions/components/RouteGuard'
@@ -27,6 +28,7 @@ interface Props {
   lang: string
   myTasks: TaskListItemDTO[]
   taskSummary: UnifiedTaskSummary | null
+  latestPolicy?: SafetyPolicy | null
 }
 
 const MODULE_GROUPS = [
@@ -126,7 +128,7 @@ const SectionStrip = ({
   </Box>
 )
 
-const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks, taskSummary }: Props) => {
+const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks, taskSummary, latestPolicy }: Props) => {
   const dictionary = useDictionary()
   const ed = dictionary['executiveDashboard']
   const sections = ed?.sections ?? {}
@@ -208,7 +210,7 @@ return (
     <DashboardPrintButton>
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, pb: 6 }}>
       {/* ── Company banner ── */}
-      <CompanyBanner company={company} lang={lang} />
+      <CompanyBanner company={company} lang={lang} latestPolicy={latestPolicy} />
 
       {/* ── Unified Tasks Summary ── */}
       {taskSummary && (

@@ -34,7 +34,7 @@ export {
 
 } from './services/notificationService'
 
-export { default as NotificationInitializer } from './components/NotificationInitializer'
+export { NotificationInitializer } from './components/NotificationInitializer'
 export { default as NotificationTypeSelect } from './components/NotificationTypeSelect'
 export { default as LinkTargetSelect } from './components/LinkTargetSelect'
 export { default as RecipientSelector } from './components/RecipientSelector'

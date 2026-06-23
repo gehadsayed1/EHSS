@@ -12,15 +12,17 @@ import Button from '@mui/material/Button'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { CompanyInfo } from '@/server/queries/companyQueries'
+import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 
 interface Props {
   company: CompanyInfo | null
   lang: string
+  latestPolicy?: SafetyPolicy | null
 }
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || ''
 
-const CompanyBanner = ({ company, lang }: Props) => {
+const CompanyBanner = ({ company, lang, latestPolicy }: Props) => {
   const d = useDictionary()
   const isRtl = lang === 'ar'
   const isAr = lang === 'ar'
@@ -33,7 +35,9 @@ const CompanyBanner = ({ company, lang }: Props) => {
 
   const city = isRtl ? company?.cityNameAr || company?.cityName : company?.cityName || company?.cityNameAr
 
-  const navLabel = (d as any)?.navigation ?? {}
+  const policyHref = latestPolicy?.id
+    ? `/${lang}/master-data-compliance-management/safety-policy/${latestPolicy.id}`
+    : `/${lang}/master-data-compliance-management/safety-policy`
 
   return (
     <Card
@@ -175,18 +179,19 @@ const CompanyBanner = ({ company, lang }: Props) => {
             startIcon={<i className='ri-building-4-line' />}
             sx={{ borderRadius: '10px', fontWeight: 600, px: 3 }}
           >
-            {navLabel?.module1_services?.company_info ?? 'Company Information'}
-          </Button>
-          <Button
-            variant='outlined'
-            size='small'
-            component={Link}
-            href={`/${lang}/master-data-compliance-management/safety-policy`}
-            startIcon={<i className='ri-shield-check-line' />}
-            sx={{ borderRadius: '10px', fontWeight: 600, px: 3 }}
-          >
-            {navLabel?.module1_services?.safety_policy ?? 'Safety Policy'}
-          </Button>
+            {(d as any)?.module_1?.companyInfo?.companyInformation ?? 'Company Info'}
+            </Button>
+            <Button
+              variant='outlined'
+              size='small'
+              component={Link}
+              href={policyHref}
+              startIcon={<i className='ri-shield-check-line' />}
+              disabled={!latestPolicy?.id}
+              sx={{ borderRadius: '10px', fontWeight: 600, px: 3 }}
+            >
+              {(d as any)?.module_1?.safetyPolicy?.title ?? 'Safety Policy'}
+            </Button>
         </Box>
       </CardContent>
     </Card>

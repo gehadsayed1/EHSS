@@ -4,8 +4,10 @@ import { fetchAllDashboardStatistics } from '@/server/queries/dashboardStatistic
 import { fetchCompanyInfo, fetchCompanyGovernanceStatistics } from '@/server/queries/companyQueries'
 import { fetchMyTasks } from '@/server/queries/taskQueries'
 import { fetchUnifiedTaskSummary } from '@/server/queries/unifiedTaskQueries'
+import { serverFetch } from '@/server/fetchWithAuth'
 import ExecutiveDashboardView from '@/views/executive/ExecutiveDashboardView'
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
+import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 
 interface PageProps {
   params: Promise<{ lang: string }>
@@ -30,6 +32,20 @@ const ExecutivePage = async ({ params }: PageProps) => {
     taskSummary = null
   }
 
+  let latestPolicy: SafetyPolicy | null = null
+
+  try {
+    const policyResponse = await serverFetch<{ items?: SafetyPolicy[]; data?: SafetyPolicy[] }>(
+      '/SafetyPolicy/paged?Page=1&PageSize=1&SortBy=createdAt&SortOrder=desc'
+    )
+
+    const items = policyResponse?.items ?? policyResponse?.data ?? []
+
+    latestPolicy = Array.isArray(items) ? items[0] ?? null : null
+  } catch {
+    latestPolicy = null
+  }
+
   return (
     <ExecutiveDashboardView
       stats={stats}
@@ -38,6 +54,7 @@ const ExecutivePage = async ({ params }: PageProps) => {
       lang={lang}
       myTasks={myTasks}
       taskSummary={taskSummary}
+      latestPolicy={latestPolicy}
     />
   )
 }

@@ -13,6 +13,7 @@ import Avatar from '@mui/material/Avatar'
 
 import type { AllDashboardStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
+import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 
 import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
 import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
@@ -23,17 +24,23 @@ interface Props {
   stats: AllDashboardStatistics
   lang: string
   taskSummary: UnifiedTaskSummary | null
+  latestPolicy?: SafetyPolicy | null
 }
 
 const n = (v: unknown): number => (typeof v === 'number' ? v : 0)
 const pct = (a: number, b: number) => (b > 0 ? (a / b) * 100 : 0)
+
 const formatPercent = (value: number | null | undefined) => {
   const num = n(value)
-  return num % 1 === 0 ? num.toString() : num.toFixed(2).replace(/\.?0+$/, '')
+
+  
+return num % 1 === 0 ? num.toString() : num.toFixed(2).replace(/\.?0+$/, '')
 }
 
 const STATUS_KEYS = ['healthy', 'warning', 'critical'] as const
+
 type StatusKey = (typeof STATUS_KEYS)[number]
+
 const STATUS_COLORS: Record<StatusKey, string> = {
   healthy: '#00E396',
   warning: '#FEB019',
@@ -42,7 +49,9 @@ const STATUS_COLORS: Record<StatusKey, string> = {
 
 const PBar = ({ label, value, total, color }: { label: string; value: number; total: number; color: string }) => {
   const p = pct(value, total)
-  return (
+
+  
+return (
     <Box sx={{ mb: 1.5 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.4 }}>
         <Typography variant='caption' color='text.secondary'>
@@ -222,7 +231,9 @@ const ModuleCard = ({
   bars
 }: ModuleCardProps) => {
   const stColor = STATUS_COLORS[status]
-  return (
+
+  
+return (
     <Card
       elevation={0}
       sx={{
@@ -343,7 +354,7 @@ const ModuleCard = ({
   )
 }
 
-const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
+const LandingDashboardView = ({ stats, lang, taskSummary, latestPolicy }: Props) => {
   const dictionary = useDictionary()
   const tl = (dictionary as any)?.landing ?? {}
   const th = tl?.hero ?? {}
@@ -354,17 +365,26 @@ const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
   const tm = tl?.modules ?? {}
   const openDashboardLabel: string = tl?.openDashboard ?? 'Open Dashboard'
 
+  const policyHref = latestPolicy?.id
+    ? `/${lang}/master-data-compliance-management/safety-policy/${latestPolicy.id}`
+    : `/${lang}/master-data-compliance-management/safety-policy`
+
   const getStatusLabel = (key: StatusKey): string => tst[key] ?? key
 
   const s = stats
+
   const riskStatus: StatusKey =
     n(s.risk?.highRisks) + n(s.risk?.veryHighRisks) > 5 ? 'critical' : n(s.risk?.openRisks) > 10 ? 'warning' : 'healthy'
+
   const incidentStatus: StatusKey =
     n(s.incident?.overdueTasks) > 5 ? 'critical' : n(s.incident?.openIncidents) > 10 ? 'warning' : 'healthy'
+
   const taskStatus: StatusKey =
     n(s.task?.overdueCount) > 10 ? 'critical' : n(s.task?.overdueCount) > 3 ? 'warning' : 'healthy'
+
   const firstAidStatus: StatusKey =
     n(s.firstAid?.expiredItems) > 0 ? 'critical' : n(s.firstAid?.lowStockItems) > 0 ? 'warning' : 'healthy'
+
   const overdueTotal = n(s.task?.overdueCount) + n(s.incident?.overdueTasks)
   const highRisks = n(s.risk?.highRisks) + n(s.risk?.veryHighRisks)
   const openAuditFindings = n(s.audit?.openFindings)
@@ -373,6 +393,7 @@ const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
   const overdueEnvReqs = n(s.environmental?.overdueRequirements)
   const damagedEquipment = n(s.equipment?.damagedCount) + n(s.equipment?.expiredCount)
   const openInspFindings = n(s.inspection?.openFindings)
+
   const hasAlerts =
     overdueTotal > 0 || n(s.firstAid?.expiredItems) > 0 || highRisks > 0 || n(s.incident?.openIncidents) > 0 ||
     openAuditFindings > 0 || overdueAuditFindings > 0 || unsafeObservations > 0 || overdueEnvReqs > 0 ||
@@ -469,17 +490,18 @@ const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
               startIcon={<i className='ri-building-4-line' />}
               sx={{ borderRadius: '10px', fontWeight: 600, px: 2.5, bgcolor: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(10px)', color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' } }}
             >
-              {th.companyInfo ?? 'Company Information'}
+              {(dictionary as any)?.module_1?.companyInfo?.companyInformation ?? 'Company Info'}
             </Button>
             <Button
               variant='contained'
               size='small'
               component='a'
-              href={`/${lang}/master-data-compliance-management/safety-policy`}
+              href={policyHref}
               startIcon={<i className='ri-shield-check-line' />}
+              disabled={!latestPolicy?.id}
               sx={{ borderRadius: '10px', fontWeight: 600, px: 2.5, bgcolor: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(10px)', color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' } }}
             >
-              {th.safetyPolicy ?? 'Safety Policy'}
+              {(dictionary as any)?.module_1?.safetyPolicy?.title ?? 'Safety Policy'}
             </Button>
           </Box>
         </Box>
@@ -548,7 +570,9 @@ const LandingDashboardView = ({ stats, lang, taskSummary }: Props) => {
                 if (!item.show) return null
                 const isAr = lang === 'ar'
                 const labelOnly = item.raw.replace(/^\{count\}\s*/, '').replace(/\s*\{count\}$/, '')
-                return (
+
+                
+return (
                   <Box
                     key={item.raw}
                     title={`${item.count} ${labelOnly}`}
