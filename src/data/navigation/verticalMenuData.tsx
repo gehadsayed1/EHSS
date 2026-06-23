@@ -74,6 +74,27 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           rootStyles: {
             [`& .${menuClasses.label}`]: { fontWeight: 800, fontSize: '15px' }
           }
+        },
+        {
+          label: (dictionary['navigation'] as any)?.notifications_title || 'Notifications',
+          icon: 'ri-notification-3-line',
+          color: MENU_COLORS.cyan,
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.notifications_all || 'All Notifications',
+              href: '/notifications',
+              exactMatch: false,
+              activeUrls: ['/notifications'],
+              notActiveUrls: ['/notifications/compose'],
+              icon: 'ri-list-check'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.notifications_send || 'Send Notification',
+              href: '/notifications/compose',
+              icon: 'ri-send-plane-line',
+              requiredRoles: ['Admin']
+            }
+          ]
         }
       ]
     },

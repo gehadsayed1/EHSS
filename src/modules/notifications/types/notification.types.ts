@@ -75,4 +75,33 @@ export interface NotificationState {
   totalPages: number
   /** Whether the initial data load has completed */
   initialized: boolean
+  /** SignalR connection status — updated by useNotificationsRealtime */
+  isConnected: boolean
 }
+
+// ─── Admin send / Template types ────────────────────────────────────────────
+
+export interface CreateNotificationModel {
+  notificationType?: string | null
+  sourceId?: string | null
+  sourceName?: string | null
+  title?: string | null
+  titleAr?: string | null
+  message?: string | null
+  messageAr?: string | null
+  data?: string | null
+  userId?: string | null
+}
+
+export interface SendNotificationModel {
+  notificationType?: string | null
+  sourceId?: string | null
+  sourceName?: string | null
+  title?: string | null
+  titleAr?: string | null
+  message?: string | null
+  messageAr?: string | null
+  data?: string | null
+}
+
+

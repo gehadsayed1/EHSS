@@ -21,7 +21,7 @@
 | ----------------------------- | ----------------------------------------------------------------------------- |
 | **risk-management/**          | Full Risk Management module documentation (12 files)                          |
 | **lookups/**                  | Lookups module — activities, regions, cities CRUD                             |
-| **notifications/**            | Real-time notifications — SignalR, Redux slice, global provider               |
+| **notifications/**            | Real-time notifications — SignalR, Redux slice, React Query, admin composer, preferences (2 files: implementation reference + user guide) |
 | **audit-logs/**               | Audit Logs module — React Query + SignalR + Redux reference implementation    |
 | **incidents/**                | Incidents module API and lifecycle reference                                  |
 | **accident-rate-calculator/** | Accident Rate Calculator widget — architecture, UX flow, API, severity system |

@@ -19,6 +19,7 @@
 
 import { createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
+
 import type { NotificationItem, NotificationState } from '@/modules/notifications/types/notification.types'
 
 // ─── Initial state ────────────────────────────────────────────────────────────
@@ -28,7 +29,8 @@ const initialState: NotificationState = {
   unreadCount: 0,
   totalCount: 0,
   totalPages: 1,
-  initialized: false
+  initialized: false,
+  isConnected: false
 }
 
 // ─── Slice ────────────────────────────────────────────────────────────────────
@@ -106,6 +108,13 @@ export const notificationSlice = createSlice({
     },
 
     /**
+     * Called by useNotificationsRealtime when SignalR connection state changes.
+     */
+    setConnectionStatus: (state, action: PayloadAction<boolean>) => {
+      state.isConnected = action.payload
+    },
+
+    /**
      * Resets the slice to initial state.
      * Called on logout or session expiry.
      */
@@ -113,7 +122,7 @@ export const notificationSlice = createSlice({
   }
 })
 
-export const { setNotifications, addNotification, setUnreadCount, markAsRead, markAllAsRead, clearNotifications } =
+export const { setNotifications, addNotification, setUnreadCount, markAsRead, markAllAsRead, setConnectionStatus, clearNotifications } =
   notificationSlice.actions
 
 export default notificationSlice.reducer

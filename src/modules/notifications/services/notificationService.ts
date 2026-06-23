@@ -7,7 +7,19 @@
 
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import axiosInstance from '@/libs/axios'
-import type { NotificationsPagedResponse } from '../types/notification.types'
+import { FEATURE_FLAGS } from '@/constants/featureFlags'
+import type {
+  NotificationsPagedResponse,
+  CreateNotificationModel,
+  SendNotificationModel
+} from '../types/notification.types'
+
+/**
+ * Check whether the notifications module is enabled.
+ * Guards every exported function — returns an empty/void fallback
+ * when the feature is turned off (defense in depth).
+ */
+const isNotificationsEnabled = (): boolean => FEATURE_FLAGS.NOTIFICATIONS
 
 /**
  * Fetch paginated notifications for the current user.
@@ -21,6 +33,8 @@ export const getMyNotifications = async (
   pageSize = 10,
   isRead?: boolean
 ): Promise<NotificationsPagedResponse> => {
+  if (!isNotificationsEnabled()) return { items: [], totalCount: 0, page, pageSize, totalPages: 0, hasPreviousPage: false, hasNextPage: false }
+
   const response = await axiosInstance.get(ENDPOINT_PATHS.notifications.my, {
     params: {
       Page: page,
@@ -36,12 +50,18 @@ export const getMyNotifications = async (
 
 /**
  * Fetch the current unread count for the logged-in user.
- * Returns a raw number.
+ * Returns a raw number (API may return { count } or a bare number).
  */
 export const getUnreadCount = async (): Promise<number> => {
-  const response = await axiosInstance.get(ENDPOINT_PATHS.notifications.unreadCount)
+  if (!isNotificationsEnabled()) return 0
 
-  return response.data
+  const response = await axiosInstance.get(ENDPOINT_PATHS.notifications.unreadCount)
+  const data = response.data
+
+  if (typeof data === 'number') return data
+  if (data && typeof data === 'object' && 'count' in data) return Number(data.count)
+
+  return 0
 }
 
 /**
@@ -50,6 +70,8 @@ export const getUnreadCount = async (): Promise<number> => {
  * @param id - notification ID
  */
 export const markAsRead = async (id: string): Promise<void> => {
+  if (!isNotificationsEnabled()) return
+
   await axiosInstance.post(ENDPOINT_PATHS.notifications.read(id))
 }
 
@@ -57,5 +79,47 @@ export const markAsRead = async (id: string): Promise<void> => {
  * Mark all notifications as read for the current user.
  */
 export const markAllAsRead = async (): Promise<void> => {
+  if (!isNotificationsEnabled()) return
+
   await axiosInstance.post(ENDPOINT_PATHS.notifications.readAll)
 }
+
+/**
+ * Create a notification for a specific user (admin).
+ */
+export const createNotification = async (body: CreateNotificationModel): Promise<void> => {
+  if (!isNotificationsEnabled()) return
+
+  await axiosInstance.post(ENDPOINT_PATHS.notify.create, body)
+}
+
+/**
+ * Send a notification to a specific user.
+ */
+export const sendToUser = async (userId: string, body: SendNotificationModel): Promise<void> => {
+  if (!isNotificationsEnabled()) return
+
+  await axiosInstance.post(ENDPOINT_PATHS.notify.sendToUser(userId), body)
+}
+
+/**
+ * Send a notification to all users with a given role.
+ */
+export const sendToRole = async (roleName: string, body: SendNotificationModel): Promise<void> => {
+  if (!isNotificationsEnabled()) return
+
+  await axiosInstance.post(ENDPOINT_PATHS.notify.sendToRole(roleName), body, {
+    params: { includeSender: true }
+  })
+}
+
+/**
+ * Broadcast a notification to all users.
+ */
+export const sendToAll = async (body: SendNotificationModel): Promise<void> => {
+  if (!isNotificationsEnabled()) return
+
+  await axiosInstance.post(ENDPOINT_PATHS.notify.sendToAll, body)
+}
+
+

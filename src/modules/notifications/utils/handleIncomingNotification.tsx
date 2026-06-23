@@ -166,8 +166,8 @@ export function handleIncomingNotification(
 ): void {
   const { router, locale, isAr } = options
 
-  // ── 1. Sound ──────────────────────────────────────────────────────────────
-  playNotificationSound()
+  // ── 1. Sound — per-type ────────────────────────────────────────────────────
+  playNotificationSound(notification.notificationType)
 
   // ── 2. Skip toast if already on notifications page ────────────────────────
   if (isOnNotificationsPage()) return
