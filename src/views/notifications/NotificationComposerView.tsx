@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
@@ -18,6 +18,7 @@ import {
   Radio,
   FormControl,
   FormLabel,
+  FormHelperText,
   Select,
   MenuItem,
   Alert,
@@ -43,27 +44,29 @@ const TARGET_ROLES = ['Admin', 'CEO', 'SafetyManager', 'SafetyOfficer', 'Viewer'
 interface LinkTargetOption {
   label: Record<string, string>
   clickUrl: string
+  icon?: string
+  matchType?: string
 }
 
 const LINK_TARGET_OPTIONS: LinkTargetOption[] = [
-  { label: { en: 'None', ar: 'بدون' }, clickUrl: '' },
-  { label: { en: 'Dashboard', ar: 'لوحة التحكم' }, clickUrl: '/dashboards/landing' },
-  { label: { en: 'Incidents', ar: 'الحوادث' }, clickUrl: '/incidents' },
-  { label: { en: 'Risk Register', ar: 'سجل المخاطر' }, clickUrl: '/risk-management/risk-listing' },
-  { label: { en: 'Inspections', ar: 'التفتيش' }, clickUrl: '/operations-safety/inspections' },
-  { label: { en: 'Audits', ar: 'التدقيق' }, clickUrl: '/operations-safety/audits' },
-  { label: { en: 'Work Permits', ar: 'تصاريح العمل' }, clickUrl: '/operations-safety/work-permits' },
-  { label: { en: 'Confined Space', ar: 'الأماكن المغلقة' }, clickUrl: '/confined-space/dashboard' },
-  { label: { en: 'Environmental Cases', ar: 'الحالات البيئية' }, clickUrl: '/environmental/dashboard' },
-  { label: { en: 'Equipment', ar: 'المعدات' }, clickUrl: '/equipment/dashboard' },
-  { label: { en: 'First Aid Boxes', ar: 'صناديق الإسعافات' }, clickUrl: '/first-aid/dashboard' },
-  { label: { en: 'Evacuation Drills', ar: 'تدريبات الإخلاء' }, clickUrl: '/evacuation/dashboard' },
-  { label: { en: 'Reports', ar: 'التقارير' }, clickUrl: '/reports/reports-list' },
-  { label: { en: 'Document Library', ar: 'مكتبة المستندات' }, clickUrl: '/document-library' },
-  { label: { en: 'Training', ar: 'التدريب' }, clickUrl: '/training/dashboard' },
-  { label: { en: 'Tasks', ar: 'المهام' }, clickUrl: '/task' },
-  { label: { en: 'Observations', ar: 'الملاحظات' }, clickUrl: '/observation' },
-  { label: { en: 'NIOSH Analysis', ar: 'تحليل NIOSH' }, clickUrl: '/niosh' }
+  { label: { en: 'None', ar: 'بدون' }, clickUrl: '', icon: 'ri-close-line' },
+  { label: { en: 'Dashboard', ar: 'لوحة التحكم' }, clickUrl: '/dashboards/landing', icon: 'ri-dashboard-line' },
+  { label: { en: 'Incidents', ar: 'الحوادث' }, clickUrl: '/incidents', icon: 'ri-error-warning-line', matchType: 'incident' },
+  { label: { en: 'Risk Register', ar: 'سجل المخاطر' }, clickUrl: '/risk-management/risk-listing', icon: 'ri-funds-box-line', matchType: 'riskassessment' },
+  { label: { en: 'Inspections', ar: 'التفتيش' }, clickUrl: '/operations-safety/inspections', icon: 'ri-search-eye-line', matchType: 'inspection' },
+  { label: { en: 'Audits', ar: 'التدقيق' }, clickUrl: '/operations-safety/audits', icon: 'ri-clipboard-check-line', matchType: 'audit' },
+  { label: { en: 'Work Permits', ar: 'تصاريح العمل' }, clickUrl: '/operations-safety/work-permits', icon: 'ri-file-list-3-line', matchType: 'permit' },
+  { label: { en: 'Confined Space', ar: 'الأماكن المغلقة' }, clickUrl: '/confined-space/dashboard', icon: 'ri-door-open-line' },
+  { label: { en: 'Environmental Cases', ar: 'الحالات البيئية' }, clickUrl: '/environmental/dashboard', icon: 'ri-plant-line', matchType: 'environmental' },
+  { label: { en: 'Equipment', ar: 'المعدات' }, clickUrl: '/equipment/dashboard', icon: 'ri-tools-line' },
+  { label: { en: 'First Aid Boxes', ar: 'صناديق الإسعافات' }, clickUrl: '/first-aid/dashboard', icon: 'ri-first-aid-kit-line', matchType: 'firstaidexpired' },
+  { label: { en: 'Evacuation Drills', ar: 'تدريبات الإخلاء' }, clickUrl: '/evacuation/dashboard', icon: 'ri-alarm-warning-line', matchType: 'evacuation' },
+  { label: { en: 'Reports', ar: 'التقارير' }, clickUrl: '/reports/reports-list', icon: 'ri-file-chart-line' },
+  { label: { en: 'Document Library', ar: 'مكتبة المستندات' }, clickUrl: '/document-library', icon: 'ri-folder-2-line' },
+  { label: { en: 'Training', ar: 'التدريب' }, clickUrl: '/training/dashboard', icon: 'ri-graduation-cap-line', matchType: 'training' },
+  { label: { en: 'Tasks', ar: 'المهام' }, clickUrl: '/task', icon: 'ri-task-line', matchType: 'correctiveaction' },
+  { label: { en: 'Observations', ar: 'الملاحظات' }, clickUrl: '/observation', icon: 'ri-eye-line' },
+  { label: { en: 'NIOSH Analysis', ar: 'تحليل NIOSH' }, clickUrl: '/niosh', icon: 'ri-calculator-line' }
 ]
 
 const NotificationComposerView = () => {
@@ -107,6 +110,18 @@ const NotificationComposerView = () => {
 
     return true
   }, [targetType, selectedUserId, selectedRole, title, titleAr, message, messageAr])
+
+  const matchedLinkTarget = useMemo(() => {
+    if (!notificationType) return ''
+
+    return LINK_TARGET_OPTIONS.find(opt => opt.matchType === notificationType)?.clickUrl ?? ''
+  }, [notificationType])
+
+  useEffect(() => {
+    if (matchedLinkTarget && !selectedLinkTarget) {
+      setSelectedLinkTarget(matchedLinkTarget)
+    }
+  }, [matchedLinkTarget, selectedLinkTarget])
 
   if (status === 'loading') {
     return (
@@ -208,6 +223,7 @@ const NotificationComposerView = () => {
                   setSelectedUserName(_name)
                   setSelectedUserId(id ?? '')
                 }}
+                locale={locale as string}
                 label={t.selectRecipient ?? (isAr ? 'اختر مستلم' : 'Select Recipient')}
                 error={touched && !selectedUserId}
                 helperText={touched && !selectedUserId ? (isAr ? 'يرجى اختيار مستلم' : 'Please select a recipient') : undefined}
@@ -247,6 +263,9 @@ const NotificationComposerView = () => {
                   </MenuItem>
                 ))}
               </Select>
+              <FormHelperText>
+                {t.typeHelper ?? (isAr ? 'نوع التنبيه يحدد التصنيف البصري فقط. استخدم "الرابط عند النقر" أدناه لتحديد وجهة النقر.' : 'Notification type controls the visual label only. Use "Click Link" below to set the navigation target.')}
+              </FormHelperText>
             </FormControl>
 
             <Box className='flex gap-4 flex-wrap'>
@@ -317,7 +336,10 @@ const NotificationComposerView = () => {
               >
                 {LINK_TARGET_OPTIONS.map(opt => (
                   <MenuItem key={opt.clickUrl} value={opt.clickUrl}>
-                    {isAr ? opt.label.ar : opt.label.en}
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                      <i className={`${opt.icon} text-sm`} />
+                      {isAr ? opt.label.ar : opt.label.en}
+                    </Box>
                   </MenuItem>
                 ))}
               </Select>

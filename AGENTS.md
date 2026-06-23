@@ -215,3 +215,18 @@ Build a new cross-module admin task tracking dashboard using the new `/api/Tasks
 ### Type Enums (from backend contract)
 - **SourceTypes** (1-19): Inspection, Audit, CorrectiveAction, Investigation, ControlMeasure, SafetyTask, Environmental, ConfinedSpace, Permit, RiskReview, RiskAssessment, JSA, Evacuation, EquipmentInspection, EquipmentPPM, EquipmentCalibration, Hazard, RiskRegister, EnvironmentalCase
 - **Statuses** (0-8): Draft, Open, InProgress, Pending, Completed, Approved, Closed, Overdue, Rejected
+
+## Session Summary — Notification Composer Polish
+
+### Goal
+Polish the NotificationComposerView to fix bilingual UserPicker, add descriptive helper text, add icons to link target dropdown, and auto-match notification type to link target.
+
+### Done
+- Added `locale` prop to `UserPicker` so bilingual names (`nameAr`/`name`) display correctly in Arabic/English
+- Added `FormHelperText` below notification type selector explaining it's a visual label category (not navigation)
+- Added `icon` and `matchType` fields to `LINK_TARGET_OPTIONS` with Remix icon classes for all 18 targets
+- Added auto-matching `useEffect` that selects a matching link target when the notification type is chosen (fires only on first selection, user can override)
+- Rendered icons next to labels in the link target dropdown items
+
+### Relevant File
+- `src/views/notifications/NotificationComposerView.tsx` — all changes in one file
