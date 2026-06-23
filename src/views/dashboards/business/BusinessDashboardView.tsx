@@ -1,7 +1,10 @@
 'use client'
 
+import Link from 'next/link'
+
 import Avatar from '@mui/material/Avatar'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Grid from '@mui/material/Grid'
@@ -9,10 +12,12 @@ import Typography from '@mui/material/Typography'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { CompanyInfo } from '@/server/queries/companyQueries'
+import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 
 interface Props {
   company: CompanyInfo | null
   lang: string
+  latestPolicy?: SafetyPolicy | null
 }
 
 interface InfoField {
@@ -103,7 +108,7 @@ const InfoTile = ({ icon, label, value, color, bgColor }: InfoField) => (
   </Box>
 )
 
-export default function BusinessDashboardView({ company, lang }: Props) {
+export default function BusinessDashboardView({ company, lang, latestPolicy }: Props) {
   const dictionary = useDictionary()
   const locale = lang === 'ar' ? 'ar' : 'en'
   const t = dictionary?.businessDashboard ?? {}
@@ -111,6 +116,10 @@ export default function BusinessDashboardView({ company, lang }: Props) {
   const activityName = locale === 'ar' ? company?.activityNameAr || company?.activityName || '-' : company?.activityName || company?.activityNameAr || '-'
   const address = locale === 'ar' ? company?.addressAr || company?.address : company?.address || company?.addressAr
   const logoUrl = company?.logoUrl ? `${process.env.NEXT_PUBLIC_DATABASE_URL}${company.logoUrl}` : null
+
+  const policyHref = latestPolicy?.id
+    ? `/${locale}/master-data-compliance-management/safety-policy/${latestPolicy.id}`
+    : `/${locale}/master-data-compliance-management/safety-policy`
 
   const infoFields: InfoField[] = [
     { key: 'cr', icon: 'ri-file-list-3-line', label: locale === 'ar' ? 'السجل التجاري' : 'Commercial Register', color: '#1E88E5', bgColor: '#1E88E508', value: company?.commercialRegister },
@@ -151,6 +160,29 @@ export default function BusinessDashboardView({ company, lang }: Props) {
           <Typography variant='body2' color='text.secondary' fontWeight={500}>
             {t.subtitle}
           </Typography>
+        </Box>
+        <Box className='no-print' sx={{ display: 'flex', gap: 1.5, flexShrink: 0, ml: 'auto', alignItems: 'center' }}>
+          <Button
+            variant='contained'
+            size='small'
+            component={Link}
+            href={`/${locale}/master-data-compliance-management/company-info`}
+            startIcon={<i className='ri-building-4-line' />}
+            sx={{ borderRadius: '10px', fontWeight: 600, px: 2.5 }}
+          >
+            {dictionary?.module_1?.companyInfo?.companyInformation ?? 'Company Info'}
+          </Button>
+          <Button
+            variant='contained'
+            size='small'
+            component={Link}
+            href={policyHref}
+            startIcon={<i className='ri-shield-check-line' />}
+            disabled={!latestPolicy?.id}
+            sx={{ borderRadius: '10px', fontWeight: 600, px: 2.5 }}
+          >
+            {dictionary?.module_1?.safetyPolicy?.title ?? 'Safety Policy'}
+          </Button>
         </Box>
       </Box>
 
