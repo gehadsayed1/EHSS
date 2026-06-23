@@ -13,14 +13,6 @@ import {
   Typography,
   TextField,
   Button,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  FormControl,
-  FormLabel,
-  FormHelperText,
-  Select,
-  MenuItem,
   Alert,
   Snackbar,
   CircularProgress
@@ -30,44 +22,17 @@ import { getNotificationQueryClient } from '@/modules/notifications/lib/queryCli
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 
-import UserPicker from '@/components/ssmsComponents/UserPicker'
-
 import { NOTIFICATION_TYPE_OPTIONS } from '@/modules/notifications/constants/notificationStyles'
+import { LINK_TARGET_OPTIONS } from '@/modules/notifications/constants/notificationLinks'
 import { sendToUser, sendToRole, sendToAll } from '@/modules/notifications/services/notificationService'
 import { notificationKeys } from '@/modules/notifications/lib/queryKeys'
 import type { SendNotificationModel } from '@/modules/notifications/types/notification.types'
 
+import NotificationTypeSelect from '@/modules/notifications/components/NotificationTypeSelect'
+import LinkTargetSelect from '@/modules/notifications/components/LinkTargetSelect'
+import RecipientSelector from '@/modules/notifications/components/RecipientSelector'
+
 type TargetType = 'user' | 'role' | 'all'
-
-const TARGET_ROLES = ['Admin', 'CEO', 'SafetyManager', 'SafetyOfficer', 'Viewer']
-
-interface LinkTargetOption {
-  label: Record<string, string>
-  clickUrl: string
-  icon?: string
-  matchType?: string
-}
-
-const LINK_TARGET_OPTIONS: LinkTargetOption[] = [
-  { label: { en: 'None', ar: 'بدون' }, clickUrl: '', icon: 'ri-close-line' },
-  { label: { en: 'Dashboard', ar: 'لوحة التحكم' }, clickUrl: '/dashboards/landing', icon: 'ri-dashboard-line' },
-  { label: { en: 'Incidents', ar: 'الحوادث' }, clickUrl: '/incidents', icon: 'ri-error-warning-line', matchType: 'incident' },
-  { label: { en: 'Risk Register', ar: 'سجل المخاطر' }, clickUrl: '/risk-management/risk-listing', icon: 'ri-funds-box-line', matchType: 'riskassessment' },
-  { label: { en: 'Inspections', ar: 'التفتيش' }, clickUrl: '/operations-safety/inspections', icon: 'ri-search-eye-line', matchType: 'inspection' },
-  { label: { en: 'Audits', ar: 'التدقيق' }, clickUrl: '/operations-safety/audits', icon: 'ri-clipboard-check-line', matchType: 'audit' },
-  { label: { en: 'Work Permits', ar: 'تصاريح العمل' }, clickUrl: '/operations-safety/work-permits', icon: 'ri-file-list-3-line', matchType: 'permit' },
-  { label: { en: 'Confined Space', ar: 'الأماكن المغلقة' }, clickUrl: '/confined-space/dashboard', icon: 'ri-door-open-line' },
-  { label: { en: 'Environmental Cases', ar: 'الحالات البيئية' }, clickUrl: '/environmental/dashboard', icon: 'ri-plant-line', matchType: 'environmental' },
-  { label: { en: 'Equipment', ar: 'المعدات' }, clickUrl: '/equipment/dashboard', icon: 'ri-tools-line' },
-  { label: { en: 'First Aid Boxes', ar: 'صناديق الإسعافات' }, clickUrl: '/first-aid/dashboard', icon: 'ri-first-aid-kit-line', matchType: 'firstaidexpired' },
-  { label: { en: 'Evacuation Drills', ar: 'تدريبات الإخلاء' }, clickUrl: '/evacuation/dashboard', icon: 'ri-alarm-warning-line', matchType: 'evacuation' },
-  { label: { en: 'Reports', ar: 'التقارير' }, clickUrl: '/reports/reports-list', icon: 'ri-file-chart-line' },
-  { label: { en: 'Document Library', ar: 'مكتبة المستندات' }, clickUrl: '/document-library', icon: 'ri-folder-2-line' },
-  { label: { en: 'Training', ar: 'التدريب' }, clickUrl: '/training/dashboard', icon: 'ri-graduation-cap-line', matchType: 'training' },
-  { label: { en: 'Tasks', ar: 'المهام' }, clickUrl: '/task', icon: 'ri-task-line', matchType: 'correctiveaction' },
-  { label: { en: 'Observations', ar: 'الملاحظات' }, clickUrl: '/observation', icon: 'ri-eye-line' },
-  { label: { en: 'NIOSH Analysis', ar: 'تحليل NIOSH' }, clickUrl: '/niosh', icon: 'ri-calculator-line' }
-]
 
 const NotificationComposerView = () => {
   const { lang: locale } = useParams()
@@ -207,66 +172,39 @@ const NotificationComposerView = () => {
 
         <Card>
           <CardContent className='flex flex-col gap-6'>
-            <FormControl>
-              <FormLabel>{t.recipientType ?? (isAr ? 'نوع المستلم' : 'Recipient Type')}</FormLabel>
-              <RadioGroup row value={targetType} onChange={(_, v) => setTargetType(v as TargetType)}>
-                <FormControlLabel value='user' control={<Radio />} label={t.user ?? (isAr ? 'مستخدم' : 'User')} />
-                <FormControlLabel value='role' control={<Radio />} label={t.role ?? (isAr ? 'دور' : 'Role')} />
-                <FormControlLabel value='all' control={<Radio />} label={t.allUsers ?? (isAr ? 'الكل' : 'All Users')} />
-              </RadioGroup>
-            </FormControl>
+            <RecipientSelector
+              targetType={targetType}
+              onTargetTypeChange={setTargetType}
+              locale={locale as string}
+              selectedUserName={selectedUserName}
+              selectedUserId={selectedUserId}
+              onUserChange={(name, id) => {
+                setSelectedUserName(name)
+                setSelectedUserId(id)
+              }}
+              selectedRole={selectedRole}
+              onRoleChange={setSelectedRole}
+              touched={touched}
+              isAr={isAr}
+              labels={{
+                recipientType: t.recipientType,
+                user: t.user,
+                role: t.role,
+                allUsers: t.allUsers,
+                selectRecipient: t.selectRecipient,
+                selectRole: t.selectRole,
+                pleaseSelectRecipient: undefined
+              }}
+            />
 
-            {targetType === 'user' && (
-              <UserPicker
-                value={selectedUserName}
-                onChange={(_name, _jobTitle, id) => {
-                  setSelectedUserName(_name)
-                  setSelectedUserId(id ?? '')
-                }}
-                locale={locale as string}
-                label={t.selectRecipient ?? (isAr ? 'اختر مستلم' : 'Select Recipient')}
-                error={touched && !selectedUserId}
-                helperText={touched && !selectedUserId ? (isAr ? 'يرجى اختيار مستلم' : 'Please select a recipient') : undefined}
-              />
-            )}
-
-            {targetType === 'role' && (
-              <FormControl>
-                <FormLabel>{t.selectRole ?? (isAr ? 'اختر الدور' : 'Select Role')}</FormLabel>
-                <RadioGroup row value={selectedRole} onChange={(_, v) => setSelectedRole(v)}>
-                  {TARGET_ROLES.map(role => (
-                    <FormControlLabel key={role} value={role} control={<Radio />} label={role} />
-                  ))}
-                </RadioGroup>
-              </FormControl>
-            )}
-
-            <FormControl size='small'>
-              <FormLabel>{t.notificationType ?? (isAr ? 'نوع التنبيه' : 'Notification Type')}</FormLabel>
-              <Select
-                value={notificationType}
-                onChange={e => setNotificationType(e.target.value)}
-                displayEmpty
-              >
-                <MenuItem value=''>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, color: 'text.disabled' }}>
-                    <i className='ri-notification-3-line text-sm' />
-                    {isAr ? 'اختر النوع' : 'Select type'}
-                  </Box>
-                </MenuItem>
-                {NOTIFICATION_TYPE_OPTIONS.map(opt => (
-                  <MenuItem key={opt.value} value={opt.value}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <i className={`${opt.icon} text-sm`} style={{ color: opt.color }} />
-                      {isAr ? opt.ar : opt.en}
-                    </Box>
-                  </MenuItem>
-                ))}
-              </Select>
-              <FormHelperText>
-                {t.typeHelper ?? (isAr ? 'نوع التنبيه يحدد التصنيف البصري فقط. استخدم "الرابط عند النقر" أدناه لتحديد وجهة النقر.' : 'Notification type controls the visual label only. Use "Click Link" below to set the navigation target.')}
-              </FormHelperText>
-            </FormControl>
+            <NotificationTypeSelect
+              value={notificationType}
+              onChange={setNotificationType}
+              options={NOTIFICATION_TYPE_OPTIONS}
+              isAr={isAr}
+              label={t.notificationType}
+              helperText={t.typeHelper ?? (isAr ? 'نوع التنبيه يحدد التصنيف البصري فقط. استخدم "الرابط عند النقر" أدناه لتحديد وجهة النقر.' : 'Notification type controls the visual label only. Use "Click Link" below to set the navigation target.')}
+            />
 
             <Box className='flex gap-4 flex-wrap'>
               <TextField
@@ -326,24 +264,13 @@ const NotificationComposerView = () => {
               size='small'
             />
 
-            <FormControl>
-              <FormLabel>{t.linkTarget ?? (isAr ? 'الرابط عند النقر' : 'Click Link')}</FormLabel>
-              <Select
-                value={selectedLinkTarget}
-                onChange={e => setSelectedLinkTarget(e.target.value)}
-                displayEmpty
-                size='small'
-              >
-                {LINK_TARGET_OPTIONS.map(opt => (
-                  <MenuItem key={opt.clickUrl} value={opt.clickUrl}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <i className={`${opt.icon} text-sm`} />
-                      {isAr ? opt.label.ar : opt.label.en}
-                    </Box>
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <LinkTargetSelect
+              value={selectedLinkTarget}
+              onChange={setSelectedLinkTarget}
+              options={LINK_TARGET_OPTIONS}
+              isAr={isAr}
+              label={t.linkTarget}
+            />
 
             {error && <Alert severity='error'>{error}</Alert>}
 

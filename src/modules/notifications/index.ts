@@ -8,6 +8,9 @@ export type {
 
 export { getTypeStyle, parseNotificationData, TYPE_STYLES, DEFAULT_TYPE_STYLE } from './constants/notificationStyles'
 
+export type { LinkTargetOption } from './constants/notificationLinks'
+export { LINK_TARGET_OPTIONS } from './constants/notificationLinks'
+
 export { playNotificationSound } from './utils/playNotificationSound'
 
 export { useNotificationsRealtime } from './hooks/useNotificationsRealtime'
@@ -32,3 +35,6 @@ export {
 } from './services/notificationService'
 
 export { default as NotificationInitializer } from './components/NotificationInitializer'
+export { default as NotificationTypeSelect } from './components/NotificationTypeSelect'
+export { default as LinkTargetSelect } from './components/LinkTargetSelect'
+export { default as RecipientSelector } from './components/RecipientSelector'

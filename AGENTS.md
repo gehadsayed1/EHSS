@@ -216,17 +216,21 @@ Build a new cross-module admin task tracking dashboard using the new `/api/Tasks
 - **SourceTypes** (1-19): Inspection, Audit, CorrectiveAction, Investigation, ControlMeasure, SafetyTask, Environmental, ConfinedSpace, Permit, RiskReview, RiskAssessment, JSA, Evacuation, EquipmentInspection, EquipmentPPM, EquipmentCalibration, Hazard, RiskRegister, EnvironmentalCase
 - **Statuses** (0-8): Draft, Open, InProgress, Pending, Completed, Approved, Closed, Overdue, Rejected
 
-## Session Summary — Notification Composer Polish
+## Session Summary — Notification Composer Refactor
 
 ### Goal
-Polish the NotificationComposerView to fix bilingual UserPicker, add descriptive helper text, add icons to link target dropdown, and auto-match notification type to link target.
+Destructure the monolithic NotificationComposerView into small granular reusable child components, extract URLs and keys into a dedicated constants file, and verify icons appear in all dropdown menus.
 
-### Done
-- Added `locale` prop to `UserPicker` so bilingual names (`nameAr`/`name`) display correctly in Arabic/English
-- Added `FormHelperText` below notification type selector explaining it's a visual label category (not navigation)
-- Added `icon` and `matchType` fields to `LINK_TARGET_OPTIONS` with Remix icon classes for all 18 targets
-- Added auto-matching `useEffect` that selects a matching link target when the notification type is chosen (fires only on first selection, user can override)
-- Rendered icons next to labels in the link target dropdown items
+### New Files Created (4 files)
+- `src/modules/notifications/constants/notificationLinks.ts` — `LinkTargetOption` interface + `LINK_TARGET_OPTIONS` array (18 link targets with `icon`, `matchType`, bilingual labels). Single source of truth for notification navigation links.
+- `src/modules/notifications/components/NotificationTypeSelect.tsx` — Reusable notification type dropdown with icons, colors, and helper text. Props: `value`, `onChange`, `options`, `isAr`, `label`, `helperText`.
+- `src/modules/notifications/components/LinkTargetSelect.tsx` — Reusable link target dropdown with icons. Props: `value`, `onChange`, `options`, `isAr`, `label`.
+- `src/modules/notifications/components/RecipientSelector.tsx` — Reusable recipient selector (radio group + UserPicker for user, radio group for role, static text for all). Handles the UserPicker's `locale` prop for bilingual names.
 
-### Relevant File
-- `src/views/notifications/NotificationComposerView.tsx` — all changes in one file
+### Existing Files Edited (2 files)
+- `src/views/notifications/NotificationComposerView.tsx` — Reduced from 353 to 302 lines. Removed inline `LinkTargetOption` interface + `LINK_TARGET_OPTIONS` array + all inline MUI markup for recipient, type select, and link target. Replaced with 3 child component imports + 3 JSX tags. Removed unused MUI imports (RadioGroup, FormControlLabel, Radio, FormControl, FormLabel, FormHelperText, Select, MenuItem).
+- `src/modules/notifications/index.ts` — Added barrel exports for `LinkTargetOption`, `LINK_TARGET_OPTIONS`, `NotificationTypeSelect`, `LinkTargetSelect`, `RecipientSelector`.
+
+### Verification
+- All modified files pass ESLint (0 errors, 0 warnings)
+- Icons render in both notification type dropdown (from `notificationStyles.ts` colors/icons) and link target dropdown (from `notificationLinks.ts` Remix icons)
