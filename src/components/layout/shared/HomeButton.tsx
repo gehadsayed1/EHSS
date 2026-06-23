@@ -9,11 +9,12 @@ const HomeButton = () => {
   const { lang } = useParams()
   const pathname = usePathname()
 
-  const homeUrl = `/${lang as string}/dashboards/dashboard`
+  // PHASE 2: restore `/dashboards/dashboard`
+  const homeUrl = `/${lang as string}/dashboards/business`
   const isActive = pathname === homeUrl
 
   return (
-    <Tooltip title='Home — System Global Statistics' placement='bottom'>
+    <Tooltip title='Home — Business Dashboard' placement='bottom'>
       <IconButton
         component='a'
         href={homeUrl}

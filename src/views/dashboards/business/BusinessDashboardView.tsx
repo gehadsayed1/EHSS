@@ -13,6 +13,7 @@ import Typography from '@mui/material/Typography'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { CompanyInfo } from '@/server/queries/companyQueries'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
+import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
 
 interface Props {
   company: CompanyInfo | null
@@ -137,6 +138,7 @@ export default function BusinessDashboardView({ company, lang, latestPolicy }: P
   ]
 
   return (
+    <DashboardPrintButton>
     <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 96px)' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4 }}>
         <Box
@@ -284,5 +286,6 @@ export default function BusinessDashboardView({ company, lang, latestPolicy }: P
         </CardContent>
       </Card>
     </Box>
+    </DashboardPrintButton>
   )
 }

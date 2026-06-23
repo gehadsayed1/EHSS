@@ -93,8 +93,9 @@ const NavbarContent = () => {
       <div className='flex items-center gap-4'>
         <NavToggle />
         {/* Hide Logo on Smaller screens */}
+        {/* PHASE 2: restore href='/dashboards/dashboard' */}
         {!isBreakpointReached && (
-          <Link href={getLocalizedUrl('/dashboards/dashboard', locale as Locale)}>
+          <Link href={getLocalizedUrl('/dashboards/business', locale as Locale)}>
             {logoUrl ? (
               <Logo width={140} height={120} companyLogo={`${process.env.NEXT_PUBLIC_DATABASE_URL}` + logoUrl} />
             ) : (

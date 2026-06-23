@@ -22,6 +22,7 @@ export const MENU_COLORS = {
 
 const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>): VerticalMenuDataType[] => {
   return [
+    /* PHASE 2: restore main dashboard menu entry
     {
       label: (dictionary['navigation'] as any)?.mainPage || 'Main Page',
       href: '/dashboards/dashboard',
@@ -32,6 +33,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       permissionKey: 'Dashboard.View',
       requiredRoles: ['Admin', 'CEO', 'SafetyManager']
     },
+    */
     {
       label: (dictionary['navigation'] as any)?.executiveDashboard || 'Executive Dashboard',
       href: '/dashboards/executive',

@@ -15,21 +15,29 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/',
-        destination: '/ar/dashboards/dashboard',
+        destination: '/ar/dashboards/business',
         permanent: false,
         locale: false
       },
 
       {
         source: '/:lang(ar|en)',
-        destination: '/:lang/dashboards/dashboard',
+        destination: '/:lang/dashboards/business',
         permanent: false,
         locale: false
       },
 
       {
         source: '/:lang(ar|en)/dashboard',
-        destination: '/:lang/dashboards/dashboard',
+        destination: '/:lang/dashboards/business',
+        permanent: false,
+        locale: false
+      },
+
+      // PHASE 2: remove this redirect to restore /dashboards/dashboard access
+      {
+        source: '/:lang(ar|en)/dashboards/dashboard',
+        destination: '/:lang/dashboards/business',
         permanent: false,
         locale: false
       },

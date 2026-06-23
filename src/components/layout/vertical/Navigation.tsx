@@ -127,7 +127,9 @@ const Navigation = (props: Props) => {
       {/* Nav Header including Logo & nav toggle icons  */}
       <NavHeader>
         <Link
-          href={getLocalizedUrl('/dashboards/dashboard', locale as Locale)}
+
+          // PHASE 2: restore '/dashboards/dashboard'
+          href={getLocalizedUrl('/dashboards/business', locale as Locale)}
           className='flex-1 flex justify-center items-center gap-3'
         >
           {logoUrl ? (
