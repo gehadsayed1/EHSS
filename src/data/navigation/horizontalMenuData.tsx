@@ -47,6 +47,27 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           label: (dictionary['navigation'] as any)?.admin_tasks_title || 'Task Tracking',
           href: '/admin-tasks',
           icon: 'ri-radar-line'
+        },
+        {
+          label: (dictionary['navigation'] as any)?.notifications_title || 'Notifications',
+          icon: 'ri-notification-3-line',
+          children: [
+            {
+              label: (dictionary['navigation'] as any)?.notifications_all || 'All Notifications',
+              href: '/notifications',
+              exactMatch: false,
+              activeUrls: ['/notifications'],
+              icon: 'ri-list-check'
+            },
+            {
+              label: (dictionary['navigation'] as any)?.notifications_send || 'Send Notification',
+              href: '/notifications/compose',
+              exactMatch: false,
+              activeUrls: ['/notifications'],
+              icon: 'ri-send-plane-line',
+              requiredRoles: ['Admin']
+            }
+          ]
         }
       ]
     },
@@ -476,14 +497,18 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
               icon: 'ri-health-book-line'
             },
             {
-              label: (dictionary['navigation'] as any)?.spi_ltifr || 'LTIFR',
-              href: '/spi/ltifr',
-              icon: 'ri-line-chart-line'
+              label: (dictionary['navigation'] as any)?.notifications_all || 'All Notifications',
+              href: '/notifications',
+              exactMatch: false,
+              activeUrls: ['/notifications'],
+              notActiveUrls: ['/notifications/compose'],
+              icon: 'ri-list-check'
             },
             {
-              label: (dictionary['navigation'] as any)?.spi_accidentCostRate || 'Accident Cost Rate',
-              href: '/spi/accident-cost-rate',
-              icon: 'ri-money-dollar-circle-line'
+              label: (dictionary['navigation'] as any)?.notifications_send || 'Send Notification',
+              href: '/notifications/compose',
+              icon: 'ri-send-plane-line',
+              requiredRoles: ['Admin']
             }
           ]
         },

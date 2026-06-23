@@ -28,7 +28,9 @@ import { useSession } from 'next-auth/react'
 import * as signalR from '@microsoft/signalr'
 
 import { useAppDispatch } from '@/libs/redux/hooks'
-import { addNotification } from '@/redux-store/slices/notification'
+import { addNotification, setConnectionStatus } from '@/redux-store/slices/notification'
+import { getNotificationQueryClient } from '../lib/queryClient'
+import { notificationKeys } from '../lib/queryKeys'
 import type { NotificationItem } from '../types/notification.types'
 
 /** 100% silent logger — suppresses ALL SignalR internal logging */
@@ -113,10 +115,16 @@ export interface UseNotificationsRealtimeOptions {
    * Must be stable (useCallback or module-level function).
    */
   onIncomingNotification?: (notification: NotificationItem) => void
+
+  /**
+   * When false, the hook skips connecting to SignalR entirely.
+   * Used by NotificationInitializer to gate by permission.
+   */
+  enabled?: boolean
 }
 
 export function useNotificationsRealtime(options: UseNotificationsRealtimeOptions = {}): void {
-  const { onIncomingNotification } = options
+  const { onIncomingNotification, enabled = true } = options
   const { data: session } = useSession()
   const dispatch = useAppDispatch()
 
@@ -143,6 +151,8 @@ export function useNotificationsRealtime(options: UseNotificationsRealtimeOption
 
   // ── Effect 1: build connection when token becomes available ───────────────
   useEffect(() => {
+    if (!enabled) return
+
     const token = session?.accessToken
     
     // Enhanced validation: ensure session exists, is not expired, and has valid token
@@ -168,22 +178,25 @@ return
     return () => {
       newConnection.stop().catch(() => {})
     }
-  }, [session?.accessToken])
+  }, [session, enabled])
 
   // ── Effect 2: start connection and register all handlers ─────────────────
   useEffect(() => {
     if (!connection) return
 
     connection.onreconnecting(() => {
+      dispatchRef.current(setConnectionStatus(false))
       console.warn('[NotificationsRealtime] onreconnecting')
     })
 
     connection.onreconnected(() => {
       seenIdsRef.current.clear()
+      dispatchRef.current(setConnectionStatus(true))
       console.warn('[NotificationsRealtime] onreconnected, id=' + connection.connectionId)
     })
 
     connection.onclose((error) => {
+      dispatchRef.current(setConnectionStatus(false))
       console.warn('[NotificationsRealtime] onclose fired, error=', error)
 
       if (error && isStaleConnectionError(error)) {
@@ -221,7 +234,14 @@ return
       // 4. Dispatch to Redux — triggers instant UI update
       dispatchRef.current(addNotification(notification))
 
-      // 5. UX layer — sound + toast (injected, never on initial load)
+      // 5. Invalidate React Query cache — keeps list view fresh
+      try {
+        getNotificationQueryClient().invalidateQueries({ queryKey: notificationKeys.lists() })
+      } catch {
+        // Graceful — if React Query isn't mounted yet, skip
+      }
+
+      // 6. UX layer — sound + toast (injected, never on initial load)
       onIncomingRef.current?.(notification)
     }
 
@@ -232,6 +252,7 @@ return
       connection
         .start()
         .then(() => {
+          dispatchRef.current(setConnectionStatus(true))
           console.warn('[NotificationsRealtime] connected, id=' + connection.connectionId)
         })
         .catch((err: unknown) => {

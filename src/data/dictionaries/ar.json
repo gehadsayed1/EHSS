@@ -270,7 +270,10 @@
     "niosh_title": "تحليل الرفع NIOSH",
     "niosh_list": "تحليلات الرفع",
     "admin_title": "الإدارة والمراقبة",
-    "admin_tasks_title": "تتبع المهام"
+    "admin_tasks_title": "تتبع المهام",
+    "notifications_title": "التنبيهات",
+    "notifications_all": "جميع التنبيهات",
+    "notifications_send": "إرسال تنبيه"
   },
   "register": {
     "title": "سجل للوصول إلى لوحة التحكم وإدارة نظامك بسهولة",
@@ -9802,6 +9805,77 @@
       "inProgress": "قيد التنفيذ",
       "completed": "مكتمل",
       "overdue": "متأخر"
+    }
+  },
+  "notifications": {
+    "list": {
+      "title": "التنبيهات",
+      "subtitle": "إجمالي {count} تنبيه",
+      "filterAll": "الكل",
+      "filterUnread": "غير مقروء",
+      "filterRead": "مقروء",
+      "markAllAsRead": "تعيين الكل كمقروء",
+      "markAsRead": "تعيين كمقروء",
+      "markSelectedAsRead": "تعيين كمقروء",
+      "selectAll": "اختيار الكل",
+      "selected": "تم اختيار {count}",
+      "empty": "لا توجد تنبيهات",
+      "viewDetails": "عرض التفاصيل",
+      "error": "فشل تحميل التنبيهات",
+      "timeToday": "اليوم",
+      "timeYesterday": "أمس",
+      "timeThisWeek": "هذا الأسبوع",
+      "timeEarlier": "سابقًا"
+    },
+    "compose": {
+      "title": "إرسال تنبيه",
+      "subtitle": "إنشاء وإرسال تنبيه للمستخدمين",
+      "recipientType": "نوع المستلم",
+      "user": "مستخدم",
+      "role": "دور",
+      "allUsers": "الكل",
+      "selectRecipient": "اختر مستلم",
+      "selectRole": "اختر الدور",
+      "notificationType": "نوع التنبيه",
+      "typePlaceholder": "مثال: General",
+      "titleEn": "العنوان (إنجليزي)",
+      "titleAr": "العنوان (عربي)",
+      "messageEn": "الرسالة (إنجليزي)",
+      "messageAr": "الرسالة (عربي)",
+      "sourceName": "اسم المصدر",
+      "sourcePlaceholder": "مثال: SSMS Admin",
+      "dataJson": "البيانات (JSON)",
+      "dataPlaceholder": "{\"ClickUrl\":\"/incidents/...\"}",
+      "invalidJson": "تنسيق JSON غير صالح",
+      "send": "إرسال",
+      "sending": "جاري الإرسال...",
+      "cancel": "إلغاء",
+      "success": "تم إرسال التنبيه بنجاح",
+      "noPermission": "ليس لديك صلاحية إرسال التنبيهات",
+      "selectRecipientRequired": "يرجى تحديد المستلم",
+      "failed": "فشل إرسال التنبيه"
+    },
+    "dropdown": {
+      "markAsRead": "تعيين كمقروء",
+      "markAllAsRead": "تعيين الكل كمقروء",
+      "viewAll": "عرض الكل",
+      "empty": "لا توجد تنبيهات",
+      "timeToday": "اليوم",
+      "timeYesterday": "أمس",
+      "timeThisWeek": "هذا الأسبوع",
+      "timeEarlier": "سابقًا"
+    },
+    "preferences": {
+      "title": "إعدادات التنبيهات",
+      "subtitle": "تحكم في أنواع التنبيهات التي ترغب في استلامها",
+      "saved": "تم الحفظ",
+      "globalSettings": "إعدادات عامة",
+      "enableAll": "تمكين جميع التنبيهات",
+      "soundEnabled": "تشغيل الصوت للتنبيهات الجديدة",
+      "notificationTypes": "أنواع التنبيهات",
+      "mutedAllHint": "جميع التنبيهات مكتومة حاليًا. قم بتمكينها من الإعدادات العامة أعلاه.",
+      "muted": "مكتوم",
+      "reset": "إعادة تعيين"
     }
   }
 }

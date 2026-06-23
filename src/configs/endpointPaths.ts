@@ -498,6 +498,13 @@ export const ENDPOINT_PATHS = {
     read: (id: string) => `/Notifications/${id}/read`,
     readAll: '/Notifications/read-all'
   },
+  notify: {
+    base: '/Notify',
+    create: '/Notify/create',
+    sendToUser: (userId: string) => `/Notify/send/user/${userId}`,
+    sendToRole: (roleName: string) => `/Notify/send/role/${roleName}`,
+    sendToAll: '/Notify/send/all'
+  },
 
   // ── Equipment Module ─────────────────────────────────────────────────────────
   // SOURCE OF TRUTH for all /Equipment/* endpoints.

@@ -166,7 +166,12 @@ const ROUTE_TITLES: [string, string, string][] = [
 
   // Admin Tasks
   ['admin-tasks', 'Task Tracking', 'تتبع المهام'],
-  ['dashboards/business', 'Business Dashboard', 'لوحة الأعمال']
+  ['dashboards/business', 'Business Dashboard', 'لوحة الأعمال'],
+
+  // Notifications
+  ['notifications', 'Notifications', 'الإشعارات'],
+  ['notifications/compose', 'Send Notification', 'إرسال تنبيه'],
+  ['notifications/preferences', 'Notification Preferences', 'إعدادات التنبيهات']
 ]
 
 const APP_NAME = 'SSMS'

@@ -288,9 +288,11 @@ const SubMenu: ForwardRefRenderFunction<HTMLLIElement, SubMenuProps> = (props, r
 
   useEffect(() => {
     if (confirmUrlInChildren(children, pathname)) {
+      toggleOpenSubmenu?.({ level, label, active: true, id })
       openSubmenusRef?.current.push({ level, label, active: true, id })
     } else {
       if (defaultOpen) {
+        toggleOpenSubmenu?.({ level, label, active: false, id })
         openSubmenusRef?.current.push({ level, label, active: false, id })
       }
     }

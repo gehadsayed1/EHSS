@@ -270,7 +270,10 @@
     "niosh_title": "NIOSH Lifting Analysis",
     "niosh_list": "Lifting Analyses",
     "admin_title": "Admin & Monitoring",
-    "admin_tasks_title": "Task Tracking"
+    "admin_tasks_title": "Task Tracking",
+    "notifications_title": "Notifications",
+    "notifications_all": "All Notifications",
+    "notifications_send": "Send Notification"
   },
   "register": {
     "title": "Sign up to access your dashboard and manage your system easily.",
@@ -9815,5 +9818,76 @@
     "toNavigate": "للتنقل",
     "toOpen": "للفتح",
     "toClose": "للإغلاق"
+  },
+  "notifications": {
+    "list": {
+      "title": "Notifications",
+      "subtitle": "{count} total notifications",
+      "filterAll": "All",
+      "filterUnread": "Unread",
+      "filterRead": "Read",
+      "markAllAsRead": "Mark all as read",
+      "markAsRead": "Mark as read",
+      "markSelectedAsRead": "Mark as read",
+      "selectAll": "Select all",
+      "selected": "{count} selected",
+      "empty": "No notifications found",
+      "viewDetails": "View details",
+      "error": "Failed to load notifications",
+      "timeToday": "Today",
+      "timeYesterday": "Yesterday",
+      "timeThisWeek": "This Week",
+      "timeEarlier": "Earlier"
+    },
+    "compose": {
+      "title": "Send Notification",
+      "subtitle": "Create and send a notification to users",
+      "recipientType": "Recipient Type",
+      "user": "User",
+      "role": "Role",
+      "allUsers": "All Users",
+      "selectRecipient": "Select Recipient",
+      "selectRole": "Select Role",
+      "notificationType": "Notification Type",
+      "typePlaceholder": "e.g. General",
+      "titleEn": "Title (English)",
+      "titleAr": "Title (Arabic)",
+      "messageEn": "Message (English)",
+      "messageAr": "Message (Arabic)",
+      "sourceName": "Source Name",
+      "sourcePlaceholder": "e.g. SSMS Admin",
+      "dataJson": "Data (JSON)",
+      "dataPlaceholder": "{\"ClickUrl\":\"/incidents/...\"}",
+      "invalidJson": "Invalid JSON format",
+      "send": "Send",
+      "sending": "Sending...",
+      "cancel": "Cancel",
+      "success": "Notification sent successfully",
+      "noPermission": "You do not have permission to send notifications",
+      "selectRecipientRequired": "Please select a recipient",
+      "failed": "Failed to send notification"
+    },
+    "dropdown": {
+      "markAsRead": "Mark as read",
+      "markAllAsRead": "Mark all as read",
+      "viewAll": "View All",
+      "empty": "No notifications",
+      "timeToday": "Today",
+      "timeYesterday": "Yesterday",
+      "timeThisWeek": "This Week",
+      "timeEarlier": "Earlier"
+    },
+    "preferences": {
+      "title": "Notification Preferences",
+      "subtitle": "Control which notification types you receive",
+      "saved": "Saved",
+      "globalSettings": "Global Settings",
+      "enableAll": "Enable all notifications",
+      "soundEnabled": "Play sound for new notifications",
+      "notificationTypes": "Notification Types",
+      "mutedAllHint": "All notifications are currently muted. Enable them from the global settings above.",
+      "muted": "Muted",
+      "reset": "Reset to defaults"
+    }
   }
 }

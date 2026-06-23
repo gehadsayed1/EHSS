@@ -1,23 +1,3 @@
-/**
- * playNotificationSound — Web Audio API tone generator.
- *
- * Generates a soft two-tone notification chime entirely in code.
- * No audio file required — eliminates all file format / MIME / path issues.
- *
- * ─── Why Web Audio API instead of <Audio> ────────────────────────────────────
- *   • No file to load, no MIME type issues, no path resolution bugs
- *   • Works immediately after first user interaction unlocks the AudioContext
- *   • Sounds identical across all browsers
- *
- * ─── Autoplay policy ─────────────────────────────────────────────────────────
- *   AudioContext must be created (or resumed) inside a user gesture.
- *   We create it lazily on first call and resume() if suspended.
- *   The context stays alive for the session — no repeated creation.
- *
- * ─── Anti-spam ───────────────────────────────────────────────────────────────
- *   Minimum 2 seconds between plays.
- */
-
 const THROTTLE_MS = 2_000
 let lastPlayedAt = 0
 let ctx: AudioContext | null = null
@@ -26,82 +6,115 @@ function getAudioContext(): AudioContext {
   if (!ctx) {
     ctx = new AudioContext()
   }
-  return ctx
+
+  
+return ctx
 }
 
-/**
- * Play a soft two-tone chime: high note → slightly lower note.
- * Total duration ~0.4 seconds.
- */
-function playChime(context: AudioContext): void {
-  const now = context.currentTime
+function playTone(
+  context: AudioContext,
+  freq: number,
+  start: number,
+  duration: number,
+  type: OscillatorType = 'sine',
+  volume = 0.3
+): void {
+  const oscillator = context.createOscillator()
+  const gainNode = context.createGain()
 
-  const tones = [
-    { freq: 880, start: 0, duration: 0.15 }, // A5
-    { freq: 660, start: 0.18, duration: 0.2 } // E5
-  ]
+  oscillator.connect(gainNode)
+  gainNode.connect(context.destination)
 
-  tones.forEach(({ freq, start, duration }) => {
-    const oscillator = context.createOscillator()
-    const gainNode = context.createGain()
+  oscillator.type = type
+  oscillator.frequency.setValueAtTime(freq, context.currentTime + start)
 
-    oscillator.connect(gainNode)
-    gainNode.connect(context.destination)
+  gainNode.gain.setValueAtTime(0, context.currentTime + start)
+  gainNode.gain.linearRampToValueAtTime(volume, context.currentTime + start + 0.02)
+  gainNode.gain.exponentialRampToValueAtTime(0.001, context.currentTime + start + duration)
 
-    oscillator.type = 'sine'
-    oscillator.frequency.setValueAtTime(freq, now + start)
-
-    // Fade in quickly, fade out smoothly
-    gainNode.gain.setValueAtTime(0, now + start)
-    gainNode.gain.linearRampToValueAtTime(0.3, now + start + 0.02)
-    gainNode.gain.exponentialRampToValueAtTime(0.001, now + start + duration)
-
-    oscillator.start(now + start)
-    oscillator.stop(now + start + duration)
-  })
+  oscillator.start(context.currentTime + start)
+  oscillator.stop(context.currentTime + start + duration)
 }
 
-export function playNotificationSound(): void {
+function playGeneralChime(context: AudioContext): void {
+  playTone(context, 880, 0, 0.15, 'sine', 0.3)
+  playTone(context, 660, 0.18, 0.2, 'sine', 0.3)
+}
+
+function playEvacuationAlarm(context: AudioContext): void {
+  for (let i = 0; i < 3; i++) {
+    const offset = i * 0.5
+
+    playTone(context, 440, offset, 0.25, 'square', 0.25)
+    playTone(context, 880, offset + 0.25, 0.25, 'square', 0.25)
+  }
+}
+
+function playIncidentAlert(context: AudioContext): void {
+  playTone(context, 660, 0, 0.1, 'sine', 0.35)
+  playTone(context, 880, 0.12, 0.1, 'sine', 0.35)
+}
+
+function playFirstAidDescending(context: AudioContext): void {
+  playTone(context, 660, 0, 0.15, 'sine', 0.3)
+  playTone(context, 440, 0.17, 0.2, 'sine', 0.3)
+}
+
+const SOUND_PROFILES: Record<string, (context: AudioContext) => void> = {
+  evacuation: playEvacuationAlarm,
+  fire: playEvacuationAlarm,
+  emergency: playEvacuationAlarm,
+  incident: playIncidentAlert,
+  accident: playIncidentAlert,
+  firstaidexpired: playFirstAidDescending,
+  firstaidexpirings: playFirstAidDescending,
+  firstaidlowstock: playFirstAidDescending,
+}
+
+export function playNotificationSound(type?: string): void {
   if (typeof window === 'undefined') return
 
   const now = Date.now()
 
   if (now - lastPlayedAt < THROTTLE_MS) {
     if (process.env.NODE_ENV === 'development') {
-      console.log('[NotificationSound] ⏱ Throttled')
+      console.log('[NotificationSound] Throttled')
     }
-    return
+
+    
+return
   }
 
   lastPlayedAt = now
 
   try {
     const context = getAudioContext()
+    const key = (type ?? '').toLowerCase().replace(/[^a-z]/g, '')
+    const player = SOUND_PROFILES[key] ?? playGeneralChime
 
-    // Resume if browser suspended the context (autoplay policy)
     if (context.state === 'suspended') {
-      context
-        .resume()
-        .then(() => {
-          playChime(context)
-          if (process.env.NODE_ENV === 'development') {
-            console.log('[NotificationSound] ✅ Resumed and played')
-          }
-        })
-        .catch(err => {
-          if (process.env.NODE_ENV === 'development') {
-            console.warn('[NotificationSound] ❌ resume() failed:', err.message)
-          }
-        })
+      context.resume().then(() => {
+        player(context)
+      }).catch(err => {
+        if (process.env.NODE_ENV === 'development') {
+          console.warn('[NotificationSound] resume() failed:', err.message)
+        }
+      })
     } else {
-      playChime(context)
-      if (process.env.NODE_ENV === 'development') {
-        console.log('[NotificationSound] ✅ Played')
-      }
+      player(context)
     }
   } catch (err) {
     if (process.env.NODE_ENV === 'development') {
-      console.warn('[NotificationSound] ❌ Web Audio API error:', err)
+      console.warn('[NotificationSound] Web Audio API error:', err)
     }
+  }
+}
+
+if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
+  ;
+
+(window as any).__triggerTestNotificationSound = (type: string) => {
+    playNotificationSound(type)
+    console.log(`[NotificationSound] Test sound played for type: ${type}`)
   }
 }
