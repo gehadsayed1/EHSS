@@ -253,7 +253,7 @@
       "categories": "Categories Management",
       "dashboard": "Dashboard"
     },
-    "auditLogs_title": "Audit Logs",
+    "auditLogs_title": "Activity Log",
     "auditLogs_services": {
       "dashboard": "Dashboard",
       "list": "Activity Logs"

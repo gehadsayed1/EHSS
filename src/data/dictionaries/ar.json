@@ -253,10 +253,10 @@
       "categories": "إدارة التصنيفات",
       "dashboard": "لوحة التحكم"
     },
-    "auditLogs_title": "سجلات التدقيق",
+    "auditLogs_title": "سجل النشاطات",
     "auditLogs_services": {
       "dashboard": "لوحة التحكم",
-      "list": "سجلات النشاط"
+      "list": "سجل النشاطات"
     },
     "lookups_title": "إدارة القوائم المرجعية",
     "lookups_list": "القوائم المرجعية",
