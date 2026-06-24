@@ -279,7 +279,8 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
 
                   // Active on list page AND on inspection detail pages (/operations-safety/inspections/[id])
                   exactMatch: false,
-                  activeUrls: ['/operations-safety/inspections']
+                  activeUrls: ['/operations-safety/inspections'],
+                  notActiveUrls: ['/operations-safety/inspections-statistics']
                 },
                 {
                   label: (dictionary['navigation'] as any)?.module2_services['corrective-lists'] || 'Corrective Lists',
@@ -293,7 +294,9 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                     'Inspections Statistics',
                   href: '/operations-safety/inspections-statistics',
                   icon: 'ri-bar-chart-grouped-line',
-                  color: MENU_COLORS.teal
+                  color: MENU_COLORS.teal,
+                  exactMatch: false,
+                  activeUrls: ['/operations-safety/inspections-statistics']
                 }
               ]
             },

@@ -821,7 +821,7 @@ const SafetyManager = ({
                   const uploadRes = await InspectionsUpload(completeFile)
                   attachmentPayload = {
                     fileName: completeFile.name,
-                    fileUrl: uploadRes.fileUrl || uploadRes.url || '',
+                    fileUrl: uploadRes.fileUrl || '',
                     fileType: completeFile.type,
                     fileSize: completeFile.size
                   }
