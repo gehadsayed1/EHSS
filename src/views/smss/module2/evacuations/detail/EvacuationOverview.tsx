@@ -1,10 +1,29 @@
 'use client'
 
-import { Box, Typography, Grid, Divider, Chip } from '@mui/material'
+import { useState } from 'react'
+
+import {
+  Box,
+  Typography,
+  Grid,
+  Divider,
+  Chip,
+  IconButton,
+  Tooltip,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
+} from '@mui/material'
 import { useParams } from 'next/navigation'
+import { Eye, ExternalLink, CheckCircle } from 'lucide-react'
+
 import { useEvacuationDetail } from './EvacuationDetailContext'
 import EvacuationStatusBadge from '../components/EvacuationStatusBadge'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
+import { isImageFile, getFileIcon, formatFileSize, resolveFileUrl } from '@/services/attachmentService'
+import type { EvacuationAttachmentDto, EvacuationCorrectiveActionDto } from '../types/evacuation-contracts'
 
 const InfoRow = ({ label, value, icon }: { label: string; value: React.ReactNode; icon?: string }) => (
   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
@@ -353,6 +372,335 @@ const EvacuationOverview = () => {
           </Box>
         </>
       )}
+
+      {/* Attachments */}
+      {evacuation.attachments && evacuation.attachments.length > 0 && (
+        <>
+          <Divider />
+          <Box>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.7rem', display: 'block', mb: 1.5 }}
+            >
+              Attachments
+              <Chip
+                size='small'
+                label={evacuation.attachments.length}
+                sx={{ ml: 1, height: 20, fontSize: '0.65rem', fontWeight: 700 }}
+              />
+            </Typography>
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr', lg: '1fr 1fr 1fr 1fr' },
+                gap: 1.5
+              }}
+            >
+              {evacuation.attachments.map((att) => (
+                <AttachmentCard key={att.id} attachment={att} isAr={isAr} />
+              ))}
+            </Box>
+          </Box>
+        </>
+      )}
+
+      {/* Corrective Actions */}
+      {evacuation.correctiveActions && evacuation.correctiveActions.length > 0 && (
+        <>
+          <Divider />
+          <Box>
+            <Typography
+              variant='caption'
+              fontWeight={600}
+              color='text.secondary'
+              sx={{ textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.7rem', display: 'block', mb: 1.5 }}
+            >
+              Corrective Actions
+              <Chip
+                size='small'
+                label={evacuation.correctiveActions.length}
+                sx={{ ml: 1, height: 20, fontSize: '0.65rem', fontWeight: 700 }}
+              />
+            </Typography>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+              {evacuation.correctiveActions.map((ca) => (
+                <CorrectiveActionRow key={ca.id} action={ca} isAr={isAr} />
+              ))}
+            </Box>
+          </Box>
+        </>
+      )}
+    </Box>
+  )
+}
+
+// ─── Attachment Card ───────────────────────────────────────────────────────────
+
+const AttachmentCard = ({ attachment, isAr }: { attachment: EvacuationAttachmentDto; isAr: boolean }) => {
+  const [previewOpen, setPreviewOpen] = useState(false)
+
+  const isImage = isImageFile(attachment.fileName, attachment.fileType ?? undefined)
+  const icon = getFileIcon(attachment.fileName, attachment.fileType ?? undefined)
+  const url = resolveFileUrl(attachment.fileUrl)
+
+  const formatDate = (dateStr: string) =>
+    new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    })
+
+  return (
+    <>
+      <Box
+        sx={{
+          borderRadius: '10px',
+          border: '1px solid',
+          borderColor: 'divider',
+          overflow: 'hidden',
+          position: 'relative',
+          bgcolor: 'background.paper',
+          transition: 'box-shadow 0.2s',
+          '&:hover': {
+            boxShadow: 2,
+            '& .attach-overlay': { opacity: 1 }
+          }
+        }}
+      >
+        {isImage ? (
+          <Box
+            component='img'
+            src={url}
+            alt={attachment.fileName}
+            sx={{
+              width: '100%',
+              height: 120,
+              objectFit: 'cover',
+              display: 'block',
+              bgcolor: 'action.hover'
+            }}
+            onError={(e) => {
+              ;(e.target as HTMLImageElement).style.display = 'none'
+            }}
+          />
+        ) : (
+          <Box
+            sx={{
+              height: 90,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              bgcolor: 'action.hover',
+              borderBottom: '1px solid',
+              borderColor: 'divider'
+            }}
+          >
+            <i className={icon} style={{ fontSize: 36, opacity: 0.4 }} />
+          </Box>
+        )}
+
+        <Box sx={{ px: 1.5, py: 1 }}>
+          <Tooltip title={attachment.fileName}>
+            <Typography variant='caption' fontWeight={600} noWrap sx={{ display: 'block', maxWidth: '100%' }}>
+              {attachment.fileName}
+            </Typography>
+          </Tooltip>
+          <Typography variant='caption' color='text.secondary'>
+            {attachment.fileSize ? formatFileSize(attachment.fileSize) : ''}
+            {attachment.uploadedByName ? ` · ${attachment.uploadedByName}` : ''}
+          </Typography>
+        </Box>
+
+        <Box
+          className='attach-overlay'
+          sx={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 1,
+            bgcolor: 'rgba(0,0,0,0.4)',
+            opacity: 0,
+            transition: 'opacity 0.2s'
+          }}
+        >
+          <Tooltip title='Preview'>
+            <IconButton
+              size='small'
+              sx={{ bgcolor: 'common.white', '&:hover': { bgcolor: 'grey.200' } }}
+              onClick={() => setPreviewOpen(true)}
+            >
+              <Eye size={16} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title='Open'>
+            <IconButton
+              size='small'
+              sx={{ bgcolor: 'common.white', '&:hover': { bgcolor: 'grey.200' } }}
+              component='a'
+              href={url}
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              <ExternalLink size={16} />
+            </IconButton>
+          </Tooltip>
+        </Box>
+      </Box>
+
+      <Dialog open={previewOpen} onClose={() => setPreviewOpen(false)} fullWidth maxWidth='md'>
+        <DialogTitle sx={{ fontWeight: 700 }}>{attachment.fileName}</DialogTitle>
+        <DialogContent>
+          {attachment.description && (
+            <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
+              {attachment.description}
+            </Typography>
+          )}
+          {isImage ? (
+            <Box
+              sx={{
+                width: '100%',
+                minHeight: 300,
+                bgcolor: 'action.hover',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                overflow: 'hidden',
+                backgroundImage:
+                  'linear-gradient(45deg, #e0e0e0 25%, transparent 25%), linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e0e0e0 75%), linear-gradient(-45deg, transparent 75%, #e0e0e0 75%)',
+                backgroundSize: '20px 20px',
+                backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px'
+              }}
+            >
+              <Box
+                component='img'
+                src={url}
+                alt={attachment.fileName}
+                sx={{ maxWidth: '100%', maxHeight: 450, objectFit: 'contain' }}
+              />
+            </Box>
+          ) : (
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, py: 6 }}>
+              <i className={icon} style={{ fontSize: 64, opacity: 0.3 }} />
+              <Typography variant='body2' color='text.secondary'>
+                {attachment.fileName}
+              </Typography>
+            </Box>
+          )}
+          <Box sx={{ display: 'flex', gap: 2, mt: 2, flexWrap: 'wrap' }}>
+            {attachment.fileSize && (
+              <Chip size='small' icon={<i className='ri-file-size-line' />} label={formatFileSize(attachment.fileSize)} />
+            )}
+            {attachment.uploadedByName && (
+              <Chip size='small' icon={<i className='ri-user-line' />} label={attachment.uploadedByName} />
+            )}
+            <Chip
+              size='small'
+              icon={<i className='ri-calendar-line' />}
+              label={formatDate(attachment.uploadedAt)}
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPreviewOpen(false)} color='inherit'>
+            Close
+          </Button>
+          <Button
+            variant='contained'
+            component='a'
+            href={url}
+            target='_blank'
+            rel='noopener noreferrer'
+            startIcon={<ExternalLink size={16} />}
+          >
+            Open File
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  )
+}
+
+// ─── Corrective Action Row ─────────────────────────────────────────────────────
+
+const CorrectiveActionRow = ({ action, isAr }: { action: EvacuationCorrectiveActionDto; isAr: boolean }) => {
+  const formatDate = (dateStr: string | null) => {
+    if (!dateStr) return '—'
+    return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    })
+  }
+
+  const isCompleted = action.status === 'Completed'
+
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: 1.5,
+        p: 2,
+        borderRadius: '10px',
+        border: '1px solid',
+        borderColor: 'divider',
+        bgcolor: isCompleted ? 'success.lighter' : 'background.paper'
+      }}
+    >
+      <Box
+        sx={{
+          mt: 0.25,
+          width: 28,
+          height: 28,
+          borderRadius: '50%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+          bgcolor: isCompleted ? 'success.main' : 'warning.lighter'
+        }}
+      >
+        {isCompleted ? (
+          <CheckCircle size={14} color='white' />
+        ) : (
+          <i className='ri-error-warning-line' style={{ fontSize: 14, color: 'var(--mui-palette-warning-main)' }} />
+        )}
+      </Box>
+      <Box sx={{ flex: 1 }}>
+        <Typography variant='body2' fontWeight={600} color='text.primary'>
+          {action.description}
+        </Typography>
+        <Box sx={{ display: 'flex', gap: 1.5, mt: 0.5, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Chip
+            size='small'
+            icon={<i className='ri-user-line' style={{ fontSize: 12 }} />}
+            label={isAr && action.assignedToUserNameAr ? action.assignedToUserNameAr : action.assignedToUserName}
+            sx={{ height: 20, fontSize: '0.7rem' }}
+          />
+          <Chip
+            size='small'
+            label={isCompleted ? 'Completed' : 'Open'}
+            color={isCompleted ? 'success' : 'warning'}
+            sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
+          />
+          <Typography variant='caption' color='text.disabled'>
+            Created: {formatDate(action.createdAt)}
+          </Typography>
+          {action.completedAt && (
+            <Typography variant='caption' color='text.disabled'>
+              Completed: {formatDate(action.completedAt)}
+            </Typography>
+          )}
+        </Box>
+      </Box>
     </Box>
   )
 }

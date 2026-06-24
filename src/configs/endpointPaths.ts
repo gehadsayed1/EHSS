@@ -750,6 +750,30 @@ export const ENDPOINT_PATHS = {
     /** POST /Evacuation/emergency */
     emergency: '/Evacuation/emergency',
 
+    // Attachments
+    attachments: {
+      /** GET /Evacuation/{evacuationId}/attachments — list */
+      list: (evacuationId: string) => `/Evacuation/${evacuationId}/attachments`,
+
+      /** POST /Evacuation/{evacuationId}/attachments — upload (multipart/form-data) */
+      upload: (evacuationId: string) => `/Evacuation/${evacuationId}/attachments`,
+
+      /** DELETE /Evacuation/attachments/{attachmentId} */
+      delete: (attachmentId: string) => `/Evacuation/attachments/${attachmentId}`
+    },
+
+    // Corrective Actions
+    correctiveActions: {
+      /** GET /Evacuation/{evacuationId}/corrective-actions — list */
+      list: (evacuationId: string) => `/Evacuation/${evacuationId}/corrective-actions`,
+
+      /** POST /Evacuation/{evacuationId}/corrective-actions — create */
+      create: (evacuationId: string) => `/Evacuation/${evacuationId}/corrective-actions`,
+
+      /** POST /Evacuation/corrective-actions/{actionId}/complete */
+      complete: (actionId: string) => `/Evacuation/corrective-actions/${actionId}/complete`
+    },
+
     // ── Evacuation Templates ──────────────────────────────────────────────────
     // SOURCE OF TRUTH for all /Evacuation/templates/* endpoints.
     templates: {
