@@ -90,7 +90,9 @@ const ROUTE_TITLES: [string, string, string][] = [
   ['operations-safety/inspections-statistics', 'Inspection Statistics', 'إحصائيات الفحص'],
   ['operations-safety/corrective-lists', 'Corrective Lists', 'قوائم التصحيح'],
   ['operations-safety/inspections', 'Inspections', 'الفحوصات'],
-  ['operations-safety/settings', 'Inspection Settings', 'إعدادات الفحص'],
+  ['inspection-templates', 'Inspection Templates', 'قوالب الفحص'],
+  ['inspection-types', 'Inspection Types', 'أنواع الفحص'],
+  ['inspection-checklists', 'Inspection Checklists', 'قوائم الفحص'],
 
   // Operations Safety — Audits
   ['operations-safety/audits/settings', 'Audit Types', 'أنواع التدقيق'],

@@ -288,14 +288,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                   color: MENU_COLORS.teal
                 },
                 {
-                  label: (dictionary['navigation'] as any)?.module2_services.settings || 'Settings',
-                  href: '/operations-safety/settings',
-                  icon: 'ri-settings-4-line',
-                  color: MENU_COLORS.teal,
-                  exactMatch: false,
-                  activeUrl: '/operations-safety/settings'
-                },
-                {
                   label:
                     (dictionary['navigation'] as any)?.module2_services['inspections-statistics'] ||
                     'Inspections Statistics',

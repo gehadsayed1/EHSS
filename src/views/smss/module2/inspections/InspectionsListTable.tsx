@@ -57,7 +57,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import InspectionForm from './InspectionForm'
-import InspectionTemplateForm from './InspectionTemplateForm'
+
 import InspectionTableFilters from './InspectionTableFilters'
 import InspectionTable from './InspectionTable'
 
@@ -523,18 +523,33 @@ return
         </Box>
         <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
           <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
-            <OpenDialogOnElementClick
-            element={Button}
-            elementProps={{
-              variant: 'outlined',
-              color: 'secondary',
-              startIcon: <span className='ri-file-list-3-line' style={{ fontSize: 16 }} />,
-              sx: { textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 },
-              children: t?.template?.addNew || 'Add New Inspection Template'
-            }}
-            dialog={InspectionTemplateForm}
-            dialogProps={{ onSuccess: handleAddSuccess }}
-          />
+            <Button
+              variant='outlined'
+              color='secondary'
+              startIcon={<span className='ri-file-list-3-line' style={{ fontSize: 16 }} />}
+              onClick={() => router.push(`/${lang}/inspection-templates`)}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+            >
+              {t?.template?.manageTemplates || 'Templates'}
+            </Button>
+            <Button
+              variant='outlined'
+              color='secondary'
+              startIcon={<span className='ri-list-check-2' style={{ fontSize: 16 }} />}
+              onClick={() => router.push(`/${lang}/inspection-types`)}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+            >
+              {t?.template?.types || 'Types'}
+            </Button>
+            <Button
+              variant='outlined'
+              color='secondary'
+              startIcon={<span className='ri-survey-line' style={{ fontSize: 16 }} />}
+              onClick={() => router.push(`/${lang}/inspection-checklists`)}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+            >
+              {t?.template?.checklists || 'Checklists'}
+            </Button>
           </PermissionGate>
           <PermissionGate permission={PERMISSIONS.INSPECTIONS.CREATE}>
             <OpenDialogOnElementClick

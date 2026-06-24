@@ -5,6 +5,8 @@ import React, { useEffect, useState, useCallback } from 'react'
 // MUI Imports
 import { useParams } from 'next/navigation'
 
+import { useSession } from 'next-auth/react'
+
 import {
   Card,
   Grid,
@@ -21,26 +23,42 @@ import {
   DialogActions,
   TextField,
   FormHelperText,
-  IconButton
+  IconButton,
+  FormControl,
+  FormLabel,
+  RadioGroup,
+  FormControlLabel,
+  Radio,
+  Select,
+  MenuItem,
+  InputLabel
 } from '@mui/material'
 import { useTheme, alpha } from '@mui/material/styles'
-import { CheckCircle, XCircle, User, Users, Calendar, ShieldCheck, Lock, ClipboardCheck, X } from 'lucide-react'
+import { CheckCircle, XCircle, User, Users, Calendar, ShieldCheck, Lock, ClipboardCheck, X, CloudUpload, FileText } from 'lucide-react'
 
 // Components & Services
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
-import type { FindingType, InspectionDataType } from '@/services/operations-safety-services/inspections'
+import type {
+  FindingType,
+  InspectionDataType,
+  UserType,
+  DepartmentType
+} from '@/services/operations-safety-services/inspections'
 import {
   getInspectionFindings,
   findingCorrectApprove,
   findingCorrectReject,
-  findingClose // افترضت وجود هذا الـ API
+  inspectionClose,
+  findingUserAssigning,
+  findingDepartmentAssigning,
+  getUsers,
+  getDepartments,
+  findingComplete,
+  InspectionsUpload
 } from '@/services/operations-safety-services/inspections'
 import { useToast } from '../../useToast'
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import type { SafetyManagerEvents } from '../types/event-contracts'
-
-import { PermissionGate } from '@/features/permissions/components/PermissionGate'
-import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 // أضفت inspectionData و onSuccess للـ Props
 const SafetyManager = ({
@@ -58,6 +76,8 @@ const SafetyManager = ({
   const t = useInspectionTranslations()
 
   const { showToast, ToastElement } = useToast()
+  const { data: session } = useSession()
+  const adminUserId = session?.user?.id
   const theme = useTheme()
   const [allFindings, setAllFindings] = useState<FindingType[]>([])
   const [loading, setLoading] = useState<boolean>(true)
@@ -75,6 +95,18 @@ const SafetyManager = ({
 
   const [previewImage, setPreviewImage] = useState<string | null>(null)
 
+  const [users, setUsers] = useState<UserType[]>([])
+  const [departments, setDepartments] = useState<DepartmentType[]>([])
+  const [assignDialog, setAssignDialog] = useState<{ findingId: string; type: 'User' | 'Department'; selectedId: string } | null>(null)
+  const [assigning, setAssigning] = useState(false)
+
+  const [completeDialog, setCompleteDialog] = useState<FindingType | null>(null)
+  const [completeNote, setCompleteNote] = useState('')
+  const [completeNoteAr, setCompleteNoteAr] = useState('')
+  const [completeFile, setCompleteFile] = useState<File | null>(null)
+  const [completeSignature, setCompleteSignature] = useState<any>(null)
+  const [completing, setCompleting] = useState(false)
+
   const loadData = useCallback(
     async (isSilent = false) => {
       // لا تشغل اللودينغ الكبير إذا كان الجلب "صامتاً"
@@ -82,9 +114,20 @@ const SafetyManager = ({
       setFetchError(null)
 
       try {
-        const findingsRes = await getInspectionFindings(inspectionId)
+        const [findingsRes, usersRes] = await Promise.all([
+          getInspectionFindings(inspectionId),
+          getUsers()
+        ])
 
         setAllFindings(findingsRes)
+        setUsers(usersRes || [])
+
+        try {
+          const deptsRes = await getDepartments()
+          setDepartments(deptsRes || [])
+        } catch {
+          setDepartments([])
+        }
       } catch (error) {
         // Surface fetch error to the user
         setFetchError(t?.safetyManager?.fetchError ?? 'Failed To Fetch Updated Finding data. Please Try Again.')
@@ -101,16 +144,18 @@ const SafetyManager = ({
 
   // --- الإحصائيات (جديد) ---
   const totalCount = allFindings.length
-  const approvedCount = allFindings.filter(f => f.correctiveStatus === 4).length
-  const pendingCount = allFindings.filter(f => f.correctiveStatus === 3).length
+  const approvedCount = allFindings.filter(f => f.approvedAt).length
+  const pendingCount = allFindings.filter(f => f.completedAt && !f.approvedAt).length
 
   const completionRate = totalCount > 0 ? Math.round((approvedCount / totalCount) * 100) : 0
 
-  // استخراج المخالفات للعرض (المعتمدة + التي تنتظر المراجعة)
-  const displayFindings = allFindings.filter(f => f.correctiveStatus === 3 || f.correctiveStatus === 4)
+  // عرض جميع المخالفات — غير معينة (1), قيد التنفيذ (2), مكتملة (3/4), معتمدة (4+approvedAt)
+  const displayFindings = allFindings.filter(f =>
+    f.correctiveStatus === 1 || f.correctiveStatus === 2 || f.correctiveStatus === 3 || f.correctiveStatus === 4
+  )
 
-  // هل جميع المخالفات تم اعتمادها (Status 4)؟
-  const isAllApproved = allFindings.length > 0 && allFindings.every(f => f.correctiveStatus === 4)
+  // هل جميع المخالفات تم اعتمادها حقاً؟
+  const isAllApproved = allFindings.length > 0 && allFindings.every(f => f.approvedAt)
 
   // هل التفتيش مغلق نهائياً؟
   const isInspectionClosed = inspectionData?.status === 4
@@ -145,7 +190,7 @@ const SafetyManager = ({
         onSuccess?.() // Emit event only
         await loadData(true) // Local data refresh
       } else if (actionType === 'final_close') {
-        await findingClose(inspectionId, signature)
+        await inspectionClose(inspectionId, signature)
 
         // ⚠️ Event emission ONLY
         await onSuccess?.() // Emit event only
@@ -347,7 +392,6 @@ const SafetyManager = ({
                 {t?.safetyManager?.readyToCloseDesc ??
                   'All Individual Findings Were Approved. Please Click The Button Below To Close The Entire Inspection File.'}
               </Typography>
-              <PermissionGate permission={PERMISSIONS.INSPECTIONS.APPROVE}>
                 <Button
                   variant='contained'
                   size='large'
@@ -357,7 +401,6 @@ const SafetyManager = ({
                 >
                   {t?.safetyManager?.closeButton ?? 'Close Inspection Permanently'}
                 </Button>
-              </PermissionGate>
             </Box>
           </Box>
         </Card>
@@ -370,7 +413,7 @@ const SafetyManager = ({
       ) : (
         <Grid container spacing={4}>
           {displayFindings.map(finding => {
-            const isApproved = finding.correctiveStatus === 4
+            const isApproved = !!finding.approvedAt
 
             return (
               <Grid size={{ xs: 12 }} spacing={5} key={finding.id}>
@@ -463,7 +506,33 @@ const SafetyManager = ({
                           minWidth: '140px'
                         }}
                       >
-                        {isApproved ? (
+                        {finding.correctiveStatus === 1 ? (
+                          <Button
+                            variant='contained'
+                            color='primary'
+                            startIcon={<User size={18} />}
+                            onClick={() =>
+                              setAssignDialog({ findingId: finding.id, type: 'User', selectedId: '' })
+                            }
+                          >
+                            {t?.safetyManager?.assignButton ?? 'Assign'}
+                          </Button>
+                        ) : finding.correctiveStatus === 2 ? (
+                          <Button
+                            variant='contained'
+                            color='warning'
+                            startIcon={<CheckCircle size={18} />}
+                            onClick={() => {
+                              setCompleteDialog(finding)
+                              setCompleteNote('')
+                              setCompleteNoteAr('')
+                              setCompleteFile(null)
+                              setCompleteSignature(null)
+                            }}
+                          >
+                            {t?.safetyManager?.markComplete ?? 'Mark Complete'}
+                          </Button>
+                        ) : finding.approvedAt ? (
                           <Box
                             sx={{
                               textAlign: 'center',
@@ -480,7 +549,6 @@ const SafetyManager = ({
                           </Box>
                         ) : (
                           <>
-                            <PermissionGate permission={PERMISSIONS.INSPECTIONS.APPROVE}>
                               <Button
                                 variant='contained'
                                 color='success'
@@ -489,7 +557,6 @@ const SafetyManager = ({
                               >
                                 {t?.safetyManager?.approveButton ?? 'Approve'}
                               </Button>
-                            </PermissionGate>
                             <Button
                               variant='outlined'
                               color='error'
@@ -600,6 +667,188 @@ const SafetyManager = ({
           >
             {submitting ? (t?.safetyManager?.saving ?? 'Saving...') : (t?.safetyManager?.save ?? 'Save')}
             {submitting && <CircularProgress size={24} color='inherit' />}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Assign dialog */}
+      <Dialog open={!!assignDialog} onClose={() => !assigning && setAssignDialog(null)} fullWidth maxWidth='sm'>
+        <DialogTitle sx={{ fontWeight: 'bold' }}>
+          {t?.safetyManager?.assignTitle ?? 'Assign Finding'}
+        </DialogTitle>
+        <DialogContent dividers sx={{ py: 4 }}>
+          {assignDialog && (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <FormControl>
+                <FormLabel>{t?.safetyManager?.assignType ?? 'Assign To'}</FormLabel>
+                <RadioGroup
+                  row
+                  value={assignDialog.type}
+                  onChange={(e) =>
+                    setAssignDialog({ ...assignDialog, type: e.target.value as 'User' | 'Department', selectedId: '' })
+                  }
+                >
+                  <FormControlLabel value='User' control={<Radio />} label={t?.safetyManager?.user ?? 'User'} />
+                  <FormControlLabel value='Department' control={<Radio />} label={t?.safetyManager?.department ?? 'Department'} />
+                </RadioGroup>
+              </FormControl>
+              <FormControl fullWidth>
+                <InputLabel>
+                  {assignDialog.type === 'User'
+                    ? (t?.safetyManager?.selectUser ?? 'Select User')
+                    : (t?.safetyManager?.selectDepartment ?? 'Select Department')}
+                </InputLabel>
+                <Select
+                  value={assignDialog.selectedId}
+                  label={assignDialog.type === 'User' ? 'Select User' : 'Select Department'}
+                  onChange={(e) => setAssignDialog({ ...assignDialog, selectedId: e.target.value })}
+                >
+                  {assignDialog.type === 'User'
+                    ? users.map((u) => (
+                        <MenuItem key={u.id} value={u.id}>
+                          {isAr ? u.fullNameAr || u.fullName : u.fullName}
+                        </MenuItem>
+                      ))
+                    : departments.map((d) => (
+                        <MenuItem key={d.id} value={d.id}>
+                          {isAr ? d.nameAr || d.name : d.name}
+                        </MenuItem>
+                      ))}
+                </Select>
+              </FormControl>
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ p: 3, mt: 2.7 }}>
+          <Button onClick={() => setAssignDialog(null)} disabled={assigning}>
+            {t?.safetyManager?.cancel ?? 'Cancel'}
+          </Button>
+          <Button
+            variant='contained'
+            disabled={assigning || !assignDialog?.selectedId}
+            onClick={async () => {
+              if (!assignDialog) return
+              setAssigning(true)
+              try {
+                if (assignDialog.type === 'User') {
+                  await findingUserAssigning(assignDialog.findingId, assignDialog.selectedId)
+                } else {
+                  await findingDepartmentAssigning(assignDialog.findingId, assignDialog.selectedId)
+                }
+                setAssignDialog(null)
+                await loadData(true)
+                showToast(t?.messages?.actionSuccess || 'Assigned successfully', 'success')
+              } catch {
+                showToast(t?.messages?.actionFailed || 'Assignment failed', 'error')
+              } finally {
+                setAssigning(false)
+              }
+            }}
+          >
+            {assigning
+              ? (t?.safetyManager?.saving ?? 'Saving...')
+              : (t?.safetyManager?.assignButton ?? 'Assign')}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Mark Complete dialog */}
+      <Dialog open={!!completeDialog} onClose={() => !completing && setCompleteDialog(null)} fullWidth maxWidth='sm'>
+        <DialogTitle sx={{ fontWeight: 'bold' }}>
+          {t?.safetyManager?.markComplete ?? 'Mark Complete'}
+        </DialogTitle>
+        <DialogContent dividers sx={{ py: 4 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <TextField
+              fullWidth
+              multiline
+              rows={2}
+              label={t?.corrector?.completionNote ?? 'Completion Note (English)'}
+              value={completeNote}
+              onChange={(e) => setCompleteNote(e.target.value)}
+            />
+            <TextField
+              fullWidth
+              multiline
+              rows={2}
+              label={t?.corrector?.completionNoteAr ?? 'Completion Note (Arabic)'}
+              value={completeNoteAr}
+              onChange={(e) => setCompleteNoteAr(e.target.value)}
+            />
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Button
+                variant='outlined'
+                component='label'
+                startIcon={<CloudUpload size={18} />}
+              >
+                {completeFile ? completeFile.name : (t?.corrector?.uploadAttachment ?? 'Upload Attachment')}
+                <input
+                  type='file'
+                  hidden
+                  accept='image/*,.pdf'
+                  onChange={(e) => setCompleteFile(e.target.files?.[0] || null)}
+                />
+              </Button>
+              {completeFile && (
+                <IconButton size='small' color='error' onClick={() => setCompleteFile(null)}>
+                  <X size={16} />
+                </IconButton>
+              )}
+            </Box>
+            <Typography variant='body2' color='text.secondary' sx={{ mb: 1 }}>
+              {t?.safetyManager?.signatureConfirmApprove ?? 'Please sign below to confirm completion.'}
+            </Typography>
+            <SignaturePadField
+              value={completeSignature}
+              onChange={setCompleteSignature}
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions sx={{ p: 3, mt: 2.7 }}>
+          <Button onClick={() => setCompleteDialog(null)} disabled={completing}>
+            {t?.safetyManager?.cancel ?? 'Cancel'}
+          </Button>
+          <Button
+            variant='contained'
+            color='warning'
+            disabled={completing || !completeSignature}
+            onClick={async () => {
+              if (!completeDialog) return
+              setCompleting(true)
+              try {
+                let attachmentPayload = undefined
+                if (completeFile) {
+                  const uploadRes = await InspectionsUpload(completeFile)
+                  attachmentPayload = {
+                    fileName: completeFile.name,
+                    fileUrl: uploadRes.fileUrl || uploadRes.url || '',
+                    fileType: completeFile.type,
+                    fileSize: completeFile.size
+                  }
+                }
+                if (adminUserId && completeDialog.assignedToUserId !== adminUserId) {
+                  await findingUserAssigning(completeDialog.id, adminUserId)
+                }
+                await findingComplete(
+                  completeDialog.id,
+                  completeSignature,
+                  completeNote,
+                  completeNoteAr,
+                  attachmentPayload as any
+                )
+                setCompleteDialog(null)
+                await loadData(true)
+                showToast(t?.messages?.actionSuccess || 'Completed successfully', 'success')
+              } catch {
+                showToast(t?.messages?.actionFailed || 'Failed to complete', 'error')
+              } finally {
+                setCompleting(false)
+              }
+            }}
+          >
+            {completing
+              ? (t?.safetyManager?.saving ?? 'Saving...')
+              : (t?.safetyManager?.markComplete ?? 'Mark Complete')}
           </Button>
         </DialogActions>
       </Dialog>

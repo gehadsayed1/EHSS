@@ -1,5 +1,6 @@
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import axiosInstance from '@/libs/axios'
+import { CorrectiveStatus } from '@/types/corrective-status.enum'
 
 export interface InspectionsParams {
   Page?: number
@@ -309,15 +310,15 @@ export interface FindingType {
   assignedToDepartmentName: string | null
   assignmentType: string
   dueDate: string
-  correctiveStatus: number
+  correctiveStatus: CorrectiveStatus
   correctiveStatusName: string
   correctiveStatusNameAr: string
   correctiveStatusColor: string
   completedAt: string | null
   approvedAt: string | null
   createdAt: string
-  completionNote: 'as'
-  completionNoteAr: 'as'
+  completionNote: string | null
+  completionNoteAr: string | null
   completionAttachment: {
     fileName: string
     fileUrl: string
@@ -524,6 +525,15 @@ export const addInspectionTemplate = async (
   }
 }
 
+export const deleteInspectionTemplate = async (templateId: string): Promise<void> => {
+  try {
+    await axiosInstance.delete(`${ENDPOINT_PATHS.operationsSafety.inspectionTemplateDelete(templateId)}`)
+  } catch (error) {
+    console.error('Error deleting inspection template:', error)
+    throw error
+  }
+}
+
 export const getSites = async (): Promise<SiteType[]> => {
   try {
     const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.sites}`)
@@ -615,7 +625,8 @@ export const inspectionEnd = async (inspectionId: string, signature: string): Pr
   try {
     const response = await axiosInstance.post(
       ENDPOINT_PATHS.operationsSafety.inspectionEnd(inspectionId),
-      JSON.stringify(signature)
+      signature,
+      { headers: { 'Content-Type': 'application/json' } }
     )
 
     return response.data
@@ -702,7 +713,7 @@ export const findingDepartmentAssigning = async (findingId: string, departmentId
 export const findingCorrectApprove = async (findingId: string, signature: string): Promise<FindingType> => {
   try {
     const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.findingCorrectApprove(findingId), {
-      signature: JSON.stringify(signature)
+      signature
     })
 
     return response.data
@@ -739,7 +750,7 @@ export const findingComplete = async (
 ): Promise<FindingType> => {
   try {
     const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.findingComplete(findingId), {
-      signature: JSON.stringify(signature),
+      signature,
       completionNote,
       completionNoteAr,
       attachment
@@ -752,10 +763,10 @@ export const findingComplete = async (
   }
 }
 
-export const findingClose = async (findingId: string, signature: string): Promise<FindingType> => {
+export const inspectionClose = async (inspectionId: string, signature: string): Promise<FindingType> => {
   try {
-    const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.findingClose(findingId), {
-      signature: JSON.stringify(signature)
+    const response = await axiosInstance.post(ENDPOINT_PATHS.operationsSafety.inspectionClose(inspectionId), {
+      signature
     })
 
     return response.data
