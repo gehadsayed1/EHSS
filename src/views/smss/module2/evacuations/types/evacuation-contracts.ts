@@ -76,6 +76,31 @@ export interface EvacuationListItemDto {
   createdAt: string
 }
 
+export interface EvacuationAttachmentDto {
+  id: string
+  evacuationId: string
+  fileName: string
+  fileUrl: string
+  fileType: string | null
+  fileSize: number | null
+  description: string | null
+  uploadedById: string | null
+  uploadedByName: string | null
+  uploadedAt: string
+}
+
+export interface EvacuationCorrectiveActionDto {
+  id: string
+  evacuationId: string
+  description: string
+  assignedToUserId: string
+  assignedToUserName: string
+  assignedToUserNameAr: string | null
+  status: 'Open' | 'Completed'
+  createdAt: string
+  completedAt: string | null
+}
+
 export interface EvacuationDetailDto {
   id: string
   evacuationNumber: string
@@ -97,6 +122,8 @@ export interface EvacuationDetailDto {
   assemblyPoints: AssemblyPointDto[]
   communicationChannels: CommunicationChannelDto[]
   teamMembers: TeamMemberDto[]
+  attachments: EvacuationAttachmentDto[]
+  correctiveActions: EvacuationCorrectiveActionDto[]
   findings: string | null
   hasInjuries: boolean
   injuryDetails: string | null
@@ -159,6 +186,11 @@ export interface EndEvacuationPayload {
   findings: string
   hasInjuries: boolean
   injuryDetails: string
+}
+
+export interface CreateCorrectiveActionPayload {
+  description: string
+  assignedToUserId: string
 }
 
 /** CancelEvacuationPayload is a raw reason string */

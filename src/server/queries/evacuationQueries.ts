@@ -21,6 +21,8 @@ import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import type {
   EvacuationListResponse,
   EvacuationDetailDto,
+  EvacuationAttachmentDto,
+  EvacuationCorrectiveActionDto,
   TeamAssignmentDto,
   EvacuationStatisticsDto,
   EvacuationTemplateDto,
@@ -33,6 +35,8 @@ const EP = ENDPOINT_PATHS.evacuation
 export type {
   EvacuationListResponse,
   EvacuationDetailDto,
+  EvacuationAttachmentDto,
+  EvacuationCorrectiveActionDto,
   TeamAssignmentDto,
   EvacuationStatisticsDto,
   EvacuationTemplateDto,
@@ -168,4 +172,37 @@ export async function fetchEvacuationTemplateById(id: string): Promise<Evacuatio
   return serverFetch<EvacuationTemplateDto>(EP.templates.detail(id), {
     next: { tags: [CACHE_TAGS.evacuationTemplateById(id)] }
   })
+}
+
+/**
+ * Fetch evacuation attachments for a given evacuation.
+ * Tagged with CACHE_TAGS.evacuationAttachments(evacuationId).
+ */
+export async function fetchEvacuationAttachments(
+  evacuationId: string
+): Promise<EvacuationAttachmentDto[]> {
+  const raw = await serverFetch<EvacuationAttachmentDto[] | { items: EvacuationAttachmentDto[] }>(
+    EP.attachments.list(evacuationId),
+    { next: { tags: [CACHE_TAGS.evacuationAttachments(evacuationId)] } }
+  )
+  if (Array.isArray(raw)) return raw
+  if ('items' in raw) return raw.items
+  return []
+}
+
+/**
+ * Fetch evacuation corrective actions for a given evacuation.
+ * Tagged with CACHE_TAGS.evacuationCorrectiveActions(evacuationId).
+ */
+export async function fetchEvacuationCorrectiveActions(
+  evacuationId: string
+): Promise<EvacuationCorrectiveActionDto[]> {
+  const raw = await serverFetch<
+    EvacuationCorrectiveActionDto[] | { items: EvacuationCorrectiveActionDto[] }
+  >(EP.correctiveActions.list(evacuationId), {
+    next: { tags: [CACHE_TAGS.evacuationCorrectiveActions(evacuationId)] }
+  })
+  if (Array.isArray(raw)) return raw
+  if ('items' in raw) return raw.items
+  return []
 }

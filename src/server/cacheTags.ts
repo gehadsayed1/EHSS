@@ -307,6 +307,12 @@ export const CACHE_TAGS = {
   /** Invalidate: update of a specific evacuation template */
   evacuationTemplateById: (id: string) => `evacuation-template-${id}`,
 
+  /** Invalidate: upload or delete of evacuation attachments */
+  evacuationAttachments: (evacuationId: string) => `evacuation-attachments-${evacuationId}`,
+
+  /** Invalidate: create or complete of evacuation corrective actions */
+  evacuationCorrectiveActions: (evacuationId: string) => `evacuation-corrective-actions-${evacuationId}`,
+
   // ── Confined Spaces domain ────────────────────────────────────────────────
   //
   // Invalidation rules:

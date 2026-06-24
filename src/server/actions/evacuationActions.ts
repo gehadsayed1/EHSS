@@ -31,10 +31,13 @@ import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import { requirePermission } from '@/features/permissions/utils/requirePermission'
 import type {
   EvacuationDetailDto,
+  EvacuationAttachmentDto,
+  EvacuationCorrectiveActionDto,
   TeamAssignmentDto,
   CreateEvacuationPayload,
   UpdateEvacuationPayload,
   EndEvacuationPayload,
+  CreateCorrectiveActionPayload,
   CreateTeamAssignmentPayload
 } from '@/views/smss/module2/evacuations/types/evacuation-contracts'
 
@@ -263,6 +266,103 @@ export async function deleteTeamAssignmentAction(id: string) {
     return { success: true }
   } catch (error) {
     console.error('[evacuationActions] deleteTeamAssignmentAction failed:', error)
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}
+
+// ─── Attachment Actions ────────────────────────────────────────────────────────
+
+/**
+ * Upload an attachment to an evacuation.
+ * Body: FormData with 'file' field (multipart/form-data).
+ */
+export async function uploadEvacuationAttachmentAction(evacuationId: string, formData: FormData) {
+  try {
+    await requirePermission('Evacuation.Edit')
+
+    const result = await serverFetch<EvacuationAttachmentDto>(EP.attachments.upload(evacuationId), {
+      method: 'POST',
+      body: formData
+    })
+
+    updateTag(CACHE_TAGS.evacuationAttachments(evacuationId))
+    updateTag(CACHE_TAGS.evacuationById(evacuationId))
+
+    return { success: true, data: result }
+  } catch (error) {
+    console.error('[evacuationActions] uploadEvacuationAttachmentAction failed:', error)
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}
+
+/**
+ * Delete an attachment from an evacuation.
+ */
+export async function deleteEvacuationAttachmentAction(evacuationId: string, attachmentId: string) {
+  try {
+    await requirePermission('Evacuation.Edit')
+
+    await serverFetch(EP.attachments.delete(attachmentId), { method: 'DELETE' })
+
+    updateTag(CACHE_TAGS.evacuationAttachments(evacuationId))
+    updateTag(CACHE_TAGS.evacuationById(evacuationId))
+
+    return { success: true }
+  } catch (error) {
+    console.error('[evacuationActions] deleteEvacuationAttachmentAction failed:', error)
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}
+
+// ─── Corrective Action Actions ─────────────────────────────────────────────────
+
+/**
+ * Create a corrective action for an evacuation (called when ending or after).
+ */
+export async function createCorrectiveActionAction(
+  evacuationId: string,
+  payload: CreateCorrectiveActionPayload
+) {
+  try {
+    await requirePermission('Evacuation.End')
+
+    const result = await serverFetch<EvacuationCorrectiveActionDto>(
+      EP.correctiveActions.create(evacuationId),
+      {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      }
+    )
+
+    updateTag(CACHE_TAGS.evacuationCorrectiveActions(evacuationId))
+    updateTag(CACHE_TAGS.evacuationById(evacuationId))
+
+    return { success: true, data: result }
+  } catch (error) {
+    console.error('[evacuationActions] createCorrectiveActionAction failed:', error)
+    
+return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+  }
+}
+
+/**
+ * Mark a corrective action as completed.
+ */
+export async function completeCorrectiveActionAction(actionId: string, evacuationId: string) {
+  try {
+    await requirePermission('Evacuation.Edit')
+
+    await serverFetch(EP.correctiveActions.complete(actionId), { method: 'POST' })
+
+    updateTag(CACHE_TAGS.evacuationCorrectiveActions(evacuationId))
+    updateTag(CACHE_TAGS.evacuationById(evacuationId))
+
+    return { success: true }
+  } catch (error) {
+    console.error('[evacuationActions] completeCorrectiveActionAction failed:', error)
     
 return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }

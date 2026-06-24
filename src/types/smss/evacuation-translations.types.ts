@@ -227,6 +227,11 @@ export interface EvacuationTranslations {
       findings: string
       hasInjuries: string
       injuryDetails: string
+      uploadAttachments: string
+      noAttachments: string
+      correctiveAction: string
+      correctiveActionPlaceholder: string
+      assignTo: string
       confirm: string
       ending: string
       success: string
@@ -384,6 +389,9 @@ export interface EvacuationTranslations {
     view: string
     edit: string
     delete: string
+    preview: string
+    open: string
+    deleted: string
     deleting?: string
     cancel?: string
     saving?: string
