@@ -4481,7 +4481,11 @@
     "completedTasks": "Completed",
     "overdueTasks": "Overdue",
     "noCompanyData": "No company information available",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "myObservations": "My Observations",
+    "documentLibrary": "Document Library",
+    "totalTasks": "Total",
+    "inProgressTasks": "In Progress"
   },
   "landing": {
     "hero": {

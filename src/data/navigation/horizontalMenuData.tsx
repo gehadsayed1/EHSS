@@ -9,6 +9,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
       icon: 'ri-home-smile-line',
       permissionKey: 'Dashboard.View',
       children: [
+        /* PHASE 2: restore dashboard menu entry
         {
           label: (dictionary['navigation'] as any)?.companyProfile || 'Company Profile',
           href: '/dashboards/dashboard',
@@ -16,6 +17,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           permissionKey: 'Dashboard.View',
           requiredRoles: ['Admin', 'CEO', 'SafetyManager']
         },
+        */
         {
           label: (dictionary['navigation'] as any)?.executiveDashboard || 'Executive Dashboard',
           href: '/dashboards/executive',

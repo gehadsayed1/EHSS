@@ -55,7 +55,9 @@ export type Config = {
 
 const themeConfig: Config = {
   templateName: 'SMSS',
-  homePageUrl: '/dashboards/dashboard',
+
+  // PHASE 2: restore '/dashboards/dashboard'
+  homePageUrl: '/dashboards/business',
   settingsCookieName: 'materio-mui-next-demo-1',
   mode: 'system', // 'system', 'light', 'dark'
   skin: 'default', // 'default', 'bordered'

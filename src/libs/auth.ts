@@ -179,10 +179,12 @@ export const authOptions: NextAuthOptions = {
     async redirect({ url, baseUrl }) {
       // Allows relative callback URLs
       if (url.startsWith('/')) return `${baseUrl}${url}`
+
       // Allows callback URLs on the same origin
       else if (new URL(url).origin === baseUrl) return url
 
-      return `${baseUrl}/dashboards/dashboard`
+      // PHASE 2: restore `${baseUrl}/dashboards/dashboard`
+      return `${baseUrl}/dashboards/business`
     }
   }
 }

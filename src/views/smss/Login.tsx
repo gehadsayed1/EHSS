@@ -132,18 +132,18 @@ const Login = ({ mode }: { mode: Mode }) => {
       let redirectURL: string
 
       if (redirectTo && redirectTo.startsWith(`/${localeValue}/`) && redirectTo.length > `/${localeValue}/`.length) {
-        // Normalize legacy dashboard callbackUrl to landing
-        if (redirectTo === `/${localeValue}/dashboards/dashboard`) {
-          redirectURL = `/${localeValue}/dashboards/dashboard`
+        // PHASE 2: restore `/dashboards/dashboard` normalization
+        if (redirectTo === `/${localeValue}/dashboards/business`) {
+          redirectURL = `/${localeValue}/dashboards/business`
         } else {
           redirectURL = redirectTo
         }
       } else if (localeValue && (localeValue === 'en' || localeValue === 'ar')) {
-        // Fallback to landing page with validated locale
-        redirectURL = `/${localeValue}/dashboards/dashboard`
+        // PHASE 2: restore fallback to `/dashboards/dashboard`
+        redirectURL = `/${localeValue}/dashboards/business`
       } else {
-        // Ultimate fallback to English landing page
-        redirectURL = '/en/dashboards/dashboard'
+        // PHASE 2: restore fallback to `/dashboards/dashboard`
+        redirectURL = '/en/dashboards/business'
       }
 
       console.log('Final redirect URL:', redirectURL)
