@@ -4572,7 +4572,11 @@
     "completedTasks": "المكتملة",
     "overdueTasks": "متأخرة",
     "noCompanyData": "لا توجد معلومات متاحة عن الشركة",
-    "loading": "جار التحميل..."
+    "loading": "جار التحميل...",
+    "myObservations": "ملاحظاتي",
+    "documentLibrary": "المكتبة الوثائقية",
+    "totalTasks": "المجموع",
+    "inProgressTasks": "قيد التنفيذ"
   },
   "landing": {
     "hero": {

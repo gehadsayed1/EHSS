@@ -2,6 +2,8 @@
 
 import Link from 'next/link'
 
+import { useSession } from 'next-auth/react'
+
 import Avatar from '@mui/material/Avatar'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -11,16 +13,22 @@ import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAppPermission } from '@/hooks/usePermissions'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { CompanyInfo } from '@/server/queries/companyQueries'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
+import type { UnifiedTaskSummary } from '@/types/unified-task.types'
 import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
 import DashboardExcelButton from '@/components/dashboard/DashboardExcelButton'
+import TaskSummaryWidget from '@/components/dashboard/TaskSummaryWidget'
 import { buildBusinessExcelSheets } from './businessExcelData'
 
 interface Props {
   company: CompanyInfo | null
   lang: string
   latestPolicy?: SafetyPolicy | null
+  taskSummary?: UnifiedTaskSummary | null
+  sessionUserId?: string
 }
 
 interface InfoField {
@@ -113,10 +121,14 @@ const InfoTile = ({ icon, label, value, color, bgColor }: InfoField) => (
   </Box>
 )
 
-export default function BusinessDashboardView({ company, lang, latestPolicy }: Props) {
+export default function BusinessDashboardView({ company, lang, latestPolicy, taskSummary, sessionUserId }: Props) {
   const dictionary = useDictionary()
   const locale = lang === 'ar' ? 'ar' : 'en'
   const t = dictionary?.businessDashboard ?? {}
+  const { data: session } = useSession()
+  const { hasPermission } = useAppPermission()
+
+  const effectiveUserId = sessionUserId || session?.user?.id || ''
   const companyName = locale === 'ar' ? company?.nameAr || company?.name || '-' : company?.name || company?.nameAr || '-'
   const activityName = locale === 'ar' ? company?.activityNameAr || company?.activityName || '-' : company?.activityName || company?.activityNameAr || '-'
   const address = locale === 'ar' ? company?.addressAr || company?.address : company?.address || company?.addressAr
@@ -141,7 +153,10 @@ export default function BusinessDashboardView({ company, lang, latestPolicy }: P
     { key: 'employees', icon: 'ri-group-line', label: locale === 'ar' ? 'الموظفين' : 'Employees', color: '#FEB019', bgColor: '#FEB01908', value: company?.employeeCount ?? company?.totalEmployees }
   ]
 
-  const excelSheets = buildBusinessExcelSheets(company, locale)
+  const excelSheets = buildBusinessExcelSheets(company, locale, taskSummary, {
+    userName: locale === 'ar' ? session?.user?.fullNameAr || session?.user?.fullName : session?.user?.fullName || session?.user?.fullNameAr,
+    employeeId: session?.user?.employeeId ?? undefined
+  })
 
   return (
     <DashboardPrintButton headerless>
@@ -192,8 +207,50 @@ export default function BusinessDashboardView({ company, lang, latestPolicy }: P
           >
             {dictionary?.module_1?.safetyPolicy?.title ?? 'Safety Policy'}
           </Button>
+          {hasPermission(PERMISSIONS.OBSERVATIONS.VIEW) && (
+            <Button
+              variant='contained'
+              size='small'
+              component={Link}
+              href={`/${locale}/observation`}
+              startIcon={<i className='ri-eye-line' />}
+              sx={{ borderRadius: '10px', fontWeight: 600, px: 2.5 }}
+            >
+              {t.myObservations ?? 'My Observations'}
+            </Button>
+          )}
+          {hasPermission(PERMISSIONS.DOCUMENT_LIBRARY.VIEW) && (
+            <Button
+              variant='contained'
+              size='small'
+              component={Link}
+              href={`/${locale}/document-library`}
+              startIcon={<i className='ri-book-open-line' />}
+              sx={{ borderRadius: '10px', fontWeight: 600, px: 2.5 }}
+            >
+              {t.documentLibrary ?? 'Document Library'}
+            </Button>
+          )}
         </Box>
       </Box>
+
+      {/* Task Summary Widget */}
+      {taskSummary && effectiveUserId && (
+        <Box sx={{ mb: 4 }}>
+          <TaskSummaryWidget
+            taskSummary={taskSummary}
+            title={t.quickStats ?? 'Quick Overview'}
+            subtitle={t.tasks ?? 'My Tasks'}
+            labels={{
+              total: t.totalTasks,
+              open: t.openTasks,
+              inProgress: t.inProgressTasks,
+              completed: t.completedTasks,
+              overdue: t.overdueTasks
+            }}
+          />
+        </Box>
+      )}
 
       {/* Company Profile Card */}
       <Card

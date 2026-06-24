@@ -11,7 +11,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 export interface ExcelSheet {
   name: string
   headers: string[]
-  rows: (string | number | null | undefined)[][]
+  rows: readonly (readonly (string | number | null | undefined)[])[]
 }
 
 interface Props {
