@@ -97,7 +97,8 @@
     "react-use": "17.6.0",
     "recharts": "3.5.1",
     "server-only": "0.0.1",
-    "valibot": "1.2.0"
+    "valibot": "1.2.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@iconify/json": "2.2.408",

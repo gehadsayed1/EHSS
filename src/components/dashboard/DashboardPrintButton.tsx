@@ -301,7 +301,7 @@ export default function DashboardPrintButton({ children, headerless }: Props) {
 
   return (
     <Box>
-      <Box className='no-print' sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+      <Box className='no-print' sx={{ display: 'none' }}>
         <Button variant='outlined' startIcon={<i className='ri-printer-line' />} onClick={handlePrint}>
           {printLabel}
         </Button>

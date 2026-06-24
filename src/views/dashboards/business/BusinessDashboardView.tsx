@@ -14,6 +14,8 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import type { CompanyInfo } from '@/server/queries/companyQueries'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
+import DashboardExcelButton from '@/components/dashboard/DashboardExcelButton'
+import { buildBusinessExcelSheets } from './businessExcelData'
 
 interface Props {
   company: CompanyInfo | null
@@ -139,6 +141,8 @@ export default function BusinessDashboardView({ company, lang, latestPolicy }: P
     { key: 'employees', icon: 'ri-group-line', label: locale === 'ar' ? 'الموظفين' : 'Employees', color: '#FEB019', bgColor: '#FEB01908', value: company?.employeeCount ?? company?.totalEmployees }
   ]
 
+  const excelSheets = buildBusinessExcelSheets(company, locale)
+
   return (
     <DashboardPrintButton headerless>
     <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 96px)', '@media print': { minHeight: 'auto' } }}>
@@ -166,6 +170,7 @@ export default function BusinessDashboardView({ company, lang, latestPolicy }: P
           </Typography>
         </Box>
         <Box className='no-print' sx={{ display: 'flex', gap: 1.5, flexShrink: 0, ml: 'auto', alignItems: 'center' }}>
+          <DashboardExcelButton sheets={excelSheets} filename={`business-dashboard-${locale}`} />
           <Button
             variant='contained'
             size='small'

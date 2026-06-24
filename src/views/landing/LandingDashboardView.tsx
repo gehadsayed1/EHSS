@@ -17,6 +17,8 @@ import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTy
 
 import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
 import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
+import DashboardExcelButton from '@/components/dashboard/DashboardExcelButton'
+import { buildLandingExcelSheets } from './landingExcelData'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { RouteGuard } from '@/features/permissions/components/RouteGuard'
 
@@ -399,10 +401,15 @@ const LandingDashboardView = ({ stats, lang, taskSummary, latestPolicy }: Props)
     openAuditFindings > 0 || overdueAuditFindings > 0 || unsafeObservations > 0 || overdueEnvReqs > 0 ||
     damagedEquipment > 0 || openInspFindings > 0
 
+  const excelSheets = buildLandingExcelSheets(s, taskSummary)
+
   return (
     <RouteGuard permission='Dashboard.View' requiredRoles={['Admin', 'CEO', 'SafetyManager']} redirectTo='/dashboards/business'>
     <DashboardPrintButton>
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5, pb: 6 }}>
+      <Box className='no-print' sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1 }}>
+        <DashboardExcelButton sheets={excelSheets} filename={`landing-dashboard-${lang}`} />
+      </Box>
       {/* ── Hero Banner ── */}
       <Box
         sx={{

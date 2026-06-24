@@ -13,6 +13,8 @@ import type { UnifiedTaskSummary } from '@/types/unified-task.types'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
 import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
+import DashboardExcelButton from '@/components/dashboard/DashboardExcelButton'
+import { buildExecutiveExcelSheets } from './executiveExcelData'
 import { RouteGuard } from '@/features/permissions/components/RouteGuard'
 import CompanyBanner from '@/components/dashboard/CompanyBanner'
 import HealthScoreBanner from './HealthScoreBanner'
@@ -42,15 +44,7 @@ const MODULE_GROUPS = [
     titleKey: 'operationalSafety',
     icon: 'ri-building-line',
     color: '#FEB019',
-    modules: [
-      'confinedSpace',
-      'evacuation',
-      'inspection',
-      'observation',
-      'audit',
-      'task',
-      'environmental'
-    ]
+    modules: ['confinedSpace', 'evacuation', 'inspection', 'observation', 'audit', 'task', 'environmental']
   },
   {
     titleKey: 'assetWorkforce',
@@ -185,8 +179,8 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks, tas
             const config = MODULE_CONFIGS.find(m => m.key === modKey)
 
             if (!config) return null
-            
-return (
+
+            return (
               <Grid key={modKey} size={{ xs: 12, sm: 6, lg: 6, xl: 4 }}>
                 <ExecutiveModuleSection
                   config={config}
@@ -205,64 +199,77 @@ return (
     ? new Date().toLocaleDateString('ar-SA')
     : new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 
+  const excelSheets = buildExecutiveExcelSheets(s, company, governance, myTasks, taskSummary)
+
   return (
-    <RouteGuard permission='Dashboard.View' requiredRoles={['Admin', 'CEO', 'SafetyManager']} redirectTo='/dashboards/business'>
-    <DashboardPrintButton>
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, pb: 6 }}>
-      {/* ── Company banner ── */}
-      <CompanyBanner company={company} lang={lang} latestPolicy={latestPolicy} />
+    <RouteGuard
+      permission='Dashboard.View'
+      requiredRoles={['Admin', 'CEO', 'SafetyManager']}
+      redirectTo='/dashboards/business'
+    >
+      <DashboardPrintButton>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, pb: 6 }}>
+          <Box className='no-print' sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <DashboardExcelButton sheets={excelSheets} filename={`executive-dashboard-${lang}`} />
+          </Box>
+          {/* ── Company banner ── */}
+          <CompanyBanner company={company} lang={lang} latestPolicy={latestPolicy} />
 
-      {/* ── Unified Tasks Summary ── */}
-      {taskSummary && (
-        <Grid container>
-          <Grid size={{ xs: 12 }}>
-            <TaskSummaryCard summary={taskSummary} lang={lang} locale={lang as 'ar' | 'en'} />
-          </Grid>
-        </Grid>
-      )}
+          {/* ── Unified Tasks Summary ── */}
+          {taskSummary && (
+            <Grid container>
+              <Grid size={{ xs: 12 }}>
+                <TaskSummaryCard summary={taskSummary} lang={lang} locale={lang as 'ar' | 'en'} />
+              </Grid>
+            </Grid>
+          )}
 
-      {/* ── Health score ── */}
-      <HealthScoreBanner stats={stats} lang={lang} />
+          {/* ── Health score ── */}
+          <HealthScoreBanner stats={stats} lang={lang} />
 
-      {/* ── Global KPI strip ── */}
-      <GlobalKpiStrip stats={stats} lang={lang} />
+          {/* ── Global KPI strip ── */}
+          <GlobalKpiStrip stats={stats} lang={lang} />
 
-      <Divider />
+          <Divider />
 
-      {/* ── My Tasks ── */}
-      <Box>
-        <SectionStrip
-          icon='ri-task-line'
-          color='#008FFB'
-          title={(sections as Record<string, { title?: string }>)['humanCapability']?.title ?? 'My Tasks'}
-          subtitle=''
-        />
-        <Grid container spacing={2.5}>
-          <Grid size={{ xs: 12, md: 12 }}>
-            <MyTasksWidget lang={lang} tasks={myTasks} />
-          </Grid>
-        </Grid>
-      </Box>
+          {/* ── My Tasks ── */}
+          <Box>
+            <SectionStrip
+              icon='ri-task-line'
+              color='#008FFB'
+              title={(sections as Record<string, { title?: string }>)['humanCapability']?.title ?? 'My Tasks'}
+              subtitle=''
+            />
+            <Grid container spacing={2.5}>
+              <Grid size={{ xs: 12, md: 12 }}>
+                <MyTasksWidget lang={lang} tasks={myTasks} />
+              </Grid>
+            </Grid>
+          </Box>
 
-      <Divider />
+          <Divider />
 
-      {/* ── Corporate Governance (optional) ── */}
-      {governance && renderGroup(GOVERNANCE_GROUP, governanceDataMap)}
-      {governance && <Divider />}
+          {/* ── Corporate Governance (optional) ── */}
+          {governance && renderGroup(GOVERNANCE_GROUP, governanceDataMap)}
+          {governance && <Divider />}
 
-      {/* ── Operational module groups ── */}
-      {MODULE_GROUPS.map(group => renderGroup(group, moduleDataMap))}
+          {/* ── Operational module groups ── */}
+          {MODULE_GROUPS.map(group => renderGroup(group, moduleDataMap))}
 
-      <Divider />
+          <Divider />
 
-      {/* ── Footer ── */}
-      <Box sx={{ textAlign: 'center', py: 1 }}>
-        <Typography variant='caption' color='text.disabled' sx={{ fontWeight: isRtl ? 600 : 400, fontSize: isRtl ? '0.78rem' : undefined }}>
-          {ed?.footerText?.replace?.('{date}', dateStr) ?? `Executive Dashboard generated • ${dateStr}`}
-        </Typography>
-      </Box>
-    </Box>
-    </DashboardPrintButton>
+          {/* ── Footer ── */}
+          <Box sx={{ textAlign: 'center', py: 1 }}>
+            <Typography
+              variant='caption'
+              color='text.disabled'
+              sx={{ fontWeight: isRtl ? 600 : 400, fontSize: isRtl ? '0.78rem' : undefined }}
+            >
+              {ed?.footerText?.replace?.('{date}', dateStr) ?? `Executive Dashboard generated • ${dateStr}`}
+            </Typography>
+          </Box>
+        </Box>
+      </DashboardPrintButton>
     </RouteGuard>
   )
 }
