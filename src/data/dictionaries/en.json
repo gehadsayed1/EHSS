@@ -6819,7 +6819,12 @@
       }
     },
     "template": {
-      "addNew": "Add New Inspection Template"
+      "addNew": "Add New Inspection Template",
+      "manageTemplates": "Inspection Templates",
+      "manageTemplatesDesc": "Create and manage inspection templates",
+      "noTemplates": "No templates found",
+      "types": "Types",
+      "checklists": "Checklists"
     },
     "safetyManager": {
       "loadingFindings": "Checking The Status Of Findings...",
@@ -6850,7 +6855,16 @@
       "rejectReasonLabel": "Reject Reason",
       "cancel": "Cancel",
       "save": "Save",
-      "saving": "Saving..."
+      "saving": "Saving...",
+      "assignButton": "Assign",
+      "assignTitle": "Assign Finding",
+      "assignType": "Assign To",
+      "user": "User",
+      "department": "Department",
+      "selectUser": "Select User",
+      "selectDepartment": "Select Department",
+      "inProgressLabel": "In Progress",
+      "markComplete": "Mark Complete"
     },
     "corrector": {
       "title": "Corrective Actions List",

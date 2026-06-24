@@ -6795,7 +6795,12 @@
       }
     },
     "template": {
-      "addNew": "إضافة نموذج تفتيش جديد"
+      "addNew": "إضافة نموذج تفتيش جديد",
+      "manageTemplates": "قوالب الفحص",
+      "manageTemplatesDesc": "إنشاء وإدارة قوالب الفحص",
+      "noTemplates": "لا توجد قوالب",
+      "types": "الأنواع",
+      "checklists": "قوائم الفحص"
     },
     "detail": {
       "tabs": {
@@ -6866,7 +6871,16 @@
       "rejectReasonLabel": "سبب الرفض",
       "cancel": "إلغاء",
       "save": "حفظ",
-      "saving": "جاري الحفظ..."
+      "saving": "جاري الحفظ...",
+      "assignButton": "إسناد",
+      "assignTitle": "إسناد المخالفة",
+      "assignType": "إسناد إلى",
+      "user": "مستخدم",
+      "department": "قسم",
+      "selectUser": "اختر مستخدم",
+      "selectDepartment": "اختر قسم",
+      "inProgressLabel": "قيد التنفيذ",
+      "markComplete": "إكمال"
     },
     "corrector": {
       "title": "قائمة الإجراءات التصحيحية",

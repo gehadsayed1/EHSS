@@ -150,6 +150,7 @@ export const ENDPOINT_PATHS = {
   operationsSafety: {
     inspections: '/Inspections',
     inspectionTemplates: '/Inspections/templates',
+    inspectionTemplateDelete: (id: string) => `/Inspections/templates/${id}`,
     sites: '/Sites',
     departments: '/Departments',
     users: '/Users',
@@ -169,7 +170,7 @@ export const ENDPOINT_PATHS = {
     findingCorrectApprove: (findingId: string) => `/Inspections/findings/${findingId}/approve`,
     findingCorrectReject: (findingId: string) => `/Inspections/findings/${findingId}/reject`,
     findingComplete: (findingId: string) => `/Inspections/findings/${findingId}/complete`,
-    findingClose: (findingId: string) => `/Inspections/${findingId}/close`,
+    inspectionClose: (inspectionId: string) => `/Inspections/${inspectionId}/close`,
     inspectionsUpload: '/Inspections/upload',
     inspectionsStatistics: `/Inspections/statistics`,
     inspectionTypesSettings: '/Inspections/types',

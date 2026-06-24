@@ -395,12 +395,6 @@ const InspectionDetails = ({
                     label={t?.detail?.tabs?.overview || 'Overview'}
                     value='overview'
                   />
-                  <Tab
-                    icon={<i className='ri-search-eye-line' />}
-                    iconPosition='start'
-                    label={t?.detail?.tabs?.findings || 'Findings'}
-                    value='findings'
-                  />
                   {(isAdmin || isSafetyManager || isInspector) && (
                     <Tab
                       icon={<PlayCircle />}
@@ -417,6 +411,14 @@ const InspectionDetails = ({
                       value='results-findings'
                     />
                   )}
+                  {(isAdmin || isSafetyManager) && (
+                    <Tab
+                      icon={<i className='ri-check-double-line' />}
+                      iconPosition='start'
+                      label={t?.detail?.tabs?.findings || 'Findings'}
+                      value='findings'
+                    />
+                  )}
                   <Tab
                     icon={<i className='ri-history-line' />}
                     iconPosition='start'
@@ -427,10 +429,6 @@ const InspectionDetails = ({
 
                 <TabPanel value='overview'>
                   <InspectionDetailContent />
-                </TabPanel>
-
-                <TabPanel value='findings'>
-                  <SafetyManager inspectionId={inspectionId} inspectionData={data} />
                 </TabPanel>
 
                 {(isAdmin || isSafetyManager || isInspector) && (
@@ -456,6 +454,12 @@ const InspectionDetails = ({
                 {(isAdmin || isSafetyManager || isInspector) && (
                   <TabPanel value='results-findings'>
                     <InspectionResultsFindings data={data} inspectionId={inspectionId} t={t} />
+                  </TabPanel>
+                )}
+
+                {(isAdmin || isSafetyManager) && (
+                  <TabPanel value='findings'>
+                    <SafetyManager inspectionId={inspectionId} inspectionData={data} />
                   </TabPanel>
                 )}
 

@@ -1,13 +1,13 @@
 import { RouteGuard } from '@/features/permissions/components/RouteGuard'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
-import Settings from '@/views/smss/module2/settings/Settings'
+import InspectionTemplatesPage from '@/views/smss/module2/inspections-settings/InspectionTemplatesPage'
 
-const SettingsPage = () => {
+const Page = () => {
   return (
     <RouteGuard permission={PERMISSIONS.INSPECTIONS.VIEW}>
-      <Settings />
+      <InspectionTemplatesPage />
     </RouteGuard>
   )
 }
 
-export default SettingsPage
+export default Page

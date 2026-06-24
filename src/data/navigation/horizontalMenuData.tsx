@@ -154,12 +154,6 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
                   href: '/operations-safety/corrective-lists'
                 },
                 {
-                  label: (dictionary['navigation'] as any)?.module2_services.settings || 'Settings',
-                  href: '/operations-safety/settings',
-                  exactMatch: false,
-                  activeUrl: '/operations-safety/settings'
-                },
-                {
                   label:
                     (dictionary['navigation'] as any)?.module2_services['inspections-statistics'] ||
                     'Inspections Statistics',

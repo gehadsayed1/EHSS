@@ -53,7 +53,7 @@ import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import type { InspectionTypesDataType } from '@/services/operations-safety-services/inspections'
 import { deleteInspectionType, getInspectionTypes } from '@/services/operations-safety-services/inspections'
 import { CalendarRange, Clock, Plus, SquarePen, Trash2 } from 'lucide-react'
-import { useToast } from '../../useToast'
+import { useToast } from '../useToast'
 import { useParams } from 'next/navigation'
 
 // type InspectionResponseDataType {

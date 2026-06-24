@@ -265,7 +265,7 @@ const Inspector = ({
       [result.inspectionItemId]: {
         inspectionItemId: result.inspectionItemId,
         descriptionAr: result.noteAr || '',
-        description: '',
+        description: result.note || '',
         imageUrls: initialImages,
         severity: 'متوسط',
         correctiveAction: '',
@@ -640,7 +640,7 @@ const Inspector = ({
                     sx={{ fontWeight: 600 }}
                   />
 
-                  {finding && (
+                  {!result.isCompliant && finding && (
                     <Chip
                       label={t?.findings?.status?.adoptedFinding || 'Adopted Finding'}
                       color='info'
@@ -668,7 +668,7 @@ const Inspector = ({
                         borderRadius: '8px'
                       }}
                     >
-                      <Typography variant='body2'>{isAr ? result.noteAr : result.note}</Typography>
+                      <Typography variant='body2'>{isAr ? (result.noteAr || '') : (result.note || '')}</Typography>
                     </Paper>
                   </Box>
 

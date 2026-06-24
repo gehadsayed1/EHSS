@@ -1,8 +1,8 @@
 import { RouteGuard } from '@/features/permissions/components/RouteGuard'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
-import InspectionChecklistsSettings from '@/views/smss/module2/settings/inspection-checklists/InspectionChecklistsSettings'
+import InspectionChecklistsSettings from '@/views/smss/module2/inspections-settings/InspectionChecklistsSettings'
 
-const InspectionChecklistsSettingsPage = () => {
+const Page = () => {
   return (
     <RouteGuard permission={PERMISSIONS.INSPECTIONS.VIEW}>
       <InspectionChecklistsSettings />
@@ -10,4 +10,4 @@ const InspectionChecklistsSettingsPage = () => {
   )
 }
 
-export default InspectionChecklistsSettingsPage
+export default Page

@@ -44,7 +44,7 @@ import {
   InspectionChecklistItem,
   updateInspectionChecklistItem
 } from '@/services/operations-safety-services/inspections'
-import { useToast } from '../../useToast'
+import { useToast } from '../useToast'
 // افترضت وجود هذه الخدمات في ملف الخدمات الخاص بك
 // import {
 //   getInspectionItemsByChecklistId,
