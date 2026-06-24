@@ -538,40 +538,102 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                   color: MENU_COLORS.teal
                 }
               ]
-            }
-          ]
-        },
+            },
+            // Incidents & Investigation
+            {
+              label: (dictionary['navigation'] as any)?.incidentsAndInvestigation || 'Incidents & Investigation',
+              icon: 'ri-error-warning-line',
+              color: MENU_COLORS.red,
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.incidentList || 'Incident List',
+                  href: '/incidents',
+                  exactMatch: false,
+                  activeUrls: ['/incidents'],
+                  notActiveUrls: ['/incidents/dashboard', '/incidents/actions', '/incidents/report'],
+                  icon: 'ri-list-check',
+                  color: MENU_COLORS.red,
+                  permissionKey: 'Incidents.View'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.correctiveActions || 'Corrective Actions',
+                  href: '/incidents/actions',
+                  icon: 'ri-tools-line',
+                  color: MENU_COLORS.red,
+                  permissionKey: 'CorrectiveActions.View'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.dashboard || 'Dashboard',
+                  href: '/incidents/dashboard',
+                  exactMatch: true,
+                  icon: 'ri-dashboard-line',
+                  color: MENU_COLORS.red,
+                  permissionKey: 'Incidents.View'
+                }
+              ]
+            },
+            // Risk Management
+            {
+              label: (dictionary['navigation'] as any)?.module6_title || 'Risk Management',
+              icon: 'ri-asterisk',
+              color: MENU_COLORS.amber,
+              children: [
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.risk ||
+                    (dictionary['navigation'] as any)?.module6_services.risk_register ||
+                    'Risk Register',
+                  href: '/risk-management/risk-listing',
+                  icon: 'ri-file-list-3-line',
+                  color: MENU_COLORS.amber,
 
-        // Module 3: Incidents & Investigation
-        {
-          label: (dictionary['navigation'] as any)?.incidentsAndInvestigation || 'Incidents & Investigation',
-          icon: 'ri-error-warning-line',
-          color: MENU_COLORS.red,
-          children: [
-            {
-              label: (dictionary['navigation'] as any)?.incidentList || 'Incident List',
-              href: '/incidents',
-              exactMatch: false,
-              activeUrls: ['/incidents'],
-              notActiveUrls: ['/incidents/dashboard', '/incidents/actions', '/incidents/report'],
-              icon: 'ri-list-check',
-              color: MENU_COLORS.red,
-              permissionKey: 'Incidents.View'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.correctiveActions || 'Corrective Actions',
-              href: '/incidents/actions',
-              icon: 'ri-tools-line',
-              color: MENU_COLORS.red,
-              permissionKey: 'CorrectiveActions.View'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.dashboard || 'Dashboard',
-              href: '/incidents/dashboard',
-              exactMatch: true,
-              icon: 'ri-dashboard-line',
-              color: MENU_COLORS.red,
-              permissionKey: 'Incidents.View'
+                  // Active on list page AND on risk detail tabs (/apps/risk/[id]/*)
+                  exactMatch: false,
+                  activeUrls: ['/risk-management/risk-listing', '/apps/risk/'],
+                  permissionKey: 'Risks.View'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module6_services.job_risk_analysis || 'Job Risk Analysis',
+                  href: '/risk-management/job-risk-analysis',
+                  icon: 'ri-search-eye-line',
+                  color: MENU_COLORS.amber,
+
+                  // Active on list, create, and detail pages
+                  exactMatch: false,
+                  activeUrl: '/risk-management/job-risk-analysis',
+                  permissionKey: 'JSA.View'
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module6_services.hazard_identification || 'Hazard Identification',
+                  href: '/risk-management/hazard-identification',
+                  icon: 'ri-alert-line',
+                  color: MENU_COLORS.amber,
+
+                  // Active on list page AND on hazard detail pages (/risk-management/hazard-identification/[id])
+                  exactMatch: false,
+                  activeUrl: '/risk-management/hazard-identification',
+                  permissionKey: 'Hazards.View'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module6_services.controls_management || 'Controls Management',
+                  href: '/risk-management/controls-management',
+                  icon: 'ri-settings-3-line',
+                  color: MENU_COLORS.amber,
+                  exactMatch: false,
+                  activeUrl: '/risk-management/controls-management',
+                  permissionKey: 'Controls.View'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module6_services.risk_statistics || 'Risk Statistics',
+                  href: '/risk-management/statistics',
+                  icon: 'ri-pie-chart-line',
+                  color: MENU_COLORS.amber,
+                  exactMatch: false,
+                  activeUrl: '/risk-management/statistics',
+                  permissionKey: 'Risks.View'
+                }
+              ]
             }
           ]
         },
@@ -690,70 +752,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           ]
         },
 
-        // Module 6: Risk Management
-        {
-          label: (dictionary['navigation'] as any)?.module6_title || 'Risk Management',
-          icon: 'ri-asterisk',
-          color: MENU_COLORS.amber,
-          children: [
-            {
-              label:
-                (dictionary['navigation'] as any)?.risk ||
-                (dictionary['navigation'] as any)?.module6_services.risk_register ||
-                'Risk Register',
-              href: '/risk-management/risk-listing',
-              icon: 'ri-file-list-3-line',
-              color: MENU_COLORS.amber,
-
-              // Active on list page AND on risk detail tabs (/apps/risk/[id]/*)
-              exactMatch: false,
-              activeUrls: ['/risk-management/risk-listing', '/apps/risk/'],
-              permissionKey: 'Risks.View'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module6_services.job_risk_analysis || 'Job Risk Analysis',
-              href: '/risk-management/job-risk-analysis',
-              icon: 'ri-search-eye-line',
-              color: MENU_COLORS.amber,
-
-              // Active on list, create, and detail pages
-              exactMatch: false,
-              activeUrl: '/risk-management/job-risk-analysis',
-              permissionKey: 'JSA.View'
-            },
-            {
-              label:
-                (dictionary['navigation'] as any)?.module6_services.hazard_identification || 'Hazard Identification',
-              href: '/risk-management/hazard-identification',
-              icon: 'ri-alert-line',
-              color: MENU_COLORS.amber,
-
-              // Active on list page AND on hazard detail pages (/risk-management/hazard-identification/[id])
-              exactMatch: false,
-              activeUrl: '/risk-management/hazard-identification',
-              permissionKey: 'Hazards.View'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module6_services.controls_management || 'Controls Management',
-              href: '/risk-management/controls-management',
-              icon: 'ri-settings-3-line',
-              color: MENU_COLORS.amber,
-              exactMatch: false,
-              activeUrl: '/risk-management/controls-management',
-              permissionKey: 'Controls.View'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module6_services.risk_statistics || 'Risk Statistics',
-              href: '/risk-management/statistics',
-              icon: 'ri-pie-chart-line',
-              color: MENU_COLORS.amber,
-              exactMatch: false,
-              activeUrl: '/risk-management/statistics',
-              permissionKey: 'Risks.View'
-            }
-          ]
-        },
-
         // First Aid MODULE 7
         {
           label: (dictionary['navigation'] as any)?.first_aid || 'First Aid',
@@ -823,12 +821,12 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
 
         // Audit Logs
         {
-          label: (dictionary['navigation'] as any)?.auditLogs_title || 'Audit Logs',
+          label: (dictionary['navigation'] as any)?.auditLogs_title || 'Activity Log',
           icon: 'ri-file-list-3-line',
           color: MENU_COLORS.orange,
           children: [
             {
-              label: (dictionary['navigation'] as any)?.auditLogs_services?.list || 'Activity Logs',
+              label: (dictionary['navigation'] as any)?.auditLogs_services?.list || 'Activity Log',
               href: '/audit-logs/list',
               icon: 'ri-list-check',
               color: MENU_COLORS.orange,

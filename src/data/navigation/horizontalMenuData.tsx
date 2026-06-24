@@ -282,32 +282,67 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
                   icon: 'ri-star-line'
                 }
               ]
-            }
-          ]
-        },
-
-        // Module 3: Incidents & Investigation
-        {
-          label: (dictionary['navigation'] as any)?.incidentsAndInvestigation || 'Incidents & Investigation',
-          icon: 'ri-error-warning-line',
-          children: [
-            {
-              label: (dictionary['navigation'] as any)?.dashboard || 'Dashboard',
-              href: '/incidents/dashboard',
-              permissionKey: 'Incidents.View'
             },
+            // Incidents & Investigation
             {
-              label: (dictionary['navigation'] as any)?.incidentList || 'Incident List',
-              href: '/incidents',
-              exactMatch: false,
-              activeUrl: '/incidents',
-              notActiveUrls: ['/incidents/dashboard', '/incidents/actions', '/incidents/report'],
-              permissionKey: 'Incidents.View'
+              label: (dictionary['navigation'] as any)?.incidentsAndInvestigation || 'Incidents & Investigation',
+              icon: 'ri-error-warning-line',
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.dashboard || 'Dashboard',
+                  href: '/incidents/dashboard',
+                  permissionKey: 'Incidents.View'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.incidentList || 'Incident List',
+                  href: '/incidents',
+                  exactMatch: false,
+                  activeUrl: '/incidents',
+                  notActiveUrls: ['/incidents/dashboard', '/incidents/actions', '/incidents/report'],
+                  permissionKey: 'Incidents.View'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.correctiveActions || 'Corrective Actions',
+                  href: '/incidents/actions',
+                  permissionKey: 'CorrectiveActions.View'
+                }
+              ]
             },
+            // Risk Management
             {
-              label: (dictionary['navigation'] as any)?.correctiveActions || 'Corrective Actions',
-              href: '/incidents/actions',
-              permissionKey: 'CorrectiveActions.View'
+              label: (dictionary['navigation'] as any)?.module6_title || 'Risk Management',
+              icon: 'ri-asterisk',
+              children: [
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.risk ||
+                    (dictionary['navigation'] as any)?.module6_services.risk_register ||
+                    'Risk Register',
+                  href: '/risk-management/risk-listing',
+                  permissionKey: 'Risks.View'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module6_services.job_risk_analysis || 'Job Risk Analysis',
+                  href: '/risk-management/job-risk-analysis',
+                  permissionKey: 'JSA.View'
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module6_services.hazard_identification || 'Hazard Identification',
+                  href: '/risk-management/hazard-identification',
+                  permissionKey: 'Hazards.View'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module6_services.controls_management || 'Controls Management',
+                  href: '/risk-management/controls-management',
+                  permissionKey: 'Controls.View'
+                },
+                {
+                  label: (dictionary['navigation'] as any)?.module6_services.risk_statistics || 'Risk Statistics',
+                  href: '/risk-management/statistics',
+                  permissionKey: 'Risks.View'
+                }
+              ]
             }
           ]
         },
@@ -384,43 +419,6 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
               label: (dictionary['navigation'] as any)?.module5_services.dashboards_kpi || 'Dashboards & KPI',
               href: '/reports/kpis',
               permissionKey: 'Reports.View'
-            }
-          ]
-        },
-
-        // Module 6: Risk Management
-        {
-          label: (dictionary['navigation'] as any)?.module6_title || 'Risk Management',
-          icon: 'ri-asterisk',
-          children: [
-            {
-              label:
-                (dictionary['navigation'] as any)?.risk ||
-                (dictionary['navigation'] as any)?.module6_services.risk_register ||
-                'Risk Register',
-              href: '/risk-management/risk-listing',
-              permissionKey: 'Risks.View'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module6_services.job_risk_analysis || 'Job Risk Analysis',
-              href: '/risk-management/job-risk-analysis',
-              permissionKey: 'JSA.View'
-            },
-            {
-              label:
-                (dictionary['navigation'] as any)?.module6_services.hazard_identification || 'Hazard Identification',
-              href: '/risk-management/hazard-identification',
-              permissionKey: 'Hazards.View'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module6_services.controls_management || 'Controls Management',
-              href: '/risk-management/controls-management',
-              permissionKey: 'Controls.View'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.module6_services.risk_statistics || 'Risk Statistics',
-              href: '/risk-management/statistics',
-              permissionKey: 'Risks.View'
             }
           ]
         },
