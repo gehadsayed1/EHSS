@@ -3284,11 +3284,11 @@
     "sections": {
       "safetyIntelligence": {
         "title": "Safety Intelligence Center",
-        "subtitle": "Core risk and incident management"
+        "subtitle": "Real-time safety metrics and performance insights"
       },
       "operationalSafety": {
         "title": "Operational Safety",
-        "subtitle": "Confined space, evacuation & inspections"
+        "subtitle": "Risk, incidents, first aid, permits, inspections, observations, tasks, environmental & compliance"
       },
       "assetCompliance": {
         "title": "Asset Systems",

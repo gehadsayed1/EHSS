@@ -4524,11 +4524,11 @@
     "sections": {
       "safetyIntelligence": {
         "title": "Safety Intelligence Center",
-        "subtitle": "Core risk and incident management"
+        "subtitle": "Real-time safety metrics and performance insights"
       },
       "operationalSafety": {
         "title": "Operational Safety",
-        "subtitle": "Confined space, evacuation & inspections"
+        "subtitle": "Risk, incidents, first aid, permits, inspections, observations, tasks, environmental & compliance"
       },
       "assetCompliance": {
         "title": "Asset Systems",
@@ -4855,11 +4855,11 @@
     "sections": {
       "safetyIntelligence": {
         "title": "Safety Intelligence",
-        "subtitle": "Core risk, incident and observation management"
+        "subtitle": "Real-time safety metrics and performance insights"
       },
       "operationalSafety": {
         "title": "Operational Safety",
-        "subtitle": "Permits, inspections, observations, tasks, environmental & compliance"
+        "subtitle": "Risk, incidents, first aid, permits, inspections, observations, tasks, environmental & compliance"
       },
       "assetWorkforce": {
         "title": "Asset & Workforce",

@@ -37,22 +37,16 @@ interface Props {
 
 const MODULE_GROUPS = [
   {
-    titleKey: 'safetyIntelligence',
-    icon: 'ri-shield-flash-line',
-    color: '#FF4560',
-    modules: ['risk', 'incident']
-  },
-  {
     titleKey: 'operationalSafety',
     icon: 'ri-building-line',
     color: '#FEB019',
-    modules: ['confinedSpace', 'evacuation', 'inspection', 'observation', 'audit', 'task', 'environmental']
+    modules: ['risk', 'incident', 'firstAid', 'confinedSpace', 'evacuation', 'inspection', 'observation', 'audit', 'task', 'environmental']
   },
   {
     titleKey: 'assetWorkforce',
     icon: 'ri-tools-line',
     color: '#00B8A9',
-    modules: ['equipment', 'firstAid']
+    modules: ['equipment']
   },
   {
     titleKey: 'knowledgeReports',
@@ -234,6 +228,20 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks, tas
           </Box>
           {/* ── Company banner ── */}
           <CompanyBanner company={company} lang={lang} latestPolicy={latestPolicy} />
+
+          {/* ── Safety Intelligence section ── */}
+          {(() => {
+            const sec = (sections as Record<string, { title?: string; subtitle?: string }>)['safetyIntelligence'] ?? {}
+
+            return (
+              <SectionStrip
+                icon='ri-shield-flash-line'
+                color='#FF4560'
+                title={sec.title ?? 'Safety Intelligence'}
+                subtitle={sec.subtitle ?? ''}
+              />
+            )
+          })()}
 
           {/* ── Unified Tasks Summary ── */}
           {taskSummary && (
