@@ -23,7 +23,6 @@ import CompanyBanner from '@/components/dashboard/CompanyBanner'
 import HealthScoreBanner from './HealthScoreBanner'
 import GlobalKpiStrip from './GlobalKpiStrip'
 import ExecutiveModuleSection from './ExecutiveModuleSection'
-import MyTasksWidget from './MyTasksWidget'
 import { MODULE_CONFIGS } from './data/moduleConfig'
 
 interface Props {
@@ -54,12 +53,6 @@ const MODULE_GROUPS = [
     icon: 'ri-tools-line',
     color: '#00B8A9',
     modules: ['equipment', 'firstAid']
-  },
-  {
-    titleKey: 'humanCapability',
-    icon: 'ri-government-line',
-    color: '#008FFB',
-    modules: ['training']
   },
   {
     titleKey: 'knowledgeReports',
@@ -256,25 +249,6 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks, tas
 
           {/* ── Global KPI strip ── */}
           <GlobalKpiStrip stats={stats} lang={lang} />
-
-          <Divider />
-
-          {/* ── My Tasks ── */}
-          <Box>
-            <SectionStrip
-              icon='ri-task-line'
-              color='#008FFB'
-              title={(sections as Record<string, { title?: string }>)['humanCapability']?.title ?? 'My Tasks'}
-              subtitle=''
-            />
-            <Grid container spacing={2.5}>
-              <Grid size={{ xs: 12, md: 12 }}>
-                <MyTasksWidget lang={lang} tasks={myTasks} />
-              </Grid>
-            </Grid>
-          </Box>
-
-          <Divider />
 
           {/* ── Corporate Governance (optional) ── */}
           {governance && renderGroup(GOVERNANCE_GROUP, governanceDataMap)}
