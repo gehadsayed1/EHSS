@@ -15,6 +15,7 @@ import Typography from '@mui/material/Typography'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 import type { CompanyInfo } from '@/server/queries/companyQueries'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
@@ -133,6 +134,7 @@ export default function BusinessDashboardView({ company, lang, latestPolicy, tas
   const activityName = locale === 'ar' ? company?.activityNameAr || company?.activityName || '-' : company?.activityName || company?.activityNameAr || '-'
   const address = locale === 'ar' ? company?.addressAr || company?.address : company?.address || company?.addressAr
   const logoUrl = company?.logoUrl ? `${process.env.NEXT_PUBLIC_DATABASE_URL}${company.logoUrl}` : null
+  const { base64: logoBase64, isLoading: logoLoading } = useBase64Img(logoUrl ?? undefined)
 
   const policyHref = latestPolicy?.id
     ? `/${locale}/master-data-compliance-management/safety-policy/${latestPolicy.id}`
@@ -185,7 +187,16 @@ export default function BusinessDashboardView({ company, lang, latestPolicy, tas
           </Typography>
         </Box>
         <Box className='no-print' sx={{ display: 'flex', gap: 1.5, flexShrink: 0, ml: 'auto', alignItems: 'center' }}>
-          <DashboardExcelButton sheets={excelSheets} filename={`business-dashboard-${locale}`} />
+          <DashboardExcelButton
+            sheets={excelSheets}
+            filename={`business-dashboard-${locale}`}
+            logoBase64={logoBase64}
+            loading={logoLoading}
+            primaryColor='#1E88E5'
+            userInfo={{ userName: locale === 'ar' ? session?.user?.fullNameAr || session?.user?.fullName : session?.user?.fullName || session?.user?.fullNameAr, employeeId: session?.user?.employeeId ?? undefined }}
+            locale={locale}
+            companyName={companyName}
+          />
           <Button
             variant='contained'
             size='small'

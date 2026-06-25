@@ -15,12 +15,17 @@ import type { AllDashboardStatistics } from '@/server/queries/dashboardStatistic
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 
+import { useSession } from 'next-auth/react'
+import { useSelector } from 'react-redux'
+
 import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
 import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
 import DashboardExcelButton from '@/components/dashboard/DashboardExcelButton'
 import { buildLandingExcelSheets } from './landingExcelData'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { RouteGuard } from '@/features/permissions/components/RouteGuard'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import { selectCompany } from '@/redux-store/slices/companySlice'
 
 interface Props {
   stats: AllDashboardStatistics
@@ -366,6 +371,12 @@ const LandingDashboardView = ({ stats, lang, taskSummary, latestPolicy }: Props)
   const tst = tl?.status ?? {}
   const tm = tl?.modules ?? {}
   const openDashboardLabel: string = tl?.openDashboard ?? 'Open Dashboard'
+  const { data: session } = useSession()
+  const company = useSelector(selectCompany) as { name?: string; nameAr?: string } | null
+
+  const companyName = lang === 'ar'
+    ? company?.nameAr || company?.name || ''
+    : company?.name || company?.nameAr || ''
 
   const policyHref = latestPolicy?.id
     ? `/${lang}/master-data-compliance-management/safety-policy/${latestPolicy.id}`
@@ -401,6 +412,12 @@ const LandingDashboardView = ({ stats, lang, taskSummary, latestPolicy }: Props)
     openAuditFindings > 0 || overdueAuditFindings > 0 || unsafeObservations > 0 || overdueEnvReqs > 0 ||
     damagedEquipment > 0 || openInspFindings > 0
 
+  const { base64: logoBase64, isLoading: logoLoading } = useBase64Img()
+
+  const userName = lang === 'ar'
+    ? session?.user?.fullNameAr || session?.user?.fullName
+    : session?.user?.fullName || session?.user?.fullNameAr
+
   const excelSheets = buildLandingExcelSheets(s, taskSummary)
 
   return (
@@ -408,7 +425,16 @@ const LandingDashboardView = ({ stats, lang, taskSummary, latestPolicy }: Props)
     <DashboardPrintButton>
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5, pb: 6 }}>
       <Box className='no-print' sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1 }}>
-        <DashboardExcelButton sheets={excelSheets} filename={`landing-dashboard-${lang}`} />
+        <DashboardExcelButton
+          sheets={excelSheets}
+          filename={`landing-dashboard-${lang}`}
+          logoBase64={logoBase64}
+          loading={logoLoading}
+          primaryColor='#00BFA6'
+          userInfo={{ userName, employeeId: session?.user?.employeeId ?? undefined }}
+          locale={lang}
+          companyName={companyName}
+        />
       </Box>
       {/* ── Hero Banner ── */}
       <Box

@@ -60,6 +60,7 @@ export function buildTaskSummaryExcelSheet(
   return {
     name: labels?.sheetName ?? field('Task Summary', 'ملخص المهام'),
     headers: [labels?.statusHeader ?? field('Status', 'الحالة'), labels?.countHeader ?? field('Count', 'العدد')],
-    rows
+    rows,
+    title: labels?.sheetName ?? field('Task Summary', 'ملخص المهام')
   }
 }
