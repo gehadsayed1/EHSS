@@ -5909,7 +5909,11 @@
       "safeObservationRate": "نسبة الملاحظات الآمنة",
       "safe": "آمن",
       "unsafe": "غير آمن",
-      "resolved": "تم الحل"
+      "resolved": "تم الحل",
+      "overdueObservations": "ملاحظات متأخرة",
+      "rejectedObservations": "ملاحظات مرفوضة",
+      "avgResolutionDays": "متوسط أيام الحل",
+      "observationsByType": "الملاحظات حسب النوع"
     },
     "workflow": {
       "review": "مراجعة",
