@@ -7,51 +7,14 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import Grid from '@mui/material/Grid'
-import LinearProgress from '@mui/material/LinearProgress'
 import Skeleton from '@mui/material/Skeleton'
+import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 
 import { useObservationTranslations } from '@/hooks/useObservationTranslations'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { ObservationStatistics } from '@/server/queries/dashboardStatisticsQueries'
-
-const ProgressRow = ({
-  label,
-  value,
-  total,
-  color
-}: {
-  label: string
-  value: number
-  total: number
-  color: string
-}) => {
-  const pct = total > 0 ? Math.round((value / total) * 100) : 0
-
-  return (
-    <Box sx={{ mb: 2 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-        <Typography variant='body2'>{label}</Typography>
-        <Typography variant='body2' fontWeight={600}>
-          {value}{' '}
-          <Typography component='span' variant='caption' color='text.secondary'>
-            ({pct}%)
-          </Typography>
-        </Typography>
-      </Box>
-      <LinearProgress
-        variant='determinate'
-        value={pct}
-        sx={{
-          height: 8,
-          borderRadius: 4,
-          bgcolor: 'action.hover',
-          '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 4 }
-        }}
-      />
-    </Box>
-  )
-}
+import { PieChart, Pie, Cell, ResponsiveContainer } from '@/libs/Recharts'
 
 const ObservationDashboard = () => {
   const t = useObservationTranslations()
@@ -124,12 +87,51 @@ const ObservationDashboard = () => {
               {loading ? (
                 [1, 2, 3, 4].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
               ) : (
-                <>
-                  <ProgressRow label={t?.dashboard?.safeObservations ?? 'Safe Observations'} value={safeObservations} total={total} color='#00E396' />
-                  <ProgressRow label={t?.dashboard?.unsafeObservations ?? 'Unsafe Observations'} value={unsafeObservations} total={total} color='#FF4560' />
-                  <ProgressRow label={t?.dashboard?.openObservations ?? 'Open'} value={openObservations} total={total} color='#FEB019' />
-                  <ProgressRow label={t?.dashboard?.closedObservations ?? 'Closed'} value={closedObservations} total={total} color='#008FFB' />
-                </>
+                (() => {
+                  const items = [
+                    { label: t?.dashboard?.safeObservations ?? 'Safe Observations', value: safeObservations, color: '#00E396' },
+                    { label: t?.dashboard?.unsafeObservations ?? 'Unsafe Observations', value: unsafeObservations, color: '#FF4560' },
+                    { label: t?.dashboard?.openObservations ?? 'Open', value: openObservations, color: '#FEB019' },
+                    { label: t?.dashboard?.closedObservations ?? 'Closed', value: closedObservations, color: '#008FFB' }
+                  ].filter(item => item.value > 0)
+
+                  return (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <ResponsiveContainer width={180} height={180}>
+                        <PieChart>
+                          <Pie
+                            data={items.map(({ label, value }) => ({ name: label, value }))}
+                            dataKey='value'
+                            nameKey='name'
+                            innerRadius={55}
+                            outerRadius={80}
+                            paddingAngle={3}
+                          >
+                            {items.map(item => (
+                              <Cell key={item.label} fill={item.color} />
+                            ))}
+                          </Pie>
+                        </PieChart>
+                      </ResponsiveContainer>
+                      <Stack spacing={1.5} sx={{ flex: 1 }}>
+                        {items.map(item => (
+                          <Box key={item.label} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                              <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: item.color, flexShrink: 0 }} />
+                              <Typography variant='body2' fontWeight={500}>{item.label}</Typography>
+                            </Box>
+                            <Typography variant='subtitle2' fontWeight={700}>
+                              {item.value}
+                              <Typography component='span' variant='caption' color='text.secondary' sx={{ ml: 0.5 }}>
+                                ({Math.round((item.value / total) * 100)}%)
+                              </Typography>
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Stack>
+                    </Box>
+                  )
+                })()
               )}
             </CardContent>
           </Card>

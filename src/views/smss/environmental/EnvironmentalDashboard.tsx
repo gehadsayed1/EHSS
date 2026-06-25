@@ -7,51 +7,14 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import Grid from '@mui/material/Grid'
-import LinearProgress from '@mui/material/LinearProgress'
 import Skeleton from '@mui/material/Skeleton'
+import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { EnvironmentalStatistics } from '@/server/queries/dashboardStatisticsQueries'
-
-const ProgressRow = ({
-  label,
-  value,
-  total,
-  color
-}: {
-  label: string
-  value: number
-  total: number
-  color: string
-}) => {
-  const pct = total > 0 ? Math.round((value / total) * 100) : 0
-
-  return (
-    <Box sx={{ mb: 2 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-        <Typography variant='body2'>{label}</Typography>
-        <Typography variant='body2' fontWeight={600}>
-          {value}{' '}
-          <Typography component='span' variant='caption' color='text.secondary'>
-            ({pct}%)
-          </Typography>
-        </Typography>
-      </Box>
-      <LinearProgress
-        variant='determinate'
-        value={pct}
-        sx={{
-          height: 8,
-          borderRadius: 4,
-          bgcolor: 'action.hover',
-          '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 4 }
-        }}
-      />
-    </Box>
-  )
-}
+import { PieChart, Pie, Cell, ResponsiveContainer } from '@/libs/Recharts'
 
 const EnvironmentalDashboard = () => {
   const t = useEnvironmentalTranslations()
@@ -179,19 +142,101 @@ const EnvironmentalDashboard = () => {
                     <Typography variant='subtitle2' color='text.secondary' sx={{ mb: 2 }}>
                       {t?.dashboard?.casesDistribution ?? 'Cases Distribution'}
                     </Typography>
-                    <ProgressRow label={t?.dashboard?.open ?? 'Open'} value={data?.openCases ?? 0} total={caseTotal} color='#FEB019' />
-                    <ProgressRow label={t?.dashboard?.inProgress ?? 'In Progress'} value={data?.inProgressCases ?? 0} total={caseTotal} color='#008FFB' />
-                    <ProgressRow label={t?.dashboard?.completed ?? 'Completed'} value={data?.completedCases ?? 0} total={caseTotal} color='#00E396' />
-                    <ProgressRow label={t?.dashboard?.closed ?? 'Closed'} value={data?.closedCases ?? 0} total={caseTotal} color='#775DD0' />
+                    {(() => {
+                      const items = [
+                        { label: t?.dashboard?.open ?? 'Open', value: data?.openCases ?? 0, color: '#FEB019' },
+                        { label: t?.dashboard?.inProgress ?? 'In Progress', value: data?.inProgressCases ?? 0, color: '#008FFB' },
+                        { label: t?.dashboard?.completed ?? 'Completed', value: data?.completedCases ?? 0, color: '#00E396' },
+                        { label: t?.dashboard?.closed ?? 'Closed', value: data?.closedCases ?? 0, color: '#775DD0' }
+                      ].filter(item => item.value > 0)
+
+                      return (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                          <ResponsiveContainer width={150} height={150}>
+                            <PieChart>
+                              <Pie
+                                data={items.map(({ label, value }) => ({ name: label, value }))}
+                                dataKey='value'
+                                nameKey='name'
+                                innerRadius={45}
+                                outerRadius={65}
+                                paddingAngle={3}
+                              >
+                                {items.map(item => (
+                                  <Cell key={item.label} fill={item.color} />
+                                ))}
+                              </Pie>
+                            </PieChart>
+                          </ResponsiveContainer>
+                          <Stack spacing={1} sx={{ flex: 1 }}>
+                            {items.map(item => (
+                              <Box key={item.label} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: item.color, flexShrink: 0 }} />
+                                  <Typography variant='caption' fontWeight={500}>{item.label}</Typography>
+                                </Box>
+                                <Typography variant='caption' fontWeight={700}>
+                                  {item.value}
+                                  <Typography component='span' variant='caption' color='text.secondary' sx={{ ml: 0.5 }}>
+                                    ({Math.round((item.value / caseTotal) * 100)}%)
+                                  </Typography>
+                                </Typography>
+                              </Box>
+                            ))}
+                          </Stack>
+                        </Box>
+                      )
+                    })()}
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Typography variant='subtitle2' color='text.secondary' sx={{ mb: 2 }}>
                       {t?.dashboard?.requirementsDistribution ?? 'Requirements Distribution'}
                     </Typography>
-                    <ProgressRow label={t?.dashboard?.open ?? 'Open'} value={data?.openRequirements ?? 0} total={reqTotal} color='#FEB019' />
-                    <ProgressRow label={t?.dashboard?.completed ?? 'Completed'} value={data?.completedRequirements ?? 0} total={reqTotal} color='#008FFB' />
-                    <ProgressRow label={t?.dashboard?.approved ?? 'Approved'} value={data?.approvedRequirements ?? 0} total={reqTotal} color='#00E396' />
-                    <ProgressRow label={t?.dashboard?.overdue ?? 'Overdue'} value={data?.overdueRequirements ?? 0} total={reqTotal} color='#FF4560' />
+                    {(() => {
+                      const items = [
+                        { label: t?.dashboard?.open ?? 'Open', value: data?.openRequirements ?? 0, color: '#FEB019' },
+                        { label: t?.dashboard?.completed ?? 'Completed', value: data?.completedRequirements ?? 0, color: '#008FFB' },
+                        { label: t?.dashboard?.approved ?? 'Approved', value: data?.approvedRequirements ?? 0, color: '#00E396' },
+                        { label: t?.dashboard?.overdue ?? 'Overdue', value: data?.overdueRequirements ?? 0, color: '#FF4560' }
+                      ].filter(item => item.value > 0)
+
+                      return (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                          <ResponsiveContainer width={150} height={150}>
+                            <PieChart>
+                              <Pie
+                                data={items.map(({ label, value }) => ({ name: label, value }))}
+                                dataKey='value'
+                                nameKey='name'
+                                innerRadius={45}
+                                outerRadius={65}
+                                paddingAngle={3}
+                              >
+                                {items.map(item => (
+                                  <Cell key={item.label} fill={item.color} />
+                                ))}
+                              </Pie>
+                            </PieChart>
+                          </ResponsiveContainer>
+                          <Stack spacing={1} sx={{ flex: 1 }}>
+                            {items.map(item => (
+                              <Box key={item.label} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: item.color, flexShrink: 0 }} />
+                                  <Typography variant='caption' fontWeight={500}>{item.label}</Typography>
+                                </Box>
+                                <Typography variant='caption' fontWeight={700}>
+                                  {item.value}
+                                  <Typography component='span' variant='caption' color='text.secondary' sx={{ ml: 0.5 }}>
+                                    ({Math.round((item.value / reqTotal) * 100)}%)
+                                  </Typography>
+                                </Typography>
+                              </Box>
+                            ))}
+                          </Stack>
+                        </Box>
+                      )
+                    })()}
                   </Grid>
                 </Grid>
               )}
