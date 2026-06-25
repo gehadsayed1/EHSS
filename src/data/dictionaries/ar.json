@@ -5896,6 +5896,21 @@
       "general": "ملاحظة عامة",
       "workPermit": "تصريح عمل"
     },
+    "dashboard": {
+      "title": "إدارة الرصد",
+      "subtitle": "ملاحظات السلامة والحالات غير الآمنة وتتبع الحلول",
+      "totalObservations": "إجمالي الملاحظات",
+      "openObservations": "ملاحظات مفتوحة",
+      "closedObservations": "ملاحظات مغلقة",
+      "safeObservations": "ملاحظات آمنة",
+      "unsafeObservations": "ملاحظات غير آمنة",
+      "statusBreakdown": "توزيع حالات الملاحظات",
+      "safetyCultureTitle": "مؤشر ثقافة السلامة",
+      "safeObservationRate": "نسبة الملاحظات الآمنة",
+      "safe": "آمن",
+      "unsafe": "غير آمن",
+      "resolved": "تم الحل"
+    },
     "workflow": {
       "review": "مراجعة",
       "complete": "تنفيذ",

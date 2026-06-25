@@ -5821,6 +5821,21 @@
       "general": "General",
       "workPermit": "Work Permit"
     },
+    "dashboard": {
+      "title": "Observation Management",
+      "subtitle": "Safety observations, unsafe conditions, and resolution tracking",
+      "totalObservations": "Total Observations",
+      "openObservations": "Open Observations",
+      "closedObservations": "Closed Observations",
+      "safeObservations": "Safe Observations",
+      "unsafeObservations": "Unsafe Observations",
+      "statusBreakdown": "Observation Status Breakdown",
+      "safetyCultureTitle": "Safety Culture Indicator",
+      "safeObservationRate": "Safe Observation Rate",
+      "safe": "Safe",
+      "unsafe": "Unsafe",
+      "resolved": "Resolved"
+    },
     "workflow": {
       "review": "Review",
       "complete": "Complete",

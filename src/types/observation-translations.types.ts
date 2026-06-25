@@ -221,6 +221,21 @@ export interface ObservationTranslations {
     failed: string
     cancel: string
   }
+  dashboard: {
+    title: string
+    subtitle: string
+    totalObservations: string
+    openObservations: string
+    closedObservations: string
+    safeObservations: string
+    unsafeObservations: string
+    statusBreakdown: string
+    safetyCultureTitle: string
+    safeObservationRate: string
+    safe: string
+    unsafe: string
+    resolved: string
+  }
   validation: {
     required: string
     typeRequired: string
