@@ -57,7 +57,7 @@ import '@assets/iconify-icons/generated-icons.css'
 const ROUTE_TITLES: [string, string, string][] = [
   // Dashboards
   // PHASE 2: ['dashboards/dashboard', 'Company Dashboard', 'لوحة التحكم الرئيسية'],
-  ['dashboards/landing', 'Home', 'الرئيسية'],
+    ['dashboards/landing', 'Administrative Dashboard', 'لوحة التحكم الاداري'],
   ['dashboards/executive', 'Executive Dashboard', 'لوحة التنفيذيين'],
 
   // Observation

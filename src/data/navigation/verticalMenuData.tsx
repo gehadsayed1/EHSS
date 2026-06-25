@@ -45,7 +45,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       requiredRoles: ['Admin', 'CEO', 'SafetyManager']
     },
     {
-      label: (dictionary['landing'] as any)?.hero.title || 'System Global Statistics',
+      label: (dictionary['landing'] as any)?.hero.title || 'Administrative Dashboard',
       href: '/dashboards/landing',
       icon: 'ri-shield-flash-line',
       color: MENU_COLORS.cyan,

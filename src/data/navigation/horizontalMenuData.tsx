@@ -26,7 +26,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           requiredRoles: ['Admin', 'CEO', 'SafetyManager']
         },
         {
-          label: (dictionary['navigation'] as any)?.systemStatsDashboard || 'System Statistics Dashboard',
+          label: (dictionary['navigation'] as any)?.systemStatsDashboard || 'Administrative Dashboard',
           href: '/dashboards/landing',
           icon: 'ri-line-chart-line',
           permissionKey: 'Dashboard.View',
