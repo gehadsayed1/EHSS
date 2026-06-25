@@ -7497,6 +7497,27 @@
           "status": "Status"
         }
       }
+    },
+    "dashboard": {
+      "title": "Environmental Monitoring",
+      "subtitle": "Environmental cases, requirements tracking, and compliance health",
+      "totalCases": "Total Cases",
+      "completedCases": "Completed Cases",
+      "totalRequirements": "Total Requirements",
+      "approvedRequirements": "Approved Requirements",
+      "overallComplianceRate": "Overall Compliance Rate",
+      "environmentalComplianceRate": "Environmental Compliance Rate",
+      "requirementsCompletion": "Requirements Completion",
+      "overdueRequirements": "Overdue Requirements",
+      "statusBreakdown": "Status Breakdown",
+      "casesDistribution": "Cases Distribution",
+      "requirementsDistribution": "Requirements Distribution",
+      "open": "Open",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "closed": "Closed",
+      "overdue": "Overdue",
+      "approved": "Approved"
     }
   },
   "envTemplates": {

@@ -7512,6 +7512,27 @@
           "status": "الحالة"
         }
       }
+    },
+    "dashboard": {
+      "title": "الرصد البيئي",
+      "subtitle": "الحالات البيئية وتتبع المتطلبات والامتثال الصحي",
+      "totalCases": "إجمالي الحالات",
+      "completedCases": "الحالات المكتملة",
+      "totalRequirements": "إجمالي المتطلبات",
+      "approvedRequirements": "المتطلبات المعتمدة",
+      "overallComplianceRate": "معدل الامتثال العام",
+      "environmentalComplianceRate": "معدل الامتثال البيئي",
+      "requirementsCompletion": "إنجاز المتطلبات",
+      "overdueRequirements": "المتطلبات المتأخرة",
+      "statusBreakdown": "توزيع الحالات",
+      "casesDistribution": "توزيع الحالات",
+      "requirementsDistribution": "توزيع المتطلبات",
+      "open": "مفتوحة",
+      "inProgress": "قيد المعالجة",
+      "completed": "مكتملة",
+      "closed": "مغلقة",
+      "overdue": "متأخرة",
+      "approved": "معتمدة"
     }
   },
   "envTemplates": {

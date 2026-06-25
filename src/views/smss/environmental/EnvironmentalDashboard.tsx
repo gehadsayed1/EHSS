@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -9,6 +10,8 @@ import Grid from '@mui/material/Grid'
 import LinearProgress from '@mui/material/LinearProgress'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
+
+import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { EnvironmentalStatistics } from '@/server/queries/dashboardStatisticsQueries'
 
@@ -24,6 +27,7 @@ const ProgressRow = ({
   color: string
 }) => {
   const pct = total > 0 ? Math.round((value / total) * 100) : 0
+
   return (
     <Box sx={{ mb: 2 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
@@ -50,6 +54,7 @@ const ProgressRow = ({
 }
 
 const EnvironmentalDashboard = () => {
+  const t = useEnvironmentalTranslations()
   const [data, setData] = useState<EnvironmentalStatistics | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -86,10 +91,10 @@ const EnvironmentalDashboard = () => {
           </Box>
           <Box>
             <Typography variant='h4' fontWeight={800}>
-              Environmental Monitoring
+              {t?.dashboard?.title ?? 'Environmental Monitoring'}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
-              Environmental cases, requirements tracking, and compliance health
+              {t?.dashboard?.subtitle ?? 'Environmental cases, requirements tracking, and compliance health'}
             </Typography>
           </Box>
         </Box>
@@ -97,27 +102,12 @@ const EnvironmentalDashboard = () => {
 
       <Grid container spacing={4} sx={{ mb: 6 }}>
         {[
-          { label: 'Total Cases', value: data?.totalCases ?? 0, icon: 'ri-leaf-line', color: '#008FFB' },
-          {
-            label: 'Completed Cases',
-            value: data?.completedCases ?? 0,
-            icon: 'ri-shield-check-line',
-            color: '#00E396'
-          },
-          {
-            label: 'Total Requirements',
-            value: data?.totalRequirements ?? 0,
-            icon: 'ri-file-list-3-line',
-            color: '#775DD0'
-          },
-          {
-            label: 'Approved Requirements',
-            value: data?.approvedRequirements ?? 0,
-            icon: 'ri-checkbox-circle-line',
-            color: '#00E396'
-          }
+          { label: t?.dashboard?.totalCases ?? 'Total Cases', value: data?.totalCases ?? 0, icon: 'ri-leaf-line', color: '#008FFB' },
+          { label: t?.dashboard?.completedCases ?? 'Completed Cases', value: data?.completedCases ?? 0, icon: 'ri-shield-check-line', color: '#00E396' },
+          { label: t?.dashboard?.totalRequirements ?? 'Total Requirements', value: data?.totalRequirements ?? 0, icon: 'ri-file-list-3-line', color: '#775DD0' },
+          { label: t?.dashboard?.approvedRequirements ?? 'Approved Requirements', value: data?.approvedRequirements ?? 0, icon: 'ri-checkbox-circle-line', color: '#00E396' }
         ].map(card => (
-          <Grid key={card.label} size={{ xs: 12, sm: 6, md: 3 }}>
+          <Grid key={card.label as string} size={{ xs: 12, sm: 6, md: 3 }}>
             <ModuleStatCard {...card} loading={loading} />
           </Grid>
         ))}
@@ -126,7 +116,7 @@ const EnvironmentalDashboard = () => {
       <Grid container spacing={4}>
         <Grid size={{ xs: 12, md: 5 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
-            <CardHeader title='Overall Compliance Rate' />
+            <CardHeader title={t?.dashboard?.overallComplianceRate ?? 'Overall Compliance Rate'} />
             <CardContent>
               <Box sx={{ textAlign: 'center', py: 3 }}>
                 {loading ? (
@@ -142,7 +132,7 @@ const EnvironmentalDashboard = () => {
                       {complianceRate}%
                     </Typography>
                     <Typography variant='body1' color='text.secondary' fontWeight={600}>
-                      Environmental Compliance Rate
+                      {t?.dashboard?.environmentalComplianceRate ?? 'Environmental Compliance Rate'}
                     </Typography>
                   </>
                 )}
@@ -157,7 +147,7 @@ const EnvironmentalDashboard = () => {
                     </Typography>
                   )}
                   <Typography variant='caption' color='text.secondary'>
-                    Requirements Completion
+                    {t?.dashboard?.requirementsCompletion ?? 'Requirements Completion'}
                   </Typography>
                 </Box>
                 <Box sx={{ flex: 1, p: 2, bgcolor: 'action.hover', borderRadius: 2, textAlign: 'center' }}>
@@ -169,7 +159,7 @@ const EnvironmentalDashboard = () => {
                     </Typography>
                   )}
                   <Typography variant='caption' color='text.secondary'>
-                    Overdue Requirements
+                    {t?.dashboard?.overdueRequirements ?? 'Overdue Requirements'}
                   </Typography>
                 </Box>
               </Box>
@@ -179,7 +169,7 @@ const EnvironmentalDashboard = () => {
 
         <Grid size={{ xs: 12, md: 7 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
-            <CardHeader title='Status Breakdown' />
+            <CardHeader title={t?.dashboard?.statusBreakdown ?? 'Status Breakdown'} />
             <CardContent>
               {loading ? (
                 [1, 2, 3, 4].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
@@ -187,21 +177,21 @@ const EnvironmentalDashboard = () => {
                 <Grid container spacing={4}>
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Typography variant='subtitle2' color='text.secondary' sx={{ mb: 2 }}>
-                      Cases Distribution
+                      {t?.dashboard?.casesDistribution ?? 'Cases Distribution'}
                     </Typography>
-                    <ProgressRow label='Open' value={data?.openCases ?? 0} total={caseTotal} color='#FEB019' />
-                    <ProgressRow label='In Progress' value={data?.inProgressCases ?? 0} total={caseTotal} color='#008FFB' />
-                    <ProgressRow label='Completed' value={data?.completedCases ?? 0} total={caseTotal} color='#00E396' />
-                    <ProgressRow label='Closed' value={data?.closedCases ?? 0} total={caseTotal} color='#775DD0' />
+                    <ProgressRow label={t?.dashboard?.open ?? 'Open'} value={data?.openCases ?? 0} total={caseTotal} color='#FEB019' />
+                    <ProgressRow label={t?.dashboard?.inProgress ?? 'In Progress'} value={data?.inProgressCases ?? 0} total={caseTotal} color='#008FFB' />
+                    <ProgressRow label={t?.dashboard?.completed ?? 'Completed'} value={data?.completedCases ?? 0} total={caseTotal} color='#00E396' />
+                    <ProgressRow label={t?.dashboard?.closed ?? 'Closed'} value={data?.closedCases ?? 0} total={caseTotal} color='#775DD0' />
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Typography variant='subtitle2' color='text.secondary' sx={{ mb: 2 }}>
-                      Requirements Distribution
+                      {t?.dashboard?.requirementsDistribution ?? 'Requirements Distribution'}
                     </Typography>
-                    <ProgressRow label='Open' value={data?.openRequirements ?? 0} total={reqTotal} color='#FEB019' />
-                    <ProgressRow label='Completed' value={data?.completedRequirements ?? 0} total={reqTotal} color='#008FFB' />
-                    <ProgressRow label='Approved' value={data?.approvedRequirements ?? 0} total={reqTotal} color='#00E396' />
-                    <ProgressRow label='Overdue' value={data?.overdueRequirements ?? 0} total={reqTotal} color='#FF4560' />
+                    <ProgressRow label={t?.dashboard?.open ?? 'Open'} value={data?.openRequirements ?? 0} total={reqTotal} color='#FEB019' />
+                    <ProgressRow label={t?.dashboard?.completed ?? 'Completed'} value={data?.completedRequirements ?? 0} total={reqTotal} color='#008FFB' />
+                    <ProgressRow label={t?.dashboard?.approved ?? 'Approved'} value={data?.approvedRequirements ?? 0} total={reqTotal} color='#00E396' />
+                    <ProgressRow label={t?.dashboard?.overdue ?? 'Overdue'} value={data?.overdueRequirements ?? 0} total={reqTotal} color='#FF4560' />
                   </Grid>
                 </Grid>
               )}
