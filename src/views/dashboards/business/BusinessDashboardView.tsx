@@ -245,24 +245,6 @@ export default function BusinessDashboardView({ company, lang, latestPolicy, tas
         </Box>
       </Box>
 
-      {/* Task Summary Widget */}
-      {taskSummary && effectiveUserId && (
-        <Box sx={{ mb: 4 }}>
-          <TaskSummaryWidget
-            taskSummary={taskSummary}
-            title={t.quickStats ?? 'Quick Overview'}
-            subtitle={t.tasks ?? 'My Tasks'}
-            labels={{
-              total: t.totalTasks,
-              open: t.openTasks,
-              inProgress: t.inProgressTasks,
-              completed: t.completedTasks,
-              overdue: t.overdueTasks
-            }}
-          />
-        </Box>
-      )}
-
       {/* Company Profile Card */}
       <Card
         elevation={0}
@@ -359,6 +341,24 @@ export default function BusinessDashboardView({ company, lang, latestPolicy, tas
               </Grid>
             ))}
           </Grid>
+
+          {/* Task Summary Widget inside Company Card */}
+          {taskSummary && effectiveUserId && (
+            <Box sx={{ mt: 4 }}>
+              <TaskSummaryWidget
+                taskSummary={taskSummary}
+                title={t.quickStats ?? 'Quick Overview'}
+                subtitle={t.tasks ?? 'My Tasks'}
+                labels={{
+                  total: t.totalTasks,
+                  open: t.openTasks,
+                  inProgress: t.inProgressTasks,
+                  completed: t.completedTasks,
+                  overdue: t.overdueTasks
+                }}
+              />
+            </Box>
+          )}
         </CardContent>
       </Card>
     </Box>

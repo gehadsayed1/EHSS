@@ -3,7 +3,7 @@
   "navigation": {
     "companyGlobalDashboard": "إحصائيات الشركة",
     "companyProfile": "ملف الشركة",
-    "systemStatsDashboard": "لوحة إحصائيات النظام",
+    "systemStatsDashboard": "لوحة التحكم الاداري",
     "main": "الرئيسية",
     "dashboards": "لوحات القيادة",
     "mainPage": "الصفحة الرئيسية",
@@ -4581,7 +4581,7 @@
   "landing": {
     "hero": {
       "overline": "منصة السلامة المؤسسية",
-      "title": "احصائيات النظام العامة",
+      "title": "لوحة التحكم الاداري",
       "subtitle": "نظرة تنفيذية موحدة على جميع مجالات السلامة والمخاطر والامتثال والعمليات",
       "companyInfo": "معلومات الشركة",
       "safetyPolicy": "سياسة السلامة"
