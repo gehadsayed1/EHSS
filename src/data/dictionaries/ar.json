@@ -4573,7 +4573,7 @@
     "overdueTasks": "متأخرة",
     "noCompanyData": "لا توجد معلومات متاحة عن الشركة",
     "loading": "جار التحميل...",
-    "myObservations": "ملاحظاتي",
+    "myObservations": "مشاركات العاملين",
     "documentLibrary": "المكتبة الوثائقية",
     "totalTasks": "المجموع",
     "inProgressTasks": "قيد التنفيذ"
@@ -4630,7 +4630,7 @@
         "subtitle": "المهام والتقارير ومسار التدقيق"
       },
       "humanCapability": {
-        "title": "القدرات البشرية والثقافة",
+        "title": "القدرات البشرية والتدريب",
         "subtitle": "برامج التدريب والجلسات والشهادات"
       },
       "knowledgeSystem": {
@@ -4857,7 +4857,7 @@
         }
       },
       "auditLogs": {
-        "title": "سجلات التدقيق",
+        "title": "سجل النشاطات",
         "subtitle": "نشاط النظام وتتبع إجراءات المستخدم",
         "mainLabel": "إجمالي إدخالات السجل",
         "kpis": {

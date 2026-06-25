@@ -253,7 +253,7 @@
       "categories": "Categories Management",
       "dashboard": "Dashboard"
     },
-    "auditLogs_title": "Activity Log",
+    "auditLogs_title": "Activity Logs",
     "auditLogs_services": {
       "dashboard": "Dashboard",
       "list": "Activity Logs"
@@ -4539,7 +4539,7 @@
         "subtitle": "Tasks, reports & audit trail"
       },
       "humanCapability": {
-        "title": "Human Capability & Culture",
+        "title": "Human Capability & Training",
         "subtitle": "Training programs, sessions & certifications"
       },
       "knowledgeSystem": {
@@ -4766,7 +4766,7 @@
         }
       },
       "auditLogs": {
-        "title": "Audit Logs",
+        "title": "Activity Logs",
         "subtitle": "System activity & user action tracking",
         "mainLabel": "Total Log Entries",
         "kpis": {
@@ -4866,7 +4866,7 @@
         "subtitle": "Equipment and first aid readiness"
       },
       "humanCapability": {
-        "title": "Human Capability",
+        "title": "Human Capability & Training",
         "subtitle": "Training programs & certificates"
       },
       "knowledgeReports": {
