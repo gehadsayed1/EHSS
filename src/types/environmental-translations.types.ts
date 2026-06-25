@@ -328,6 +328,27 @@ export interface EnvironmentalTranslations {
     }
   }
 
+  dashboard: {
+    title: string
+    subtitle: string
+    totalCases: string
+    completedCases: string
+    totalRequirements: string
+    approvedRequirements: string
+    overallComplianceRate: string
+    environmentalComplianceRate: string
+    requirementsCompletion: string
+    overdueRequirements: string
+    statusBreakdown: string
+    casesDistribution: string
+    requirementsDistribution: string
+    open: string
+    inProgress: string
+    completed: string
+    closed: string
+    overdue: string
+    approved: string
+  }
   validation: {
     required: string
     nameRequired: string

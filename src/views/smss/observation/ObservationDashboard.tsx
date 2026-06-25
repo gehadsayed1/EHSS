@@ -11,6 +11,7 @@ import LinearProgress from '@mui/material/LinearProgress'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
 
+import { useObservationTranslations } from '@/hooks/useObservationTranslations'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { ObservationStatistics } from '@/server/queries/dashboardStatisticsQueries'
 
@@ -27,8 +28,7 @@ const ProgressRow = ({
 }) => {
   const pct = total > 0 ? Math.round((value / total) * 100) : 0
 
-  
-return (
+  return (
     <Box sx={{ mb: 2 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
         <Typography variant='body2'>{label}</Typography>
@@ -54,6 +54,7 @@ return (
 }
 
 const ObservationDashboard = () => {
+  const t = useObservationTranslations()
   const [data, setData] = useState<ObservationStatistics | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -70,10 +71,7 @@ const ObservationDashboard = () => {
   const openObservations = (data?.newCount ?? 0) + (data?.inProgressCount ?? 0)
   const closedObservations = (data?.completedCount ?? 0) + (data?.closedCount ?? 0)
   const safeObservations = (data?.suggestionCount ?? 0) + (data?.questionCount ?? 0) + (data?.generalCount ?? 0)
-
-  const unsafeObservations =
-    (data?.hazardCount ?? 0) + (data?.incidentCount ?? 0) + (data?.complaintCount ?? 0)
-
+  const unsafeObservations = (data?.hazardCount ?? 0) + (data?.incidentCount ?? 0) + (data?.complaintCount ?? 0)
   const total = data?.totalObservations || 1
 
   return (
@@ -95,10 +93,10 @@ const ObservationDashboard = () => {
           </Box>
           <Box>
             <Typography variant='h4' fontWeight={800}>
-              Observation Management
+              {t?.dashboard?.title ?? 'Observation Management'}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
-              Safety observations, unsafe conditions, and resolution tracking
+              {t?.dashboard?.subtitle ?? 'Safety observations, unsafe conditions, and resolution tracking'}
             </Typography>
           </Box>
         </Box>
@@ -106,33 +104,13 @@ const ObservationDashboard = () => {
 
       <Grid container spacing={4} sx={{ mb: 6 }}>
         {[
-          { label: 'Total Observations', value: data?.totalObservations ?? 0, icon: 'ri-eye-line', color: '#008FFB' },
-          {
-            label: 'Open Observations',
-            value: openObservations,
-            icon: 'ri-error-warning-line',
-            color: '#FEB019'
-          },
-          {
-            label: 'Closed Observations',
-            value: closedObservations,
-            icon: 'ri-checkbox-circle-line',
-            color: '#00E396'
-          },
-          {
-            label: 'Safe Observations',
-            value: safeObservations,
-            icon: 'ri-shield-check-line',
-            color: '#00E396'
-          },
-          {
-            label: 'Unsafe Observations',
-            value: unsafeObservations,
-            icon: 'ri-alert-line',
-            color: '#FF4560'
-          }
+          { label: t?.dashboard?.totalObservations ?? 'Total Observations', value: data?.totalObservations ?? 0, icon: 'ri-eye-line', color: '#008FFB' },
+          { label: t?.dashboard?.openObservations ?? 'Open Observations', value: openObservations, icon: 'ri-error-warning-line', color: '#FEB019' },
+          { label: t?.dashboard?.closedObservations ?? 'Closed Observations', value: closedObservations, icon: 'ri-checkbox-circle-line', color: '#00E396' },
+          { label: t?.dashboard?.safeObservations ?? 'Safe Observations', value: safeObservations, icon: 'ri-shield-check-line', color: '#00E396' },
+          { label: t?.dashboard?.unsafeObservations ?? 'Unsafe Observations', value: unsafeObservations, icon: 'ri-alert-line', color: '#FF4560' }
         ].map(card => (
-          <Grid key={card.label} size={{ xs: 12, sm: 6, md: 4 }}>
+          <Grid key={card.label as string} size={{ xs: 12, sm: 6, md: 4 }}>
             <ModuleStatCard {...card} loading={loading} />
           </Grid>
         ))}
@@ -141,16 +119,16 @@ const ObservationDashboard = () => {
       <Grid container spacing={4}>
         <Grid size={{ xs: 12, md: 6 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
-            <CardHeader title='Observation Status Breakdown' />
+            <CardHeader title={t?.dashboard?.statusBreakdown ?? 'Observation Status Breakdown'} />
             <CardContent>
               {loading ? (
                 [1, 2, 3, 4].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
               ) : (
                 <>
-                  <ProgressRow label='Safe Observations' value={safeObservations} total={total} color='#00E396' />
-                  <ProgressRow label='Unsafe Observations' value={unsafeObservations} total={total} color='#FF4560' />
-                  <ProgressRow label='Open' value={openObservations} total={total} color='#FEB019' />
-                  <ProgressRow label='Closed' value={closedObservations} total={total} color='#008FFB' />
+                  <ProgressRow label={t?.dashboard?.safeObservations ?? 'Safe Observations'} value={safeObservations} total={total} color='#00E396' />
+                  <ProgressRow label={t?.dashboard?.unsafeObservations ?? 'Unsafe Observations'} value={unsafeObservations} total={total} color='#FF4560' />
+                  <ProgressRow label={t?.dashboard?.openObservations ?? 'Open'} value={openObservations} total={total} color='#FEB019' />
+                  <ProgressRow label={t?.dashboard?.closedObservations ?? 'Closed'} value={closedObservations} total={total} color='#008FFB' />
                 </>
               )}
             </CardContent>
@@ -159,7 +137,7 @@ const ObservationDashboard = () => {
 
         <Grid size={{ xs: 12, md: 6 }}>
           <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', height: '100%' }}>
-            <CardHeader title='Safety Culture Indicator' />
+            <CardHeader title={t?.dashboard?.safetyCultureTitle ?? 'Safety Culture Indicator'} />
             <CardContent>
               <Box sx={{ textAlign: 'center', py: 2 }}>
                 {loading ? (
@@ -180,7 +158,7 @@ const ObservationDashboard = () => {
                       {Math.round((safeObservations / total) * 100)}%
                     </Typography>
                     <Typography variant='body1' color='text.secondary' fontWeight={600}>
-                      Safe Observation Rate
+                      {t?.dashboard?.safeObservationRate ?? 'Safe Observation Rate'}
                     </Typography>
                   </>
                 )}
@@ -195,7 +173,7 @@ const ObservationDashboard = () => {
                     </Typography>
                   )}
                   <Typography variant='caption' color='text.secondary'>
-                    Safe
+                    {t?.dashboard?.safe ?? 'Safe'}
                   </Typography>
                 </Box>
                 <Box sx={{ flex: 1, p: 2, bgcolor: '#FF456015', borderRadius: 2, textAlign: 'center' }}>
@@ -207,7 +185,7 @@ const ObservationDashboard = () => {
                     </Typography>
                   )}
                   <Typography variant='caption' color='text.secondary'>
-                    Unsafe
+                    {t?.dashboard?.unsafe ?? 'Unsafe'}
                   </Typography>
                 </Box>
                 <Box sx={{ flex: 1, p: 2, bgcolor: '#008FFB15', borderRadius: 2, textAlign: 'center' }}>
@@ -219,7 +197,7 @@ const ObservationDashboard = () => {
                     </Typography>
                   )}
                   <Typography variant='caption' color='text.secondary'>
-                    Resolved
+                    {t?.dashboard?.resolved ?? 'Resolved'}
                   </Typography>
                 </Box>
               </Box>

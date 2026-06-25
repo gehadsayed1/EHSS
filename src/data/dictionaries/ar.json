@@ -4573,7 +4573,7 @@
     "overdueTasks": "متأخرة",
     "noCompanyData": "لا توجد معلومات متاحة عن الشركة",
     "loading": "جار التحميل...",
-    "myObservations": "ملاحظاتي",
+    "myObservations": "مشاركات العاملين",
     "documentLibrary": "المكتبة الوثائقية",
     "totalTasks": "المجموع",
     "inProgressTasks": "قيد التنفيذ"
@@ -4630,7 +4630,7 @@
         "subtitle": "المهام والتقارير ومسار التدقيق"
       },
       "humanCapability": {
-        "title": "القدرات البشرية والثقافة",
+        "title": "القدرات البشرية والتدريب",
         "subtitle": "برامج التدريب والجلسات والشهادات"
       },
       "knowledgeSystem": {
@@ -4857,7 +4857,7 @@
         }
       },
       "auditLogs": {
-        "title": "سجلات التدقيق",
+        "title": "سجل النشاطات",
         "subtitle": "نشاط النظام وتتبع إجراءات المستخدم",
         "mainLabel": "إجمالي إدخالات السجل",
         "kpis": {
@@ -5895,6 +5895,21 @@
       "question": "تساؤل",
       "general": "ملاحظة عامة",
       "workPermit": "تصريح عمل"
+    },
+    "dashboard": {
+      "title": "إدارة الرصد",
+      "subtitle": "ملاحظات السلامة والحالات غير الآمنة وتتبع الحلول",
+      "totalObservations": "إجمالي الملاحظات",
+      "openObservations": "ملاحظات مفتوحة",
+      "closedObservations": "ملاحظات مغلقة",
+      "safeObservations": "ملاحظات آمنة",
+      "unsafeObservations": "ملاحظات غير آمنة",
+      "statusBreakdown": "توزيع حالات الملاحظات",
+      "safetyCultureTitle": "مؤشر ثقافة السلامة",
+      "safeObservationRate": "نسبة الملاحظات الآمنة",
+      "safe": "آمن",
+      "unsafe": "غير آمن",
+      "resolved": "تم الحل"
     },
     "workflow": {
       "review": "مراجعة",
@@ -7497,6 +7512,27 @@
           "status": "الحالة"
         }
       }
+    },
+    "dashboard": {
+      "title": "الرصد البيئي",
+      "subtitle": "الحالات البيئية وتتبع المتطلبات والامتثال الصحي",
+      "totalCases": "إجمالي الحالات",
+      "completedCases": "الحالات المكتملة",
+      "totalRequirements": "إجمالي المتطلبات",
+      "approvedRequirements": "المتطلبات المعتمدة",
+      "overallComplianceRate": "معدل الامتثال العام",
+      "environmentalComplianceRate": "معدل الامتثال البيئي",
+      "requirementsCompletion": "إنجاز المتطلبات",
+      "overdueRequirements": "المتطلبات المتأخرة",
+      "statusBreakdown": "توزيع الحالات",
+      "casesDistribution": "توزيع الحالات",
+      "requirementsDistribution": "توزيع المتطلبات",
+      "open": "مفتوحة",
+      "inProgress": "قيد المعالجة",
+      "completed": "مكتملة",
+      "closed": "مغلقة",
+      "overdue": "متأخرة",
+      "approved": "معتمدة"
     }
   },
   "envTemplates": {

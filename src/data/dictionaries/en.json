@@ -253,7 +253,7 @@
       "categories": "Categories Management",
       "dashboard": "Dashboard"
     },
-    "auditLogs_title": "Activity Log",
+    "auditLogs_title": "Activity Logs",
     "auditLogs_services": {
       "dashboard": "Dashboard",
       "list": "Activity Logs"
@@ -4539,7 +4539,7 @@
         "subtitle": "Tasks, reports & audit trail"
       },
       "humanCapability": {
-        "title": "Human Capability & Culture",
+        "title": "Human Capability & Training",
         "subtitle": "Training programs, sessions & certifications"
       },
       "knowledgeSystem": {
@@ -4766,7 +4766,7 @@
         }
       },
       "auditLogs": {
-        "title": "Audit Logs",
+        "title": "Activity Logs",
         "subtitle": "System activity & user action tracking",
         "mainLabel": "Total Log Entries",
         "kpis": {
@@ -4866,7 +4866,7 @@
         "subtitle": "Equipment and first aid readiness"
       },
       "humanCapability": {
-        "title": "Human Capability",
+        "title": "Human Capability & Training",
         "subtitle": "Training programs & certificates"
       },
       "knowledgeReports": {
@@ -5820,6 +5820,21 @@
       "question": "Question",
       "general": "General",
       "workPermit": "Work Permit"
+    },
+    "dashboard": {
+      "title": "Observation Management",
+      "subtitle": "Safety observations, unsafe conditions, and resolution tracking",
+      "totalObservations": "Total Observations",
+      "openObservations": "Open Observations",
+      "closedObservations": "Closed Observations",
+      "safeObservations": "Safe Observations",
+      "unsafeObservations": "Unsafe Observations",
+      "statusBreakdown": "Observation Status Breakdown",
+      "safetyCultureTitle": "Safety Culture Indicator",
+      "safeObservationRate": "Safe Observation Rate",
+      "safe": "Safe",
+      "unsafe": "Unsafe",
+      "resolved": "Resolved"
     },
     "workflow": {
       "review": "Review",
@@ -7482,6 +7497,27 @@
           "status": "Status"
         }
       }
+    },
+    "dashboard": {
+      "title": "Environmental Monitoring",
+      "subtitle": "Environmental cases, requirements tracking, and compliance health",
+      "totalCases": "Total Cases",
+      "completedCases": "Completed Cases",
+      "totalRequirements": "Total Requirements",
+      "approvedRequirements": "Approved Requirements",
+      "overallComplianceRate": "Overall Compliance Rate",
+      "environmentalComplianceRate": "Environmental Compliance Rate",
+      "requirementsCompletion": "Requirements Completion",
+      "overdueRequirements": "Overdue Requirements",
+      "statusBreakdown": "Status Breakdown",
+      "casesDistribution": "Cases Distribution",
+      "requirementsDistribution": "Requirements Distribution",
+      "open": "Open",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "closed": "Closed",
+      "overdue": "Overdue",
+      "approved": "Approved"
     }
   },
   "envTemplates": {
