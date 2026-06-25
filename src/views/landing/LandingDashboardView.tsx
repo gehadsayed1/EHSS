@@ -540,6 +540,14 @@ const LandingDashboardView = ({ stats, lang, taskSummary, latestPolicy }: Props)
         </Box>
       </Box>
 
+      {/* ══ Safety Intelligence Center ══ */}
+      <SectionHeader
+        icon='ri-shield-flash-line'
+        title={ts.safetyIntelligence?.title ?? 'Safety Intelligence Center'}
+        subtitle={ts.safetyIntelligence?.subtitle ?? 'Core risk and incident management'}
+        color='#FF4560'
+      />
+
       {/* ── Alert Banner ── */}
       {hasAlerts && (
         <Card
@@ -743,13 +751,13 @@ return (
 
       <Divider />
 
-      {/* ══ Safety Intelligence Center ══ */}
+      {/* ══ Operational Safety ══ */}
       <Box>
         <SectionHeader
-          icon='ri-shield-flash-line'
-          title={ts.safetyIntelligence?.title ?? 'Safety Intelligence Center'}
-          subtitle={ts.safetyIntelligence?.subtitle ?? 'Core risk and incident management'}
-          color='#FF4560'
+          icon='ri-building-line'
+          title={ts.operationalSafety?.title ?? 'Operational Safety'}
+          subtitle={ts.operationalSafety?.subtitle ?? 'Confined space, evacuation & inspections'}
+          color='#FEB019'
         />
         <Grid container spacing={3}>
           <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
@@ -983,18 +991,6 @@ return (
               ]}
             />
           </Grid>
-        </Grid>
-      </Box>
-
-      {/* ══ Operational Safety ══ */}
-      <Box>
-        <SectionHeader
-          icon='ri-building-line'
-          title={ts.operationalSafety?.title ?? 'Operational Safety'}
-          subtitle={ts.operationalSafety?.subtitle ?? 'Confined space, evacuation & inspections'}
-          color='#FEB019'
-        />
-        <Grid container spacing={3}>
           <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
             <ModuleCard
               title={tm.confinedSpace?.title ?? 'Confined Space'}
@@ -1009,34 +1005,13 @@ return (
               mainValue={n(s.confinedSpace?.totalPermits)}
               mainLabel={tm.confinedSpace?.mainLabel ?? 'Total Permits'}
               kpis={[
-                {
-                  label: tm.confinedSpace?.kpis?.activePermits ?? 'Active Permits',
-                  value: n(s.confinedSpace?.activePermits),
-                  color: '#00E396'
-                },
-                {
-                  label: tm.confinedSpace?.kpis?.pendingPermits ?? 'Approved Permits',
-                  value: n(s.confinedSpace?.approvedPermits),
-                  color: '#FEB019'
-                },
-                {
-                  label: tm.confinedSpace?.kpis?.completedPermits ?? 'Completed Permits',
-                  value: n(s.confinedSpace?.completedPermits),
-                  color: '#008FFB'
-                },
-                {
-                  label: tm.confinedSpace?.kpis?.expiredPermits ?? 'Closed Permits',
-                  value: n(s.confinedSpace?.closedPermits),
-                  color: '#FF4560'
-                }
+                { label: tm.confinedSpace?.kpis?.activePermits ?? 'Active Permits', value: n(s.confinedSpace?.activePermits), color: '#00E396' },
+                { label: tm.confinedSpace?.kpis?.pendingPermits ?? 'Approved Permits', value: n(s.confinedSpace?.approvedPermits), color: '#FEB019' },
+                { label: tm.confinedSpace?.kpis?.completedPermits ?? 'Completed Permits', value: n(s.confinedSpace?.completedPermits), color: '#008FFB' },
+                { label: tm.confinedSpace?.kpis?.expiredPermits ?? 'Closed Permits', value: n(s.confinedSpace?.closedPermits), color: '#FF4560' }
               ]}
               bars={[
-                {
-                  label: tm.confinedSpace?.bars?.completionRate ?? 'Completion Rate',
-                  value: n(s.confinedSpace?.completedPermits),
-                  total: n(s.confinedSpace?.totalPermits) || 1,
-                  color: '#00E396'
-                }
+                { label: tm.confinedSpace?.bars?.completionRate ?? 'Completion Rate', value: n(s.confinedSpace?.completedPermits), total: n(s.confinedSpace?.totalPermits) || 1, color: '#00E396' }
               ]}
             />
           </Grid>
@@ -1054,43 +1029,14 @@ return (
               mainValue={n(s.evacuation?.totalEvacuations)}
               mainLabel={tm.evacuationDrills?.mainLabel ?? 'Total Evacuations'}
               kpis={[
-                {
-                  label: tm.evacuationDrills?.kpis?.completedDrills ?? 'Completed',
-                  value: n(s.evacuation?.completed),
-                  color: '#00E396'
-                },
-                {
-                  label: tm.evacuationDrills?.kpis?.pendingDrills ?? 'Planned',
-                  value: n(s.evacuation?.planned),
-                  color: '#FEB019'
-                },
-                {
-                  label: tm.evacuationDrills?.kpis?.totalParticipants ?? 'Total Drills',
-                  value: n(s.evacuation?.drills),
-                  color: '#008FFB'
-                },
-                {
-                  label: tm.evacuationDrills?.kpis?.avgEvacuationTime ?? 'Avg Evacuation Time',
-                  value: (tm.evacuationDrills?.kpis?.minutes ?? '{value} min').replace(
-                    '{value}',
-                    String(n(s.evacuation?.averageEvacuationTimeMinutes))
-                  ),
-                  color: '#775DD0'
-                }
+                { label: tm.evacuationDrills?.kpis?.completedDrills ?? 'Completed', value: n(s.evacuation?.completed), color: '#00E396' },
+                { label: tm.evacuationDrills?.kpis?.pendingDrills ?? 'Planned', value: n(s.evacuation?.planned), color: '#FEB019' },
+                { label: tm.evacuationDrills?.kpis?.totalParticipants ?? 'Total Drills', value: n(s.evacuation?.drills), color: '#008FFB' },
+                { label: tm.evacuationDrills?.kpis?.avgEvacuationTime ?? 'Avg Evacuation Time', value: (tm.evacuationDrills?.kpis?.minutes ?? '{value} min').replace('{value}', String(n(s.evacuation?.averageEvacuationTimeMinutes))), color: '#775DD0' }
               ]}
               bars={[
-                {
-                  label: tm.evacuationDrills?.bars?.drillCompletionRate ?? 'Drill Completion Rate',
-                  value: n(s.evacuation?.completed),
-                  total: n(s.evacuation?.totalEvacuations) || 1,
-                  color: '#00E396'
-                },
-                {
-                  label: tm.evacuationDrills?.bars?.drillCompletionRate ?? 'Drill Completion Rate',
-                  value: n(s.evacuation?.completed),
-                  total: n(s.evacuation?.totalEvacuations) || 1,
-                  color: '#FEB019'
-                }
+                { label: tm.evacuationDrills?.bars?.drillCompletionRate ?? 'Drill Completion Rate', value: n(s.evacuation?.completed), total: n(s.evacuation?.totalEvacuations) || 1, color: '#00E396' },
+                { label: tm.evacuationDrills?.bars?.drillCompletionRate ?? 'Drill Completion Rate', value: n(s.evacuation?.completed), total: n(s.evacuation?.totalEvacuations) || 1, color: '#FEB019' }
               ]}
             />
           </Grid>
@@ -1102,172 +1048,31 @@ return (
               color='#00B8A9'
               gradient='linear-gradient(135deg,#00B8A9,#2DD4BF)'
               href={`/${lang}/operations-safety/inspections-statistics`}
-              status={
-                n(s.inspection?.openInspections) > 5
-                  ? 'warning'
-                  : n(s.inspection?.complianceRate) < 70
-                    ? 'critical'
-                    : 'healthy'
-              }
-              statusLabel={getStatusLabel(
-                n(s.inspection?.openInspections) > 5
-                  ? 'warning'
-                  : n(s.inspection?.complianceRate) < 70
-                    ? 'critical'
-                    : 'healthy'
-              )}
+              status={n(s.inspection?.openInspections) > 5 ? 'warning' : n(s.inspection?.complianceRate) < 70 ? 'critical' : 'healthy'}
+              statusLabel={getStatusLabel(n(s.inspection?.openInspections) > 5 ? 'warning' : n(s.inspection?.complianceRate) < 70 ? 'critical' : 'healthy')}
               openDashboardLabel={openDashboardLabel}
               mainValue={n(s.inspection?.totalInspections)}
               mainLabel={tm.operationsSafety?.mainLabel ?? 'Total Inspections'}
               kpis={[
-                {
-                  label: tm.operationsSafety?.kpis?.openInspections ?? 'Open Inspections',
-                  value: n(s.inspection?.openInspections),
-                  color: '#FEB019'
-                },
-                {
-                  label: tm.operationsSafety?.kpis?.inProgress ?? 'In Progress',
-                  value: n(s.inspection?.inProgressInspections),
-                  color: '#008FFB'
-                },
-                {
-                  label: tm.operationsSafety?.kpis?.closedInspections ?? 'Closed Inspections',
-                  value: n(s.inspection?.closedInspections),
-                  color: '#00E396'
-                },
-                {
-                  label: tm.operationsSafety?.kpis?.completionRate ?? 'Completion Rate',
-                  value: `${formatPercent(s.inspection?.completionRate)}%`,
-                  color: '#00E396'
-                },
-                {
-                  label: tm.operationsSafety?.kpis?.totalFindings ?? 'Total Findings',
-                  value: n(s.inspection?.totalFindings)
-                },
-                {
-                  label: tm.operationsSafety?.kpis?.openFindings ?? 'Open Findings',
-                  value: n(s.inspection?.openFindings),
-                  color: '#FEB019'
-                },
-                {
-                  label: tm.operationsSafety?.kpis?.approvedFindings ?? 'Approved Findings',
-                  value: n(s.inspection?.approvedFindings),
-                  color: '#00E396'
-                },
-                {
-                  label: tm.operationsSafety?.kpis?.totalResults ?? 'Total Results',
-                  value: n(s.inspection?.totalResults)
-                },
-                {
-                  label: tm.operationsSafety?.kpis?.compliantResults ?? 'Compliant Results',
-                  value: n(s.inspection?.compliantResults),
-                  color: '#00E396'
-                },
-                {
-                  label: tm.operationsSafety?.kpis?.nonCompliantResults ?? 'Non-Compliant Results',
-                  value: n(s.inspection?.nonCompliantResults),
-                  color: '#FF4560'
-                },
-                {
-                  label: tm.operationsSafety?.kpis?.complianceRate ?? 'Compliance Rate',
-                  value: `${formatPercent(s.inspection?.complianceRate)}%`,
-                  color: n(s.inspection?.complianceRate) >= 70 ? '#00E396' : '#FF4560'
-                },
-                {
-                  label: tm.operationsSafety?.kpis?.todayInspections ?? 'Today',
-                  value: n(s.inspection?.todayInspections)
-                },
-                {
-                  label: tm.operationsSafety?.kpis?.thisWeekInspections ?? 'This Week',
-                  value: n(s.inspection?.thisWeekInspections)
-                },
-                {
-                  label: tm.operationsSafety?.kpis?.thisMonthInspections ?? 'This Month',
-                  value: n(s.inspection?.thisMonthInspections)
-                }
+                { label: tm.operationsSafety?.kpis?.openInspections ?? 'Open Inspections', value: n(s.inspection?.openInspections), color: '#FEB019' },
+                { label: tm.operationsSafety?.kpis?.inProgress ?? 'In Progress', value: n(s.inspection?.inProgressInspections), color: '#008FFB' },
+                { label: tm.operationsSafety?.kpis?.closedInspections ?? 'Closed Inspections', value: n(s.inspection?.closedInspections), color: '#00E396' },
+                { label: tm.operationsSafety?.kpis?.completionRate ?? 'Completion Rate', value: `${formatPercent(s.inspection?.completionRate)}%`, color: '#00E396' },
+                { label: tm.operationsSafety?.kpis?.totalFindings ?? 'Total Findings', value: n(s.inspection?.totalFindings) },
+                { label: tm.operationsSafety?.kpis?.openFindings ?? 'Open Findings', value: n(s.inspection?.openFindings), color: '#FEB019' },
+                { label: tm.operationsSafety?.kpis?.approvedFindings ?? 'Approved Findings', value: n(s.inspection?.approvedFindings), color: '#00E396' },
+                { label: tm.operationsSafety?.kpis?.totalResults ?? 'Total Results', value: n(s.inspection?.totalResults) },
+                { label: tm.operationsSafety?.kpis?.compliantResults ?? 'Compliant Results', value: n(s.inspection?.compliantResults), color: '#00E396' },
+                { label: tm.operationsSafety?.kpis?.nonCompliantResults ?? 'Non-Compliant Results', value: n(s.inspection?.nonCompliantResults), color: '#FF4560' },
+                { label: tm.operationsSafety?.kpis?.complianceRate ?? 'Compliance Rate', value: `${formatPercent(s.inspection?.complianceRate)}%`, color: n(s.inspection?.complianceRate) >= 70 ? '#00E396' : '#FF4560' },
+                { label: tm.operationsSafety?.kpis?.todayInspections ?? 'Today', value: n(s.inspection?.todayInspections) },
+                { label: tm.operationsSafety?.kpis?.thisWeekInspections ?? 'This Week', value: n(s.inspection?.thisWeekInspections) },
+                { label: tm.operationsSafety?.kpis?.thisMonthInspections ?? 'This Month', value: n(s.inspection?.thisMonthInspections) }
               ]}
               bars={[
-                {
-                  label: tm.operationsSafety?.bars?.inspectionCompletionRate ?? 'Inspection Completion Rate',
-                  value: n(s.inspection?.closedInspections),
-                  total: n(s.inspection?.totalInspections) || 1,
-                  color: '#00E396'
-                },
-                {
-                  label: tm.operationsSafety?.bars?.findingsApprovalRate ?? 'Findings Approval Rate',
-                  value: Math.min(Number(n(s.inspection?.findingsApprovalRate).toFixed(2)), 100),
-                  total: 100,
-                  color: '#008FFB'
-                },
-                {
-                  label: tm.operationsSafety?.bars?.complianceRate ?? 'Compliance Rate',
-                  value: Math.min(Number(n(s.inspection?.complianceRate).toFixed(2)), 100),
-                  total: 100,
-                  color: '#00B8A9'
-                }
-              ]}
-            />
-          </Grid>
-        </Grid>
-      </Box>
-
-      {/* ══ Asset & Compliance Systems ══ */}
-      <Box>
-        <SectionHeader
-          icon='ri-tools-line'
-          title={ts.assetCompliance?.title ?? 'Asset & Compliance Systems'}
-          subtitle={ts.assetCompliance?.subtitle ?? 'Equipment, environmental & first aid'}
-          color='#00B8A9'
-        />
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
-            <ModuleCard
-              title={tm.equipmentManagement?.title ?? 'Equipment Management'}
-              subtitle={tm.equipmentManagement?.subtitle ?? 'Asset status & maintenance tracking'}
-              icon='ri-tools-line'
-              color='#00B8A9'
-              gradient='linear-gradient(135deg,#00B8A9,#2DD4BF)'
-              href={`/${lang}/equipment/dashboard`}
-              status={n(s.equipment?.damagedCount) + n(s.equipment?.expiredCount) > 0 ? 'warning' : 'healthy'}
-              statusLabel={getStatusLabel(n(s.equipment?.damagedCount) + n(s.equipment?.expiredCount) > 0 ? 'warning' : 'healthy')}
-              openDashboardLabel={openDashboardLabel}
-              mainValue={n(s.equipment?.totalEquipments)}
-              mainLabel={tm.equipmentManagement?.mainLabel ?? 'Total Equipment'}
-              kpis={[
-                {
-                  label: tm.equipmentManagement?.kpis?.activeEquipment ?? 'Active Equipment',
-                  value: n(s.equipment?.readyCount),
-                  color: '#00E396'
-                },
-                {
-                  label: tm.equipmentManagement?.kpis?.underMaintenance ?? 'Under Maintenance',
-                  value: n(s.equipment?.needsMaintenanceCount),
-                  color: '#FEB019'
-                },
-                {
-                  label: tm.equipmentManagement?.kpis?.outOfService ?? 'Out of Service',
-                  value: n(s.equipment?.damagedCount) + n(s.equipment?.expiredCount),
-                  color: '#FF4560'
-                },
-                {
-                  label: tm.equipmentManagement?.kpis?.maintenanceDue ?? 'Maintenance Due',
-                  value: n(s.equipment?.overdueCalibrations) + n(s.equipment?.upcomingPpms),
-                  color: '#FF4560'
-                }
-              ]}
-              bars={[
-                {
-                  label: tm.equipmentManagement?.bars?.activeRate ?? 'Active Rate',
-                  value: n(s.equipment?.readyCount),
-                  total: n(s.equipment?.totalEquipments) || 1,
-                  color: '#00E396'
-                },
-                {
-                  label: tm.equipmentManagement?.bars?.maintenanceCompliance ?? 'Maintenance Compliance',
-                  value: n(s.equipment?.totalEquipments) - (n(s.equipment?.overdueCalibrations) + n(s.equipment?.upcomingPpms)),
-                  total: n(s.equipment?.totalEquipments) || 1,
-                  color: '#008FFB'
-                }
+                { label: tm.operationsSafety?.bars?.inspectionCompletionRate ?? 'Inspection Completion Rate', value: n(s.inspection?.closedInspections), total: n(s.inspection?.totalInspections) || 1, color: '#00E396' },
+                { label: tm.operationsSafety?.bars?.findingsApprovalRate ?? 'Findings Approval Rate', value: Math.min(Number(n(s.inspection?.findingsApprovalRate).toFixed(2)), 100), total: 100, color: '#008FFB' },
+                { label: tm.operationsSafety?.bars?.complianceRate ?? 'Compliance Rate', value: Math.min(Number(n(s.inspection?.complianceRate).toFixed(2)), 100), total: 100, color: '#00B8A9' }
               ]}
             />
           </Grid>
@@ -1382,6 +1187,69 @@ return (
                   value: n(s.firstAid?.activeBoxes),
                   total: n(s.firstAid?.totalBoxes) || 1,
                   color: '#00E396'
+                }
+              ]}
+            />
+          </Grid>
+        </Grid>
+      </Box>
+
+      {/* ══ Asset Systems ══ */}
+      <Box>
+        <SectionHeader
+          icon='ri-tools-line'
+          title={ts.assetCompliance?.title ?? 'Asset Systems'}
+          subtitle={ts.assetCompliance?.subtitle ?? 'Equipment management'}
+          color='#00B8A9'
+        />
+        <Grid container spacing={3}>
+          <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
+            <ModuleCard
+              title={tm.equipmentManagement?.title ?? 'Equipment Management'}
+              subtitle={tm.equipmentManagement?.subtitle ?? 'Asset status & maintenance tracking'}
+              icon='ri-tools-line'
+              color='#00B8A9'
+              gradient='linear-gradient(135deg,#00B8A9,#2DD4BF)'
+              href={`/${lang}/equipment/dashboard`}
+              status={n(s.equipment?.damagedCount) + n(s.equipment?.expiredCount) > 0 ? 'warning' : 'healthy'}
+              statusLabel={getStatusLabel(n(s.equipment?.damagedCount) + n(s.equipment?.expiredCount) > 0 ? 'warning' : 'healthy')}
+              openDashboardLabel={openDashboardLabel}
+              mainValue={n(s.equipment?.totalEquipments)}
+              mainLabel={tm.equipmentManagement?.mainLabel ?? 'Total Equipment'}
+              kpis={[
+                {
+                  label: tm.equipmentManagement?.kpis?.activeEquipment ?? 'Active Equipment',
+                  value: n(s.equipment?.readyCount),
+                  color: '#00E396'
+                },
+                {
+                  label: tm.equipmentManagement?.kpis?.underMaintenance ?? 'Under Maintenance',
+                  value: n(s.equipment?.needsMaintenanceCount),
+                  color: '#FEB019'
+                },
+                {
+                  label: tm.equipmentManagement?.kpis?.outOfService ?? 'Out of Service',
+                  value: n(s.equipment?.damagedCount) + n(s.equipment?.expiredCount),
+                  color: '#FF4560'
+                },
+                {
+                  label: tm.equipmentManagement?.kpis?.maintenanceDue ?? 'Maintenance Due',
+                  value: n(s.equipment?.overdueCalibrations) + n(s.equipment?.upcomingPpms),
+                  color: '#FF4560'
+                }
+              ]}
+              bars={[
+                {
+                  label: tm.equipmentManagement?.bars?.activeRate ?? 'Active Rate',
+                  value: n(s.equipment?.readyCount),
+                  total: n(s.equipment?.totalEquipments) || 1,
+                  color: '#00E396'
+                },
+                {
+                  label: tm.equipmentManagement?.bars?.maintenanceCompliance ?? 'Maintenance Compliance',
+                  value: n(s.equipment?.totalEquipments) - (n(s.equipment?.overdueCalibrations) + n(s.equipment?.upcomingPpms)),
+                  total: n(s.equipment?.totalEquipments) || 1,
+                  color: '#008FFB'
                 }
               ]}
             />
