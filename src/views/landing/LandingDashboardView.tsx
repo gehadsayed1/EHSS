@@ -1351,7 +1351,7 @@ return (
               icon='ri-folder-check-line'
               color='#1E88E5'
               gradient='linear-gradient(135deg,#1E88E5,#64B5F6)'
-              href={`/${lang}/audit-logs/dashboard`}
+              href={`/${lang}/operations-safety/audits/statistics`}
               status={
                 n(s.audit?.openFindings) > 5 || n(s.audit?.overdueFindings) > 0
                   ? 'warning'
