@@ -195,6 +195,7 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
         : String(data[key] ?? '–')
       : n(data[key])
   )
+
   const pills = config.statKeys.slice(0, 4).map((key, i) => ({
     label: (Array.isArray(mod.stats) ? (mod.stats as string[])[i] : undefined) ?? config.statLabels[i] ?? key,
     value: rawPillValues[i],
@@ -206,15 +207,25 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
 
   // ── Chart series ────────────────────────────────────────────────────────
   const hasChart = config.chartKind !== 'none' && config.chartSeriesKeys.length > 0
-  const rawSeries = config.chartSeriesKeys.map(k => n(data[k]))
+
+  // Check if any series key points to a Record<string, number> (e.g., reportsByType)
+  const recordKey = config.chartSeriesKeys.find(k => data[k] !== null && typeof data[k] === 'object' && !Array.isArray(data[k]))
+  const recordData: Record<string, number> | null = recordKey ? (data[recordKey] as Record<string, number>) : null
+  const recordEntries: [string, number][] = recordData ? Object.entries(recordData).filter(([, v]) => v > 0) : []
+
+  const rawSeries: number[] = recordEntries.length > 0
+    ? recordEntries.map(([, v]) => v)
+    : config.chartSeriesKeys.map(k => n(data[k]))
+
   const hasData = rawSeries.some(v => v > 0)
   const dictLabels = mod.chartLabels as string[] | undefined
-  const chartLabels = (dictLabels && dictLabels.length > 0 ? dictLabels : config.chartLabels).slice(
-    0,
-    config.chartSeriesKeys.length
-  )
+
+  const chartLabels: string[] = recordEntries.length > 0
+    ? recordEntries.map(([k]) => k)
+    : (dictLabels && dictLabels.length > 0 ? dictLabels : config.chartLabels).slice(0, config.chartSeriesKeys.length)
+
   const chartTitle = (mod.chartTitle as string | undefined) ?? config.chartTitle
-  const chartColors = config.chartSeriesKeys.map((_, i) => PALETTE[i % PALETTE.length])
+  const chartColors = (recordEntries.length > 0 ? recordEntries : config.chartSeriesKeys).map((_, i) => PALETTE[i % PALETTE.length])
 
   // For gauge: series[0] = value, series[1] = total
   const gaugeVal = rawSeries[0] ?? 0

@@ -4982,7 +4982,7 @@
       "reports": {
         "title": "Reports Management",
         "subtitle": "Generated reports, schedules & KPIs",
-        "chartTitle": "Reports by Type",
+        "chartTitle": "Reports Statistics",
         "stats": ["Total Reports", "Total Schedules", "Active Schedules", "Total KPIs"],
         "chartLabels": ["Total Reports", "Active Schedules", "KPIs"]
       },

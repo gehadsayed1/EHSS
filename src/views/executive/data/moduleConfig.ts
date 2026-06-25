@@ -267,8 +267,8 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     href: '/reports/dashboard',
     statKeys: ['totalReports', 'totalSchedules', 'activeSchedules', 'totalKpis'],
     statLabels: ['Reports', 'Schedules', 'Active', 'KPIs'],
-    chartKind: 'bar',
-    chartTitle: 'Reports Overview',
+    chartKind: 'donut',
+    chartTitle: 'Reports Statistics',
     chartSeriesKeys: ['totalReports', 'activeSchedules', 'totalKpis'],
     chartLabels: ['Total Reports', 'Active Schedules', 'KPIs'],
     linkLabel: 'Reports'
@@ -288,7 +288,7 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     // totalStorageSizeFormatted is a string — handled specially in the component
     statKeys: ['totalDocuments', 'totalCategories', 'totalUsages', 'totalStorageSizeFormatted'],
     statLabels: ['Documents', 'Categories', 'Usages', 'Storage'],
-    chartKind: 'bar',
+    chartKind: 'donut',
     chartTitle: 'File Type Distribution',
 
     // Exact field names from LibraryStatistics (documentLibraryTypes.ts)
