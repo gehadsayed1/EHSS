@@ -55,7 +55,8 @@ export function buildBusinessExcelSheets(
     {
       name: field('Company Information', 'بيانات الشركة'),
       headers: [field('Category', 'التصنيف'), field('Field', 'الحقل'), field('Value', 'القيمة')],
-      rows
+      rows,
+      title: field('Business Dashboard Report', 'تقرير لوحة معلومات الأعمال')
     }
   ]
 

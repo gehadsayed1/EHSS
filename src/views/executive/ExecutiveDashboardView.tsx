@@ -5,7 +5,10 @@ import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
 
+import { useSession } from 'next-auth/react'
+
 import { useDictionary } from '@/contexts/DictionaryContext'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 import type { AllDashboardStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import type { CompanyInfo, CompanyGovernanceStatistics } from '@/server/queries/companyQueries'
 import type { TaskListItemDTO } from '@/server/queries/taskQueries'
@@ -128,6 +131,7 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks, tas
   const sections = ed?.sections ?? {}
   const isRtl = lang === 'ar'
   const s = stats
+  const { data: session } = useSession()
 
   const moduleDataMap: Record<string, unknown | null> = {
     risk: s.risk,
@@ -199,6 +203,20 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks, tas
     ? new Date().toLocaleDateString('ar-SA')
     : new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 
+  const companyLogoUrl = company?.logoUrl
+    ? `${process.env.NEXT_PUBLIC_DATABASE_URL}${company.logoUrl}`
+    : company?.logo || null
+
+  const { base64: logoBase64, isLoading: logoLoading } = useBase64Img(companyLogoUrl ?? undefined)
+
+  const companyName = lang === 'ar'
+    ? company?.nameAr || company?.name || ''
+    : company?.name || company?.nameAr || ''
+
+  const userName = lang === 'ar'
+    ? session?.user?.fullNameAr || session?.user?.fullName
+    : session?.user?.fullName || session?.user?.fullNameAr
+
   const excelSheets = buildExecutiveExcelSheets(s, company, governance, myTasks, taskSummary)
 
   return (
@@ -210,7 +228,16 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks, tas
       <DashboardPrintButton>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, pb: 6 }}>
           <Box className='no-print' sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <DashboardExcelButton sheets={excelSheets} filename={`executive-dashboard-${lang}`} />
+            <DashboardExcelButton
+              sheets={excelSheets}
+              filename={`executive-dashboard-${lang}`}
+              logoBase64={logoBase64}
+              loading={logoLoading}
+              primaryColor='#8C57FF'
+              userInfo={{ userName, employeeId: session?.user?.employeeId ?? undefined }}
+              locale={lang}
+              companyName={companyName}
+            />
           </Box>
           {/* ── Company banner ── */}
           <CompanyBanner company={company} lang={lang} latestPolicy={latestPolicy} />
