@@ -3268,6 +3268,7 @@
       "expiredFirstAidItems": "{count} مواد إسعافات أولية منتهية الصلاحية",
       "highVeryHighRisks": "{count} مخاطر عالية/عالية جداً",
       "openIncidents": "{count} حوادث مفتوحة",
+      "underInvestigation": "{count} قيد التحقيق",
       "firstAidAlerts": "{count} تنبيهات إسعافات أولية"
     },
     "kpi": {

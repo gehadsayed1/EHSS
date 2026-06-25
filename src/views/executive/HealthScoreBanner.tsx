@@ -171,53 +171,62 @@ const HealthScoreBanner = ({ stats, lang }: HealthScoreBannerProps) => {
     }
   ]
 
-  const alertChips: AlertChip[] = [
+  const incidentChips: AlertChip[] = [
     {
       count: n(s.incident?.openIncidents),
       label: hs.openIncidents ?? 'Open Incidents',
-      color: n(s.incident?.openIncidents) > 5 ? '#FF4560' : '#00E396',
+      color: '#FF4560',
       icon: 'ri-first-aid-kit-line'
     },
     {
+      count: n(s.incident?.underInvestigation),
+      label: hs.underInvestigationLabel ?? 'Under Investigation',
+      color: '#775DD0',
+      icon: 'ri-search-eye-line'
+    }
+  ]
+
+  const otherChips: AlertChip[] = [
+    {
       count: n(s.task?.overdueCount),
       label: hs.overdueTasks ?? 'Overdue Tasks',
-      color: n(s.task?.overdueCount) > 5 ? '#FF4560' : n(s.task?.overdueCount) > 2 ? '#FEB019' : '#00E396',
+      color: '#FEB019',
       icon: 'ri-alarm-warning-line'
     },
     {
       count: n(s.incident?.correctiveActionsOpen),
       label: hs.correctiveActions ?? 'Open Corrective Actions',
-      color: n(s.incident?.correctiveActionsOpen) > 5 ? '#FF4560' : '#00E396',
+      color: '#008FFB',
       icon: 'ri-tools-line'
     },
     {
       count: n(s.inspection?.openFindings),
       label: hs.openFindings ?? 'Open Findings',
-      color: n(s.inspection?.openFindings) > 10 ? '#FEB019' : '#00E396',
+      color: '#00E396',
       icon: 'ri-search-eye-line'
     },
     {
       count: n(s.firstAid?.activeAlerts),
       label: hs.activeAlerts ?? 'Active Alerts',
-      color: n(s.firstAid?.activeAlerts) > 10 ? '#FF4560' : '#FEB019',
+      color: '#FF6B81',
       icon: 'ri-alert-line'
     },
     {
       count: n(s.audit?.openFindings),
       label: hs.auditOpenFindings ?? 'Open Audit Findings',
-      color: n(s.audit?.openFindings) > 5 ? '#FF4560' : '#00E396',
+      color: '#546E7A',
       icon: 'ri-folder-check-line'
     },
     {
       count: n(s.audit?.overdueFindings),
       label: hs.auditOverdueFindings ?? 'Overdue Audit Findings',
-      color: n(s.audit?.overdueFindings) > 0 ? '#FF4560' : '#00E396',
+      color: '#D10CE8',
       icon: 'ri-timer-line'
     },
     {
       count: n(s.observation?.hazardCount) + n(s.observation?.incidentCount) + n(s.observation?.complaintCount),
       label: hs.unsafeObservations ?? 'Unsafe Observations',
-      color: n(s.observation?.hazardCount) + n(s.observation?.incidentCount) + n(s.observation?.complaintCount) > 5 ? '#FF4560' : '#00E396',
+      color: '#26A69A',
       icon: 'ri-eye-line'
     }
   ]
@@ -247,8 +256,52 @@ const HealthScoreBanner = ({ stats, lang }: HealthScoreBannerProps) => {
       </Box>
 
       {/* ── Alert Chips ── */}
-      <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
-        {alertChips.map(chip => (
+      <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center', mt: 1.5 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.75,
+            p: 0.75,
+            borderRadius: '8px',
+            border: '1px solid',
+            borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.10)',
+            borderLeft: '3px solid #775DD0',
+            bgcolor: isDark ? 'rgba(119,93,208,0.05)' : 'rgba(119,93,208,0.03)',
+            position: 'relative'
+          }}
+        >
+          <Typography
+            variant='caption'
+            sx={{
+              position: 'absolute',
+              top: -9,
+              left: isAr ? undefined : 8,
+              right: isAr ? 8 : undefined,
+              px: 0.75,
+              bgcolor: isDark ? '#1E1E2D' : '#F4F5FA',
+              color: 'text.disabled',
+              fontWeight: 700,
+              fontSize: '0.58rem',
+              lineHeight: 1.2,
+              letterSpacing: 0.6,
+              whiteSpace: 'nowrap'
+            }}
+          >
+            {isAr ? 'الحوادث' : 'INCIDENTS'}
+          </Typography>
+          <AlertChipBox chip={incidentChips[0]} isDark={isDark} isAr={isAr} />
+          <Box
+            sx={{
+              width: '1px',
+              height: 28,
+              bgcolor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.12)',
+              flexShrink: 0
+            }}
+          />
+          <AlertChipBox chip={incidentChips[1]} isDark={isDark} isAr={isAr} />
+        </Box>
+        {otherChips.map(chip => (
           <AlertChipBox key={chip.label} chip={chip} isDark={isDark} isAr={isAr} />
         ))}
       </Box>

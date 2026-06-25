@@ -3268,6 +3268,7 @@
       "expiredFirstAidItems": "{count} Expired First Aid Items",
       "highVeryHighRisks": "{count} High/Very High Risks",
       "openIncidents": "{count} Open Incidents",
+      "underInvestigation": "{count} Under Investigation",
       "firstAidAlerts": "{count} First Aid Alerts"
     },
     "kpi": {

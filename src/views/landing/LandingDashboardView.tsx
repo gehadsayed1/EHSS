@@ -10,6 +10,7 @@ import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import LinearProgress from '@mui/material/LinearProgress'
 import Avatar from '@mui/material/Avatar'
+import { useTheme } from '@mui/material/styles'
 
 import type { AllDashboardStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
@@ -362,6 +363,8 @@ return (
 }
 
 const LandingDashboardView = ({ stats, lang, taskSummary, latestPolicy }: Props) => {
+  const theme = useTheme()
+  const isDark = theme.palette.mode === 'dark'
   const dictionary = useDictionary()
   const tl = (dictionary as any)?.landing ?? {}
   const th = tl?.hero ?? {}
@@ -595,80 +598,119 @@ const LandingDashboardView = ({ stats, lang, taskSummary, latestPolicy }: Props)
                 gap: 0.5,
               }}
             >
-              {[
-                { show: overdueTotal > 0, count: overdueTotal, raw: ta.overdueTasks ?? '{count} Overdue Tasks', icon: 'ri-alarm-warning-line', color: '#E53935' },
-                { show: n(s.firstAid?.expiredItems) > 0, count: n(s.firstAid?.expiredItems), raw: ta.expiredFirstAidItems ?? '{count} Expired First Aid Items', icon: 'ri-first-aid-kit-line', color: '#FB8C00' },
-                { show: highRisks > 0, count: highRisks, raw: ta.highVeryHighRisks ?? '{count} High/Very High Risks', icon: 'ri-shield-line', color: '#8E24AA' },
-                { show: n(s.incident?.openIncidents) > 0, count: n(s.incident?.openIncidents), raw: ta.openIncidents ?? '{count} Open Incidents', icon: 'ri-fire-line', color: '#F4511E' },
-                { show: n(s.firstAid?.activeAlerts) > 0, count: n(s.firstAid?.activeAlerts), raw: ta.firstAidAlerts ?? '{count} First Aid Alerts', icon: 'ri-heart-pulse-line', color: '#D81B60' },
-                { show: openAuditFindings > 0, count: openAuditFindings, raw: ta.openAuditFindings ?? '{count} Open Audit Findings', icon: 'ri-folder-check-line', color: '#00897B' },
-                { show: overdueAuditFindings > 0, count: overdueAuditFindings, raw: ta.overdueAuditFindings ?? '{count} Overdue Audit Findings', icon: 'ri-time-line', color: '#D84315' },
-                { show: unsafeObservations > 0, count: unsafeObservations, raw: ta.unsafeObservations ?? '{count} Unsafe Observations', icon: 'ri-eye-line', color: '#E65100' },
-                { show: overdueEnvReqs > 0, count: overdueEnvReqs, raw: ta.overdueRequirements ?? '{count} Overdue Environmental Requirements', icon: 'ri-leaf-line', color: '#43A047' },
-                { show: damagedEquipment > 0, count: damagedEquipment, raw: ta.damagedEquipment ?? '{count} Damaged Equipment Items', icon: 'ri-tools-line', color: '#546E7A' },
-                { show: openInspFindings > 0, count: openInspFindings, raw: ta.openInspectionFindings ?? '{count} Open Inspection Findings', icon: 'ri-search-eye-line', color: '#1E88E5' },
-              ].map(item => {
-                if (!item.show) return null
+              {(() => {
                 const isAr = lang === 'ar'
-                const labelOnly = item.raw.replace(/^\{count\}\s*/, '').replace(/\s*\{count\}$/, '')
 
-                
+                const actionItems = [
+                  { show: overdueTotal > 0, count: overdueTotal, raw: ta.overdueTasks ?? '{count} Overdue Tasks', icon: 'ri-alarm-warning-line', color: '#E53935' },
+                  { show: n(s.firstAid?.expiredItems) > 0, count: n(s.firstAid?.expiredItems), raw: ta.expiredFirstAidItems ?? '{count} Expired First Aid Items', icon: 'ri-first-aid-kit-line', color: '#FB8C00' },
+                  { show: highRisks > 0, count: highRisks, raw: ta.highVeryHighRisks ?? '{count} High/Very High Risks', icon: 'ri-shield-line', color: '#8E24AA' },
+                  { show: n(s.incident?.openIncidents) > 0, count: n(s.incident?.openIncidents), raw: ta.openIncidents ?? '{count} Open Incidents', icon: 'ri-fire-line', color: '#F4511E' },
+                  { show: n(s.incident?.underInvestigation) > 0, count: n(s.incident?.underInvestigation), raw: ta.underInvestigation ?? '{count} Under Investigation', icon: 'ri-search-eye-line', color: '#775DD0' },
+                  { show: n(s.firstAid?.activeAlerts) > 0, count: n(s.firstAid?.activeAlerts), raw: ta.firstAidAlerts ?? '{count} First Aid Alerts', icon: 'ri-heart-pulse-line', color: '#D81B60' },
+                  { show: openAuditFindings > 0, count: openAuditFindings, raw: ta.openAuditFindings ?? '{count} Open Audit Findings', icon: 'ri-folder-check-line', color: '#00897B' },
+                  { show: overdueAuditFindings > 0, count: overdueAuditFindings, raw: ta.overdueAuditFindings ?? '{count} Overdue Audit Findings', icon: 'ri-time-line', color: '#D84315' },
+                  { show: unsafeObservations > 0, count: unsafeObservations, raw: ta.unsafeObservations ?? '{count} Unsafe Observations', icon: 'ri-eye-line', color: '#E65100' },
+                  { show: overdueEnvReqs > 0, count: overdueEnvReqs, raw: ta.overdueRequirements ?? '{count} Overdue Environmental Requirements', icon: 'ri-leaf-line', color: '#43A047' },
+                  { show: damagedEquipment > 0, count: damagedEquipment, raw: ta.damagedEquipment ?? '{count} Damaged Equipment Items', icon: 'ri-tools-line', color: '#546E7A' },
+                  { show: openInspFindings > 0, count: openInspFindings, raw: ta.openInspectionFindings ?? '{count} Open Inspection Findings', icon: 'ri-search-eye-line', color: '#1E88E5' },
+                ]
+
+                const renderCard = (item: (typeof actionItems)[number]) => {
+                  if (!item.show) return null
+                  const labelOnly = item.raw.replace(/^\{count\}\s*/, '').replace(/\s*\{count\}$/, '')
+
+                  
 return (
-                  <Box
-                    key={item.raw}
-                    title={`${item.count} ${labelOnly}`}
-                    sx={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: 0.5,
-                      flex: 1,
-                      px: 0.5,
-                      py: 0.75,
-                      borderRadius: '10px',
-                      bgcolor: `${item.color}0C`,
-                      border: `1px solid ${item.color}18`,
-                      minWidth: 0,
-                      transition: 'transform 0.15s',
-                      '&:hover': { transform: 'translateY(-2px)' },
-                    }}
-                  >
                     <Box
+                      key={item.raw}
+                      title={`${item.count} ${labelOnly}`}
                       sx={{
-                        width: 30,
-                        height: 30,
-                        borderRadius: '8px',
                         display: 'flex',
+                        flexDirection: 'column',
                         alignItems: 'center',
-                        justifyContent: 'center',
-                        bgcolor: `${item.color}18`,
-                        flexShrink: 0,
+                        gap: 0.5,
+                        flex: 1,
+                        px: 0.5,
+                        py: 0.75,
+                        borderRadius: '10px',
+                        bgcolor: `${item.color}0C`,
+                        border: `1px solid ${item.color}18`,
+                        minWidth: 0,
+                        transition: 'transform 0.15s',
+                        '&:hover': { transform: 'translateY(-2px)' },
                       }}
                     >
-                      <i className={item.icon} style={{ fontSize: isAr ? 17 : 15, color: item.color }} />
+                      <Box
+                        sx={{
+                          width: 30,
+                          height: 30,
+                          borderRadius: '8px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          bgcolor: `${item.color}18`,
+                          flexShrink: 0,
+                        }}
+                      >
+                        <i className={item.icon} style={{ fontSize: isAr ? 17 : 15, color: item.color }} />
+                      </Box>
+                      <Typography sx={{ fontWeight: 950, fontSize: isAr ? '1.15rem' : '1rem', lineHeight: 1.1, color: item.color }}>
+                        {item.count}
+                      </Typography>
+                      <Typography
+                        variant='caption'
+                        sx={{
+                          fontWeight: 700,
+                          color: 'text.secondary',
+                          fontSize: isAr ? '0.78rem' : '0.68rem',
+                          textAlign: 'center',
+                          overflow: 'hidden',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          wordBreak: 'break-word',
+                        }}
+                      >
+                        {labelOnly}
+                      </Typography>
                     </Box>
-                    <Typography sx={{ fontWeight: 950, fontSize: isAr ? '1.15rem' : '1rem', lineHeight: 1.1, color: item.color }}>
-                      {item.count}
-                    </Typography>
-                    <Typography
-                      variant='caption'
-                      sx={{
-                        fontWeight: 700,
-                        color: 'text.secondary',
-                        fontSize: isAr ? '0.78rem' : '0.68rem',
-                        textAlign: 'center',
-                        overflow: 'hidden',
-                        display: '-webkit-box',
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: 'vertical',
-                        wordBreak: 'break-word',
-                      }}
-                    >
-                      {labelOnly}
-                    </Typography>
-                  </Box>
+                  )
+                }
+
+                const showOpenIncidents = actionItems[3].show
+                const showUnderInvestigation = actionItems[4].show
+
+                return (
+                  <>
+                    {actionItems.slice(0, 3).map(renderCard)}
+                    {(showOpenIncidents || showUnderInvestigation) && (
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          gap: 0.5,
+                          flex: 1,
+                          position: 'relative',
+                          p: 0.5,
+                          borderRadius: '10px',
+                          border: '1px solid',
+                          borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.10)',
+                          borderLeft: '3px solid #775DD0',
+                          bgcolor: isDark ? 'rgba(119,93,208,0.05)' : 'rgba(119,93,208,0.03)',
+                          minWidth: 0,
+                        }}
+                      >
+                        {showOpenIncidents && renderCard(actionItems[3])}
+                        {showOpenIncidents && showUnderInvestigation && (
+                          <Box sx={{ width: '1px', height: 28, bgcolor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.12)', flexShrink: 0, alignSelf: 'center' }} />
+                        )}
+                        {showUnderInvestigation && renderCard(actionItems[4])}
+                      </Box>
+                    )}
+                    {actionItems.slice(5).map(renderCard)}
+                  </>
                 )
-              })}
+              })()}
             </Box>
           </CardContent>
         </Card>
