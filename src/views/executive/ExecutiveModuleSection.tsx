@@ -177,7 +177,7 @@ const ExecutiveModuleSection = ({ config, data, lang }: Props) => {
   const PALETTE = [
     config.color,
     '#FEB019',
-    '#00E396',
+    '#26A69A',
     '#008FFB',
     '#775DD0',
     '#FF6B6B',

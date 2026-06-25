@@ -169,7 +169,7 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     href: '/environmental/dashboard',
     statKeys: ['totalCases', 'openCases', 'completedCases', 'overdueRequirements'],
     statLabels: ['Total Cases', 'Open', 'Completed', 'Overdue Reqs'],
-    chartKind: 'bar',
+    chartKind: 'donut',
     chartTitle: 'Cases & Requirements',
     chartSeriesKeys: ['totalCases', 'completedCases', 'totalRequirements', 'approvedRequirements'],
     chartLabels: ['Total Cases', 'Completed', 'Total Reqs', 'Approved Reqs'],
