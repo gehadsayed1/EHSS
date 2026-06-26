@@ -34,6 +34,7 @@ import { mapApiTypeToReportCode } from '@/utils/reportTypeMapper'
 
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { ResponsiveContainer, PieChart, Pie, Cell } from '@/libs/Recharts'
 
 interface Props {
   initialStatistics?: ReportStatistics | null
@@ -62,37 +63,6 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
   }, [initialStatistics])
 
   const nav = (path: string) => router.push(getLocalizedUrl(path, locale as Locale))
-
-  const quickActions = [
-    {
-      label: t?.dashboard?.quickActions?.generate ?? 'Generate Report',
-      icon: 'ri-add-circle-line',
-      color: ACCENT,
-      path: '/reports/generate',
-      permission: PERMISSIONS.REPORTS.MANAGE
-    },
-    {
-      label: t?.dashboard?.quickActions?.viewReports ?? 'View Reports',
-      icon: 'ri-file-list-3-line',
-      color: GREEN,
-      path: '/reports/reports-list',
-      permission: PERMISSIONS.REPORTS.VIEW
-    },
-    {
-      label: t?.dashboard?.quickActions?.manageSchedules ?? 'Manage Schedules',
-      icon: 'ri-calendar-schedule-line',
-      color: PURPLE,
-      path: '/reports/schedules',
-      permission: PERMISSIONS.REPORTS.SCHEDULE
-    },
-    {
-      label: t?.dashboard?.quickActions?.prebuilt ?? 'Prebuilt Reports',
-      icon: 'ri-download-cloud-line',
-      color: ORANGE,
-      path: '/reports/prebuilt',
-      permission: PERMISSIONS.REPORTS.EXPORT
-    }
-  ]
 
   return (
     <Box sx={{ pb: 6 }}>
@@ -158,7 +128,7 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
       </Grid>
 
       <Grid container spacing={4}>
-        {/* Reporting Activity */}
+        {/* Reporting Activity — Donut Chart */}
         <Grid size={{ xs: 12, md: 6 }}>
           <Card
             elevation={0}
@@ -166,112 +136,61 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
           >
             <CardHeader title={t?.dashboard?.sections?.reportingActivity ?? 'Reporting Activity'} />
             <CardContent>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                {[
-                  {
-                    label: t?.dashboard?.activity?.totalGenerated ?? 'Total Reports Generated',
-                    value: data?.totalReports ?? 0,
-                    icon: 'ri-file-chart-line',
-                    color: ACCENT
-                  },
-                  {
-                    label: t?.dashboard?.activity?.generatedThisMonth ?? 'Generated This Month',
-                    value: data?.generatedThisMonth ?? 0,
-                    icon: 'ri-calendar-line',
-                    color: GREEN
-                  },
-                  {
-                    label: t?.dashboard?.activity?.totalSchedules ?? 'Total Schedules',
-                    value: data?.totalSchedules ?? 0,
-                    icon: 'ri-calendar-schedule-line',
-                    color: PURPLE
-                  },
-                  {
-                    label: t?.dashboard?.activity?.totalKpis ?? 'Total KPIs Tracked',
-                    value: data?.totalKpis ?? 0,
-                    icon: 'ri-bar-chart-line',
-                    color: ORANGE
-                  }
-                ].map(item => (
-                  <Box
-                    key={item.label}
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 2,
-                      p: 2,
-                      bgcolor: 'action.hover',
-                      borderRadius: 2
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: 2,
-                        bgcolor: `${item.color}15`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0
-                      }}
-                    >
-                      <i className={item.icon} style={{ fontSize: 20, color: item.color }} />
-                    </Box>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography variant='body2' color='text.secondary'>
-                        {item.label}
-                      </Typography>
-                    </Box>
-                    {loading ? (
-                      <Skeleton width={50} height={28} />
-                    ) : (
-                      <Typography variant='h5' fontWeight={700} color={item.color}>
-                        {item.value}
-                      </Typography>
-                    )}
-                  </Box>
-                ))}
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
+              {(() => {
+                const activityData = [
+                  { name: t?.dashboard?.activity?.totalGenerated ?? 'Total Reports Generated', value: data?.totalReports ?? 0, color: ACCENT },
+                  { name: t?.dashboard?.activity?.generatedThisMonth ?? 'Generated This Month', value: data?.generatedThisMonth ?? 0, color: GREEN },
+                  { name: t?.dashboard?.activity?.totalSchedules ?? 'Total Schedules', value: data?.totalSchedules ?? 0, color: PURPLE },
+                  { name: t?.dashboard?.activity?.totalKpis ?? 'Total KPIs Tracked', value: data?.totalKpis ?? 0, color: ORANGE }
+                ].filter(d => d.value > 0)
 
-        {/* Quick Actions */}
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Card
-            elevation={0}
-            sx={{ border: '1px solid', borderColor: 'divider', height: '100%', borderRadius: '14px' }}
-          >
-            <CardHeader title={t?.dashboard?.sections?.quickActions ?? 'Quick Actions'} />
-            <CardContent>
-              <Grid container spacing={2}>
-                {quickActions.map(action => (
-                  <PermissionGate key={action.label} permission={action.permission}>
-                    <Grid size={{ xs: 12, sm: 6 }}>
-                      <Button
-                        fullWidth
-                        variant='outlined'
-                        onClick={() => nav(action.path)}
-                        sx={{
-                          borderRadius: '10px',
-                          borderColor: `${action.color}40`,
-                          color: action.color,
-                          py: 2,
-                          flexDirection: 'column',
-                          gap: 1,
-                          textTransform: 'none',
-                          fontWeight: 600,
-                          '&:hover': { bgcolor: `${action.color}08`, borderColor: action.color }
-                        }}
-                      >
-                        <i className={action.icon} style={{ fontSize: 24 }} />
-                        {action.label}
-                      </Button>
-                    </Grid>
-                  </PermissionGate>
-                ))}
-              </Grid>
+                if (loading) {
+                  return <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}><Skeleton variant='circular' width={180} height={180} /></Box>
+                }
+
+                if (activityData.length === 0) {
+                  return <Typography variant='body2' color='text.disabled' textAlign='center' py={4}>{t?.dashboard?.sections?.noData ?? 'No data'}</Typography>
+                }
+
+                const total = activityData.reduce((s, d) => s + d.value, 0)
+
+                return (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
+                    <Box sx={{ position: 'relative', width: { xs: 170, sm: 200 }, height: { xs: 170, sm: 200 } }}>
+                      <ResponsiveContainer width='100%' height='100%'>
+                        <PieChart>
+                          <Pie data={activityData} dataKey='value' nameKey='name' cx='50%' cy='50%' innerRadius={58} outerRadius={85} paddingAngle={3} strokeWidth={0}>
+                            {activityData.map((entry, i) => (
+                              <Cell key={i} fill={entry.color} />
+                            ))}
+                          </Pie>
+                        </PieChart>
+                      </ResponsiveContainer>
+                      <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+                        <Typography fontWeight={800} fontSize='1.4rem' lineHeight={1.1} sx={{ color: 'text.primary' }}>
+                          {total}
+                        </Typography>
+                        <Typography variant='caption' fontWeight={600} sx={{ color: 'text.secondary' }}>
+                          {t?.dashboard?.sections?.total ?? 'Total'}
+                        </Typography>
+                      </Box>
+                    </Box>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 2, rowGap: 1, mt: 1.5, px: 1 }}>
+                      {activityData.map(d => (
+                        <Box key={d.name} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                          <Box sx={{ width: 9, height: 9, borderRadius: '4px', bgcolor: d.color, flexShrink: 0 }} />
+                          <Typography variant='caption' fontWeight={600} noWrap sx={{ color: 'text.secondary', maxWidth: 120, textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                            {d.name}
+                          </Typography>
+                          <Typography variant='caption' fontWeight={800} sx={{ color: 'text.primary' }}>
+                            {d.value}
+                          </Typography>
+                        </Box>
+                      ))}
+                    </Box>
+                  </Box>
+                )
+              })()}
             </CardContent>
           </Card>
         </Grid>
