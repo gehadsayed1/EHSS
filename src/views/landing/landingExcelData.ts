@@ -30,11 +30,35 @@ function buildGroupsFromFirstCol(rows: readonly (readonly (string | number | nul
   return groups
 }
 
+function n(v: unknown): string {
+  const num = typeof v === 'number' ? v : 0
+
+  return String(num)
+}
+
 export function buildLandingExcelSheets(
   stats: AllDashboardStatistics,
-  taskSummary: UnifiedTaskSummary | null
+  taskSummary: UnifiedTaskSummary | null,
+  company?: Record<string, unknown> | null
 ): ExcelSheet[] {
   const locale = 'en'
+
+  // ── Company Info ─────────────────────────────────────────────────────────
+  const companyRows: (readonly (string | number | null | undefined)[])[] = company
+    ? [
+        ['Name (EN)', (company.name as string) ?? ''],
+        ['Name (AR)', (company.nameAr as string) ?? ''],
+        ['Commercial Register', (company.commercialRegister as string) ?? ''],
+        ['Tax Number', (company.taxNumber as string) ?? ''],
+        ['Industrial License', (company.industrialLicense as string) ?? ''],
+        ['Phone', (company.phoneNumber as string) ?? ''],
+        ['Email', (company.email as string) ?? ''],
+        ['Website', (company.website as string) ?? ''],
+        ['Address', (company.addressAr as string) ?? (company.address as string) ?? ''],
+        ['Postal Code', (company.postalCode as string) ?? ''],
+        ['Employees', n(company.totalEmployees)]
+      ]
+    : []
 
   // ── Module KPIs ─────────────────────────────────────────────────────────────
   const moduleKpiRows = buildModuleKpiRows2D(stats, locale, 'landing')
@@ -51,6 +75,13 @@ export function buildLandingExcelSheets(
   const taskRows = buildTaskSummaryRows(taskSummary, locale)
 
   return [
+    ...(company ? [{
+      name: 'Company Info',
+      headers: ['Field', 'Value'],
+      rows: companyRows,
+      title: 'Landing Dashboard Report'
+    }] : []),
+
     {
       name: 'Module KPIs',
       headers: ['Module', 'Metric', 'Value'],

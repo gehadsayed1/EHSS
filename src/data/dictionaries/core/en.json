@@ -3268,6 +3268,7 @@
       "expiredFirstAidItems": "{count} Expired First Aid Items",
       "highVeryHighRisks": "{count} High/Very High Risks",
       "openIncidents": "{count} Open Incidents",
+      "underInvestigation": "{count} Under Investigation",
       "firstAidAlerts": "{count} First Aid Alerts"
     },
     "kpi": {
@@ -3284,15 +3285,15 @@
     "sections": {
       "safetyIntelligence": {
         "title": "Safety Intelligence Center",
-        "subtitle": "Core risk and incident management"
+        "subtitle": "Real-time safety metrics and performance insights"
       },
       "operationalSafety": {
         "title": "Operational Safety",
-        "subtitle": "Confined space, evacuation & inspections"
+        "subtitle": "Risk, incidents, first aid, permits, inspections, observations, tasks, environmental & compliance"
       },
       "assetCompliance": {
-        "title": "Asset & Compliance Systems",
-        "subtitle": "Equipment, environmental & first aid"
+        "title": "Asset Systems",
+        "subtitle": "Equipment management"
       },
       "executiveGovernance": {
         "title": "Executive Governance",

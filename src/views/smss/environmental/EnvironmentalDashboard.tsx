@@ -7,51 +7,13 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import CardHeader from '@mui/material/CardHeader'
 import Grid from '@mui/material/Grid'
-import LinearProgress from '@mui/material/LinearProgress'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
 
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { EnvironmentalStatistics } from '@/server/queries/dashboardStatisticsQueries'
-
-const ProgressRow = ({
-  label,
-  value,
-  total,
-  color
-}: {
-  label: string
-  value: number
-  total: number
-  color: string
-}) => {
-  const pct = total > 0 ? Math.round((value / total) * 100) : 0
-
-  return (
-    <Box sx={{ mb: 2 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-        <Typography variant='body2'>{label}</Typography>
-        <Typography variant='body2' fontWeight={600}>
-          {value}{' '}
-          <Typography component='span' variant='caption' color='text.secondary'>
-            ({pct}%)
-          </Typography>
-        </Typography>
-      </Box>
-      <LinearProgress
-        variant='determinate'
-        value={pct}
-        sx={{
-          height: 8,
-          borderRadius: 4,
-          bgcolor: 'action.hover',
-          '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 4 }
-        }}
-      />
-    </Box>
-  )
-}
+import { PieChart, Pie, Cell, ResponsiveContainer } from '@/libs/Recharts'
 
 const EnvironmentalDashboard = () => {
   const t = useEnvironmentalTranslations()
@@ -102,10 +64,30 @@ const EnvironmentalDashboard = () => {
 
       <Grid container spacing={4} sx={{ mb: 6 }}>
         {[
-          { label: t?.dashboard?.totalCases ?? 'Total Cases', value: data?.totalCases ?? 0, icon: 'ri-leaf-line', color: '#008FFB' },
-          { label: t?.dashboard?.completedCases ?? 'Completed Cases', value: data?.completedCases ?? 0, icon: 'ri-shield-check-line', color: '#00E396' },
-          { label: t?.dashboard?.totalRequirements ?? 'Total Requirements', value: data?.totalRequirements ?? 0, icon: 'ri-file-list-3-line', color: '#775DD0' },
-          { label: t?.dashboard?.approvedRequirements ?? 'Approved Requirements', value: data?.approvedRequirements ?? 0, icon: 'ri-checkbox-circle-line', color: '#00E396' }
+          {
+            label: t?.dashboard?.totalCases ?? 'Total Cases',
+            value: data?.totalCases ?? 0,
+            icon: 'ri-leaf-line',
+            color: '#008FFB'
+          },
+          {
+            label: t?.dashboard?.completedCases ?? 'Completed Cases',
+            value: data?.completedCases ?? 0,
+            icon: 'ri-shield-check-line',
+            color: '#00E396'
+          },
+          {
+            label: t?.dashboard?.totalRequirements ?? 'Total Requirements',
+            value: data?.totalRequirements ?? 0,
+            icon: 'ri-file-list-3-line',
+            color: '#775DD0'
+          },
+          {
+            label: t?.dashboard?.approvedRequirements ?? 'Approved Requirements',
+            value: data?.approvedRequirements ?? 0,
+            icon: 'ri-checkbox-circle-line',
+            color: '#00E396'
+          }
         ].map(card => (
           <Grid key={card.label as string} size={{ xs: 12, sm: 6, md: 3 }}>
             <ModuleStatCard {...card} loading={loading} />
@@ -179,22 +161,277 @@ const EnvironmentalDashboard = () => {
                     <Typography variant='subtitle2' color='text.secondary' sx={{ mb: 2 }}>
                       {t?.dashboard?.casesDistribution ?? 'Cases Distribution'}
                     </Typography>
-                    <ProgressRow label={t?.dashboard?.open ?? 'Open'} value={data?.openCases ?? 0} total={caseTotal} color='#FEB019' />
-                    <ProgressRow label={t?.dashboard?.inProgress ?? 'In Progress'} value={data?.inProgressCases ?? 0} total={caseTotal} color='#008FFB' />
-                    <ProgressRow label={t?.dashboard?.completed ?? 'Completed'} value={data?.completedCases ?? 0} total={caseTotal} color='#00E396' />
-                    <ProgressRow label={t?.dashboard?.closed ?? 'Closed'} value={data?.closedCases ?? 0} total={caseTotal} color='#775DD0' />
+                    {(() => {
+                      const items = [
+                        { label: t?.dashboard?.open ?? 'Open', value: data?.openCases ?? 0, color: '#FEB019' },
+                        {
+                          label: t?.dashboard?.inProgress ?? 'In Progress',
+                          value: data?.inProgressCases ?? 0,
+                          color: '#008FFB'
+                        },
+                        {
+                          label: t?.dashboard?.completed ?? 'Completed',
+                          value: data?.completedCases ?? 0,
+                          color: '#00E396'
+                        },
+                        { label: t?.dashboard?.closed ?? 'Closed', value: data?.closedCases ?? 0, color: '#775DD0' }
+                      ].filter(item => item.value > 0)
+
+                      return (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'center' }}>
+                          <ResponsiveContainer width={150} height={150}>
+                            <PieChart>
+                              <Pie
+                                data={items.map(({ label, value }) => ({ name: label, value }))}
+                                dataKey='value'
+                                nameKey='name'
+                                innerRadius={45}
+                                outerRadius={65}
+                                paddingAngle={3}
+                              >
+                                {items.map(item => (
+                                  <Cell key={item.label} fill={item.color} />
+                                ))}
+                              </Pie>
+                            </PieChart>
+                          </ResponsiveContainer>
+                          <Box
+                            sx={{
+                              display: 'grid',
+                              gridTemplateColumns: `repeat(${Math.min(items.length, 2)}, 1fr)`,
+                              gap: 1,
+                              maxWidth: 300
+                            }}
+                          >
+                            {items.map(item => (
+                              <Box
+                                key={item.label}
+                                sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}
+                              >
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+                                  <Box
+                                    sx={{
+                                      width: 8,
+                                      height: 8,
+                                      borderRadius: '50%',
+                                      bgcolor: item.color,
+                                      flexShrink: 0
+                                    }}
+                                  />
+                                  <Typography variant='caption' fontWeight={500} noWrap>
+                                    {item.label}
+                                  </Typography>
+                                </Box>
+                                <Typography variant='caption' fontWeight={700} sx={{ whiteSpace: 'nowrap' }}>
+                                  {item.value}
+                                  <Typography
+                                    component='span'
+                                    variant='caption'
+                                    color='text.secondary'
+                                    sx={{ ml: 0.5 }}
+                                  >
+                                    ({Math.round((item.value / caseTotal) * 100)}%)
+                                  </Typography>
+                                </Typography>
+                              </Box>
+                            ))}
+                          </Box>
+                        </Box>
+                      )
+                    })()}
                   </Grid>
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Typography variant='subtitle2' color='text.secondary' sx={{ mb: 2 }}>
                       {t?.dashboard?.requirementsDistribution ?? 'Requirements Distribution'}
                     </Typography>
-                    <ProgressRow label={t?.dashboard?.open ?? 'Open'} value={data?.openRequirements ?? 0} total={reqTotal} color='#FEB019' />
-                    <ProgressRow label={t?.dashboard?.completed ?? 'Completed'} value={data?.completedRequirements ?? 0} total={reqTotal} color='#008FFB' />
-                    <ProgressRow label={t?.dashboard?.approved ?? 'Approved'} value={data?.approvedRequirements ?? 0} total={reqTotal} color='#00E396' />
-                    <ProgressRow label={t?.dashboard?.overdue ?? 'Overdue'} value={data?.overdueRequirements ?? 0} total={reqTotal} color='#FF4560' />
+                    {(() => {
+                      const items = [
+                        { label: t?.dashboard?.open ?? 'Open', value: data?.openRequirements ?? 0, color: '#FEB019' },
+                        {
+                          label: t?.dashboard?.inProgress ?? 'In Progress',
+                          value: data?.inProgressRequirements ?? 0,
+                          color: '#775DD0'
+                        },
+                        {
+                          label: t?.dashboard?.completed ?? 'Completed',
+                          value: data?.completedRequirements ?? 0,
+                          color: '#008FFB'
+                        },
+                        {
+                          label: t?.dashboard?.approved ?? 'Approved',
+                          value: data?.approvedRequirements ?? 0,
+                          color: '#00E396'
+                        },
+                        {
+                          label: t?.dashboard?.overdue ?? 'Overdue',
+                          value: data?.overdueRequirements ?? 0,
+                          color: '#FF4560'
+                        }
+                      ].filter(item => item.value > 0)
+
+                      return (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'center' }}>
+                          <ResponsiveContainer width={150} height={150}>
+                            <PieChart>
+                              <Pie
+                                data={items.map(({ label, value }) => ({ name: label, value }))}
+                                dataKey='value'
+                                nameKey='name'
+                                innerRadius={45}
+                                outerRadius={65}
+                                paddingAngle={3}
+                              >
+                                {items.map(item => (
+                                  <Cell key={item.label} fill={item.color} />
+                                ))}
+                              </Pie>
+                            </PieChart>
+                          </ResponsiveContainer>
+                          <Box
+                            sx={{
+                              display: 'grid',
+                              gridTemplateColumns: `repeat(${Math.min(items.length, 2)}, 1fr)`,
+                              gap: 1,
+                              maxWidth: 300
+                            }}
+                          >
+                            {items.map(item => (
+                              <Box
+                                key={item.label}
+                                sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}
+                              >
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+                                  <Box
+                                    sx={{
+                                      width: 8,
+                                      height: 8,
+                                      borderRadius: '50%',
+                                      bgcolor: item.color,
+                                      flexShrink: 0
+                                    }}
+                                  />
+                                  <Typography variant='caption' fontWeight={500} noWrap>
+                                    {item.label}
+                                  </Typography>
+                                </Box>
+                                <Typography variant='caption' fontWeight={700} sx={{ whiteSpace: 'nowrap' }}>
+                                  {item.value}
+                                  <Typography
+                                    component='span'
+                                    variant='caption'
+                                    color='text.secondary'
+                                    sx={{ ml: 0.5 }}
+                                  >
+                                    ({Math.round((item.value / reqTotal) * 100)}%)
+                                  </Typography>
+                                </Typography>
+                              </Box>
+                            ))}
+                          </Box>
+                        </Box>
+                      )
+                    })()}
                   </Grid>
                 </Grid>
               )}
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+
+      {/* Cases by Type */}
+      <Grid container spacing={4} sx={{ mt: 2 }}>
+        <Grid size={{ xs: 12 }}>
+          <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>
+            <CardHeader title={t?.charts?.casesByType ?? 'Cases by Type'} />
+            <CardContent>
+              {loading
+                ? [1, 2, 3, 4].map(i => <Skeleton key={i} height={32} sx={{ mb: 1 }} />)
+                : (() => {
+                    const typeData = Object.entries(data?.casesByType ?? {}).filter(([, v]) => v > 0)
+                    const typeTotal = typeData.reduce((sum, [, v]) => sum + v, 0) || 1
+
+                    return (
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 4,
+                          justifyContent: 'center',
+                          flexWrap: 'wrap'
+                        }}
+                      >
+                        <ResponsiveContainer width={200} height={200}>
+                          <PieChart>
+                            <Pie
+                              data={typeData.map(([name, value]) => ({ name, value }))}
+                              dataKey='value'
+                              nameKey='name'
+                              innerRadius={55}
+                              outerRadius={80}
+                              paddingAngle={3}
+                            >
+                              {typeData.map(([name], i) => (
+                                <Cell
+                                  key={name}
+                                  fill={
+                                    [
+                                      '#008FFB',
+                                      '#00E396',
+                                      '#FEB019',
+                                      '#FF4560',
+                                      '#775DD0',
+                                      '#F06292',
+                                      '#2CD9C5',
+                                      '#8C57FF'
+                                    ][i % 8]
+                                  }
+                                />
+                              ))}
+                            </Pie>
+                          </PieChart>
+                        </ResponsiveContainer>
+                        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.5, maxWidth: 500 }}>
+                          {typeData.map(([type, count], i) => (
+                            <Box
+                              key={type}
+                              sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}
+                            >
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+                                <Box
+                                  sx={{
+                                    width: 10,
+                                    height: 10,
+                                    borderRadius: '50%',
+                                    bgcolor: [
+                                      '#008FFB',
+                                      '#00E396',
+                                      '#FEB019',
+                                      '#FF4560',
+                                      '#775DD0',
+                                      '#F06292',
+                                      '#2CD9C5',
+                                      '#8C57FF'
+                                    ][i % 8],
+                                    flexShrink: 0
+                                  }}
+                                />
+                                <Typography variant='body2' fontWeight={500} noWrap>
+                                  {type}
+                                </Typography>
+                              </Box>
+                              <Typography variant='subtitle2' fontWeight={700} sx={{ whiteSpace: 'nowrap' }}>
+                                {count}
+                                <Typography component='span' variant='caption' color='text.secondary' sx={{ ml: 0.5 }}>
+                                  ({Math.round((count / typeTotal) * 100)}%)
+                                </Typography>
+                              </Typography>
+                            </Box>
+                          ))}
+                        </Box>
+                      </Box>
+                    )
+                  })()}
             </CardContent>
           </Card>
         </Grid>

@@ -345,7 +345,7 @@ export const HEALTH_SCORE_FIELDS: HealthScoreField[] = [
   },
   {
     label: 'Observation Closure %', labelAr: 'نسبة إغلاق الملاحظات',
-    scopes: ['executive'],
+    scopes: ['executive', 'landing'],
     dataSource: 'Observations', dataSourceAr: 'الملاحظات',
     compute: s => s.observation?.totalObservations
       ? ((n(s.observation?.completedCount) + n(s.observation?.closedCount)) / n(s.observation.totalObservations * 100)).toFixed(1)
@@ -367,6 +367,9 @@ export const ALERT_FIELDS: ComputedField[] = [
     label: 'Unsafe Observations', labelAr: 'الملاحظات غير الآمنة',
     category: 'Observations', categoryAr: 'الملاحظات',
     compute: s => n(s.observation?.hazardCount) + n(s.observation?.incidentCount) + n(s.observation?.complaintCount)
+  },
+  { label: 'Under Investigation', labelAr: 'قيد التحقيق', category: 'Incidents', categoryAr: 'الحوادث',
+    compute: s => n(s.incident?.underInvestigation)
   }
 ]
 
@@ -472,6 +475,11 @@ export const SUMMARY_ALERT_FIELDS: ComputedField[] = [
     label: 'Overdue Environmental Requirements', labelAr: 'المتطلبات البيئية المتأخرة',
     category: 'Alerts', categoryAr: 'التنبيهات',
     compute: s => n(s.environmental?.overdueRequirements)
+  },
+  {
+    label: 'Under Investigation', labelAr: 'قيد التحقيق',
+    category: 'Alerts', categoryAr: 'التنبيهات',
+    compute: s => n(s.incident?.underInvestigation)
   },
   {
     label: 'Damaged + Expired Equipment', labelAr: 'المعدات التالفة والمنتهية',

@@ -143,9 +143,10 @@ const DonutChart = ({
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'center',
-          gap: 0.75,
-          mt: 0.5,
-          px: 1,
+          columnGap: { xs: 1.25, sm: 2 },
+          rowGap: { xs: 0.75, sm: 1 },
+          mt: 1.25,
+          px: 1.5,
           width: '100%',
           flexDirection: isRtl ? 'row-reverse' : 'row'
         }}
@@ -156,22 +157,22 @@ const DonutChart = ({
             sx={{
               display: 'flex',
               alignItems: 'center',
-              gap: 0.4,
-              maxWidth: '45%',
+              gap: { xs: 0.5, sm: 0.75 },
+              minWidth: { xs: '45%', sm: 'auto' },
+              width: { xs: 'auto', sm: 'auto' },
               overflow: 'hidden'
             }}
           >
-            <Box sx={{ width: 8, height: 8, borderRadius: '4px', bgcolor: item.color, flexShrink: 0 }} />
+            <Box sx={{ width: 10, height: 10, borderRadius: '5px', bgcolor: item.color, flexShrink: 0 }} />
             <Typography
               variant='caption'
-              fontSize={isAr ? '0.8rem' : '0.72rem'}
+              fontSize={isAr ? '0.85rem' : '0.75rem'}
               fontWeight={isAr ? 700 : 600}
-              noWrap
-              sx={{ color: textSecondary, maxWidth: 90, textOverflow: 'ellipsis' }}
+              sx={{ color: textSecondary, overflowWrap: 'break-word', wordBreak: 'break-word' }}
             >
               {item.label}
             </Typography>
-            <Typography variant='caption' fontSize={isAr ? '0.8rem' : '0.72rem'} fontWeight={isAr ? 900 : 800} sx={{ color: textPrimary, flexShrink: 0 }}>
+            <Typography variant='caption' fontSize={isAr ? '0.85rem' : '0.75rem'} fontWeight={isAr ? 900 : 800} sx={{ color: textPrimary, flexShrink: 0, ml: 'auto' }}>
               {item.val.toLocaleString()}
             </Typography>
           </Box>

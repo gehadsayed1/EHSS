@@ -349,6 +349,11 @@ export interface EnvironmentalTranslations {
     overdue: string
     approved: string
   }
+  charts: {
+    casesByType: string
+    noData: string
+  }
+
   validation: {
     required: string
     nameRequired: string

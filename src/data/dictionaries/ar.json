@@ -4592,6 +4592,7 @@
       "expiredFirstAidItems": "{count} مواد إسعافات أولية منتهية الصلاحية",
       "highVeryHighRisks": "{count} مخاطر عالية/عالية جداً",
       "openIncidents": "{count} حوادث مفتوحة",
+      "underInvestigation": "{count} قيد التحقيق",
       "firstAidAlerts": "{count} تنبيهات إسعافات أولية",
       "openAuditFindings": "{count} نتائج تدقيق مفتوحة",
       "overdueAuditFindings": "{count} نتائج تدقيق متأخرة",
@@ -4615,15 +4616,15 @@
     "sections": {
       "safetyIntelligence": {
         "title": "مركز ذكاء السلامة",
-        "subtitle": "إدارة المخاطر والحوادث الأساسية"
+        "subtitle": "مقاييس السلامة ورؤى الأداء في الوقت الفعلي"
       },
       "operationalSafety": {
         "title": "السلامة التشغيلية",
-        "subtitle": "الأماكن المغلقة والإخلاء والتفتيش"
+        "subtitle": "المخاطر والحوادث والإسعافات الأولية والتصاريح والتفتيش والملاحظات والمهام والبيئة"
       },
       "assetCompliance": {
-        "title": "أنظمة الأصول والامتثال",
-        "subtitle": "المعدات والبيئة والإسعافات الأولية"
+        "title": "اداة الأصول",
+        "subtitle": "إدارة المعدات"
       },
       "executiveGovernance": {
         "title": "الحوكمة التنفيذية",
@@ -4921,6 +4922,7 @@
       "auditClosureLabel": "معدل إغلاق التدقيق",
       "observationClosureLabel": "إغلاق الملاحظات",
       "openIncidents": "حوادث مفتوحة",
+      "underInvestigationLabel": "قيد التحقيق",
       "overdueTasks": "مهام متأخرة",
       "highRisks": "مخاطر عالية",
       "openFindings": "نتائج فحص مفتوحة",
@@ -4946,11 +4948,11 @@
     "sections": {
       "safetyIntelligence": {
         "title": "ذكاء السلامة",
-        "subtitle": "إدارة المخاطر والحوادث والملاحظات الأساسية"
+        "subtitle": "مقاييس السلامة ورؤى الأداء في الوقت الفعلي"
       },
       "operationalSafety": {
         "title": "السلامة التشغيلية",
-        "subtitle": "التصاريح والتفتيش والملاحظات والمهام والبيئة والامتثال"
+        "subtitle": "المخاطر والحوادث والإسعافات الأولية والتصاريح والتفتيش والملاحظات والمهام والبيئة"
       },
       "assetWorkforce": {
         "title": "الأصول والقوى العاملة",
@@ -5071,7 +5073,7 @@
       "reports": {
         "title": "إدارة التقارير",
         "subtitle": "التقارير المُنشأة والجداول ومؤشرات الأداء",
-        "chartTitle": "التقارير حسب النوع",
+        "chartTitle": "إحصائيات التقارير",
         "stats": ["إجمالي التقارير", "إجمالي الجداول", "جداول نشطة", "إجمالي مؤشرات الأداء"],
         "chartLabels": ["إجمالي التقارير", "جداول نشطة", "مؤشرات الأداء"]
       },
@@ -5909,7 +5911,11 @@
       "safeObservationRate": "نسبة الملاحظات الآمنة",
       "safe": "آمن",
       "unsafe": "غير آمن",
-      "resolved": "تم الحل"
+      "resolved": "تم الحل",
+      "overdueObservations": "ملاحظات متأخرة",
+      "rejectedObservations": "ملاحظات مرفوضة",
+      "avgResolutionDays": "متوسط أيام الحل",
+      "observationsByType": "الملاحظات حسب النوع"
     },
     "workflow": {
       "review": "مراجعة",

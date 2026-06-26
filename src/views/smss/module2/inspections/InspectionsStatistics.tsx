@@ -53,6 +53,7 @@ import type {
 } from '@/services/operations-safety-services/inspections'
 import { getInspectionsStatistics } from '@/services/operations-safety-services/inspections'
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
+import { PieChart, Pie, Cell, ResponsiveContainer } from '@/libs/Recharts'
 
 const InspectionStatistics = () => {
   const theme = useTheme()
@@ -231,7 +232,7 @@ const InspectionStatistics = () => {
           </Grid>
 
           <Grid container spacing={6} sx={{ mt: 0, width: '100%', ml: 0 }}>
-            {/* كرت حالة التنفيذ الميداني */}
+            {/* Inspections by Status — Donut Chart */}
             <Grid size={{ xs: 12, md: 6 }}>
               <Card
                 sx={{
@@ -242,74 +243,50 @@ const InspectionStatistics = () => {
                 }}
               >
                 <CardHeader
-                  title={t?.statistics?.title || 'Inspection Statistics'}
+                  title={t?.statistics?.charts?.inspectionsByStatus || 'Inspections by Status'}
                   avatar={<Activity size={20} color={theme.palette.info.main} />}
                   slotProps={{ title: { variant: 'subtitle1', fontWeight: 700 } }}
                 />
-                <CardContent
-                  sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', px: 6, pb: 8 }}
-                >
-                  <Stack spacing={6}>
-                    {/* Open Operations */}
-                    <Box>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                        <Typography variant='body2' fontWeight={500}>
-                          {t?.statistics?.cards?.openFindings || 'Open Findings'}{' '}
-                        </Typography>
-                        <Typography
-                          variant='caption'
-                          fontWeight={700}
-                          sx={{
-                            color: 'warning.main',
-                            bgcolor: alpha(theme.palette.warning.main, 0.1),
-                            px: 2,
-                            borderRadius: 1
-                          }}
-                        >
-                          {data?.openInspections ?? 0}
-                        </Typography>
-                      </Box>
-                      <LinearProgress
-                        variant='determinate'
-                        value={data?.totalInspections ? ((data.openInspections ?? 0) / data.totalInspections) * 100 : 0}
-                        color='warning'
-                        sx={{ height: 8, borderRadius: 4 }}
-                      />
+                <CardContent sx={{ flexGrow: 1, px: 3, pb: 3 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, height: '100%' }}>
+                    <Box sx={{ width: 170, height: 170, flexShrink: 0 }}>
+                      <ResponsiveContainer width='100%' height='100%'>
+                        <PieChart>
+                          <Pie
+                            data={[
+                              { name: t?.statistics?.cards?.openFindings || 'Open', value: data?.openInspections ?? 0 },
+                              { name: t?.statistics?.status?.inProgress || 'In Progress', value: data?.inProgressInspections ?? 0 },
+                              { name: t?.statistics?.cards?.closed || 'Closed', value: data?.closedInspections ?? 0 }
+                            ]}
+                            innerRadius={55}
+                            outerRadius={78}
+                            dataKey='value'
+                            paddingAngle={3}
+                            stroke='none'
+                          >
+                            {['#FF9F43', '#00CFE8', '#28C76F'].map(color => (
+                              <Cell key={color} fill={color} />
+                            ))}
+                          </Pie>
+                        </PieChart>
+                      </ResponsiveContainer>
                     </Box>
-
-                    {/* قيد التنفيذ */}
-                    <Box>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                        <Typography variant='body2' fontWeight={500}>
-                          {t?.statistics?.status?.inProgress || 'In Progress'} ({data?.inProgressInspections ?? 0} {''}
-                          {t?.statistics?.cards?.inspections || 'Inspections'})
-                        </Typography>
-                        <Typography
-                          variant='caption'
-                          fontWeight={700}
-                          sx={{
-                            color: 'info.main',
-                            bgcolor: alpha(theme.palette.info.main, 0.1),
-                            px: 2,
-                            borderRadius: 1
-                          }}
-                        >
-                          {data?.totalInspections
-                            ? Math.round(((data.inProgressInspections ?? 0) / data.totalInspections) * 100)
-                            : 0}
-                          %
-                        </Typography>
-                      </Box>
-                      <LinearProgress
-                        variant='determinate'
-                        value={
-                          data?.totalInspections ? ((data.inProgressInspections ?? 0) / data.totalInspections) * 100 : 0
-                        }
-                        color='info'
-                        sx={{ height: 8, borderRadius: 4 }}
-                      />
-                    </Box>
-                  </Stack>
+                    <Stack spacing={2} sx={{ flex: 1 }}>
+                      {[
+                        { label: t?.statistics?.cards?.openFindings || 'Open', value: data?.openInspections ?? 0, color: '#FF9F43' },
+                        { label: t?.statistics?.status?.inProgress || 'In Progress', value: data?.inProgressInspections ?? 0, color: '#00CFE8' },
+                        { label: t?.statistics?.cards?.closed || 'Closed', value: data?.closedInspections ?? 0, color: '#28C76F' }
+                      ].map(item => (
+                        <Box key={item.label} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                            <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: item.color, flexShrink: 0 }} />
+                            <Typography variant='body2' fontWeight={500}>{item.label}</Typography>
+                          </Box>
+                          <Typography variant='subtitle2' fontWeight={700}>{item.value}</Typography>
+                        </Box>
+                      ))}
+                    </Stack>
+                  </Box>
                 </CardContent>
               </Card>
             </Grid>
@@ -374,8 +351,8 @@ const InspectionStatistics = () => {
           <Grid size={{ xs: 12 }}>
             <Card sx={{ border: `1px solid ${theme.palette.divider}` }}>
               <CardHeader
-                title={t?.statistics?.charts?.inspectionsByStatus || 'Inspections by Status'}
-                subheader={t?.statistics?.subtitle || 'Distribution of inspections across different status categories'}
+                title='Monthly Compliance Trend'
+                subheader='Open, in-progress and compliance rate per month'
                 avatar={<TrendingUp color={theme.palette.primary.main} />}
               />
               <Divider />
@@ -603,29 +580,24 @@ const InspectionStatistics = () => {
                 </Box>
                 <Stack spacing={3}>
                   {[
-                    t?.statistics?.severityDistribution?.high || 'High',
-                    t?.statistics?.severityDistribution?.medium || 'Medium',
-                    t?.statistics?.severityDistribution?.low || 'Low'
+                    { key: 'عالي', label: t?.statistics?.severityDistribution?.high || 'High', color: 'error.main' },
+                    { key: 'متوسط', label: t?.statistics?.severityDistribution?.medium || 'Medium', color: 'warning.main' },
+                    { key: 'منخفض', label: t?.statistics?.severityDistribution?.low || 'Low', color: 'info.main' }
                   ].map(sev => (
-                    <Box key={sev} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Box key={sev.key} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                         <Box
                           sx={{
                             width: 10,
                             height: 10,
                             borderRadius: '50%',
-                            bgcolor:
-                              sev === t?.statistics?.severityDistribution?.high || 'High'
-                                ? 'error.main'
-                                : sev === t?.statistics?.severityDistribution?.medium || 'Medium'
-                                  ? 'warning.main'
-                                  : 'info.main'
+                            bgcolor: sev.color
                           }}
                         />
-                        <Typography variant='body2'>{sev}</Typography>
+                        <Typography variant='body2'>{sev.label}</Typography>
                       </Box>
                       <Typography variant='subtitle2' sx={{ fontWeight: 700 }}>
-                        {data?.findingsBySeverity[sev as keyof typeof data.findingsBySeverity] || 0}
+                        {data?.findingsBySeverity[sev.key as keyof typeof data.findingsBySeverity] ?? 0}
                       </Typography>
                     </Box>
                   ))}

@@ -14,12 +14,10 @@ import {
   Button,
   Divider,
   useTheme,
-  LinearProgress,
   Skeleton,
   Stack,
   Tooltip,
   Alert,
-  Chip,
   CircularProgress
 } from '@mui/material'
 import { alpha } from '@mui/material/styles'
@@ -43,6 +41,9 @@ import type {
   AuditStatisticsParams
 } from '@/services/operations-safety-services/audits/types'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
+import { PieChart, Pie, Cell, ResponsiveContainer } from '@/libs/Recharts'
+
+const DONUT_COLORS = ['#1E88E5', '#FEB019', '#00E396', '#FF4560', '#775DD0', '#00B8A9', '#FF6B35', '#8C57FF', '#2CD9C5', '#F06292']
 
 type Props = {
   initialData?: AuditStatisticsResponse
@@ -207,26 +208,50 @@ const AuditStatisticsView = ({ initialData }: Props) => {
                   slotProps={{ title: { variant: 'subtitle1', fontWeight: 700 } }}
                 />
                 <CardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', px: 6, pb: 8 }}>
-                  <Stack spacing={6}>
-                    <ProgressRow
-                      label={t?.statistics?.statuses?.open || 'Open'}
-                      value={data?.openAudits ?? 0}
-                      total={data?.totalAudits ?? 1}
-                      color='warning.main'
-                    />
-                    <ProgressRow
-                      label={t?.statistics?.statuses?.inProgress || 'In Progress'}
-                      value={data?.inProgressAudits ?? 0}
-                      total={data?.totalAudits ?? 1}
-                      color='info.main'
-                    />
-                    <ProgressRow
-                      label={t?.statistics?.statuses?.closed || 'Closed'}
-                      value={data?.closedAudits ?? 0}
-                      total={data?.totalAudits ?? 1}
-                      color='success.main'
-                    />
-                  </Stack>
+                  {(() => {
+                    const statusItems = [
+                      { label: t?.statistics?.statuses?.open || 'Open', value: data?.openAudits ?? 0, color: theme.palette.warning.main },
+                      { label: t?.statistics?.statuses?.inProgress || 'In Progress', value: data?.inProgressAudits ?? 0, color: theme.palette.info.main },
+                      { label: t?.statistics?.statuses?.closed || 'Closed', value: data?.closedAudits ?? 0, color: theme.palette.success.main }
+                    ].filter(item => item.value > 0)
+
+                    return (
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <ResponsiveContainer width={180} height={180}>
+                          <PieChart>
+                            <Pie
+                              data={statusItems.map(({ label, value }) => ({ name: label, value }))}
+                              dataKey='value'
+                              nameKey='name'
+                              innerRadius={55}
+                              outerRadius={80}
+                              paddingAngle={3}
+                            >
+                              {statusItems.map(entry => (
+                                <Cell key={entry.label} fill={entry.color} />
+                              ))}
+                            </Pie>
+                          </PieChart>
+                        </ResponsiveContainer>
+                        <Stack spacing={1.5} sx={{ flex: 1 }}>
+                          {statusItems.map(item => (
+                            <Box key={item.label} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                                <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: item.color, flexShrink: 0 }} />
+                                <Typography variant='body2' fontWeight={500}>{item.label}</Typography>
+                              </Box>
+                              <Typography variant='subtitle2' fontWeight={700}>
+                                {item.value}
+                                <Typography component='span' variant='caption' color='text.secondary' sx={{ ml: 0.5 }}>
+                                  ({data?.totalAudits ? Math.round((item.value / data.totalAudits) * 100) : 0}%)
+                                </Typography>
+                              </Typography>
+                            </Box>
+                          ))}
+                        </Stack>
+                      </Box>
+                    )
+                  })()}
                 </CardContent>
               </Card>
             </Grid>
@@ -412,24 +437,46 @@ const AuditStatisticsView = ({ initialData }: Props) => {
               />
               <Divider />
               <CardContent>
-                <Stack spacing={2}>
-                  {Object.entries(data?.auditsByStatus ?? {}).map(([status, count]) => (
-                    <Box key={status} sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <Typography variant='body2' sx={{ minWidth: 100, fontWeight: 500 }}>
-                        {status}
-                      </Typography>
-                      <LinearProgress
-                        variant='determinate'
-                        value={(count / Math.max(data?.totalAudits ?? 1, 1)) * 100}
-                        sx={{ flex: 1, height: 8, borderRadius: 4 }}
-                        color={status === 'مغلق' || status === 'Closed' ? 'success' : 'info'}
-                      />
-                      <Typography variant='body2' fontWeight={700} sx={{ minWidth: 30, textAlign: 'right' }}>
-                        {count}
-                      </Typography>
+                {(() => {
+                  const statusData = Object.entries(data?.auditsByStatus ?? {}).filter(([, v]) => v > 0)
+
+                  return (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <ResponsiveContainer width={180} height={180}>
+                        <PieChart>
+                          <Pie
+                            data={statusData.map(([name, value]) => ({ name, value }))}
+                            dataKey='value'
+                            nameKey='name'
+                            innerRadius={55}
+                            outerRadius={80}
+                            paddingAngle={3}
+                          >
+                            {statusData.map(([name], i) => (
+                              <Cell key={name} fill={DONUT_COLORS[i % DONUT_COLORS.length]} />
+                            ))}
+                          </Pie>
+                        </PieChart>
+                      </ResponsiveContainer>
+                      <Stack spacing={1.5} sx={{ flex: 1 }}>
+                        {statusData.map(([status, count], i) => (
+                          <Box key={status} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                              <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: DONUT_COLORS[i % DONUT_COLORS.length], flexShrink: 0 }} />
+                              <Typography variant='body2' fontWeight={500}>{status}</Typography>
+                            </Box>
+                            <Typography variant='subtitle2' fontWeight={700}>
+                              {count}
+                              <Typography component='span' variant='caption' color='text.secondary' sx={{ ml: 0.5 }}>
+                                ({Math.round((count / Math.max(data?.totalAudits ?? 1, 1)) * 100)}%)
+                              </Typography>
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Stack>
                     </Box>
-                  ))}
-                </Stack>
+                  )
+                })()}
               </CardContent>
             </Card>
           </Grid>
@@ -442,24 +489,46 @@ const AuditStatisticsView = ({ initialData }: Props) => {
               />
               <Divider />
               <CardContent>
-                <Stack spacing={2}>
-                  {Object.entries(data?.findingsByStatus ?? {}).map(([status, count]) => (
-                    <Box key={status} sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <Typography variant='body2' sx={{ minWidth: 100, fontWeight: 500 }}>
-                        {status}
-                      </Typography>
-                      <LinearProgress
-                        variant='determinate'
-                        value={(count / Math.max(data?.totalFindings ?? 1, 1)) * 100}
-                        sx={{ flex: 1, height: 8, borderRadius: 4 }}
-                        color={status === 'معتمد' || status === 'Approved' ? 'success' : status === 'مرفوض' || status === 'Rejected' ? 'error' : 'info'}
-                      />
-                      <Typography variant='body2' fontWeight={700} sx={{ minWidth: 30, textAlign: 'right' }}>
-                        {count}
-                      </Typography>
+                {(() => {
+                  const statusData = Object.entries(data?.findingsByStatus ?? {}).filter(([, v]) => v > 0)
+
+                  return (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <ResponsiveContainer width={180} height={180}>
+                        <PieChart>
+                          <Pie
+                            data={statusData.map(([name, value]) => ({ name, value }))}
+                            dataKey='value'
+                            nameKey='name'
+                            innerRadius={55}
+                            outerRadius={80}
+                            paddingAngle={3}
+                          >
+                            {statusData.map(([name], i) => (
+                              <Cell key={name} fill={DONUT_COLORS[i % DONUT_COLORS.length]} />
+                            ))}
+                          </Pie>
+                        </PieChart>
+                      </ResponsiveContainer>
+                      <Stack spacing={1.5} sx={{ flex: 1 }}>
+                        {statusData.map(([status, count], i) => (
+                          <Box key={status} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                              <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: DONUT_COLORS[i % DONUT_COLORS.length], flexShrink: 0 }} />
+                              <Typography variant='body2' fontWeight={500}>{status}</Typography>
+                            </Box>
+                            <Typography variant='subtitle2' fontWeight={700}>
+                              {count}
+                              <Typography component='span' variant='caption' color='text.secondary' sx={{ ml: 0.5 }}>
+                                ({Math.round((count / Math.max(data?.totalFindings ?? 1, 1)) * 100)}%)
+                              </Typography>
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Stack>
                     </Box>
-                  ))}
-                </Stack>
+                  )
+                })()}
               </CardContent>
             </Card>
           </Grid>
@@ -473,23 +542,46 @@ const AuditStatisticsView = ({ initialData }: Props) => {
               />
               <Divider />
               <CardContent>
-                <Stack spacing={2}>
-                  {Object.entries(data?.auditsByType ?? {}).map(([type, count]) => (
-                    <Box key={type} sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <Typography variant='body2' sx={{ minWidth: 100, fontWeight: 500 }}>
-                        {type}
-                      </Typography>
-                      <LinearProgress
-                        variant='determinate'
-                        value={(count / Math.max(data?.totalAudits ?? 1, 1)) * 100}
-                        sx={{ flex: 1, height: 8, borderRadius: 4 }}
-                      />
-                      <Typography variant='body2' fontWeight={700} sx={{ minWidth: 30, textAlign: 'right' }}>
-                        {count}
-                      </Typography>
+                {(() => {
+                  const typeData = Object.entries(data?.auditsByType ?? {}).filter(([, v]) => v > 0)
+
+                  return (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <ResponsiveContainer width={180} height={180}>
+                        <PieChart>
+                          <Pie
+                            data={typeData.map(([name, value]) => ({ name, value }))}
+                            dataKey='value'
+                            nameKey='name'
+                            innerRadius={55}
+                            outerRadius={80}
+                            paddingAngle={3}
+                          >
+                            {typeData.map(([name], i) => (
+                              <Cell key={name} fill={DONUT_COLORS[i % DONUT_COLORS.length]} />
+                            ))}
+                          </Pie>
+                        </PieChart>
+                      </ResponsiveContainer>
+                      <Stack spacing={1.5} sx={{ flex: 1 }}>
+                        {typeData.map(([type, count], i) => (
+                          <Box key={type} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                              <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: DONUT_COLORS[i % DONUT_COLORS.length], flexShrink: 0 }} />
+                              <Typography variant='body2' fontWeight={500}>{type}</Typography>
+                            </Box>
+                            <Typography variant='subtitle2' fontWeight={700}>
+                              {count}
+                              <Typography component='span' variant='caption' color='text.secondary' sx={{ ml: 0.5 }}>
+                                ({Math.round((count / Math.max(data?.totalAudits ?? 1, 1)) * 100)}%)
+                              </Typography>
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Stack>
                     </Box>
-                  ))}
-                </Stack>
+                  )
+                })()}
               </CardContent>
             </Card>
           </Grid>
@@ -502,23 +594,46 @@ const AuditStatisticsView = ({ initialData }: Props) => {
               />
               <Divider />
               <CardContent>
-                <Stack spacing={2}>
-                  {Object.entries(data?.findingsByType ?? {}).map(([type, count]) => (
-                    <Box key={type} sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <Typography variant='body2' sx={{ minWidth: 100, fontWeight: 500 }}>
-                        {type}
-                      </Typography>
-                      <LinearProgress
-                        variant='determinate'
-                        value={(count / Math.max(data?.totalFindings ?? 1, 1)) * 100}
-                        sx={{ flex: 1, height: 8, borderRadius: 4 }}
-                      />
-                      <Typography variant='body2' fontWeight={700} sx={{ minWidth: 30, textAlign: 'right' }}>
-                        {count}
-                      </Typography>
+                {(() => {
+                  const typeData = Object.entries(data?.findingsByType ?? {}).filter(([, v]) => v > 0)
+
+                  return (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <ResponsiveContainer width={180} height={180}>
+                        <PieChart>
+                          <Pie
+                            data={typeData.map(([name, value]) => ({ name, value }))}
+                            dataKey='value'
+                            nameKey='name'
+                            innerRadius={55}
+                            outerRadius={80}
+                            paddingAngle={3}
+                          >
+                            {typeData.map(([name], i) => (
+                              <Cell key={name} fill={DONUT_COLORS[i % DONUT_COLORS.length]} />
+                            ))}
+                          </Pie>
+                        </PieChart>
+                      </ResponsiveContainer>
+                      <Stack spacing={1.5} sx={{ flex: 1 }}>
+                        {typeData.map(([type, count], i) => (
+                          <Box key={type} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                              <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: DONUT_COLORS[i % DONUT_COLORS.length], flexShrink: 0 }} />
+                              <Typography variant='body2' fontWeight={500}>{type}</Typography>
+                            </Box>
+                            <Typography variant='subtitle2' fontWeight={700}>
+                              {count}
+                              <Typography component='span' variant='caption' color='text.secondary' sx={{ ml: 0.5 }}>
+                                ({Math.round((count / Math.max(data?.totalFindings ?? 1, 1)) * 100)}%)
+                              </Typography>
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Stack>
                     </Box>
-                  ))}
-                </Stack>
+                  )
+                })()}
               </CardContent>
             </Card>
           </Grid>
@@ -533,23 +648,46 @@ const AuditStatisticsView = ({ initialData }: Props) => {
                 />
                 <Divider />
                 <CardContent>
-                  <Stack spacing={2}>
-                    {Object.entries(data?.findingsByDepartment ?? {}).map(([dept, count]) => (
-                      <Box key={dept} sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                        <Typography variant='body2' sx={{ minWidth: 150, fontWeight: 500 }}>
-                          {dept}
-                        </Typography>
-                        <LinearProgress
-                          variant='determinate'
-                          value={(count / Math.max(data?.totalFindings ?? 1, 1)) * 100}
-                          sx={{ flex: 1, height: 8, borderRadius: 4 }}
-                        />
-                        <Typography variant='body2' fontWeight={700} sx={{ minWidth: 30, textAlign: 'right' }}>
-                          {count}
-                        </Typography>
+                  {(() => {
+                    const deptData = Object.entries(data?.findingsByDepartment ?? {}).filter(([, v]) => v > 0)
+
+                    return (
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+                        <ResponsiveContainer width={220} height={220}>
+                          <PieChart>
+                            <Pie
+                              data={deptData.map(([name, value]) => ({ name, value }))}
+                              dataKey='value'
+                              nameKey='name'
+                              innerRadius={60}
+                              outerRadius={90}
+                              paddingAngle={2}
+                            >
+                              {deptData.map(([name], i) => (
+                                <Cell key={name} fill={DONUT_COLORS[i % DONUT_COLORS.length]} />
+                              ))}
+                            </Pie>
+                          </PieChart>
+                        </ResponsiveContainer>
+                        <Stack spacing={1.5} sx={{ flex: 1, minWidth: 200 }}>
+                          {deptData.map(([dept, count], i) => (
+                            <Box key={dept} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+                                <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: DONUT_COLORS[i % DONUT_COLORS.length], flexShrink: 0 }} />
+                                <Typography variant='body2' fontWeight={500} noWrap>{dept}</Typography>
+                              </Box>
+                              <Typography variant='subtitle2' fontWeight={700}>
+                                {count}
+                                <Typography component='span' variant='caption' color='text.secondary' sx={{ ml: 0.5 }}>
+                                  ({Math.round((count / Math.max(data?.totalFindings ?? 1, 1)) * 100)}%)
+                                </Typography>
+                              </Typography>
+                            </Box>
+                          ))}
+                        </Stack>
                       </Box>
-                    ))}
-                  </Stack>
+                    )
+                  })()}
                 </CardContent>
               </Card>
             </Grid>
@@ -592,28 +730,6 @@ const StatsCard = ({ title, value, subValue, icon, color }: any) => {
         </Box>
       </CardContent>
     </Card>
-  )
-}
-
-const ProgressRow = ({ label, value, total, color }: { label: string; value: number; total: number; color: string }) => {
-  const pct = total > 0 ? Math.round((value / total) * 100) : 0
-
-  return (
-    <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-        <Typography variant='body2' fontWeight={500}>
-          {label}
-        </Typography>
-        <Typography variant='body2' fontWeight={700}>
-          {value} <Typography component='span' variant='caption' color='text.secondary'>({pct}%)</Typography>
-        </Typography>
-      </Box>
-      <LinearProgress
-        variant='determinate'
-        value={pct}
-        sx={{ height: 8, borderRadius: 4, bgcolor: 'action.hover', '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 4 } }}
-      />
-    </Box>
   )
 }
 

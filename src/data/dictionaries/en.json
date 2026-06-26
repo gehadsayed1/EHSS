@@ -4501,6 +4501,7 @@
       "expiredFirstAidItems": "{count} Expired First Aid Items",
       "highVeryHighRisks": "{count} High/Very High Risks",
       "openIncidents": "{count} Open Incidents",
+      "underInvestigation": "{count} Under Investigation",
       "firstAidAlerts": "{count} First Aid Alerts",
       "openAuditFindings": "{count} Open Audit Findings",
       "overdueAuditFindings": "{count} Overdue Audit Findings",
@@ -4524,15 +4525,15 @@
     "sections": {
       "safetyIntelligence": {
         "title": "Safety Intelligence Center",
-        "subtitle": "Core risk and incident management"
+        "subtitle": "Real-time safety metrics and performance insights"
       },
       "operationalSafety": {
         "title": "Operational Safety",
-        "subtitle": "Confined space, evacuation & inspections"
+        "subtitle": "Risk, incidents, first aid, permits, inspections, observations, tasks, environmental & compliance"
       },
       "assetCompliance": {
-        "title": "Asset & Compliance Systems",
-        "subtitle": "Equipment, environmental & first aid"
+        "title": "Asset Systems",
+        "subtitle": "Equipment management"
       },
       "executiveGovernance": {
         "title": "Executive Governance",
@@ -4830,6 +4831,7 @@
       "auditClosureLabel": "Audit Closure Rate",
       "observationClosureLabel": "Observation Closure",
       "openIncidents": "Open Incidents",
+      "underInvestigationLabel": "Under Investigation",
       "overdueTasks": "Overdue Tasks",
       "highRisks": "High Risks",
       "openFindings": "Open Findings",
@@ -4855,11 +4857,11 @@
     "sections": {
       "safetyIntelligence": {
         "title": "Safety Intelligence",
-        "subtitle": "Core risk, incident and observation management"
+        "subtitle": "Real-time safety metrics and performance insights"
       },
       "operationalSafety": {
         "title": "Operational Safety",
-        "subtitle": "Permits, inspections, observations, tasks, environmental & compliance"
+        "subtitle": "Risk, incidents, first aid, permits, inspections, observations, tasks, environmental & compliance"
       },
       "assetWorkforce": {
         "title": "Asset & Workforce",
@@ -4980,7 +4982,7 @@
       "reports": {
         "title": "Reports Management",
         "subtitle": "Generated reports, schedules & KPIs",
-        "chartTitle": "Reports by Type",
+        "chartTitle": "Reports Statistics",
         "stats": ["Total Reports", "Total Schedules", "Active Schedules", "Total KPIs"],
         "chartLabels": ["Total Reports", "Active Schedules", "KPIs"]
       },
@@ -5834,7 +5836,11 @@
       "safeObservationRate": "Safe Observation Rate",
       "safe": "Safe",
       "unsafe": "Unsafe",
-      "resolved": "Resolved"
+      "resolved": "Resolved",
+      "overdueObservations": "Overdue Observations",
+      "rejectedObservations": "Rejected Observations",
+      "avgResolutionDays": "Avg Resolution Days",
+      "observationsByType": "Observations by Type"
     },
     "workflow": {
       "review": "Review",
