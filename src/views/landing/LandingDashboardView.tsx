@@ -27,6 +27,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { RouteGuard } from '@/features/permissions/components/RouteGuard'
 import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 import { selectCompany } from '@/redux-store/slices/companySlice'
+import HealthScoreBanner from '@/views/executive/HealthScoreBanner'
 
 interface Props {
   stats: AllDashboardStatistics
@@ -721,6 +722,15 @@ return (
         <Grid container>
           <Grid size={{ xs: 12 }}>
             <TaskSummaryCard summary={taskSummary} lang={lang} locale={lang as 'ar' | 'en'} />
+          </Grid>
+        </Grid>
+      )}
+
+      {/* ── KPI Cards (from Executive Dashboard) ── */}
+      {stats && (
+        <Grid container>
+          <Grid size={{ xs: 12 }}>
+            <HealthScoreBanner stats={stats} lang={lang} hideAlerts />
           </Grid>
         </Grid>
       )}

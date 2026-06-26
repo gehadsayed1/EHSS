@@ -11,6 +11,7 @@ import type { AllDashboardStatistics } from '@/server/queries/dashboardStatistic
 interface HealthScoreBannerProps {
   stats: AllDashboardStatistics
   lang: string
+  hideAlerts?: boolean
 }
 
 const n = (v: unknown): number => (typeof v === 'number' ? v : 0)
@@ -98,7 +99,7 @@ const AlertChipBox = ({ chip, isDark, isAr }: { chip: AlertChip; isDark: boolean
   />
 )
 
-const HealthScoreBanner = ({ stats, lang }: HealthScoreBannerProps) => {
+const HealthScoreBanner = ({ stats, lang, hideAlerts = false }: HealthScoreBannerProps) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const isAr = lang === 'ar'
@@ -255,56 +256,60 @@ const HealthScoreBanner = ({ stats, lang }: HealthScoreBannerProps) => {
         ))}
       </Box>
 
-      {/* ── Alert Chips ── */}
-      <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center', mt: 1.5 }}>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.75,
-            p: 0.75,
-            borderRadius: '8px',
-            border: '1px solid',
-            borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.10)',
-            borderLeft: '3px solid #775DD0',
-            bgcolor: isDark ? 'rgba(119,93,208,0.05)' : 'rgba(119,93,208,0.03)',
-            position: 'relative'
-          }}
-        >
-          <Typography
-            variant='caption'
-            sx={{
-              position: 'absolute',
-              top: -9,
-              left: isAr ? undefined : 8,
-              right: isAr ? 8 : undefined,
-              px: 0.75,
-              bgcolor: isDark ? '#1E1E2D' : '#F4F5FA',
-              color: 'text.disabled',
-              fontWeight: 700,
-              fontSize: '0.58rem',
-              lineHeight: 1.2,
-              letterSpacing: 0.6,
-              whiteSpace: 'nowrap'
-            }}
-          >
-            {isAr ? 'الحوادث' : 'INCIDENTS'}
-          </Typography>
-          <AlertChipBox chip={incidentChips[0]} isDark={isDark} isAr={isAr} />
-          <Box
-            sx={{
-              width: '1px',
-              height: 28,
-              bgcolor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.12)',
-              flexShrink: 0
-            }}
-          />
-          <AlertChipBox chip={incidentChips[1]} isDark={isDark} isAr={isAr} />
-        </Box>
-        {otherChips.map(chip => (
-          <AlertChipBox key={chip.label} chip={chip} isDark={isDark} isAr={isAr} />
-        ))}
-      </Box>
+      {!hideAlerts && (
+        <>
+          {/* ── Alert Chips ── */}
+          <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center', mt: 1.5 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.75,
+                p: 0.75,
+                borderRadius: '8px',
+                border: '1px solid',
+                borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.10)',
+                borderLeft: '3px solid #775DD0',
+                bgcolor: isDark ? 'rgba(119,93,208,0.05)' : 'rgba(119,93,208,0.03)',
+                position: 'relative'
+              }}
+            >
+              <Typography
+                variant='caption'
+                sx={{
+                  position: 'absolute',
+                  top: -9,
+                  left: isAr ? undefined : 8,
+                  right: isAr ? 8 : undefined,
+                  px: 0.75,
+                  bgcolor: isDark ? '#1E1E2D' : '#F4F5FA',
+                  color: 'text.disabled',
+                  fontWeight: 700,
+                  fontSize: '0.58rem',
+                  lineHeight: 1.2,
+                  letterSpacing: 0.6,
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                {isAr ? 'الحوادث' : 'INCIDENTS'}
+              </Typography>
+              <AlertChipBox chip={incidentChips[0]} isDark={isDark} isAr={isAr} />
+              <Box
+                sx={{
+                  width: '1px',
+                  height: 28,
+                  bgcolor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.12)',
+                  flexShrink: 0
+                }}
+              />
+              <AlertChipBox chip={incidentChips[1]} isDark={isDark} isAr={isAr} />
+            </Box>
+            {otherChips.map(chip => (
+              <AlertChipBox key={chip.label} chip={chip} isDark={isDark} isAr={isAr} />
+            ))}
+          </Box>
+        </>
+      )}
 
       {/* ── Source Badge ── */}
       <Typography
