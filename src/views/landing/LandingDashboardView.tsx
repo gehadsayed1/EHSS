@@ -12,12 +12,14 @@ import LinearProgress from '@mui/material/LinearProgress'
 import Avatar from '@mui/material/Avatar'
 import { useTheme } from '@mui/material/styles'
 
+import { useSession } from 'next-auth/react'
+
+import { useSelector } from 'react-redux'
+
 import type { AllDashboardStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 
-import { useSession } from 'next-auth/react'
-import { useSelector } from 'react-redux'
 
 import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
 import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
@@ -422,7 +424,7 @@ const LandingDashboardView = ({ stats, lang, taskSummary, latestPolicy }: Props)
     ? session?.user?.fullNameAr || session?.user?.fullName
     : session?.user?.fullName || session?.user?.fullNameAr
 
-  const excelSheets = buildLandingExcelSheets(s, taskSummary)
+  const excelSheets = buildLandingExcelSheets(s, taskSummary, company as Record<string, unknown> | null)
 
   return (
     <RouteGuard permission='Dashboard.View' requiredRoles={['Admin', 'CEO', 'SafetyManager']} redirectTo='/dashboards/business'>

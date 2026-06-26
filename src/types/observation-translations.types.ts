@@ -229,6 +229,10 @@ export interface ObservationTranslations {
     closedObservations: string
     safeObservations: string
     unsafeObservations: string
+    overdueObservations: string
+    rejectedObservations: string
+    avgResolutionDays: string
+    observationsByType: string
     statusBreakdown: string
     safetyCultureTitle: string
     safeObservationRate: string

@@ -56,6 +56,10 @@ export function buildExecutiveExcelSheets(
         ['Phone', company.phoneNumber ?? company.phone ?? ''],
         ['Email', company.email ?? ''],
         ['Website', company.website ?? ''],
+        ['Address', company.address ?? company.addressAr ?? ''],
+        ['City', company.cityName ?? company.cityNameAr ?? ''],
+        ['Region', company.regionName ?? company.regionNameAr ?? ''],
+        ['Postal Code', company.postalCode ?? ''],
         ['Employees', company.employeeCount ?? company.totalEmployees ?? '']
       ]
     : []

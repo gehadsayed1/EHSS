@@ -237,10 +237,10 @@ async function buildWorkbook(
 
     if (logoImageId != null) {
       ws.mergeCells(rowIdx, 1, rowIdx, Math.min(colCount, 2))
-      ws.getRow(rowIdx).height = 60
+      ws.getRow(rowIdx).height = 96
       ws.addImage(logoImageId, {
         tl: { col: 0, row: rowIdx - 1 },
-        ext: { width: 140, height: 45 }
+        ext: { width: 126, height: 88 }
       })
       rowIdx++
     }
