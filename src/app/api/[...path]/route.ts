@@ -4,17 +4,18 @@ import { getServerSession } from 'next-auth'
 
 import { authOptions } from '@/libs/auth'
 
-const API_URL = process.env.API_URL || 'http://216.144.248.228/api'
-
 type RouteContext = { params: Promise<{ path: string[] }> }
 
 async function handler(request: NextRequest, context: RouteContext) {
   try {
+    const API_URL = process.env.API_URL || 'http://216.144.248.228/api'
     const session = await getServerSession(authOptions)
     const { path } = await context.params
     const pathStr = path.join('/')
     const searchParams = request.nextUrl.searchParams.toString()
     const url = `${API_URL}/${pathStr}${searchParams ? `?${searchParams}` : ''}`
+
+    console.log(`[API Proxy] ${request.method} ${url}`)
 
     const headers: Record<string, string> = {}
 
@@ -26,13 +27,15 @@ async function handler(request: NextRequest, context: RouteContext) {
     const isMultipart = contentType?.includes('multipart/form-data')
 
     if (isMultipart && contentType) {
-      // Must forward full header (including boundary) or upstream returns 415.
       headers['Content-Type'] = contentType
     } else if (!isMultipart) {
       headers['Content-Type'] = 'application/json'
     }
 
-    const init: RequestInit = { method: request.method, headers }
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 30000)
+
+    const init: RequestInit = { method: request.method, headers, signal: controller.signal }
     let requestBodyText: string | null = null
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -45,6 +48,7 @@ async function handler(request: NextRequest, context: RouteContext) {
     }
 
     const response = await fetch(url, init)
+    clearTimeout(timeoutId)
 
     // Status codes 204 (No Content) and 205 (Reset Content) MUST NOT include a body.
     // Constructing a Response with a body on these statuses throws "Invalid response status code 204".

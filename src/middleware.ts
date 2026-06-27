@@ -14,7 +14,19 @@ export default withAuth(
   },
   {
     callbacks: {
-      authorized: ({ token }) => !!token
+      authorized: ({ token }) => {
+        if (!token) return false
+
+        // If previous refresh attempts failed, force re-login
+        if (token.error === 'RefreshAccessTokenError') return false
+
+        // Block expired tokens from rendering SSR (avoids 401 serverFetch errors)
+        if (token.accessTokenExpires && Date.now() > (token.accessTokenExpires as number)) {
+          return false
+        }
+
+        return true
+      }
     }
   }
 )

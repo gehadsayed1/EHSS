@@ -1,6 +1,7 @@
 // Third-party Imports
-import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
+
+import { getServerSession } from 'next-auth'
 
 // Type Imports
 import type { Locale } from '@configs/i18n'
@@ -13,6 +14,11 @@ export default async function AuthGuard({ children, locale }: ChildrenType & { l
   const session = await getServerSession(authOptions)
 
   if (!session) {
+    redirect(`/${locale}/login`)
+  }
+
+  // Token refresh failed — redirect to login so the user gets fresh credentials
+  if (session.error === 'RefreshAccessTokenError') {
     redirect(`/${locale}/login`)
   }
 

@@ -47,6 +47,13 @@ export type FetchOptions = Omit<RequestInit, 'headers'> & {
 export async function serverFetch<T>(path: string, options: FetchOptions = {}): Promise<T> {
   const session = await getCachedSession()
 
+  // If the session has a refresh error, the token is unusable — throw early
+  if (session?.error === 'RefreshAccessTokenError') {
+    throw new Error(
+      'Session expired: refresh token is invalid. Please log in again.'
+    )
+  }
+
   const hasBody = options.body !== undefined && options.body !== null
   const isFormData = options.body instanceof FormData
 

@@ -120,7 +120,7 @@ export const authOptions: NextAuthOptions = {
         const userData = (user as any).user || user
 
         token.accessToken = (user as any).token
-        token.accessTokenExpires = Date.parse(apiResponse.expires)
+        token.accessTokenExpires = Date.parse(apiResponse.expiresAt ?? apiResponse.expires)
         token.refreshToken = apiResponse.refreshToken
         token.id = userData.id
         token.email = userData.email
@@ -151,6 +151,7 @@ export const authOptions: NextAuthOptions = {
     async session({ session, token }) {
       if (token) {
         session.accessToken = token.accessToken
+        session.accessTokenExpires = token.accessTokenExpires
         session.refreshToken = token.refreshToken
         session.error = token.error
         session.user = {

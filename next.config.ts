@@ -15,14 +15,14 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/',
-        destination: '/ar/dashboards/business',
+        destination: '/ar/login',
         permanent: false,
         locale: false
       },
 
       {
         source: '/:lang(ar|en)',
-        destination: '/:lang/dashboards/business',
+        destination: '/:lang/login',
         permanent: false,
         locale: false
       },
