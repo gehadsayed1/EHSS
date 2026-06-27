@@ -92,23 +92,6 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
               label: (dictionary['navigation'] as any)?.module1_services.users_permissions || 'Users Permissions',
               href: '/master-data-compliance-management/users-permissions',
               permissionKey: 'Users.View'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.lookups_title || 'Lookup Management',
-              icon: 'ri-database-2-line',
-              permissionKey: 'Users.ManagePermissions',
-              children: [
-                {
-                  label: (dictionary['navigation'] as any)?.lookups_list || 'Lookups',
-                  href: '/lookups',
-                  permissionKey: 'Users.ManagePermissions'
-                },
-                {
-                  label: (dictionary['navigation'] as any)?.lookups_statistics || 'Lookup Statistics',
-                  href: '/lookups/statistics',
-                  permissionKey: 'Users.ManagePermissions'
-                }
-              ]
             }
           ]
         }
@@ -637,6 +620,25 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           activeUrls: ['/notifications'],
           icon: 'ri-send-plane-line',
           requiredRoles: ['Admin']
+        }
+      ]
+    },
+
+    // ── Lookup Management ─────────────────────────────────────────────────────
+    {
+      label: (dictionary['navigation'] as any)?.lookups_title || 'Lookup Management',
+      icon: 'ri-database-2-line',
+      permissionKey: 'Users.ManagePermissions',
+      children: [
+        {
+          label: (dictionary['navigation'] as any)?.lookups_list || 'Lookups',
+          href: '/lookups',
+          permissionKey: 'Users.ManagePermissions'
+        },
+        {
+          label: (dictionary['navigation'] as any)?.lookups_statistics || 'Lookup Statistics',
+          href: '/lookups/statistics',
+          permissionKey: 'Users.ManagePermissions'
         }
       ]
     },

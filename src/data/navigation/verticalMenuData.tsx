@@ -141,28 +141,6 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           icon: 'ri-user-3-line',
           color: MENU_COLORS.indigo,
           permissionKey: 'Users.View'
-        },
-        {
-          label: (dictionary['navigation'] as any)?.lookups_title || 'Lookup Management',
-          icon: 'ri-database-2-line',
-          color: MENU_COLORS.indigo,
-          permissionKey: 'Users.ManagePermissions',
-          children: [
-            {
-              label: (dictionary['navigation'] as any)?.lookups_list || 'Lookups',
-              href: '/lookups',
-              icon: 'ri-list-settings-line',
-              color: MENU_COLORS.indigo,
-              permissionKey: 'Users.ManagePermissions'
-            },
-            {
-              label: (dictionary['navigation'] as any)?.lookups_statistics || 'Lookup Statistics',
-              href: '/lookups/statistics',
-              icon: 'ri-bar-chart-2-line',
-              color: MENU_COLORS.indigo,
-              permissionKey: 'Users.ManagePermissions'
-            }
-          ]
         }
       ]
     },
@@ -862,6 +840,30 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           href: '/notifications/compose',
           icon: 'ri-send-plane-line',
           requiredRoles: ['Admin']
+        }
+      ]
+    },
+
+    // ── Lookup Management ─────────────────────────────────────────────────────
+    {
+      label: (dictionary['navigation'] as any)?.lookups_title || 'Lookup Management',
+      icon: 'ri-database-2-line',
+      color: MENU_COLORS.indigo,
+      permissionKey: 'Users.ManagePermissions',
+      children: [
+        {
+          label: (dictionary['navigation'] as any)?.lookups_list || 'Lookups',
+          href: '/lookups',
+          icon: 'ri-list-settings-line',
+          color: MENU_COLORS.indigo,
+          permissionKey: 'Users.ManagePermissions'
+        },
+        {
+          label: (dictionary['navigation'] as any)?.lookups_statistics || 'Lookup Statistics',
+          href: '/lookups/statistics',
+          icon: 'ri-bar-chart-2-line',
+          color: MENU_COLORS.indigo,
+          permissionKey: 'Users.ManagePermissions'
         }
       ]
     },
