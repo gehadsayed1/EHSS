@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback } from 'react'
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 
@@ -30,11 +30,12 @@ import {
 } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { useTheme, alpha } from '@mui/material/styles'
-import { ArrowLeft, ArrowRight, Play, Square, X, Activity, CheckCircle2, XCircle, Paperclip, Trash2, ExternalLink, Eye } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Play, Square, X, Activity, CheckCircle2, XCircle, Trash2, ExternalLink, Eye } from 'lucide-react'
 
 import { EvacuationDetailProvider } from './EvacuationDetailContext'
 import EvacuationOverview from './EvacuationOverview'
 import TeamMembersPanel from '../components/TeamMembersPanel'
+import TeamAssignmentsView from '../components/TeamAssignmentsView'
 import EvacuationStatusBadge from '../components/EvacuationStatusBadge'
 import EditEvacuationForm from './EditEvacuationForm'
 
@@ -46,21 +47,14 @@ import {
   endEvacuationAction,
   cancelEvacuationAction,
   uploadEvacuationAttachmentAction,
-  deleteEvacuationAttachmentAction,
   createCorrectiveActionAction,
   completeCorrectiveActionAction
 } from '@/server/actions/evacuationActions'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
-import {
-  isImageFile,
-  getFileIcon,
-  formatFileSize,
-  resolveFileUrl
-} from '@/services/attachmentService'
+
 import type {
   EvacuationDetailDto,
-  EvacuationAttachmentDto,
   EvacuationCorrectiveActionDto,
   TeamAssignmentDto
 } from '../types/evacuation-contracts'
@@ -297,11 +291,6 @@ const EvacuationDetail = ({
   // Edit dialog
   const [editDialogOpen, setEditDialogOpen] = useState(false)
 
-  // Attachments (loaded after end, available for re-upload/delete)
-  const [attachments, setAttachments] = useState<EvacuationAttachmentDto[]>([])
-  const [loadingAttachments, setLoadingAttachments] = useState(false)
-  const [previewAttachment, setPreviewAttachment] = useState<EvacuationAttachmentDto | null>(null)
-
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,
     message: '',
@@ -347,26 +336,6 @@ return
     }
   }
 
-  const loadAttachments = useCallback(async () => {
-    if (evacuation.status !== 2) return
-    setLoadingAttachments(true)
-    try {
-      const { default: axiosInstance } = await import('@/libs/axios')
-      const { ENDPOINT_PATHS } = await import('@/configs/endpointPaths')
-      const res = await axiosInstance.get(ENDPOINT_PATHS.evacuation.attachments.list(evacuation.id))
-      const data = Array.isArray(res.data) ? res.data : res.data?.items ?? []
-      setAttachments(data)
-    } catch {
-      // silent
-    } finally {
-      setLoadingAttachments(false)
-    }
-  }, [evacuation.id, evacuation.status])
-
-  useEffect(() => {
-    loadAttachments()
-  }, [loadAttachments])
-
   const handleEnd = async () => {
     setEndError('')
     setEnding(true)
@@ -409,7 +378,6 @@ return
       setEndDialogOpen(false)
       showSnackbar(t.lifecycle.end.success, 'success')
       await refreshEvacuation()
-      await loadAttachments()
     } catch {
       setEndError(t.lifecycle.end.failed)
     } finally {
@@ -583,304 +551,6 @@ return
           </Card>
         </Grid>
 
-        {/* Attachments section (only when Completed) */}
-        {isCompleted && (
-          <Grid size={{ xs: 12 }}>
-            <Card sx={{ border: '1px solid', borderColor: 'divider' }}>
-              <CardContent>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Paperclip size={18} style={{ color: theme.palette.text.secondary }} />
-                    <Typography variant='h6' fontWeight={700}>
-                      {t.lifecycle.end.uploadAttachments}
-                    </Typography>
-                    {attachments.length > 0 && (
-                      <Chip
-                        size='small'
-                        label={attachments.length}
-                        sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700 }}
-                      />
-                    )}
-                  </Box>
-                  <PermissionGate permission={PERMISSIONS.EVACUATION.EDIT}>
-                    <FileUploader
-                      value={null}
-                      onChange={async (files) => {
-                        if (!files || files.length === 0) return
-                        const fd = new FormData()
-                        fd.append('file', files[files.length - 1])
-                        const res = await uploadEvacuationAttachmentAction(evacuation.id, fd)
-                        if (res.success) {
-                          showSnackbar('Attachment uploaded', 'success')
-                          await loadAttachments()
-                        }
-                      }}
-                      acceptType='all'
-                      multiple={false}
-                      showPreviews={false}
-                      label='+'
-                    />
-                  </PermissionGate>
-                </Box>
-                {loadingAttachments ? (
-                  <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-                    <CircularProgress size={24} />
-                  </Box>
-                ) : attachments.length === 0 ? (
-                  <Typography variant='body2' color='text.secondary' sx={{ textAlign: 'center', py: 3 }}>
-                    {t.lifecycle.end.noAttachments}
-                  </Typography>
-                ) : (
-                  <Box
-                    sx={{
-                      display: 'grid',
-                      gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr', lg: '1fr 1fr 1fr 1fr' },
-                      gap: 1.5
-                    }}
-                  >
-                    {attachments.map((att) => {
-                      const isImage = isImageFile(att.fileName, att.fileType ?? undefined)
-                      const icon = getFileIcon(att.fileName, att.fileType ?? undefined)
-                      const url = resolveFileUrl(att.fileUrl)
-
-                      return (
-                        <Box
-                          key={att.id}
-                          sx={{
-                            borderRadius: '10px',
-                            border: '1px solid',
-                            borderColor: 'divider',
-                            overflow: 'hidden',
-                            position: 'relative',
-                            bgcolor: 'background.paper',
-                            transition: 'box-shadow 0.2s',
-                            '&:hover': {
-                              boxShadow: 2,
-                              '& .attach-overlay': { opacity: 1 }
-                            }
-                          }}
-                        >
-                          {/* Thumbnail */}
-                          {isImage ? (
-                            <Box
-                              component='img'
-                              src={url}
-                              alt={att.fileName}
-                              sx={{
-                                width: '100%',
-                                height: 120,
-                                objectFit: 'cover',
-                                display: 'block',
-                                bgcolor: 'action.hover'
-                              }}
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).style.display = 'none'
-                              }}
-                            />
-                          ) : (
-                            <Box
-                              sx={{
-                                height: 90,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                bgcolor: 'action.hover',
-                                borderBottom: '1px solid',
-                                borderColor: 'divider'
-                              }}
-                            >
-                              <i className={icon} style={{ fontSize: 36, opacity: 0.4 }} />
-                            </Box>
-                          )}
-
-                          {/* Info */}
-                          <Box sx={{ px: 1.5, py: 1 }}>
-                            <Tooltip title={att.fileName}>
-                              <Typography
-                                variant='caption'
-                                fontWeight={600}
-                                noWrap
-                                sx={{ display: 'block', maxWidth: '100%' }}
-                              >
-                                {att.fileName}
-                              </Typography>
-                            </Tooltip>
-                            <Typography variant='caption' color='text.secondary'>
-                              {att.fileSize ? formatFileSize(att.fileSize) : ''}
-                              {att.uploadedByName ? ` · ${att.uploadedByName}` : ''}
-                            </Typography>
-                          </Box>
-
-                          {/* Overlay actions */}
-                          <Box
-                            className='attach-overlay'
-                            sx={{
-                              position: 'absolute',
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              bottom: 0,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: 1,
-                              bgcolor: 'rgba(0,0,0,0.4)',
-                              opacity: 0,
-                              transition: 'opacity 0.2s'
-                            }}
-                          >
-                            <Tooltip title='Preview'>
-                              <IconButton
-                                size='small'
-                                sx={{ bgcolor: 'common.white', '&:hover': { bgcolor: 'grey.200' } }}
-                                onClick={() => setPreviewAttachment(att)}
-                              >
-                                <Eye size={16} />
-                              </IconButton>
-                            </Tooltip>
-                            <Tooltip title='Open'>
-                              <IconButton
-                                size='small'
-                                sx={{ bgcolor: 'common.white', '&:hover': { bgcolor: 'grey.200' } }}
-                                component='a'
-                                href={url}
-                                target='_blank'
-                                rel='noopener noreferrer'
-                              >
-                                <ExternalLink size={16} />
-                              </IconButton>
-                            </Tooltip>
-                            <PermissionGate permission={PERMISSIONS.EVACUATION.EDIT}>
-                              <Tooltip title={t.common.delete}>
-                                <IconButton
-                                  size='small'
-                                  sx={{ bgcolor: 'error.main', color: 'common.white', '&:hover': { bgcolor: 'error.dark' } }}
-                                  onClick={async () => {
-                                    await deleteEvacuationAttachmentAction(evacuation.id, att.id)
-                                    showSnackbar('Attachment deleted', 'success')
-                                    await loadAttachments()
-                                  }}
-                                >
-                                  <Trash2 size={16} />
-                                </IconButton>
-                              </Tooltip>
-                            </PermissionGate>
-                          </Box>
-                        </Box>
-                      )
-                    })}
-                  </Box>
-                )}
-              </CardContent>
-            </Card>
-          </Grid>
-        )}
-
-        {/* Preview Modal */}
-        <Dialog
-          open={!!previewAttachment}
-          onClose={() => setPreviewAttachment(null)}
-          fullWidth
-          maxWidth='md'
-        >
-          {previewAttachment && (
-            <>
-              <DialogTitle sx={{ fontWeight: 700 }}>
-                {previewAttachment.fileName}
-              </DialogTitle>
-              <DialogContent>
-                {previewAttachment.description && (
-                  <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
-                    {previewAttachment.description}
-                  </Typography>
-                )}
-                {isImageFile(previewAttachment.fileName, previewAttachment.fileType ?? undefined) ? (
-                  <Box
-                    sx={{
-                      width: '100%',
-                      minHeight: 300,
-                      bgcolor: 'action.hover',
-                      borderRadius: '8px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      overflow: 'hidden',
-                      backgroundImage:
-                        'linear-gradient(45deg, #e0e0e0 25%, transparent 25%), linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e0e0e0 75%), linear-gradient(-45deg, transparent 75%, #e0e0e0 75%)',
-                      backgroundSize: '20px 20px',
-                      backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px'
-                    }}
-                  >
-                    <Box
-                      component='img'
-                      src={resolveFileUrl(previewAttachment.fileUrl)}
-                      alt={previewAttachment.fileName}
-                      sx={{ maxWidth: '100%', maxHeight: 450, objectFit: 'contain' }}
-                    />
-                  </Box>
-                ) : (
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: 2,
-                      py: 6
-                    }}
-                  >
-                    <i
-                      className={getFileIcon(previewAttachment.fileName, previewAttachment.fileType ?? undefined)}
-                      style={{ fontSize: 64, opacity: 0.3 }}
-                    />
-                    <Typography variant='body2' color='text.secondary'>
-                      {previewAttachment.fileName}
-                    </Typography>
-                  </Box>
-                )}
-                <Box sx={{ display: 'flex', gap: 2, mt: 2, flexWrap: 'wrap' }}>
-                  {previewAttachment.fileSize && (
-                    <Chip
-                      size='small'
-                      icon={<i className='ri-file-size-line' />}
-                      label={formatFileSize(previewAttachment.fileSize)}
-                    />
-                  )}
-                  {previewAttachment.uploadedByName && (
-                    <Chip
-                      size='small'
-                      icon={<i className='ri-user-line' />}
-                      label={previewAttachment.uploadedByName}
-                    />
-                  )}
-                  <Chip
-                    size='small'
-                    icon={<i className='ri-calendar-line' />}
-                    label={new Date(previewAttachment.uploadedAt).toLocaleDateString(
-                      isAr ? 'ar-EG' : 'en-US',
-                      { year: 'numeric', month: 'short', day: 'numeric' }
-                    )}
-                  />
-                </Box>
-              </DialogContent>
-              <DialogActions>
-                <Button onClick={() => setPreviewAttachment(null)} color='inherit'>
-                  {t.form.actions.cancel}
-                </Button>
-                <Button
-                  variant='contained'
-                  component='a'
-                  href={resolveFileUrl(previewAttachment.fileUrl)}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  startIcon={<ExternalLink size={16} />}
-                >
-                  Open File
-                </Button>
-              </DialogActions>
-            </>
-          )}
-        </Dialog>
-
         {/* Tabs */}
         <Grid size={{ xs: 12 }}>
           <Card sx={{ border: '1px solid', borderColor: 'divider' }}>
@@ -936,12 +606,16 @@ return
                 </TabPanel>
 
                 <TabPanel value='teamMembers' sx={{ px: 0 }}>
-                  <TeamMembersPanel
-                    teamMembers={evacuation.teamMembers ?? []}
-                    evacuationId={evacuation.id}
-                    evacuationStatus={evacuation.status}
-                    onSuccess={refreshEvacuation}
-                  />
+                  {evacuation.isEmergency ? (
+                    <TeamAssignmentsView assignments={ssrTeamAssignments ?? []} isAr={isAr} />
+                  ) : (
+                    <TeamMembersPanel
+                      teamMembers={evacuation.teamMembers ?? []}
+                      evacuationId={evacuation.id}
+                      evacuationStatus={evacuation.status}
+                      onSuccess={refreshEvacuation}
+                    />
+                  )}
                 </TabPanel>
 
                 <TabPanel value='timeline' sx={{ px: 0 }}>
