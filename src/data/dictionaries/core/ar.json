@@ -139,16 +139,16 @@
       "audit-settings": "أنواع المراجعة",
       "my-audit-findings": "ملاحظاتي",
       "audit-statistics": "إحصائيات التدقيق",
-      "ehs_management": "السلامة البيئية والصحة المهنية",
-      "confined_spaces": "إدارة الأماكن المغلقة",
-      "emergency_evacuation": "الطوارئ والإخلاء",
+      "ehs_management": "البيئة والصحة المهنية",
+      "confined_spaces": "الاماكن المغلقة",
+      "emergency_evacuation": "الاخلاء والطواريء",
       "equipment_safety": "سلامة المعدات والأجهزة وجاهزية صناديق الإسعافات الأولية",
       "employee_observations": "مرئيات ومشاركات العاملين",
-      "safety_tasks_evaluation": "مهام السلامة وتقييم الموظفين",
+      "safety_tasks_evaluation": "المهام وتقييم الاداء",
       "settings": "إعدادات أنواع و قوائم التفتيش",
       "inspections-statistics": "إحصائيات التفتيش"
     },
-    "module4_title": "التدريب وبناء القدرات",
+    "module4_title": "التدريب",
     "module4_services": {
       "training_programs": "إدارة برامج التدريب",
       "training_planning": "تخطيط وجدولة التدريب",
@@ -157,7 +157,7 @@
       "training_certificates": "إدارة شهادات التدريب",
       "training_evaluation": "تقييم التدريب"
     },
-    "module5_title": "التقارير والتحليلات",
+    "module5_title": "التقارير",
     "module5_services": {
       "dashboard": "لوحة التحكم",
       "generate_report": "إنشاء تقرير",
@@ -172,7 +172,7 @@
       "executive_summaries": "الملخصات التنفيذية",
       "dashboards_kpi": "لوحات المؤشرات ومتابعة الأداء"
     },
-    "module6_title": "إدارة المخاطر وتحديد الأخطار",
+    "module6_title": "المخاطر",
     "module6_services": {
       "risk_register": "قائمة المخاطر",
       "hazard_identification": "تحديد الأخطار",
@@ -209,11 +209,11 @@
       "investigations": "التحقيقات",
       "corrective_actions": "الإجراءات التصحيحية"
     },
-    "first_aid": "صندوق الإسعافات الأولية",
+    "first_aid": "الاسعافات الاولية",
     "firstAidDashboard": "لوحة التحكم",
     "firstAidBoxes": "الصناديق",
     "firstAidAlerts": "التنبيهات",
-    "documentLibrary_title": "مكتبة الوثائق",
+    "documentLibrary_title": "المكتبة",
     "documentLibrary_services": {
       "documents": "الملفات",
       "categories": "إدارة التصنيفات",

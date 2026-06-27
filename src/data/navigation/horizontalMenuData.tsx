@@ -125,7 +125,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
           label:
             (dictionary['navigation'] as any)?.module2_services['work-permit'] ||
             (dictionary['navigation'] as any)?.module2_services['work-permits'] ||
-            'Work Permit',
+            'Work Permits',
           icon: 'ri-file-check-line',
           permissionKey: 'Permits.View',
           children: [
@@ -237,7 +237,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
 
         // Risk Management
         {
-          label: (dictionary['navigation'] as any)?.module6_title || 'Risk Management',
+          label: (dictionary['navigation'] as any)?.module6_title || 'Risks',
           icon: 'ri-asterisk',
           children: [
             {
@@ -313,7 +313,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
 
         // Emergency Evacuation
         {
-          label: (dictionary['navigation'] as any)?.module2_services.emergency_evacuation || 'Emergency Evacuation',
+          label: (dictionary['navigation'] as any)?.module2_services.emergency_evacuation || 'Evacuation and Emergency',
           icon: 'ri-run-line',
           permissionKey: 'Evacuation.View',
           children: [

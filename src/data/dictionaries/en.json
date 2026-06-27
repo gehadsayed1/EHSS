@@ -131,7 +131,7 @@
     },
     "module2_title": "Operations & Field Safety Management",
     "module2_services": {
-      "work-permit": "Work Permit",
+      "work-permit": "Work Permits",
       "work-permits": "Work Permits Management",
       "work-permits-list": "Work Permits List",
       "work-permits-templates": "Work Permit Templates",
@@ -160,7 +160,7 @@
       "equipment-dashboard": "Equipment Dashboard",
       "confined_spaces": "Confined Spaces Management",
       "confined-spaces-statistics": "Confined Spaces Statistics",
-      "emergency_evacuation": "Emergency & Evacuation Management",
+      "emergency_evacuation": "Evacuation and Emergency",
       "evacuations-list": "Evacuations",
       "evacuation-dashboard": "Evacuation Dashboard",
       "evacuation-team-assignments": "Team Assignments",
@@ -200,7 +200,7 @@
       "executive_summaries": "Executive Summaries",
       "dashboards_kpi": "Dashboards & KPI Tracking"
     },
-    "module6_title": "Risk Management & Hazard Identification",
+    "module6_title": "Risks",
     "module6_services": {
       "risk_register": "Risk Listings",
       "hazard_identification": "Hazard Identification",

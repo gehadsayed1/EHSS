@@ -58,7 +58,7 @@ const ROUTE_TITLES: [string, string, string][] = [
   // Dashboards
   // PHASE 2: ['dashboards/dashboard', 'Company Dashboard', 'لوحة التحكم الرئيسية'],
     ['dashboards/landing', 'Administrative Dashboard', 'لوحة التحكم الاداري'],
-  ['dashboards/executive', 'Executive Dashboard', 'لوحة التنفيذيين'],
+  ['dashboards/executive', 'Executive Dashboard', 'التنفيذيين'],
 
   // Observation
   ['observation/dashboard', 'Observation Dashboard', 'لوحة تحكم الرصد'],
@@ -66,15 +66,15 @@ const ROUTE_TITLES: [string, string, string][] = [
 
   // Tasks
   ['task/dashboard', 'Task Dashboard', 'لوحة تحكم المهام'],
-  ['task', 'Tasks', 'المهام'],
+  ['task', 'Tasks', 'المهام وتقييم الاداء'],
 
   // Operations Safety — Evacuations
-  ['operations-safety/evacuations', 'Evacuations', 'الإخلاء'],
+  ['operations-safety/evacuations', 'Evacuation and Emergency', 'الاخلاء والطواريء'],
   ['evacuation/dashboard', 'Evacuation Dashboard', 'لوحة تحكم الإخلاء'],
   ['evacuation/team-assignments', 'Team Assignments', 'تعيينات الفريق'],
 
   // Operations Safety — Environmental
-  ['operations-safety/environmental-cases', 'Environmental Cases', 'الحالات البيئية'],
+  ['operations-safety/environmental-cases', 'Environmental Cases', 'البيئة والصحة المهنية'],
   ['environmental/dashboard', 'EHS Dashboard', 'لوحة تحكم البيئة والصحة'],
   ['environmental/templates', 'Case Templates', 'قوالب الحالات'],
   ['environmental/case-types', 'Case Types', 'أنواع الحالات'],
@@ -84,7 +84,7 @@ const ROUTE_TITLES: [string, string, string][] = [
   ['operations-safety/equipment/inspections', 'Equipment Inspections', 'فحوصات المعدات'],
   ['operations-safety/equipment/ppms', 'PPMs', 'الصيانة الوقائية'],
   ['operations-safety/equipment/calibrations', 'Calibrations', 'المعايرات'],
-  ['operations-safety/equipment', 'Equipment', 'المعدات'],
+  ['operations-safety/equipment', 'Equipment', 'المعدات والالات'],
 
   // Operations Safety — Inspections
   ['operations-safety/inspections-statistics', 'Inspection Statistics', 'إحصائيات الفحص'],
@@ -112,14 +112,14 @@ const ROUTE_TITLES: [string, string, string][] = [
   ['incidents', 'Incidents', 'الحوادث'],
 
   // Risk Management
-  ['risk-management/risk-listing', 'Risk Register', 'سجل المخاطر'],
+  ['risk-management/risk-listing', 'Risks', 'المخاطر'],
   ['risk-management/job-risk-analysis', 'Job Safety Analysis', 'تحليل سلامة العمل'],
   ['risk-management/hazard-identification', 'Hazard Identification', 'تحديد المخاطر'],
   ['risk-management/controls-management', 'Controls Management', 'إدارة الضوابط'],
   ['risk-management/statistics', 'Risk Statistics', 'إحصائيات المخاطر'],
 
   // Training
-  ['training/dashboard', 'Training Dashboard', 'لوحة تحكم التدريب'],
+  ['training/dashboard', 'Training Dashboard', 'التدريب'],
   ['training/programs', 'Training Programs', 'برامج التدريب'],
   ['training/plans', 'Training Plans', 'خطط التدريب'],
   ['training/sessions', 'Training Sessions', 'جلسات التدريب'],
@@ -129,7 +129,7 @@ const ROUTE_TITLES: [string, string, string][] = [
   // Reports
   ['reports/dashboard', 'Reports Dashboard', 'لوحة تحكم التقارير'],
   ['reports/generate', 'Generate Report', 'إنشاء تقرير'],
-  ['reports/reports-list', 'Reports List', 'قائمة التقارير'],
+  ['reports/reports-list', 'Reports List', 'التقارير'],
   ['reports/templates', 'Report Templates', 'قوالب التقارير'],
   ['reports/schedules', 'Report Schedules', 'جداول التقارير'],
   ['reports/kpis', 'KPIs', 'مؤشرات الأداء'],
@@ -137,16 +137,16 @@ const ROUTE_TITLES: [string, string, string][] = [
 
   // First Aid
   ['first-aid/dashboard', 'First Aid Dashboard', 'لوحة تحكم الإسعافات'],
-  ['first-aid/boxes', 'First Aid Boxes', 'صناديق الإسعافات'],
+  ['first-aid/boxes', 'First Aid Boxes', 'الاسعافات الاولية'],
   ['first-aid/alerts', 'First Aid Alerts', 'تنبيهات الإسعافات'],
 
   // Document Library
   ['document-library/categories', 'Document Categories', 'تصنيفات المستندات'],
   ['document-library/dashboard', 'Document Dashboard', 'لوحة تحكم المستندات'],
-  ['document-library', 'Document Library', 'مكتبة المستندات'],
+  ['document-library', 'Document Library', 'المكتبة'],
 
   // Master Data
-  ['master-data-compliance-management/company-info', 'Company Profile', 'ملف الشركة'],
+  ['master-data-compliance-management/company-info', 'Company Profile', 'بيانات الشركة وعلاقاتها'],
   ['master-data-compliance-management/employees', 'Employees', 'الموظفون'],
   ['master-data-compliance-management/departments-sites', 'Departments & Sites', 'الأقسام والمواقع'],
   ['master-data-compliance-management/users-permissions', 'Users & Permissions', 'المستخدمون والصلاحيات'],
@@ -164,11 +164,11 @@ const ROUTE_TITLES: [string, string, string][] = [
   ['audit-logs/list', 'Activity Logs', 'سجلات النشاط'],
 
   // NIOSH
-  ['niosh', 'NIOSH Analysis', 'تحليل NIOSH'],
+  ['niosh', 'NIOSH Analysis', 'تحليل سلامة الرفع'],
 
   // Admin Tasks
   ['admin-tasks', 'Task Tracking', 'تتبع المهام'],
-  ['dashboards/business', 'Business Dashboard', 'لوحة الأعمال'],
+  ['dashboards/business', 'Main Dashboard', 'الرئيسية'],
 
   // Notifications
   ['notifications', 'Notifications', 'الإشعارات'],
