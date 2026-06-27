@@ -40,95 +40,229 @@ export const popularSearches: PopularSearchItem[] = [
 
 // EHSS Modules data - links to listing pages with containing pages
 export const ehssModules: ModuleItem[] = [
+  // ── Operations & Safety children (15) ─────────────────────────────────────────
   {
-    id: 'master-data-compliance',
-    name: 'Master Data & Compliance',
-    url: '/master-data-compliance-management/company-info',
-    icon: 'ri-database-2-line',
-    description: 'Company info, safety policies, licenses, contracts',
+    id: 'work-permits',
+    name: 'Work Permits',
+    url: '/operations-safety/work-permits',
+    icon: 'ri-file-check-line',
+    description: 'Work permit issuance, templates, types',
     pages: [
-      { label: 'Company Info', href: '/master-data-compliance-management/company-info', icon: 'ri-building-line' },
-      { label: 'Safety Policy', href: '/master-data-compliance-management/safety-policy', icon: 'ri-shield-check-line' },
-      { label: 'Licenses', href: '/master-data-compliance-management/licenses', icon: 'ri-file-list-line' },
-      { label: 'Contracts', href: '/master-data-compliance-management/contracts', icon: 'ri-file-text-line' }
+      { label: 'Work Permits', href: '/operations-safety/work-permits', icon: 'ri-list-check' },
+      { label: 'Templates', href: '/work-permits/templates', icon: 'ri-file-list-3-line' },
+      { label: 'Types', href: '/work-permits/types', icon: 'ri-price-tag-3-line' }
     ]
   },
   {
-    id: 'operations-safety',
-    name: 'Operations & Safety',
-    url: '/operations-safety/work-permits',
-    icon: 'ri-safe-2-line',
-    description: 'Work permits, inspections, audits, EHS management',
+    id: 'inspection',
+    name: 'Inspection',
+    url: '/operations-safety/inspections',
+    icon: 'ri-file-search-line',
+    description: 'Inspections, checklists, corrective lists',
     pages: [
-      { label: 'Work Permits', href: '/operations-safety/work-permits', icon: 'ri-file-check-line' },
-      { label: 'Inspection', href: '/operations-safety/inspection', icon: 'ri-search-eye-line' },
-      { label: 'Audit', href: '/operations-safety/audit', icon: 'ri-clipboard-line' },
-      { label: 'EHS Management', href: '/operations-safety/ehs-management', icon: 'ri-leaf-line' }
+      { label: 'Inspection List', href: '/operations-safety/inspections', icon: 'ri-search-line' },
+      { label: 'Corrective Lists', href: '/operations-safety/corrective-lists', icon: 'ri-list-check-2' },
+      { label: 'Statistics', href: '/operations-safety/inspections-statistics', icon: 'ri-bar-chart-grouped-line' }
+    ]
+  },
+  {
+    id: 'audit-review',
+    name: 'Audit & Review',
+    url: '/operations-safety/audits',
+    icon: 'ri-file-search-line',
+    description: 'Audits, findings, templates, statistics',
+    pages: [
+      { label: 'Audits', href: '/operations-safety/audits', icon: 'ri-clipboard-line' },
+      { label: 'Audit Types', href: '/operations-safety/audits/settings', icon: 'ri-price-tag-3-line' },
+      { label: 'Templates', href: '/operations-safety/audits/templates', icon: 'ri-file-list-3-line' },
+      { label: 'Findings', href: '/operations-safety/audits/findings', icon: 'ri-list-check' },
+      { label: 'Statistics', href: '/operations-safety/audits/statistics', icon: 'ri-bar-chart-grouped-line' }
     ]
   },
   {
     id: 'incidents-investigation',
     name: 'Incidents & Investigation',
-    url: '/incidents/dashboard',
+    url: '/incidents',
     icon: 'ri-error-warning-line',
     description: 'Incident reporting, investigation, corrective actions',
     pages: [
-      { label: 'Dashboard', href: '/incidents/dashboard', icon: 'ri-dashboard-line' },
-      { label: 'Report Incident', href: '/incidents/report', icon: 'ri-alert-line' },
-      { label: 'Investigation', href: '/incidents/investigation', icon: 'ri-search-line' },
-      { label: 'Corrective Actions', href: '/incidents/corrective-actions', icon: 'ri-refresh-line' }
+      { label: 'Incident List', href: '/incidents', icon: 'ri-list-check' },
+      { label: 'Corrective Actions', href: '/incidents/actions', icon: 'ri-tools-line' },
+      { label: 'Dashboard', href: '/incidents/dashboard', icon: 'ri-dashboard-line' }
     ]
   },
   {
-    id: 'training-capacity',
-    name: 'Training & Capacity',
-    url: '/training/dashboard',
-    icon: 'ri-building-2-line',
-    description: 'Training programs, sessions, certificates',
+    id: 'risk-management',
+    name: 'Risks',
+    url: '/risk-management/risk-listing',
+    icon: 'ri-asterisk',
+    description: 'Risk register, hazard identification, controls, statistics',
     pages: [
-      { label: 'Dashboard', href: '/training/dashboard', icon: 'ri-dashboard-line' },
-      { label: 'Training Programs', href: '/training/programs', icon: 'ri-book-read-line' },
-      { label: 'Training Sessions', href: '/training/sessions', icon: 'ri-presentation-line' },
-      { label: 'Certificates', href: '/training/certificates', icon: 'ri-medal-line' }
+      { label: 'Risk Register', href: '/risk-management/risk-listing', icon: 'ri-file-list-3-line' },
+      { label: 'Job Risk Analysis', href: '/risk-management/job-risk-analysis', icon: 'ri-search-eye-line' },
+      { label: 'Hazard Identification', href: '/risk-management/hazard-identification', icon: 'ri-alert-line' },
+      { label: 'Controls Management', href: '/risk-management/controls-management', icon: 'ri-settings-3-line' },
+      { label: 'Statistics', href: '/risk-management/statistics', icon: 'ri-pie-chart-line' }
+    ]
+  },
+  {
+    id: 'environmental',
+    name: 'EHS Management',
+    url: '/operations-safety/environmental-cases',
+    icon: 'ri-plant-line',
+    description: 'Environmental cases, EHS dashboard, templates',
+    pages: [
+      { label: 'Environmental Cases', href: '/operations-safety/environmental-cases', icon: 'ri-leaf-line' },
+      { label: 'EHS Dashboard', href: '/environmental/dashboard', icon: 'ri-dashboard-line' }
+    ]
+  },
+  {
+    id: 'confined-spaces',
+    name: 'Confined Spaces',
+    url: '/operations-safety/confined-spaces',
+    icon: 'ri-door-closed-line',
+    description: 'Confined space permits, statistics dashboard',
+    pages: [
+      { label: 'Confined Spaces', href: '/operations-safety/confined-spaces', icon: 'ri-list-check' },
+      { label: 'Statistics', href: '/confined-space/dashboard', icon: 'ri-dashboard-line' }
+    ]
+  },
+  {
+    id: 'evacuation',
+    name: 'Evacuation and Emergency',
+    url: '/operations-safety/evacuations',
+    icon: 'ri-run-line',
+    description: 'Evacuation plans, templates, team assignments',
+    pages: [
+      { label: 'Evacuations', href: '/operations-safety/evacuations', icon: 'ri-list-check' },
+      { label: 'Templates', href: '/evacuation/templates', icon: 'ri-file-list-3-line' },
+      { label: 'Dashboard', href: '/evacuation/dashboard', icon: 'ri-dashboard-line' },
+      { label: 'Team Assignments', href: '/evacuation/team-assignments', icon: 'ri-team-line' }
+    ]
+  },
+  {
+    id: 'equipment-management',
+    name: 'Equipment Management',
+    url: '/operations-safety/equipment',
+    icon: 'ri-tools-fill',
+    description: 'Equipment, inspections, PPMs, calibrations',
+    pages: [
+      { label: 'Equipment', href: '/operations-safety/equipment', icon: 'ri-tools-line' },
+      { label: 'Inspections', href: '/operations-safety/equipment/inspections', icon: 'ri-file-search-line' },
+      { label: 'PPMs', href: '/operations-safety/equipment/ppms', icon: 'ri-settings-3-line' },
+      { label: 'Calibrations', href: '/operations-safety/equipment/calibrations', icon: 'ri-scales-line' },
+      { label: 'Dashboard', href: '/operations-safety/equipment/dashboard', icon: 'ri-dashboard-line' }
     ]
   },
   {
     id: 'reports-analytics',
     name: 'Reports & Analytics',
-    url: '/reports-analytics/operational-reports',
-    icon: 'ri-file-ai-2-line',
-    description: 'Operational reports, incident reports, dashboards',
+    url: '/reports/reports-list',
+    icon: 'ri-file-chart-line',
+    description: 'Reports, templates, schedules, KPIs',
     pages: [
-      { label: 'Operational Reports', href: '/reports-analytics/operational-reports', icon: 'ri-file-chart-line' },
-      { label: 'Incident Reports', href: '/reports-analytics/incident-reports', icon: 'ri-file-alert-line' },
-      { label: 'Dashboards', href: '/reports-analytics/dashboards', icon: 'ri-dashboard-3-line' },
-      { label: 'Analytics', href: '/reports-analytics/analytics', icon: 'ri-bar-chart-box-line' }
+      { label: 'Reports List', href: '/reports/reports-list', icon: 'ri-file-list-3-line' },
+      { label: 'Generate Report', href: '/reports/generate', icon: 'ri-add-circle-line' },
+      { label: 'Templates', href: '/reports/templates', icon: 'ri-file-settings-line' },
+      { label: 'Schedules', href: '/reports/schedules', icon: 'ri-calendar-schedule-line' },
+      { label: 'KPIs', href: '/reports/kpis', icon: 'ri-bar-chart-line' },
+      { label: 'Prebuilt', href: '/reports/prebuilt', icon: 'ri-download-cloud-line' },
+      { label: 'Dashboard', href: '/reports/dashboard', icon: 'ri-dashboard-line' }
     ]
   },
   {
-    id: 'risk-management',
-    name: 'Risk Management',
-    url: '/risk-management/risk-listing',
-    icon: 'ri-asterisk',
-    description: 'Risk register, hazard identification, job risk analysis',
+    id: 'safety-tasks',
+    name: 'Safety Tasks Evaluation',
+    url: '/task',
+    icon: 'ri-task-line',
+    description: 'Task management, ratings, performance evaluation',
     pages: [
-      { label: 'Risk Register', href: '/risk-management/risk-register', icon: 'ri-list-check' },
-      { label: 'Risk Listing', href: '/risk-management/risk-listing', icon: 'ri-list-unordered' },
-      { label: 'Hazard Identification', href: '/risk-management/hazard-identification', icon: 'ri-alert-line' },
-      { label: 'Job Risk Analysis', href: '/risk-management/job-risk-analysis', icon: 'ri-search-eye-line' }
+      { label: 'Tasks', href: '/task', icon: 'ri-list-check' },
+      { label: 'My Ratings', href: '/task/ratings', icon: 'ri-star-line' },
+      { label: 'Dashboard', href: '/task/dashboard', icon: 'ri-dashboard-line' }
     ]
   },
   {
     id: 'first-aid',
     name: 'First Aid',
-    url: '/first-aid/dashboard',
+    url: '/first-aid/boxes',
     icon: 'ri-first-aid-kit-line',
-    description: 'First aid boxes, alerts, emergency response',
+    description: 'First aid boxes, items, alerts, dashboard',
     pages: [
-      { label: 'Dashboard', href: '/first-aid/dashboard', icon: 'ri-dashboard-line' },
       { label: 'First Aid Boxes', href: '/first-aid/boxes', icon: 'ri-inbox-line' },
+      { label: 'Items', href: '/first-aid/items', icon: 'ri-medicine-bottle-line' },
       { label: 'Alerts', href: '/first-aid/alerts', icon: 'ri-notification-3-line' },
-      { label: 'Emergency Response', href: '/first-aid/emergency-response', icon: 'ri-ambulance-line' }
+      { label: 'Dashboard', href: '/first-aid/dashboard', icon: 'ri-dashboard-line' }
+    ]
+  },
+  {
+    id: 'niosh',
+    name: 'NIOSH Lifting Analysis',
+    url: '/niosh',
+    icon: 'ri-bar-chart-line',
+    description: 'NIOSH lifting analysis, ergonomic assessments',
+    pages: [
+      { label: 'Lifting Analyses', href: '/niosh', icon: 'ri-list-check-2' }
+    ]
+  },
+  {
+    id: 'training-capacity',
+    name: 'Training & Capacity Building',
+    url: '/training/programs',
+    icon: 'ri-building-2-line',
+    description: 'Training programs, sessions, certificates, record',
+    pages: [
+      { label: 'Training Programs', href: '/training/programs', icon: 'ri-book-read-line' },
+      { label: 'Training Planning', href: '/training/plans', icon: 'ri-calendar-event-line' },
+      { label: 'Sessions', href: '/training/sessions', icon: 'ri-presentation-line' },
+      { label: 'Certificates', href: '/training/certificates', icon: 'ri-medal-line' },
+      { label: 'My Training Record', href: '/training/employees/me/record', icon: 'ri-user-star-line' },
+      { label: 'Dashboard', href: '/training/dashboard', icon: 'ri-dashboard-line' }
+    ]
+  },
+  {
+    id: 'observation',
+    name: 'Observation',
+    url: '/observation',
+    icon: 'ri-eye-line',
+    description: 'Employee observations, observation dashboard',
+    pages: [
+      { label: 'Employee Observations', href: '/observation', icon: 'ri-list-check' },
+      { label: 'Dashboard', href: '/observation/dashboard', icon: 'ri-dashboard-line' }
+    ]
+  },
+
+  // ── Standalone modules ────────────────────────────────────────────────────────
+  {
+    id: 'company-profile',
+    name: 'Company Profile',
+    url: '/master-data-compliance-management/company-info',
+    icon: 'ri-dashboard-3-line',
+    description: 'Company info, safety policy, structure, employees, departments',
+    pages: [
+      { label: 'Company Info', href: '/master-data-compliance-management/company-info', icon: 'ri-dashboard-3-line' },
+      { label: 'Safety Policy', href: '/master-data-compliance-management/safety-policy', icon: 'ri-shield-check-line' },
+      { label: 'Safety Structure', href: '/master-data-compliance-management/safety-structure', icon: 'ri-organization-chart' },
+      { label: 'Licenses', href: '/master-data-compliance-management/licenses', icon: 'ri-file-shield-2-line' },
+      { label: 'Contracts', href: '/master-data-compliance-management/contracts', icon: 'ri-file-text-line' },
+      { label: 'External Entities', href: '/master-data-compliance-management/external-entities', icon: 'ri-community-line' },
+      { label: 'Employees', href: '/master-data-compliance-management/employees', icon: 'ri-team-line' },
+      { label: 'Departments & Sites', href: '/master-data-compliance-management/departments-sites', icon: 'ri-building-4-line' },
+      { label: 'Users & Permissions', href: '/master-data-compliance-management/users-permissions', icon: 'ri-user-3-line' }
+    ]
+  },
+  {
+    id: 'spi',
+    name: 'Service Performance Indicators',
+    url: '/spi',
+    icon: 'ri-donut-chart-line',
+    description: 'SPI Dashboard, accident rate, LTIR, LTIFR',
+    pages: [
+      { label: 'SPI Dashboard', href: '/spi', icon: 'ri-dashboard-line' },
+      { label: 'Accident Rate', href: '/spi/accident-rate', icon: 'ri-bar-chart-line' },
+      { label: 'LTIR', href: '/spi/ltir', icon: 'ri-health-book-line' },
+      { label: 'LTIFR', href: '/spi/ltifr', icon: 'ri-line-chart-line' },
+      { label: 'Accident Cost Rate', href: '/spi/accident-cost-rate', icon: 'ri-money-dollar-circle-line' }
     ]
   },
   {
@@ -136,22 +270,44 @@ export const ehssModules: ModuleItem[] = [
     name: 'Document Library',
     url: '/document-library',
     icon: 'ri-book-open-line',
-    description: 'Document management, categories, library dashboard',
+    description: 'Documents, categories, library dashboard',
     pages: [
-      { label: 'Library Dashboard', href: '/document-library/dashboard', icon: 'ri-dashboard-line' },
-      { label: 'Document Management', href: '/document-library/management', icon: 'ri-folder-settings-line' },
+      { label: 'Documents', href: '/document-library', icon: 'ri-file-list-line' },
       { label: 'Categories', href: '/document-library/categories', icon: 'ri-folder-line' },
-      { label: 'Search Documents', href: '/document-library/search', icon: 'ri-search-line' }
+      { label: 'Dashboard', href: '/document-library/dashboard', icon: 'ri-dashboard-line' }
     ]
   },
   {
-    id: 'admin-monitoring',
-    name: 'Admin & Monitoring',
-    url: '/admin-tasks',
-    icon: 'ri-shield-keyhole-line',
-    description: 'Cross-module task tracking, admin monitoring',
+    id: 'notifications',
+    name: 'Notifications',
+    url: '/notifications',
+    icon: 'ri-notification-3-line',
+    description: 'All notifications, send notifications',
     pages: [
-      { label: 'Task Tracking', href: '/admin-tasks', icon: 'ri-radar-line' }
+      { label: 'All Notifications', href: '/notifications', icon: 'ri-list-check' },
+      { label: 'Send Notification', href: '/notifications/compose', icon: 'ri-send-plane-line' }
+    ]
+  },
+  {
+    id: 'lookup-management',
+    name: 'Lookup Management',
+    url: '/lookups',
+    icon: 'ri-database-2-line',
+    description: 'Lookup tables, reference data management',
+    pages: [
+      { label: 'Lookups', href: '/lookups', icon: 'ri-list-settings-line' },
+      { label: 'Statistics', href: '/lookups/statistics', icon: 'ri-bar-chart-2-line' }
+    ]
+  },
+  {
+    id: 'audit-logs',
+    name: 'Activity Log',
+    url: '/audit-logs/list',
+    icon: 'ri-file-list-3-line',
+    description: 'Activity logs, audit log dashboard',
+    pages: [
+      { label: 'Activity Log', href: '/audit-logs/list', icon: 'ri-list-check' },
+      { label: 'Dashboard', href: '/audit-logs/dashboard', icon: 'ri-dashboard-line' }
     ]
   }
 ]
@@ -184,15 +340,27 @@ const getLocalizedName = (id: string, locale: string): string | null => {
 
 const getLocalizedModuleName = (id: string, locale: string): string | null => {
   const translations: Record<string, Record<string, string>> = {
-    'master-data-compliance': { en: 'Master Data & Compliance', ar: 'البيانات الأساسية والامتثال' },
-    'operations-safety': { en: 'Operations & Safety', ar: 'العمليات والسلامة' },
+    'work-permits': { en: 'Work Permits', ar: 'تصاريح العمل' },
+    'inspection': { en: 'Inspection', ar: 'الفحص' },
+    'audit-review': { en: 'Audit & Review', ar: 'التدقيق والمراجعة' },
     'incidents-investigation': { en: 'Incidents & Investigation', ar: 'الحوادث والتحقيقات' },
-    'training-capacity': { en: 'Training & Capacity', ar: 'التدريب والقدرات' },
+    'risk-management': { en: 'Risks', ar: 'المخاطر' },
+    'environmental': { en: 'EHS Management', ar: 'إدارة البيئة والصحة والسلامة' },
+    'confined-spaces': { en: 'Confined Spaces', ar: 'الأماكن المغلقة' },
+    'evacuation': { en: 'Evacuation and Emergency', ar: 'الإخلاء والطوارئ' },
+    'equipment-management': { en: 'Equipment Management', ar: 'إدارة المعدات' },
     'reports-analytics': { en: 'Reports & Analytics', ar: 'التقارير والتحليلات' },
-    'risk-management': { en: 'Risk Management', ar: 'إدارة المخاطر' },
+    'safety-tasks': { en: 'Safety Tasks Evaluation', ar: 'المهام وتقييم الأداء' },
     'first-aid': { en: 'First Aid', ar: 'الإسعافات الأولية' },
+    'niosh': { en: 'NIOSH Lifting Analysis', ar: 'تحليل الرفع الآمن' },
+    'training-capacity': { en: 'Training & Capacity Building', ar: 'التدريب وبناء القدرات' },
+    'observation': { en: 'Observation', ar: 'الرصد' },
+    'company-profile': { en: 'Company Profile', ar: 'الملف التعريفي للشركة' },
+    'spi': { en: 'Service Performance Indicators', ar: 'مؤشرات أداء الخدمة' },
     'document-library': { en: 'Document Library', ar: 'مكتبة المستندات' },
-    'admin-monitoring': { en: 'Admin & Monitoring', ar: 'الإدارة والمراقبة' }
+    'notifications': { en: 'Notifications', ar: 'الإشعارات' },
+    'lookup-management': { en: 'Lookup Management', ar: 'إدارة البيانات المرجعية' },
+    'audit-logs': { en: 'Activity Log', ar: 'سجل النشاط' }
   }
   
   return translations[id]?.[locale] || null
@@ -200,41 +368,89 @@ const getLocalizedModuleName = (id: string, locale: string): string | null => {
 
 const getLocalizedModuleDescription = (id: string, locale: string): string | null => {
   const translations: Record<string, Record<string, string>> = {
-    'master-data-compliance': { 
-      en: 'Company info, safety policies, licenses, contracts', 
-      ar: 'معلومات الشركة، سياسات السلامة، التراخيص، العقود' 
+    'work-permits': {
+      en: 'Work permit issuance, templates, types',
+      ar: 'إصدار تصاريح العمل، القوالب، الأنواع'
     },
-    'operations-safety': { 
-      en: 'Work permits, inspections, audits, EHS management', 
-      ar: 'تصاريح العمل، الفحوص، التدقيق، إدارة البيئة والصحة والسلامة' 
+    'inspection': {
+      en: 'Inspections, checklists, corrective lists',
+      ar: 'الفحوصات، قوائم الفحص، قوائم التصحيح'
     },
-    'incidents-investigation': { 
-      en: 'Incident reporting, investigation, corrective actions', 
-      ar: 'الإبلاغ عن الحوادث، التحقيق، الإجراءات التصحيحية' 
+    'audit-review': {
+      en: 'Audits, findings, templates, statistics',
+      ar: 'التدقيق، النتائج، القوالب، الإحصائيات'
     },
-    'training-capacity': { 
-      en: 'Training programs, attendance, certificates, evaluation', 
-      ar: 'برامج التدريب، الحضور، الشهادات، التقييم' 
+    'incidents-investigation': {
+      en: 'Incident reporting, investigation, corrective actions',
+      ar: 'الإبلاغ عن الحوادث، التحقيق، الإجراءات التصحيحية'
     },
-    'reports-analytics': { 
-      en: 'Operational reports, incident reports, dashboards', 
-      ar: 'التقارير التشغيلية، تقارير الحوادث، لوحات المعلومات' 
+    'risk-management': {
+      en: 'Risk register, hazard identification, controls, statistics',
+      ar: 'سجل المخاطر، تحديد المخاطر، الضوابط، الإحصائيات'
     },
-    'risk-management': { 
-      en: 'Risk register, hazard identification, job risk analysis', 
-      ar: 'سجل المخاطر، تحديد المخاطر، تحليل مخاطر الوظائف' 
+    'environmental': {
+      en: 'Environmental cases, EHS dashboard, templates',
+      ar: 'الحالات البيئية، لوحة تحكم البيئة والصحة، القوالب'
     },
-    'first-aid': { 
-      en: 'First aid boxes, alerts, emergency response', 
-      ar: 'صناديق الإسعافات الأولية، التنبيهات، الاستجابة الطارئة' 
+    'confined-spaces': {
+      en: 'Confined space permits, statistics dashboard',
+      ar: 'تصاريح الأماكن المغلقة، لوحة إحصائيات'
     },
-    'document-library': { 
-      en: 'Document management, categories, library dashboard', 
-      ar: 'إدارة المستندات، الفئات، لوحة مكتبة التحكم' 
+    'evacuation': {
+      en: 'Evacuation plans, templates, team assignments',
+      ar: 'خطط الإخلاء، القوالب، تعيينات الفريق'
     },
-    'admin-monitoring': { 
-      en: 'Cross-module task tracking, admin monitoring', 
-      ar: 'تتبع المهام عبر الوحدات، المراقبة الإدارية' 
+    'equipment-management': {
+      en: 'Equipment, inspections, PPMs, calibrations',
+      ar: 'المعدات، الفحوصات، الصيانة الوقائية، المعايرات'
+    },
+    'reports-analytics': {
+      en: 'Reports, templates, schedules, KPIs',
+      ar: 'التقارير، القوالب، الجداول، مؤشرات الأداء'
+    },
+    'safety-tasks': {
+      en: 'Task management, ratings, performance evaluation',
+      ar: 'إدارة المهام، التقييمات، تقييم الأداء'
+    },
+    'first-aid': {
+      en: 'First aid boxes, items, alerts, dashboard',
+      ar: 'صناديق الإسعافات الأولية، العناصر، التنبيهات'
+    },
+    'niosh': {
+      en: 'NIOSH lifting analysis, ergonomic assessments',
+      ar: 'تحليل الرفع الآمن، تقييمات العمل المريح'
+    },
+    'training-capacity': {
+      en: 'Training programs, sessions, certificates, record',
+      ar: 'برامج التدريب، الجلسات، الشهادات، السجل'
+    },
+    'observation': {
+      en: 'Employee observations, observation dashboard',
+      ar: 'مشاركات العاملين، لوحة تحكم الرصد'
+    },
+    'company-profile': {
+      en: 'Company info, safety policy, structure, employees, departments',
+      ar: 'معلومات الشركة، سياسة السلامة، الهيكل، الموظفون'
+    },
+    'spi': {
+      en: 'SPI Dashboard, accident rate, LTIR, LTIFR',
+      ar: 'لوحة مؤشرات الأداء، معدل الحوادث'
+    },
+    'document-library': {
+      en: 'Documents, categories, library dashboard',
+      ar: 'المستندات، الفئات، لوحة تحكم المكتبة'
+    },
+    'notifications': {
+      en: 'All notifications, send notifications',
+      ar: 'جميع الإشعارات، إرسال الإشعارات'
+    },
+    'lookup-management': {
+      en: 'Lookup tables, reference data management',
+      ar: 'جداول البيانات المرجعية، إدارة البيانات'
+    },
+    'audit-logs': {
+      en: 'Activity logs, audit log dashboard',
+      ar: 'سجلات النشاط، لوحة تحكم سجلات التدقيق'
     }
   }
   
