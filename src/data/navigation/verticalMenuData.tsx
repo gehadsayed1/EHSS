@@ -616,14 +616,15 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
           icon: 'ri-first-aid-kit-line',
           color: MENU_COLORS.rose,
           children: [
-            {
-              label: (dictionary['navigation'] as any)?.firstAidBoxes || 'First Aid Boxes',
-              href: '/first-aid/boxes',
-              icon: 'ri-inbox-line',
-              color: MENU_COLORS.rose,
-              exactMatch: false,
-              activeUrl: '/first-aid/boxes'
-            },
+        {
+          label: (dictionary['navigation'] as any)?.firstAidBoxes || 'First Aid Boxes',
+          href: '/first-aid/boxes',
+          icon: 'ri-inbox-line',
+          color: MENU_COLORS.rose,
+          exactMatch: false,
+          activeUrl: '/first-aid/boxes',
+          permissionKey: 'FirstAid.View'
+        },
             {
               label: (dictionary['navigation'] as any)?.firstAidItems || 'Items',
               href: '/first-aid/items',
@@ -797,26 +798,28 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       label: (dictionary['navigation'] as any)?.documentLibrary_title || 'Document Library',
       icon: 'ri-book-open-line',
       color: MENU_COLORS.blue,
+      permissionKey: 'DocumentLibrary.View',
       children: [
         {
           label: (dictionary['navigation'] as any)?.documentLibrary_services.documents || 'Documents',
           href: '/document-library',
           icon: 'ri-file-list-line',
-          color: MENU_COLORS.blue
+          color: MENU_COLORS.blue,
+          permissionKey: 'DocumentLibrary.View'
         },
         {
           label: (dictionary['navigation'] as any)?.documentLibrary_services.categories || 'Categories',
           href: '/document-library/categories',
           icon: 'ri-folder-line',
           color: MENU_COLORS.blue,
-          permissionKey: 'DocumentLibrary.ManageCategories'
+          permissionKey: 'DocumentLibrary.View'
         },
         {
           label: (dictionary['navigation'] as any)?.documentLibrary_services.dashboard || 'Dashboard',
           href: '/document-library/dashboard',
           icon: 'ri-dashboard-line',
           color: MENU_COLORS.blue,
-          permissionKey: 'DocumentLibrary.Upload'
+          permissionKey: 'DocumentLibrary.View'
         }
       ]
     },
