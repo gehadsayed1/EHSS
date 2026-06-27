@@ -308,7 +308,7 @@ return true
       </Box>
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, px: 3, py: 2 }}>
-        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <Box sx={{ flex: { xs: '1 1 100%', sm: 2 }, minWidth: 220 }}>
             <TextField
               size='small'
@@ -331,6 +331,54 @@ return true
                 ) : undefined
               }}
               sx={makeFieldSx(!!searchKeyword)}
+            />
+          </Box>
+          <Box sx={{ flex: '0 0 170px' }}>
+            <AppReactDatepicker
+              selected={dueDateFrom ? new Date(dueDateFrom) : null}
+              onChange={(date: Date | null) => onDueDateFromChange(date ? format(date, 'yyyy-MM-dd') : '')}
+              placeholderText={isAr ? 'من تاريخ' : 'From Date'}
+              customInput={
+                <TextField
+                  fullWidth
+                  size='small'
+                  autoComplete='off'
+                  suppressHydrationWarning
+                  inputProps={{ suppressHydrationWarning: true }}
+                  sx={makeFieldSx(!!dueDateFrom)}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position='start'>
+                        <i className='ri-calendar-event-line' style={{ fontSize: 15, opacity: 0.5 }} />
+                      </InputAdornment>
+                    )
+                  }}
+                />
+              }
+            />
+          </Box>
+          <Box sx={{ flex: '0 0 170px' }}>
+            <AppReactDatepicker
+              selected={dueDateTo ? new Date(dueDateTo) : null}
+              onChange={(date: Date | null) => onDueDateToChange(date ? format(date, 'yyyy-MM-dd') : '')}
+              placeholderText={isAr ? 'إلى تاريخ' : 'To Date'}
+              customInput={
+                <TextField
+                  fullWidth
+                  size='small'
+                  autoComplete='off'
+                  suppressHydrationWarning
+                  inputProps={{ suppressHydrationWarning: true }}
+                  sx={makeFieldSx(!!dueDateTo)}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position='start'>
+                        <i className='ri-calendar-event-line' style={{ fontSize: 15, opacity: 0.5 }} />
+                      </InputAdornment>
+                    )
+                  }}
+                />
+              }
             />
           </Box>
         </Box>
@@ -524,68 +572,6 @@ return true
               />
             </Box>
           )}
-
-          {/* Date Range */}
-          <Box sx={{ width: '100%' }}>
-            <Typography
-              variant='caption'
-              fontWeight={700}
-              color='text.secondary'
-              sx={{ display: 'block', mb: 1, ml: 0.5 }}
-            >
-              {isAr ? 'نطاق تاريخ الاستحقاق' : 'Due Date Range'}
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-              <Box sx={{ flex: '0 0 170px' }}>
-                <AppReactDatepicker
-                  selected={dueDateFrom ? new Date(dueDateFrom) : null}
-                  onChange={(date: Date | null) => onDueDateFromChange(date ? format(date, 'yyyy-MM-dd') : '')}
-                  placeholderText={isAr ? 'من تاريخ' : 'From Date'}
-                  customInput={
-                    <TextField
-                      fullWidth
-                      size='small'
-                      autoComplete='off'
-                      suppressHydrationWarning
-                      inputProps={{ suppressHydrationWarning: true }}
-                      sx={makeFieldSx(!!dueDateFrom)}
-                      InputProps={{
-                        startAdornment: (
-                          <InputAdornment position='start'>
-                            <i className='ri-calendar-event-line' style={{ fontSize: 15, opacity: 0.5 }} />
-                          </InputAdornment>
-                        )
-                      }}
-                    />
-                  }
-                />
-              </Box>
-              <Box sx={{ flex: '0 0 170px' }}>
-                <AppReactDatepicker
-                  selected={dueDateTo ? new Date(dueDateTo) : null}
-                  onChange={(date: Date | null) => onDueDateToChange(date ? format(date, 'yyyy-MM-dd') : '')}
-                  placeholderText={isAr ? 'إلى تاريخ' : 'To Date'}
-                  customInput={
-                    <TextField
-                      fullWidth
-                      size='small'
-                      autoComplete='off'
-                      suppressHydrationWarning
-                      inputProps={{ suppressHydrationWarning: true }}
-                      sx={makeFieldSx(!!dueDateTo)}
-                      InputProps={{
-                        startAdornment: (
-                          <InputAdornment position='start'>
-                            <i className='ri-calendar-event-line' style={{ fontSize: 15, opacity: 0.5 }} />
-                          </InputAdornment>
-                        )
-                      }}
-                    />
-                  }
-                />
-              </Box>
-            </Box>
-          </Box>
         </Box>
       </Box>
 
