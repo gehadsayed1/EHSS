@@ -478,6 +478,14 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
                   href: '/evacuation/dashboard',
                   icon: 'ri-dashboard-line',
                   color: MENU_COLORS.teal
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['evacuation-team-assignments'] ||
+                    'Team Assignments',
+                  href: '/evacuation/team-assignments',
+                  icon: 'ri-team-line',
+                  color: MENU_COLORS.teal
                 }
               ]
             },

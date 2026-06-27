@@ -227,8 +227,20 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.emergency_evacuation || 'Emergency Evacuation',
-              href: '/operations-safety/evacuations',
-              permissionKey: 'Evacuation.View'
+              icon: 'ri-run-line',
+              permissionKey: 'Evacuation.View',
+              children: [
+                {
+                  label: (dictionary['navigation'] as any)?.module2_services['evacuations-list'] || 'Evacuations',
+                  href: '/operations-safety/evacuations'
+                },
+                {
+                  label:
+                    (dictionary['navigation'] as any)?.module2_services['evacuation-team-assignments'] ||
+                    'Team Assignments',
+                  href: '/evacuation/team-assignments'
+                }
+              ]
             },
             {
               label: (dictionary['navigation'] as any)?.module2_services.equipment_safety || 'Equipment Safety',
