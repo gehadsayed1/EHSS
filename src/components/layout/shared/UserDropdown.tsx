@@ -134,10 +134,12 @@ const UserDropdown = () => {
                     </div>
                   </div>
                   <Divider className='mlb-1' />
-                  <MenuItem className='gap-3' onClick={e => handleDropdownClose(e, '/register')}>
-                    <i className='ri-user-3-line' />
-                    <Typography color='text.primary'>{dictionary.shared.addUser}</Typography>
-                  </MenuItem>
+                  {session?.user?.roles?.includes('Admin') && (
+                    <MenuItem className='gap-3' onClick={e => handleDropdownClose(e, '/register')}>
+                      <i className='ri-user-3-line' />
+                      <Typography color='text.primary'>{dictionary.shared.addUser}</Typography>
+                    </MenuItem>
+                  )}
                   <MenuItem className='gap-3' onClick={e => handleDropdownClose(e, '/pages/user-profile')}>
                     <i className='ri-user-3-line' />
                     <Typography color='text.primary'>{dictionary.shared.profile}</Typography>
