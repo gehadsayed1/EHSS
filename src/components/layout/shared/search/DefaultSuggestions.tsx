@@ -1,9 +1,12 @@
 'use client'
 
 import React from 'react'
+
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
+
 import classnames from 'classnames'
+
 import { i18n, type Locale } from '@configs/i18n'
 import { getLocalizedUrl } from '@/utils/i18n'
 import verticalMenuData from '@/data/navigation/verticalMenuData'
@@ -39,11 +42,6 @@ type ModuleItem = {
   pages: SuggestionItem[]
 }
 
-// ✅ Safe helper for mixed dictionary values
-const getNavLabel = (value: unknown, fallback: string): string => {
-  return typeof value === 'string' ? value : fallback
-}
-
 /** Recursively extract every leaf node that has an href */
 const extractLeafPages = (nodes: any[], locale: Locale, hasPermission: (permissionName: string) => boolean): SuggestionItem[] => {
   const results: SuggestionItem[] = []
@@ -67,7 +65,8 @@ const extractLeafPages = (nodes: any[], locale: Locale, hasPermission: (permissi
   }
 
   walk(nodes)
-  return results
+  
+return results
 }
 
 const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }): React.JSX.Element => {
@@ -89,7 +88,7 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }):
   // ==============================
   const menu = React.useMemo(() => {
     try {
-      return verticalMenuData(dictionary)
+      return verticalMenuData(dictionary) as any[]
     } catch {
       return []
     }
@@ -100,40 +99,42 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }):
   // ==============================
   const modulesData = React.useMemo<ModuleItem[]>(() => {
     try {
-      const ehssLabel = getNavLabel(dictionary.navigation?.modules, 'EHSS Modules')
-      const adminLabel = getNavLabel(dictionary.navigation?.admin_title, 'Admin & Monitoring')
-      const sections: any[] = []
+      const result: ModuleItem[] = []
 
-      const ehssSection = menu.find((s: any) => s.label === ehssLabel)
-      if (ehssSection && 'children' in ehssSection) {
-        sections.push(...(ehssSection.children ?? []))
+      // 1) Find the isSection item (Operations & Safety) and extract its children as individual modules
+      const opsSection = menu.find((s: any) => s.isSection === true)
+
+      if (opsSection && opsSection.children) {
+        for (const mod of opsSection.children) {
+          result.push({
+            id: (mod as any).id ?? `module-${mod.label}`,
+            name:
+              locale === 'ar' ? (mod.label_ar ?? mod.label) : (mod.label_en ?? mod.label),
+            icon: mod.icon,
+            pages: extractLeafPages(mod.children ?? [], locale, hasPermission)
+          })
+        }
       }
 
-      const adminSection = menu.find((s: any) => s.label === adminLabel)
-      if (adminSection && 'children' in adminSection) {
-        const sec = adminSection as MenuNode
-        sections.push({
-          id: 'admin-monitoring',
-          label: sec.label,
-          label_en: sec.label_en,
-          label_ar: sec.label_ar,
-          icon: 'ri-shield-keyhole-line',
-          children: adminSection.children
+      // 2) Find other top-level items with children (Company Info, SPI, Documents, Notifications, etc.)
+      for (const item of menu) {
+        if (item.isSection) continue // already handled above
+        if (!item.children || item.children.length === 0) continue
+        if (item.href) continue // skip items that are links themselves (dashboards, admin tasks)
+
+        result.push({
+          id: (item as any).id ?? `module-${item.label}`,
+          name:
+            locale === 'ar' ? (item.label_ar ?? item.label) : (item.label_en ?? item.label),
+          icon: item.icon,
+          pages: extractLeafPages(item.children, locale, hasPermission)
         })
       }
 
-      return sections.map((mod: any) => {
-        const module = mod as MenuNode
-
-        return {
-          id: (module as any).id ?? `module-${module.label}`,
-          name: locale === 'ar' ? (module.label_ar ?? module.label) : (module.label_en ?? module.label),
-          icon: module.icon,
-          pages: extractLeafPages(module.children ?? [], locale, hasPermission)
-        }
-      })
+      return result
     } catch (error) {
       console.error('Modules parsing error:', error)
+
       return []
     }
   }, [locale, dictionary, hasPermission, menu])
@@ -141,8 +142,10 @@ const DefaultSuggestions = ({ setOpen }: { setOpen: (value: boolean) => void }):
   const toggleModule = (id: string): void => {
     setExpandedModules(prev => {
       const next = new Set(prev)
+
       next.has(id) ? next.delete(id) : next.add(id)
-      return next
+      
+return next
     })
   }
 

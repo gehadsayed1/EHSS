@@ -1,8 +1,10 @@
 'use client'
 
 import React, { useState } from 'react'
+
 import { CommandGroup, CommandItem } from 'cmdk'
 import classnames from 'classnames'
+
 import type { Locale } from '@configs/i18n'
 import { getLocalizedUrl } from '@/utils/i18n'
 import verticalMenuData from '@/data/navigation/verticalMenuData'
@@ -31,24 +33,38 @@ const ModuleDropdown: React.FC<ModuleDropdownProps> = ({ module, locale, current
     try {
       const dictionary = getClientDictionary(locale)
       const menuData = verticalMenuData(dictionary)
-      
-      // Find the EHSS Modules section
-      const ehssSection = menuData.find((section: any) => 
-        section.label === 'EHSS Modules' || 
-        section.label === (dictionary['navigation'] as any)?.modules
-      )
 
-      if (!ehssSection || !('children' in ehssSection) || !ehssSection.children) {
-        return []
+      // Search across all top-level items for the matching module
+      const findModule = (items: any[]): any | null => {
+        for (const item of items) {
+          const itemName =
+            locale === 'ar' ? (item as any).label_ar || (item as any).label : (item as any).label_en || (item as any).label
+
+          if (item.isSection) {
+            // Search within section children (Operations & Safety)
+            if (item.children) {
+              for (const child of item.children) {
+                const childName =
+                  locale === 'ar'
+                    ? (child as any).label_ar || (child as any).label
+                    : (child as any).label_en || (child as any).label
+
+                if (childName === module.name) return child
+              }
+            }
+
+            continue
+          }
+
+          // Direct match on top-level items (Company Info, SPI, Documents, etc.)
+          if (itemName === module.name) return item
+        }
+
+        
+return null
       }
 
-      // Find the specific module within EHSS Modules
-      const moduleSection = ehssSection.children.find((moduleItem: any) => {
-        const moduleName = locale === 'ar' 
-          ? (moduleItem as any).label_ar || (moduleItem as any).label
-          : (moduleItem as any).label_en || (moduleItem as any).label
-        return moduleName === module.name
-      })
+      const moduleSection = findModule(menuData)
 
       if (!moduleSection || !('children' in moduleSection) || !moduleSection.children) {
         return []
@@ -68,7 +84,8 @@ const ModuleDropdown: React.FC<ModuleDropdownProps> = ({ module, locale, current
       }))
     } catch (error) {
       console.error('Error getting module menu items:', error)
-      return []
+      
+return []
     }
   }
 

@@ -6,7 +6,7 @@
     "main": "Main",
     "dashboards": "Dashboards",
     "mainPage": "Main Page",
-    "businessDashboard": "Business Dashboard",
+    "businessDashboard": "Main Dashboard",
     "crm": "CRM",
     "analytics": "Analytics",
     "eCommerce": "eCommerce",
@@ -141,7 +141,7 @@
       "audit-statistics": "Audit Statistics",
       "ehs_management": "Environmental, Health & Safety (EHS) Management",
       "confined_spaces": "Confined Spaces Management",
-      "emergency_evacuation": "Emergency & Evacuation Management",
+      "emergency_evacuation": "Evacuation and Emergency",
       "equipment_safety": "Equipment Safety & First Aid Kit Readiness",
       "employee_observations": "Employee Observations & Feedback",
       "safety_tasks_evaluation": "Safety Tasks & Employee Evaluation",
@@ -172,7 +172,7 @@
       "executive_summaries": "Executive Summaries",
       "dashboards_kpi": "Dashboards & KPI Tracking"
     },
-    "module6_title": "Risk Management & Hazard Identification",
+    "module6_title": "Risks",
     "module6_services": {
       "risk_register": "Risk Listings",
       "hazard_identification": "Hazard Identification",
