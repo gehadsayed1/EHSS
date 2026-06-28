@@ -1,3 +1,5 @@
+import { buildIncidentExcel } from '@/utils/incidentExcelExport'
+
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import { mapIncidentToListItem } from '@/utils/mappers/incidents.mapper'
@@ -193,21 +195,21 @@ export const exportIncidentReport = async (id: string, incidentNumber: string, f
 
 export const exportIncidentsToExcel = async (params: Partial<GetIncidentsParams>): Promise<void> => {
   try {
-    const response = await axiosInstance.get(ENDPOINT_PATHS.incidents.exportExcel, {
-      params,
-      responseType: 'blob'
-    })
+    const fullParams: GetIncidentsParams = {
+      page: 1,
+      pageSize: 10000,
+      searchTerm: params.searchTerm || '',
+      status: params.status || '',
+      type: params.type || '',
+      from: params.from || '',
+      to: params.to || '',
+      sortBy: params.sortBy || 'incidentDateTime',
+      sortOrder: params.sortOrder || 'desc'
+    }
 
-    const blob = new Blob([response.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
-    const url = window.URL.createObjectURL(blob)
-    const link = document.createElement('a')
+    const result = await getIncidentsPaged(fullParams)
 
-    link.href = url
-    link.setAttribute('download', `Incidents-Report-${new Date().toISOString().split('T')[0]}.xlsx`)
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    window.URL.revokeObjectURL(url)
+    await buildIncidentExcel(result.items)
   } catch (error) {
     console.error('Error exporting incidents to excel:', error)
     throw error

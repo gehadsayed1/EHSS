@@ -149,7 +149,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
               width: '210mm',
               minHeight: '297mm',
               bgcolor: '#ffffff',
-              color: '#000000',
+              color: '#1B2A4A',
               pt: 10,
               pb: 8,
               pl: 8,
@@ -161,7 +161,8 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                 letterSpacing: '0 !important',
                 wordSpacing: 'normal !important',
                 textRendering: 'optimizeLegibility !important',
-                fontFamily: "'Cairo', sans-serif !important"
+                fontFamily: "'Cairo', sans-serif !important",
+                boxSizing: 'border-box'
               }
             }
           : { width: '100%', bgcolor: 'background.paper', color: 'text.primary', p: 0 }
@@ -169,20 +170,39 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
     >
       <style>
         {`
+        @page {
+          margin: 20mm 15mm 20mm 15mm;
+          size: A4;
+        }
         #pdf-root * {
-            border-radius: 0 !important;
-            letter-spacing: 0 !important;
-            text-rendering: optimizeLegibility !important;
-            font-variant-ligatures: common-ligatures !important;
+          border-radius: 0 !important;
+          letter-spacing: 0 !important;
+          text-rendering: optimizeLegibility !important;
+          font-variant-ligatures: common-ligatures !important;
+          box-sizing: border-box;
         }
-        #pdf-root .MuiTypography-colorTextSecondary {
-          color: #666666 !important;
+        #pdf-root .print-accent {
+          color: #1B2A4A !important;
         }
-        #pdf-root .MuiTypography-colorPrimary {
-          color: #1a73e8 !important;
+        #pdf-root .print-accent-bg {
+          background-color: #1B2A4A !important;
+        }
+        #pdf-root .print-muted {
+          color: #5A6C7D !important;
+        }
+        #pdf-root .print-border {
+          border-color: #D0D5DD !important;
+        }
+        #pdf-root .print-table-header {
+          background-color: #F0F2F5 !important;
+          font-weight: 700 !important;
+          font-size: 10px !important;
+          text-transform: uppercase !important;
+          letter-spacing: 0.5px !important;
+          color: #1B2A4A !important;
         }
         @media print {
-          body { background: #fff; }
+          body { background: #fff; margin: 0; padding: 0; }
         }
       `}
       </style>
@@ -193,20 +213,20 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'flex-start',
-            mb: 3,
+            mb: 4,
             px: 6,
-            pt: 4,
+            pt: 5,
             gap: 4
           }}
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            {base64Logo && <img src={base64Logo} alt='Logo' style={{ height: 45, width: 'auto' }} />}
+            {base64Logo && <img src={base64Logo} alt='Logo' style={{ height: 48, width: 'auto' }} />}
             <Box
               sx={{
-                height: 40,
-                borderRight: isRtl ? 'none' : '2px solid #e0e0e0',
-                borderLeft: isRtl ? '2px solid #e0e0e0' : 'none',
-                mx: 1
+                width: '1px',
+                height: 42,
+                bgcolor: '#D0D5DD',
+                mx: 1.5
               }}
             />
             <Box sx={{ textAlign: isRtl ? 'right' : 'left' }}>
@@ -214,16 +234,16 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                 variant='subtitle1'
                 sx={{
                   fontWeight: 800,
-                  color: 'primary.main',
+                  color: '#1B2A4A',
                   fontFamily: "'Cairo', sans-serif",
-                  fontSize: '14px',
+                  fontSize: '15px',
                   wordBreak: 'break-word',
-                  lineHeight: 1.2
+                  lineHeight: 1.3
                 }}
               >
                 {dict.title}
               </Typography>
-              <Typography variant='caption' sx={{ display: 'block', color: '#666', mt: 0.5, fontSize: '11px' }}>
+              <Typography variant='caption' sx={{ display: 'block', color: '#5A6C7D', mt: 0.3, fontSize: '10px' }}>
                 {new Date().toLocaleDateString(isRtl ? 'ar-EG' : 'en-US', {
                   year: 'numeric',
                   month: 'long',
@@ -235,353 +255,224 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: isRtl ? 'row' : 'row-reverse' }}>
             <Box sx={{ textAlign: isRtl ? 'left' : 'right' }}>
-              <Typography variant='h6' sx={{ fontWeight: 900, color: '#32475c', fontSize: '16px', lineHeight: 1 }}>
+              <Typography variant='h6' sx={{ fontWeight: 900, color: '#1B2A4A', fontSize: '16px', lineHeight: 1.1 }}>
                 EHSS
               </Typography>
-              <Typography variant='caption' sx={{ color: '#666', fontWeight: 600, fontSize: '11px' }}>
+              <Typography variant='caption' sx={{ color: '#5A6C7D', fontWeight: 600, fontSize: '9px', mt: 0.3, display: 'block' }}>
                 {isRtl ? 'نظام إدارة السلامة الذكي' : 'Safety Management Smart System'}
               </Typography>
             </Box>
             <Box
               sx={{
-                height: 40,
-                borderRight: isRtl ? 'none' : '2px solid #e0e0e0',
-                borderLeft: isRtl ? '2px solid #e0e0e0' : 'none',
-                mx: 1
+                width: '1px',
+                height: 42,
+                bgcolor: '#D0D5DD',
+                mx: 1.5
               }}
             />
             <img
               src='/images/logos/SSMS_Logo.png'
               alt='System Main Logo'
-              style={{ height: 45, width: 'auto', objectFit: 'contain' }}
+              style={{ height: 48, width: 'auto', objectFit: 'contain' }}
             />
           </Box>
         </Box>
-        <Divider sx={{ mb: 3, borderBottomWidth: 2 }} />
+        <Box sx={{ mx: 6, mb: 3 }}>
+          <Box sx={{ height: '3px', bgcolor: '#1B2A4A', borderRadius: '2px', mb: 0.5 }} />
+          <Box sx={{ height: '1px', bgcolor: '#D0D5DD' }} />
+        </Box>
       </Box>
 
       <Box
         data-pdf-content
         sx={{
-          px: 4,
+          px: 6,
           ...(printMode
             ? {
-                // ensure content is clearly visible when printed
-                pt: 10,
+                pt: 2,
                 pb: 6,
                 bgcolor: '#ffffff !important',
-                color: '#000000 !important'
+                color: '#1B2A4A !important'
               }
             : {})
         }}
       >
         <Stack spacing={2}>
-          <Card
-            elevation={0}
-            sx={{
-              border: 'none',
-              boxShadow: 'none',
-              borderInlineStart: '4px solid #1976d2'
-            }}
-          >
-            <CardContent sx={{ p: '14px !important' }}>
-              <Typography variant='h6' sx={{ fontSize: '14px', fontWeight: 700, mb: 2 }}>
-                {dict.basicInfo}
-              </Typography>
-              <Grid container spacing={2}>
-                <Grid size={{ xs: 3 }}>
-                  <Typography variant='caption' color='textSecondary' sx={{ fontSize: '11px', display: 'block' }}>
-                    {dict.policyNumber}
-                  </Typography>
-                  <Typography sx={{ fontSize: '13px', fontWeight: 500 }}>{policy?.policyNumber || '-'}</Typography>
-                </Grid>
-                <Grid size={{ xs: 3 }}>
-                  <Typography variant='caption' color='textSecondary' sx={{ fontSize: '11px', display: 'block' }}>
-                    {dict.version}
-                  </Typography>
-                  <Typography sx={{ fontSize: '13px', fontWeight: 500 }}>{policy?.version || '-'}</Typography>
-                </Grid>
-                <Grid size={{ xs: 3 }}>
-                  <Typography variant='caption' color='textSecondary' sx={{ fontSize: '11px', display: 'block' }}>
-                    {dict.status}
-                  </Typography>
-                  <Box sx={{ mt: 0.5 }}>
-                    {policy?.status && (
-                      <Chip
-                        label={policy.status.toLowerCase() === 'active' ? dict.active : dict.inactive}
-                        size='small'
-                        sx={{ fontSize: '11px', height: '20px' }}
-                      />
-                    )}
-                  </Box>
-                </Grid>
-                <Grid size={{ xs: 3 }}>
-                  <Typography variant='caption' color='textSecondary' sx={{ fontSize: '11px', display: 'block' }}>
-                    {dict.department}
-                  </Typography>
-                  <Typography sx={{ fontSize: '13px', fontWeight: 500 }}>
-                    {policy?.ownerDepartmentName || '-'}
-                  </Typography>
-                </Grid>
+          <Box sx={{ borderBottom: '2px solid #1B2A4A', pb: 1.5, mb: 1 }}>
+            <Typography sx={{ fontSize: '15px', fontWeight: 800, color: '#1B2A4A' }}>
+              {dict.basicInfo}
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+            {[
+              { label: dict.policyNumber, value: policy?.policyNumber },
+              { label: dict.version, value: policy?.version },
+              { label: dict.status, value: policy?.status ? (policy.status.toLowerCase() === 'active' ? dict.active : dict.inactive) : null },
+              { label: dict.department, value: policy?.ownerDepartmentName }
+            ].map((item, idx) => (
+              <Box key={idx} sx={{ flex: '1 1 22%', minWidth: 130, p: 1.5, bgcolor: '#F8F9FA', border: '1px solid #E8ECF0' }}>
+                <Typography sx={{ fontSize: '9px', color: '#5A6C7D', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, mb: 0.5 }}>
+                  {item.label}
+                </Typography>
+                <Typography sx={{ fontSize: '13px', fontWeight: 600, color: '#1B2A4A' }}>
+                  {item.value || '-'}
+                </Typography>
+              </Box>
+            ))}
+          </Box>
 
-                {policy?.pdfUrl && !printMode && (
-                  <Grid size={{ xs: 12 }}>
-                    <Box sx={{ mt: 1 }}>
-                      <Typography variant='caption' color='textSecondary' display='block' sx={{ mb: 1 }}>
-                        ملف السياسة (PDF)
-                      </Typography>
-                      <OpenDialogOnElementClick
-                        element={Button}
-                        elementProps={{
-                          variant: 'outlined',
-                          color: 'secondary',
-                          size: 'small',
-                          fullWidth: false,
-                          sx: { minWidth: 180 },
-                          children: dictionary.module_1.safetyPolicy.viewPdf,
-                          startIcon: <i className='ri-file-pdf-line' />
-                        }}
-                        dialog={ShowAttachmentDialog}
-                        dialogProps={{
-                          attachments: [
-                            {
-                              id: policy.id || 'pdf-main',
-                              url: policy.pdfUrl,
-                              fileName: String(policy.pdfUrl).split('/').pop() || 'policy_document.pdf'
-                            }
-                          ]
-                        }}
-                      />
-                    </Box>
-                  </Grid>
-                )}
-              </Grid>
-            </CardContent>
-          </Card>
-
-          <Stack spacing={1.5}>
-            <Typography variant='h6' sx={{ fontSize: '14px', fontWeight: 700 }}>
+          <Box sx={{ borderBottom: '2px solid #1B2A4A', pb: 1.5, mb: 1 }}>
+            <Typography sx={{ fontSize: '15px', fontWeight: 800, color: '#1B2A4A' }}>
               {dict.content}
             </Typography>
+          </Box>
 
             {sections.map((section, index) => (
               <Card
                 key={section.id || index}
                 elevation={0}
                 sx={{
-                  border: 'none',
-                  boxShadow: 'none',
-                  borderBottom: '1px solid #1976d2',
+                   border: 'none',
+                   boxShadow: 'none',
+                   borderBottom: '1px solid #D0D5DD',
+                   breakInside: 'avoid',
+                   pageBreakInside: 'avoid',
+                   mb: 2
+                 }}
+               >
+                 <CardContent sx={{ p: '12px !important' }}>
+                   <Typography sx={{ fontSize: '13px', fontWeight: 700, color: '#1B2A4A', mb: 1.5 }}>
+                     {section.sectionNumber || index + 1}.{' '}
+                     {locale === 'ar' ? section.titleAr || section.title : section.title}
+                   </Typography>
+                   <Box sx={{ display: 'flex', gap: 2 }}>
+                     <Box sx={{ flex: 1, p: 1.5, bgcolor: '#F8F9FA', border: '1px solid #E8ECF0' }}>
+                       <Typography sx={{ fontSize: '9px', color: '#5A6C7D', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, mb: 0.5 }}>
+                         {dict.arabic}
+                       </Typography>
+                       <Typography sx={{ whiteSpace: 'pre-line', fontSize: '11px', lineHeight: 1.6, color: '#1B2A4A' }} dir='rtl'>
+                         {section.contentAr || '-'}
+                       </Typography>
+                     </Box>
+                     <Box sx={{ flex: 1, p: 1.5, bgcolor: '#F8F9FA', border: '1px solid #E8ECF0' }}>
+                       <Typography sx={{ fontSize: '9px', color: '#5A6C7D', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, mb: 0.5 }}>
+                         {dict.english}
+                       </Typography>
+                       <Typography sx={{ whiteSpace: 'pre-line', fontSize: '11px', lineHeight: 1.6, color: '#1B2A4A' }}>
+                         {section.content || '-'}
+                       </Typography>
+                     </Box>
+                   </Box>
+                 </CardContent>
+               </Card>
+             ))}
+           </Stack>
 
-                  /* borderInlineStart: '4px solid #1976d2', */
-                  breakInside: 'avoid',
-                  pageBreakInside: 'avoid',
-                  mb: 2
-                }}
-              >
-                <CardContent sx={{ p: '12px !important' }}>
-                  <Typography variant='subtitle1' color='primary' sx={{ fontSize: '13px', fontWeight: 700, mb: 1.5 }}>
-                    {section.sectionNumber || index + 1}.{' '}
-                    {locale === 'ar' ? section.titleAr || section.title : section.title}
-                  </Typography>
-                  <Grid container spacing={3} sx={{ flexDirection: isRtl ? 'row' : 'row' }}>
-                    <Grid size={{ xs: 6 }} sx={{ px: 1 }}>
-                      <Typography
-                        variant='caption'
-                        color='textSecondary'
-                        sx={{ fontSize: '10px', display: 'block', mb: 0.5, fontWeight: 600 }}
-                      >
-                        {dict.arabic}
-                      </Typography>
-                      <Typography
-                        sx={{ whiteSpace: 'pre-line', fontSize: '12px', lineHeight: 1.6, color: '#222' }}
-                        dir='rtl'
-                      >
-                        {section.contentAr || '-'}
-                      </Typography>
-                    </Grid>
-                    <Grid size={{ xs: 6 }} sx={{ px: 1 }}>
-                      <Typography
-                        variant='caption'
-                        color='textSecondary'
-                        sx={{ fontSize: '10px', display: 'block', mb: 0.5, fontWeight: 600 }}
-                      >
-                        {dict.english}
-                      </Typography>
-                      <Typography sx={{ whiteSpace: 'pre-line', fontSize: '12px', lineHeight: 1.6, color: '#222' }}>
-                        {section.content || '-'}
-                      </Typography>
-                    </Grid>
-                  </Grid>
-                </CardContent>
-              </Card>
-            ))}
-          </Stack>
+           <Box sx={{ borderBottom: '2px solid #1B2A4A', pb: 1.5, mb: 1, mt: 2 }}>
+             <Typography sx={{ fontSize: '15px', fontWeight: 800, color: '#1B2A4A' }}>
+               {dict.approvals}
+             </Typography>
+           </Box>
+           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+             {approvals.map((item, idx) => {
+               const signatureSrc =
+                 item.biometricData && item.biometricData.startsWith('data:image')
+                   ? item.biometricData
+                   : item.biometricData
+                     ? `data:image/png;base64,${item.biometricData}`
+                     : item.signatureImageUrl
 
-          <Card
-            elevation={0}
-            sx={{
-              border: 'none',
-              boxShadow: 'none',
-              borderBottom: '1px solid #1976d2',
+               return (
+                 <Box key={item.id || idx} sx={{ flex: '1 1 45%', minWidth: 200, p: 1.5, bgcolor: '#F8F9FA', border: '1px solid #E8ECF0' }}>
+                   <Typography sx={{ fontSize: '11px', fontWeight: 700, color: '#1B2A4A', mb: 0.5 }}>
+                     {locale === 'ar' ? item.approverRoleAr || item.approverRole : item.approverRole}
+                   </Typography>
+                   <Typography sx={{ fontSize: '11px', color: '#5A6C7D' }}>
+                     {item.approverName || '-'}
+                   </Typography>
+                   {signatureSrc && (
+                     <Box component='img' src={signatureSrc} alt='signature' sx={{ height: 40, mt: 1, display: 'block', objectFit: 'contain' }} />
+                   )}
+                   <Box sx={{ mt: 1 }}>
+                     <Typography sx={{ fontSize: '10px', fontWeight: 700, color: item.isSigned || item.biometricData ? '#1B8A3D' : '#999' }}>
+                       {item.isSigned || item.biometricData ? `✓ ${dict.signed}` : `○ ${dict.notSigned}`}
+                     </Typography>
+                   </Box>
+                 </Box>
+               )
+             })}
+           </Box>
 
-              /* borderInlineStart: '4px solid #1976d2', */
-              pageBreakInside: 'avoid'
-            }}
-          >
-            <CardContent sx={{ p: '14px !important' }}>
-              <Typography variant='h6' sx={{ fontSize: '14px', fontWeight: 700, mb: 2 }}>
-                {dict.approvals}
-              </Typography>
-              <Grid container spacing={2}>
-                {approvals.map((item, idx) => {
-                  const signatureSrc =
-                    item.biometricData && item.biometricData.startsWith('data:image')
-                      ? item.biometricData
-                      : item.biometricData
-                        ? `data:image/png;base64,${item.biometricData}`
-                        : item.signatureImageUrl
+           <Box sx={{ borderBottom: '2px solid #1B2A4A', pb: 1.5, mb: 1, mt: 2 }}>
+             <Typography sx={{ fontSize: '15px', fontWeight: 800, color: '#1B2A4A' }}>
+               {dict.distribution}
+             </Typography>
+           </Box>
 
-                  return (
-                    <Grid size={{ xs: 6 }} key={item.id || idx}>
-                      <Card
-                        elevation={0}
-                        sx={{
-                          border: 'none',
-                          boxShadow: 'none',
-                          height: '100%',
-                          bgcolor: '#ffffff'
-                        }}
-                      >
-                        <CardContent sx={{ p: '12px !important' }}>
-                          <Typography variant='subtitle2' sx={{ fontSize: '12px', fontWeight: 700, color: '#333' }}>
-                            {locale === 'ar' ? item.approverRoleAr || item.approverRole : item.approverRole}
-                          </Typography>
-                          <Typography variant='body2' sx={{ fontSize: '12px', mt: 0.5, color: '#666' }}>
-                            {item.approverName || '-'}
-                          </Typography>
-
-                          {signatureSrc && (
-                            <Box
-                              component='img'
-                              src={signatureSrc}
-                              alt='signature'
-                              sx={{
-                                height: 45,
-                                mt: 1,
-                                display: 'block',
-                                objectFit: 'contain',
-                                backgroundColor: 'transparent'
-                              }}
-                            />
-                          )}
-                          <Box mt={1}>
-                            <Chip
-                              label={item.isSigned || item.biometricData ? dict.signed : dict.notSigned}
-                              size='small'
-                              color={item.isSigned || item.biometricData ? 'success' : 'default'}
-                              variant='outlined'
-                              sx={{ fontSize: '10px', height: '18px' }}
-                            />
-                          </Box>
-                        </CardContent>
-                      </Card>
-                    </Grid>
+           <Stack spacing={2}>
+             <Box sx={{ border: '1px solid #D0D5DD', overflow: 'hidden' }}>
+               <Box sx={{ display: 'flex', bgcolor: '#F0F2F5' }}>
+                 <Box sx={{ flex: 1, p: 1, fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: '#1B2A4A' }}>
+                   {dict.departmentsCount} ({distributedDepartments.length})
+                 </Box>
+                 <Box sx={{ flex: 1, p: 1, fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: '#1B2A4A', borderInlineStart: '1px solid #D0D5DD' }}>
+                   {dict.employeesCount} ({distributedEmployees.length})
+                 </Box>
+                 <Box sx={{ flex: 1, p: 1, fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: '#1B2A4A', borderInlineStart: '1px solid #D0D5DD' }}>
+                   {dict.externalEntities} ({distributedEntities.length})
+                 </Box>
+               </Box>
+                {Array.from({
+                  length: Math.max(
+                    distributedDepartments.length,
+                    distributedEmployees.length,
+                    distributedEntities.length,
+                    1
                   )
-                })}
-              </Grid>
-            </CardContent>
-          </Card>
-
-          <Card
-            elevation={0}
-            sx={{
-              border: 'none',
-              boxShadow: 'none',
-              borderBottom: '1px solid #1976d2',
-
-              /* borderInlineStart: '4px solid #1976d2', */
-              pageBreakInside: 'avoid'
-            }}
-          >
-            <CardContent sx={{ p: '14px !important' }}>
-              <Typography variant='h6' sx={{ fontSize: '14px', fontWeight: 700, mb: 2 }}>
-                {dict.distribution}
-              </Typography>
-
-              <Stack spacing={2}>
-                <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e0e0e0', boxShadow: 'none' }}>
-                  <Table size='small'>
-                    <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
-                      <TableRow>
-                        <TableCell sx={{ fontWeight: '700', fontSize: '11px', py: 1 }}>
-                          {dict.departmentsCount} ({distributedDepartments.length})
-                        </TableCell>
-                        <TableCell sx={{ fontWeight: '700', fontSize: '11px', py: 1 }}>
-                          {dict.employeesCount} ({distributedEmployees.length})
-                        </TableCell>
-                        <TableCell sx={{ fontWeight: '700', fontSize: '11px', py: 1 }}>
-                          {dict.externalEntities} ({distributedEntities.length})
-                        </TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {Array.from({
-                        length: Math.max(
-                          distributedDepartments.length,
-                          distributedEmployees.length,
-                          distributedEntities.length,
-                          1
-                        )
-                      }).map((_, index) => (
-                        <TableRow key={index} hover>
-                          <TableCell align='left' sx={{ verticalAlign: 'top', py: 0.8, fontSize: '11px' }}>
-                            {distributedDepartments[index] ? (
-                              <Typography sx={{ fontSize: '11px' }}>
-                                • {distributedDepartments[index].departmentName}
-                              </Typography>
-                            ) : index === 0 ? (
-                              <Typography sx={{ fontSize: '11px', color: '#999' }}>-</Typography>
-                            ) : null}
-                          </TableCell>
-                          <TableCell align='left' sx={{ verticalAlign: 'top', py: 0.8, fontSize: '11px' }}>
-                            {distributedEmployees[index] ? (
-                              <Typography sx={{ fontSize: '11px' }}>
-                                • {distributedEmployees[index].employeeName}
-                              </Typography>
-                            ) : index === 0 ? (
-                              <Typography sx={{ fontSize: '11px', color: '#999' }}>-</Typography>
-                            ) : null}
-                          </TableCell>
-                          <TableCell align='left' sx={{ verticalAlign: 'top', py: 0.8, fontSize: '11px' }}>
-                            {distributedEntities[index] ? (
-                              <Typography sx={{ fontSize: '11px' }}>
-                                • {distributedEntities[index].externalEntityName}
-                              </Typography>
-                            ) : index === 0 ? (
-                              <Typography sx={{ fontSize: '11px', color: '#999' }}>-</Typography>
-                            ) : null}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-
-                {distributions[0]?.notes && (
-                  <Box sx={{ mt: 0.5, p: 1.5, bgcolor: '#f9f9f9' }}>
-                    <Typography sx={{ fontSize: '11px', lineHeight: 1.4 }}>
-                      <strong>{dict.notes}:</strong> {distributions[0].notes}
-                    </Typography>
+                }).map((_, index) => (
+                  <Box key={index} sx={{ display: 'flex', borderTop: '1px solid #E8ECF0' }}>
+                    <Box sx={{ flex: 1, p: 1, fontSize: '11px', color: '#1B2A4A' }}>
+                      {distributedDepartments[index] ? (
+                        <Typography sx={{ fontSize: '11px', color: '#1B2A4A' }}>
+                          • {distributedDepartments[index].departmentName}
+                        </Typography>
+                      ) : index === 0 ? (
+                        <Typography sx={{ fontSize: '11px', color: '#999' }}>-</Typography>
+                      ) : null}
+                    </Box>
+                    <Box sx={{ flex: 1, p: 1, fontSize: '11px', color: '#1B2A4A', borderInlineStart: '1px solid #E8ECF0' }}>
+                      {distributedEmployees[index] ? (
+                        <Typography sx={{ fontSize: '11px', color: '#1B2A4A' }}>
+                          • {distributedEmployees[index].employeeName}
+                        </Typography>
+                      ) : index === 0 ? (
+                        <Typography sx={{ fontSize: '11px', color: '#999' }}>-</Typography>
+                      ) : null}
+                    </Box>
+                    <Box sx={{ flex: 1, p: 1, fontSize: '11px', color: '#1B2A4A', borderInlineStart: '1px solid #E8ECF0' }}>
+                      {distributedEntities[index] ? (
+                        <Typography sx={{ fontSize: '11px', color: '#1B2A4A' }}>
+                          • {distributedEntities[index].externalEntityName}
+                        </Typography>
+                      ) : index === 0 ? (
+                        <Typography sx={{ fontSize: '11px', color: '#999' }}>-</Typography>
+                      ) : null}
+                    </Box>
                   </Box>
-                )}
-              </Stack>
-            </CardContent>
-          </Card>
-        </Stack>
-      </Box>
-    </Box>
-  )
+                ))}
+              </Box>
+
+              {distributions[0]?.notes && (
+                <Box sx={{ mt: 0.5, p: 1.5, bgcolor: '#F8F9FA', border: '1px solid #E8ECF0' }}>
+                  <Typography sx={{ fontSize: '11px', lineHeight: 1.4, color: '#1B2A4A' }}>
+                    <strong style={{ color: '#5A6C7D' }}>{dict.notes}:</strong> {distributions[0].notes}
+                  </Typography>
+                </Box>
+              )}
+            </Stack>
+          </Box>
+        </Box>
+    )
 
   return (
     <>

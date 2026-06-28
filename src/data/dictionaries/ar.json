@@ -3,6 +3,7 @@
   "navigation": {
     "companyGlobalDashboard": "إحصائيات الشركة",
     "companyProfile": "بيانات الشركة وعلاقاتها",
+    "companyInfoTitle": "ملف الشركة",
     "systemStatsDashboard": "لوحة التحكم الاداري",
     "main": "الرئيسية",
     "dashboards": "لوحات القيادة",
@@ -8035,11 +8036,29 @@
       "subtitle": "حالة الأصول وتتبع الصيانة والصحة التشغيلية",
       "stats": {
         "total": "إجمالي المعدات",
-        "ready": "جاهز",
+        "ready": "جاهز / نشط",
         "needsMaintenance": "يحتاج صيانة",
         "outOfService": "خارج الخدمة",
         "upcomingPpms": "صيانة قادمة",
-        "overdueCalibrations": "معايرات متأخرة"
+        "overdueCalibrations": "معايرات متأخرة",
+        "actionRequired": "إجراء مطلوب"
+      },
+      "statusDistribution": {
+        "title": "توزيع حالة المعدات",
+        "ready": "جاهز / نشط",
+        "needsMaintenance": "يحتاج صيانة",
+        "outOfService": "خارج الخدمة",
+        "maintenanceCalibrationsDue": "صيانة ومعايرات مستحقة"
+      },
+      "healthScore": {
+        "title": "معدل الصحة التشغيلية",
+        "readyRate": "معدل الجاهزية",
+        "ready": "جاهز",
+        "needsMaint": "صيانة",
+        "outOfService": "خارج الخدمة"
+      },
+      "donutChart": {
+        "title": "تفصيل حالة المعدات"
       }
     },
     "validation": {

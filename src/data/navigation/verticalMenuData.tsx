@@ -78,7 +78,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
       color: MENU_COLORS.indigo,
       children: [
         {
-          label: (dictionary['navigation'] as any)?.companyProfile || 'Company Profile',
+          label: (dictionary['navigation'] as any)?.companyInfoTitle || 'Company Profile',
           href: '/master-data-compliance-management/company-info',
           icon: 'ri-dashboard-3-line',
           color: MENU_COLORS.indigo,

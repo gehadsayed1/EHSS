@@ -3,6 +3,7 @@
   "navigation": {
     "companyGlobalDashboard": "Company Statistics",
     "companyProfile": "Company Profile",
+    "companyInfoTitle": "Company Profile",
     "systemStatsDashboard": "Administrative Dashboard",
     "main": "Main",
     "dashboards": "Dashboards",
@@ -8020,11 +8021,29 @@
       "subtitle": "Asset status, maintenance tracking, and operational health",
       "stats": {
         "total": "Total Equipment",
-        "ready": "Ready",
+        "ready": "Ready / Active",
         "needsMaintenance": "Needs Maintenance",
         "outOfService": "Out of Service",
         "upcomingPpms": "Upcoming PPMs",
-        "overdueCalibrations": "Overdue Calibrations"
+        "overdueCalibrations": "Overdue Calibrations",
+        "actionRequired": "Action Required"
+      },
+      "statusDistribution": {
+        "title": "Equipment Status Distribution",
+        "ready": "Ready / Active",
+        "needsMaintenance": "Needs Maintenance",
+        "outOfService": "Out of Service",
+        "maintenanceCalibrationsDue": "Maintenance & Calibrations Due"
+      },
+      "healthScore": {
+        "title": "Operational Health Score",
+        "readyRate": "Ready / Active Rate",
+        "ready": "Ready",
+        "needsMaint": "Needs Maint.",
+        "outOfService": "Out of Service"
+      },
+      "donutChart": {
+        "title": "Equipment Status Breakdown"
       }
     },
     "validation": {
