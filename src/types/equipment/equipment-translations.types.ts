@@ -428,6 +428,24 @@ export interface EquipmentTranslations {
       outOfService: string
       upcomingPpms: string
       overdueCalibrations: string
+      actionRequired: string
+    }
+    statusDistribution: {
+      title: string
+      ready: string
+      needsMaintenance: string
+      outOfService: string
+      maintenanceCalibrationsDue: string
+    }
+    healthScore: {
+      title: string
+      readyRate: string
+      ready: string
+      needsMaint: string
+      outOfService: string
+    }
+    donutChart: {
+      title: string
     }
   }
 

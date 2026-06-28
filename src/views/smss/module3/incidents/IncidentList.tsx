@@ -478,7 +478,7 @@ const IncidentList = () => {
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-          {/* <Button
+          <Button
             variant='outlined'
             color='success'
             startIcon={exportingExcel ? <Box sx={{ display: 'flex' }}><CircularProgress size={16} color='inherit' /></Box> : <i className='ri-file-excel-2-line' />}
@@ -496,8 +496,8 @@ const IncidentList = () => {
               }
             }}
           >
-            {dictionary['shared'].ExportExcel || (locale === 'ar' ? 'تصدير Excel' : 'Export Excel')}
-          </Button> */}
+            {dictionary['shared']?.ExportExcel || (locale === 'ar' ? 'تصدير Excel' : 'Export Excel')}
+          </Button>
 
           <PermissionGate permission={PERMISSIONS.INCIDENTS.CREATE}>
             <Button
