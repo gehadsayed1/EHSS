@@ -68,7 +68,7 @@ const Navigation = (props: Props) => {
   const dispatch = useAppDispatch()
 
   // Refs
-  const shadowRef = useRef(null)
+  const shadowRef = useRef<HTMLDivElement>(null)
 
   // Vars
   const { isCollapsed, isHovered, collapseVerticalNav, isBreakpointReached } = verticalNavOptions

@@ -51,7 +51,7 @@ const VerticalNavContent = ({ children }: ChildrenType) => {
   const { lang: locale } = useParams()
 
   // Refs
-  const shadowRef = useRef(null)
+  const shadowRef = useRef<HTMLDivElement>(null)
 
   // Vars
   const ScrollWrapper = isBreakpointReached ? 'div' : PerfectScrollbar
