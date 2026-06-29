@@ -51,7 +51,7 @@ const VerticalNavContent = ({ children }: ChildrenType) => {
   const { lang: locale } = useParams()
 
   // Refs
-  const shadowRef = useRef(null)
+  const shadowRef = useRef<HTMLDivElement>(null)
 
   // Vars
   const ScrollWrapper = isBreakpointReached ? 'div' : PerfectScrollbar
@@ -59,14 +59,13 @@ const VerticalNavContent = ({ children }: ChildrenType) => {
   const scrollMenu = (container: any, isPerfectScrollbar: boolean) => {
     container = isBreakpointReached || !isPerfectScrollbar ? container.target : container
 
-    if (shadowRef && container.scrollTop > 0) {
-      // @ts-ignore
+    if (!shadowRef?.current) return
+
+    if (container.scrollTop > 0) {
       if (!shadowRef.current.classList.contains('scrolled')) {
-        // @ts-ignore
         shadowRef.current.classList.add('scrolled')
       }
     } else {
-      // @ts-ignore
       shadowRef.current.classList.remove('scrolled')
     }
   }

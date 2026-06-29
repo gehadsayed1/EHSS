@@ -24,6 +24,7 @@ import {
 } from '@mui/material'
 
 import Link from '@/components/Link'
+import { DetailPageHeader } from '@/components/detail'
 import { getJSAById } from '@/services/jsaService'
 import type { JSAResponse } from '@/services/jsaService'
 import { expireJSAAction } from '@/server/actions/jsaActions'
@@ -33,7 +34,6 @@ import type { JSARiskSummary } from '@/types/jsa/index'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import JSAApproveDialog from './JSAApproveDialog'
 import JSAForm from './JSAForm'
-import JSAStatusChip from './components/JSAStatusChip'
 import JSAMetaGrid from './components/JSAMetaGrid'
 import JSARiskSummaryBar from './components/JSARiskSummaryBar'
 import JSAStepAccordion from './components/JSAStepAccordion'
@@ -134,69 +134,30 @@ const JSADetailView = ({ id }: Props) => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-      {/* ── Breadcrumb ── */}
-      <Breadcrumbs>
-        <MuiLink
-          component={Link}
-          href={`/${locale}/risk-management/job-risk-analysis`}
-          sx={{ color: 'text.secondary', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 0.5 }}
-        >
-          <i className='ri-home-8-line' style={{ fontSize: 15 }} />
-          {j?.title}
-        </MuiLink>
-        <Typography color='text.primary' variant='body2' fontWeight={500}>
-          {jsa.jsaNumber}
-        </Typography>
-      </Breadcrumbs>
-
-      {/* ── Sticky Header Card ── */}
-      <Card
-        elevation={0}
-        sx={{
-          border: '1px solid',
-          borderColor: 'divider',
-          position: 'sticky',
-          top: 64,
-          zIndex: 10,
-          bgcolor: 'background.paper'
-        }}
-      >
-        <CardContent
-          sx={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 2,
-            py: '20px !important'
-          }}
-        >
-          {/* Left: title + chip + number */}
-          <Box sx={{ minWidth: 0 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 0.5 }}>
-              <Typography variant='h5' fontWeight={700}>
-                {jsa.taskName}
-              </Typography>
-              <JSAStatusChip status={jsa.status as JSATaskStatus} />
-            </Box>
-            {jsa.taskNameAr && (
-              <Typography variant='body2' color='text.secondary' dir='rtl' sx={{ mb: 0.5 }}>
-                {jsa.taskNameAr}
-              </Typography>
-            )}
-            <Typography variant='caption' color='text.disabled'>
+      <DetailPageHeader
+        title={jsa.jsaNumber}
+        status={{ label: t?.enums?.jsaStatus?.[String(jsa.status)] ?? JSATaskStatus.getEnglishName(jsa.status), color: jsa.status === JSATaskStatus.Approved ? 'success' : jsa.status === JSATaskStatus.Expired ? 'error' : 'warning' }}
+        subtitle={
+          <Typography variant='body2' color='text.secondary'>
+            {jsa.taskName}
+          </Typography>
+        }
+        breadcrumbs={
+          <Breadcrumbs>
+            <MuiLink
+              component={Link}
+              href={`/${locale}/risk-management/job-risk-analysis`}
+              sx={{ color: 'text.secondary', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 0.5 }}
+            >
+              <i className='ri-home-8-line' style={{ fontSize: 15 }} />
+              {j?.title}
+            </MuiLink>
+            <Typography color='text.primary' variant='body2' fontWeight={500}>
               {jsa.jsaNumber}
-              {isApproved && jsa.approvedByName && (
-                <>
-                  {' · '}
-                  {j?.statusFilter?.approved} {t?.common?.view} {jsa.approvedByName}
-                  {jsa.approvedAt && ` on ${new Date(jsa.approvedAt).toLocaleDateString()}`}
-                </>
-              )}
             </Typography>
-          </Box>
-
-          {/* Right: action buttons */}
+          </Breadcrumbs>
+        }
+        actions={
           <Stack direction='row' spacing={1} flexWrap='wrap'>
             <Button
               variant='outlined'
@@ -250,8 +211,8 @@ const JSADetailView = ({ id }: Props) => {
               </PermissionGate>
             )}
           </Stack>
-        </CardContent>
-      </Card>
+        }
+      />
 
       {/* ── Meta Info Grid ── */}
       <JSAMetaGrid jsa={jsa} />

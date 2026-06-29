@@ -21,6 +21,8 @@ import {
 } from '@mui/material'
 
 import Link from '@/components/Link'
+import { DetailPageHeader } from '@/components/detail'
+import type { ThemeColor } from '@/@core/types'
 import { getHazardById } from '@/services/hazardService'
 import type { HazardListItem } from '@/services/hazardService'
 import type { Site } from '@/services/sitesService'
@@ -36,13 +38,13 @@ import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = { id: string }
 
-const getStatusColor = (status?: number): 'default' | 'success' | 'warning' | 'error' => {
+const getStatusColor = (status?: number): ThemeColor => {
   if (status === 0) return 'success'
   if (status === 1) return 'warning'
   if (status === 2) return 'warning'
   if (status === 3) return 'error'
 
-  return 'default'
+  return 'secondary'
 }
 
 // ─── Detail field ─────────────────────────────────────────────────────────────
@@ -256,106 +258,34 @@ const HazardDetailView = ({ id }: Props) => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-      {/* ── Breadcrumb ── */}
-      <Breadcrumbs>
-        <MuiLink
-          component={Link}
-          href={`/${locale}/risk-management/hazard-identification`}
-          sx={{
-            color: 'text.secondary',
-            textDecoration: 'none',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.5,
-            fontSize: '0.875rem'
-          }}
-        >
-          <i className='ri-home-8-line' style={{ fontSize: 14 }} />
-          {d?.breadcrumb ?? 'Hazard Identification'}
-        </MuiLink>
-        <Typography color='text.primary' variant='body2' fontWeight={600}>
-          {hazard.hazardNumber ?? id}
-        </Typography>
-      </Breadcrumbs>
-
-      {/* ── Sticky Header Card ── */}
-      <Card
-        elevation={0}
-        sx={{
-          border: '1px solid',
-          borderColor: 'divider',
-          position: 'sticky',
-          top: 64,
-          zIndex: 10,
-          bgcolor: 'background.paper'
-        }}
-      >
-        <CardContent
-          sx={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 2,
-            py: '18px !important',
-            px: '24px !important'
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, minWidth: 0 }}>
-            <Box
+      <DetailPageHeader
+        title={hazard.hazardNumber}
+        status={{ label: t?.enums?.hazardStatus?.[String(hazard.status)] ?? hazard.statusName ?? '', color: getStatusColor(hazard.status) }}
+        subtitle={isAr && hazard.hazardTypeAr ? hazard.hazardTypeAr : hazard.hazardType}
+        icon={<i className='ri-alert-line' style={{ fontSize: 22, color: 'white' }} />}
+        breadcrumbs={
+          <Breadcrumbs>
+            <MuiLink
+              component={Link}
+              href={`/${locale}/risk-management/hazard-identification`}
               sx={{
-                width: 44,
-                height: 44,
-                borderRadius: 2,
-                bgcolor: 'warning.lighter',
+                color: 'text.secondary',
+                textDecoration: 'none',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                mt: 0.25
+                gap: 0.5,
+                fontSize: '0.875rem'
               }}
             >
-              <i className='ri-alert-line' style={{ fontSize: 22, color: 'var(--mui-palette-warning-main)' }} />
-            </Box>
-            <Box sx={{ minWidth: 0 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 0.5 }}>
-                <Typography variant='h5' fontWeight={700}>
-                  {isAr && hazard.hazardTypeAr ? hazard.hazardTypeAr : hazard.hazardType}
-                </Typography>
-                <Chip
-                  label={t?.enums?.hazardStatus?.[String(hazard.status)] ?? hazard.statusName ?? ''}
-                  size='small'
-                  variant='tonal'
-                  color={getStatusColor(hazard.status)}
-                  sx={{ fontWeight: 700 }}
-                />
-              </Box>
-              <Stack direction='row' spacing={2} flexWrap='wrap' useFlexGap>
-                {hazard.hazardNumber && (
-                  <Typography variant='caption' color='text.disabled' sx={{ fontFamily: 'monospace' }}>
-                    {hazard.hazardNumber}
-                  </Typography>
-                )}
-                {hazard.locationName && (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <i className='ri-map-pin-line' style={{ fontSize: 12, opacity: 0.5 }} />
-                    <Typography variant='caption' color='text.disabled'>
-                      {resolveSiteName(hazard.locationId, hazard.locationName)}
-                    </Typography>
-                  </Box>
-                )}
-                {hazard.source && (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <i className='ri-information-line' style={{ fontSize: 12, opacity: 0.5 }} />
-                    <Typography variant='caption' color='text.disabled'>
-                      {hazard.source}
-                    </Typography>
-                  </Box>
-                )}
-              </Stack>
-            </Box>
-          </Box>
-
+              <i className='ri-home-8-line' style={{ fontSize: 14 }} />
+              {d?.breadcrumb ?? 'Hazard Identification'}
+            </MuiLink>
+            <Typography color='text.primary' variant='body2' fontWeight={600}>
+              {hazard.hazardNumber ?? id}
+            </Typography>
+          </Breadcrumbs>
+        }
+        actions={
           <Stack direction='row' spacing={1} flexShrink={0}>
             <Button
               variant='outlined'
@@ -391,8 +321,8 @@ const HazardDetailView = ({ id }: Props) => {
               </Button>
             </PermissionGate>
           </Stack>
-        </CardContent>
-      </Card>
+        }
+      />
 
       {/* ── Hazard Details ── */}
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider' }}>

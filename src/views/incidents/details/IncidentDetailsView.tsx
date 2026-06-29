@@ -11,7 +11,6 @@ import {
   Tabs,
   Tab,
   Button,
-  IconButton,
   Breadcrumbs,
   Chip,
   Link as MuiLink,
@@ -29,6 +28,7 @@ import { toast } from 'react-hot-toast'
 import { createPortal } from 'react-dom'
 
 import Link from '@/components/Link'
+import { DetailPageHeader } from '@/components/detail'
 
 import { getIncidentById, exportIncidentReport, type ExportFormat } from '@/services/incident'
 import { getIncidentReportData } from '@/services/incident/core'
@@ -307,69 +307,41 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      {/* Header with Breadcrumbs & Actions */}
-      <Box>
-        {!inModal && (
-          <Breadcrumbs aria-label='breadcrumb' sx={{ mb: 2 }}>
-            <MuiLink
-              component={Link}
-              href={`/${locale}/incidents`}
-              sx={{
-                color: 'text.secondary',
-                display: 'flex',
-                alignItems: 'center',
-                textDecoration: 'none',
-                '&:hover': { color: 'primary.main' }
-              }}
-            >
-              <i className='ri-home-8-line' style={{ marginInlineEnd: 8, fontSize: 18 }} />
-              {dictionary['navigation']?.incidentsAndInvestigation ||
-                shared.IncidentsReport || 'Incidents & Investigation'}
-            </MuiLink>
-            <Typography color='text.primary' sx={{ display: 'flex', alignItems: 'center', fontWeight: 500 }}>
-              {incident.incidentNumber}
-            </Typography>
-          </Breadcrumbs>
-        )}
-
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-            <IconButton
-              onClick={() => {
-                if (inModal) {
-                  onClose?.()
-                } else {
-                  window.history.back()
-                }
-              }}
-              sx={{ bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}
-            >
-              <i className={inModal ? 'tabler-x' : 'ri-arrow-left-line'} />
-            </IconButton>
-            <Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-                <Typography variant='h4' fontWeight={700} sx={{ letterSpacing: '-0.5px' }}>
-                  {incident.incidentNumber}
-                </Typography>
-                <Chip
-                  label={incident.statusName}
-                  size='small'
-                  sx={{
-                    bgcolor: 'var(--mui-palette-primary-lighter)',
-                    color: 'primary.main',
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    fontSize: '0.65rem'
-                  }}
-                />
-              </Box>
-              <Typography variant='body2' color='text.secondary' sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <i className='ri-map-pin-2-line' style={{ fontSize: 14 }} />
-                {locale === 'ar' && incident.locationAr ? incident.locationAr : incident.location}
+      <DetailPageHeader
+        title={incident.incidentNumber}
+          status={{ label: incident.statusName, color: 'primary' }}
+        subtitle={
+          <>
+            <i className='ri-map-pin-2-line' style={{ fontSize: 14 }} />
+            {locale === 'ar' && incident.locationAr ? incident.locationAr : incident.location}
+          </>
+        }
+        breadcrumbs={
+          !inModal ? (
+            <Breadcrumbs aria-label='breadcrumb'>
+              <MuiLink
+                component={Link}
+                href={`/${locale}/incidents`}
+                sx={{
+                  color: 'text.secondary',
+                  display: 'flex',
+                  alignItems: 'center',
+                  textDecoration: 'none',
+                  '&:hover': { color: 'primary.main' }
+                }}
+              >
+                <i className='ri-home-8-line' style={{ marginInlineEnd: 8, fontSize: 18 }} />
+                {dictionary['navigation']?.incidentsAndInvestigation ||
+                  shared.IncidentsReport || 'Incidents & Investigation'}
+              </MuiLink>
+              <Typography color='text.primary' sx={{ display: 'flex', alignItems: 'center', fontWeight: 500 }}>
+                {incident.incidentNumber}
               </Typography>
-            </Box>
-          </Box>
-
+            </Breadcrumbs>
+          ) : undefined
+        }
+        onBack={inModal ? onClose : undefined}
+        actions={
           <Box sx={{ display: 'flex', gap: 2 }}>
             <Button
               variant='contained'
@@ -422,8 +394,8 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
               </Tooltip>
             )}
           </Box>
-        </Box>
-      </Box>
+        }
+      />
 
       {/* Tabs Section */}
       <Box

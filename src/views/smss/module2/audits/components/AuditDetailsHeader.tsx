@@ -1,15 +1,12 @@
 import React, { useState } from 'react'
 
-import { useRouter, useParams } from 'next/navigation'
+import { useParams } from 'next/navigation'
 
 import {
-  Card,
-  CardContent,
   Stack,
   IconButton,
   Typography,
   Box,
-  Grid,
   Chip,
   alpha,
   useTheme,
@@ -22,8 +19,6 @@ import {
   Divider
 } from '@mui/material'
 import {
-  ArrowLeft,
-  ArrowRight,
   ClipboardCheck,
   ShieldCheck,
   Calendar,
@@ -46,6 +41,8 @@ import {
   normalizeAuditStatusKey
 } from '../utils/auditStatus'
 import { getApiErrorMessage } from '../utils/getApiErrorMessage'
+import { DetailPageHeader } from '@/components/detail'
+import type { ThemeColor } from '@/@core/types'
 
 interface AuditDetailsHeaderProps {
   audit: AuditDataType
@@ -54,12 +51,13 @@ interface AuditDetailsHeaderProps {
 const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
   audit
 }) => {
-  const router = useRouter()
   const { lang } = useParams()
   const theme = useTheme()
   const isAr = lang === 'ar'
   const { refreshAudit } = useAuditDetail()
   const { hasPermission } = useAppPermission()
+  const auditChipColor = getAuditStatusChipColor(audit.status, audit.statusName)
+  const auditStatusColor: ThemeColor = auditChipColor === 'default' ? 'secondary' : auditChipColor
 
   const [loading, setLoading] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -146,95 +144,45 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
   }
 
   return (
-    <Grid container spacing={0} sx={{ mb: 6 }}>
-      <Grid size={{ xs: 12 }}>
-        <Card sx={{
-          border: '1px solid',
-          borderColor: 'divider',
-          borderRadius: '16px',
-          boxShadow: 'none',
-          bgcolor: 'background.paper'
-        }}>
-          <CardContent sx={{ p: 4 }}>
-            <Stack direction='row' justifyContent='space-between' alignItems='center' flexWrap='wrap' gap={4}>
-              <Stack direction='row' alignItems='center' spacing={4}>
-                <IconButton
-                  onClick={() => router.back()}
-                  sx={{
-                    bgcolor: alpha(theme.palette.action.active, 0.05),
-                    '&:hover': { bgcolor: alpha(theme.palette.action.active, 0.1) },
-                    width: 48,
-                    height: 48,
-                    borderRadius: '12px'
-                  }}
-                >
-                  {isAr ? <ArrowRight size={24} /> : <ArrowLeft size={24} />}
-                </IconButton>
-
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: 64,
-                    height: 64,
-                    borderRadius: '20px',
-                    bgcolor: alpha(theme.palette.primary.main, 0.1),
-                    color: 'primary.main',
-                    boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.1)}`
-                  }}
-                >
-                  <ShieldCheck size={32} />
-                </Box>
-
-                <Box>
-                  <Stack direction='row' alignItems='center' spacing={2} mb={0.5}>
-                    <Typography variant='h4' fontWeight={800}>
-                      {audit.auditNumber}
-                    </Typography>
-                    <Chip
-                      label={isAr ? audit.statusNameAr : audit.statusName}
-                      color={getAuditStatusChipColor(audit.status, audit.statusName)}
-                      size='small'
-                      variant='outlined'
-                      sx={{ fontWeight: 600, px: 1 }}
-                    />
-                  </Stack>
-
-                  <Stack direction='row' alignItems='center' spacing={3} color='text.secondary'>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <ClipboardCheck size={16} />
-                      <Typography variant='body2' fontWeight={500}>
-                        {isAr ? audit.auditTypeNameAr : audit.auditTypeName}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Building2 size={16} />
-                      <Typography variant='body2' fontWeight={500}>
-                        {isAr ? audit.departmentNameAr : audit.departmentName}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Calendar size={16} />
-                      <Typography variant='body2' fontWeight={500}>
-                        {new Date(audit.auditDate).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric'
-                        })}
-                      </Typography>
-                    </Box>
-                  </Stack>
-                </Box>
-              </Stack>
-
-              <Stack direction='row' spacing={2}>
-                {renderActions()}
-              </Stack>
+    <>
+      <Box sx={{ mb: 6 }}>
+        <DetailPageHeader
+          title={audit.auditNumber}
+          status={{ label: (isAr ? audit.statusNameAr : audit.statusName) ?? '', color: auditStatusColor }}
+          icon={<ShieldCheck size={28} style={{ color: 'white' }} />}
+          subtitle={
+            <Stack direction='row' alignItems='center' spacing={3} color='text.secondary'>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <ClipboardCheck size={16} />
+                <Typography variant='body2' fontWeight={500}>
+                  {isAr ? audit.auditTypeNameAr : audit.auditTypeName}
+                </Typography>
+              </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Building2 size={16} />
+                <Typography variant='body2' fontWeight={500}>
+                  {isAr ? audit.departmentNameAr : audit.departmentName}
+                </Typography>
+              </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Calendar size={16} />
+                <Typography variant='body2' fontWeight={500}>
+                  {new Date(audit.auditDate).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  })}
+                </Typography>
+              </Box>
             </Stack>
-          </CardContent>
-        </Card>
-      </Grid>
+          }
+          actions={
+            <Stack direction='row' spacing={2}>
+              {renderActions()}
+            </Stack>
+          }
+        />
+      </Box>
 
       {/* Action Dialog */}
       <Dialog
@@ -295,7 +243,7 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
           </Button>
         </DialogActions>
       </Dialog>
-    </Grid>
+    </>
   )
 }
 

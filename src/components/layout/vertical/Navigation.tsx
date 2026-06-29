@@ -68,7 +68,7 @@ const Navigation = (props: Props) => {
   const dispatch = useAppDispatch()
 
   // Refs
-  const shadowRef = useRef(null)
+  const shadowRef = useRef<HTMLDivElement>(null)
 
   // Vars
   const { isCollapsed, isHovered, collapseVerticalNav, isBreakpointReached } = verticalNavOptions
@@ -81,14 +81,13 @@ const Navigation = (props: Props) => {
   const scrollMenu = (container: any, isPerfectScrollbar: boolean) => {
     container = isBreakpointReached || !isPerfectScrollbar ? container.target : container
 
-    if (shadowRef && container.scrollTop > 0) {
-      // @ts-ignore
+    if (!shadowRef?.current) return
+
+    if (container.scrollTop > 0) {
       if (!shadowRef.current.classList.contains('scrolled')) {
-        // @ts-ignore
         shadowRef.current.classList.add('scrolled')
       }
     } else {
-      // @ts-ignore
       shadowRef.current.classList.remove('scrolled')
     }
   }

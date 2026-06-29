@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react'
 
-import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 
 import {
   Box,
@@ -13,7 +13,6 @@ import {
   Tab,
   CircularProgress,
   Button,
-  IconButton,
   Stack,
   Dialog,
   DialogTitle,
@@ -25,18 +24,16 @@ import {
   Alert,
   Chip,
   Snackbar,
-  Tooltip,
   Divider
 } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { useTheme, alpha } from '@mui/material/styles'
-import { ArrowLeft, ArrowRight, Play, Square, X, Activity, CheckCircle2, XCircle, Trash2, ExternalLink, Eye } from 'lucide-react'
+import { Play, Square, X, Activity, CheckCircle2, XCircle } from 'lucide-react'
 
 import { EvacuationDetailProvider } from './EvacuationDetailContext'
 import EvacuationOverview from './EvacuationOverview'
 import TeamMembersPanel from '../components/TeamMembersPanel'
 import TeamAssignmentsView from '../components/TeamAssignmentsView'
-import EvacuationStatusBadge from '../components/EvacuationStatusBadge'
 import EditEvacuationForm from './EditEvacuationForm'
 
 import FileUploader from '@/components/ssmsComponents/FileUploader'
@@ -47,18 +44,19 @@ import {
   endEvacuationAction,
   cancelEvacuationAction,
   uploadEvacuationAttachmentAction,
-  createCorrectiveActionAction,
-  completeCorrectiveActionAction
+  createCorrectiveActionAction
 } from '@/server/actions/evacuationActions'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 import type {
   EvacuationDetailDto,
-  EvacuationCorrectiveActionDto,
   TeamAssignmentDto
 } from '../types/evacuation-contracts'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
+import { DetailPageHeader } from '@/components/detail'
+
+import type { ThemeColor } from '@/@core/types'
 
 // ─── Timeline ─────────────────────────────────────────────────────────────────
 
@@ -259,9 +257,22 @@ const EvacuationDetail = ({
   const { lang } = useParams()
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
   const isAr = langValue === 'ar'
-  const router = useRouter()
   const theme = useTheme()
   const t = useEvacuationTranslations()
+
+  const evacuationStatusColorMap: Record<number, ThemeColor> = {
+    0: 'warning',
+    1: 'info',
+    2: 'success',
+    3: 'secondary'
+  }
+
+  const evacuationStatusLabelMap: Record<number, string> = {
+    0: t?.status?.planned ?? 'Planned',
+    1: t?.status?.inProgress ?? 'In Progress',
+    2: t?.status?.completed ?? 'Completed',
+    3: t?.status?.cancelled ?? 'Cancelled'
+  }
 
   const [evacuation, setEvacuation] = useState<EvacuationDetailDto>(initialEvacuation)
   const searchParams = useSearchParams()
@@ -417,8 +428,6 @@ return
 
   const isPlanned = evacuation.status === 0
   const isInProgress = evacuation.status === 1
-  const isCompleted = evacuation.status === 2
-  const isCancelled = evacuation.status === 3
 
   const completedMembers = evacuation.teamMembers?.filter(m => m.proceduresCompleted).length ?? 0
   const totalMembers = evacuation.teamMembers?.length ?? 0
@@ -428,127 +437,81 @@ return
       <Grid container spacing={3}>
         {/* Header */}
         <Grid size={{ xs: 12 }}>
-          <Card sx={{ border: '1px solid', borderColor: 'divider' }}>
-            <CardContent>
-              <Stack direction='row' justifyContent='space-between' alignItems='center' spacing={2} flexWrap='wrap'>
-                <Stack direction='row' alignItems='center' spacing={2}>
-                  <IconButton
-                    onClick={() => router.back()}
-                    sx={{ bgcolor: 'action.hover', '&:hover': { bgcolor: 'action.selected' } }}
-                  >
-                    {isAr ? <ArrowRight size={20} /> : <ArrowLeft size={20} />}
-                  </IconButton>
-                  <Box
-                    sx={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: '50%',
-                      bgcolor: 'warning.main',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    <i className='ri-run-line' style={{ fontSize: 24, color: 'white' }} />
-                  </Box>
-                  <Box>
-                    <Typography variant='h5' fontWeight={700}>
-                      {evacuation.evacuationNumber}
-                    </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                      <Chip
-                        size='small'
-                        label={evacuation.type === 0 ? t.type.drill : t.type.actual}
-                        sx={{
-                          height: 20,
-                          fontSize: '0.72rem',
-                          fontWeight: 700,
-                          ...(evacuation.type === 0
-                            ? { color: 'info.dark', bgcolor: 'info.lighter' }
-                            : { color: 'error.dark', bgcolor: 'error.lighter' })
-                        }}
-                      />
-                      <EvacuationStatusBadge
-                        status={evacuation.status}
-                        statusName={evacuation.statusName}
-                        size='small'
-                      />
-                    </Box>
-                  </Box>
-                </Stack>
-
-                {/* Lifecycle action buttons */}
-                <Stack direction='row' spacing={1} flexWrap='wrap'>
-                  {/* Edit — only when Planned */}
-                  {isPlanned && (
-                    <PermissionGate permission={PERMISSIONS.EVACUATION.EDIT}>
-                      <Button
-                        variant='outlined'
-                        color='warning'
-                        startIcon={<i className='ri-edit-line' style={{ fontSize: 16 }} />}
-                        onClick={() => setEditDialogOpen(true)}
-                        sx={{ borderRadius: '10px', fontWeight: 600 }}
-                      >
-                        {t.detail.actions.edit}
-                      </Button>
-                    </PermissionGate>
-                  )}
-                  {isPlanned && (
-                    <PermissionGate permission={PERMISSIONS.EVACUATION.START}>
-                      <Button
-                        variant='contained'
-                        color='success'
-                        startIcon={<Play size={16} />}
-                        onClick={() => setStartDialogOpen(true)}
-                        sx={{ borderRadius: '10px', fontWeight: 600 }}
-                      >
-                        {t.lifecycle.start.button}
-                      </Button>
-                    </PermissionGate>
-                  )}
-                  {isInProgress && (
-                    <PermissionGate permission={PERMISSIONS.EVACUATION.END}>
-                      <Button
-                        variant='contained'
-                        color='primary'
-                        startIcon={<Square size={16} />}
-                        onClick={() => {
-                          setEndFindings('')
-                          setEndHasInjuries(false)
-                          setEndInjuryDetails('')
-                          setEndFiles([])
-                          setEndCorrectiveActionDesc('')
-                          setEndCorrectiveActionUserId('')
-                          setEndError('')
-                          setEndDialogOpen(true)
-                        }}
-                        sx={{ borderRadius: '10px', fontWeight: 600 }}
-                      >
-                        {t.lifecycle.end.button}
-                      </Button>
-                    </PermissionGate>
-                  )}
-                  {(isPlanned || isInProgress) && (
-                    <PermissionGate permission={PERMISSIONS.EVACUATION.CANCEL}>
-                      <Button
-                        variant='outlined'
-                        color='error'
-                        startIcon={<X size={16} />}
-                        onClick={() => {
-                          setCancelReason('')
-                          setCancelError('')
-                          setCancelDialogOpen(true)
-                        }}
-                        sx={{ borderRadius: '10px', fontWeight: 600 }}
-                      >
-                        {t.lifecycle.cancel.button}
-                      </Button>
-                    </PermissionGate>
-                  )}
-                </Stack>
+          <DetailPageHeader
+            title={evacuation.evacuationNumber}
+            status={{ label: evacuationStatusLabelMap[evacuation.status] ?? evacuation.statusName ?? '', color: evacuationStatusColorMap[evacuation.status] ?? 'primary' }}
+            subtitle={evacuation.type === 0 ? t.type.drill : t.type.actual}
+            icon={<i className='ri-run-line' style={{ fontSize: 24, color: 'white' }} />}
+            actions={
+              <Stack direction='row' spacing={1} flexWrap='wrap'>
+                {isPlanned && (
+                  <PermissionGate permission={PERMISSIONS.EVACUATION.EDIT}>
+                    <Button
+                      variant='outlined'
+                      color='warning'
+                      startIcon={<i className='ri-edit-line' style={{ fontSize: 16 }} />}
+                      onClick={() => setEditDialogOpen(true)}
+                      sx={{ borderRadius: '10px', fontWeight: 600 }}
+                    >
+                      {t.detail.actions.edit}
+                    </Button>
+                  </PermissionGate>
+                )}
+                {isPlanned && (
+                  <PermissionGate permission={PERMISSIONS.EVACUATION.START}>
+                    <Button
+                      variant='contained'
+                      color='success'
+                      startIcon={<Play size={16} />}
+                      onClick={() => setStartDialogOpen(true)}
+                      sx={{ borderRadius: '10px', fontWeight: 600 }}
+                    >
+                      {t.lifecycle.start.button}
+                    </Button>
+                  </PermissionGate>
+                )}
+                {isInProgress && (
+                  <PermissionGate permission={PERMISSIONS.EVACUATION.END}>
+                    <Button
+                      variant='contained'
+                      color='primary'
+                      startIcon={<Square size={16} />}
+                      onClick={() => {
+                        setEndFindings('')
+                        setEndHasInjuries(false)
+                        setEndInjuryDetails('')
+                        setEndFiles([])
+                        setEndCorrectiveActionDesc('')
+                        setEndCorrectiveActionUserId('')
+                        setEndError('')
+                        setEndDialogOpen(true)
+                      }}
+                      sx={{ borderRadius: '10px', fontWeight: 600 }}
+                    >
+                      {t.lifecycle.end.button}
+                    </Button>
+                  </PermissionGate>
+                )}
+                {(isPlanned || isInProgress) && (
+                  <PermissionGate permission={PERMISSIONS.EVACUATION.CANCEL}>
+                    <Button
+                      variant='outlined'
+                      color='error'
+                      startIcon={<X size={16} />}
+                      onClick={() => {
+                        setCancelReason('')
+                        setCancelError('')
+                        setCancelDialogOpen(true)
+                      }}
+                      sx={{ borderRadius: '10px', fontWeight: 600 }}
+                    >
+                      {t.lifecycle.cancel.button}
+                    </Button>
+                  </PermissionGate>
+                )}
               </Stack>
-            </CardContent>
-          </Card>
+            }
+          />
         </Grid>
 
         {/* Tabs */}
