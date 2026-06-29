@@ -4,22 +4,12 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { useParams, usePathname, useRouter } from 'next/navigation'
 
-import {
-  CircularProgress,
-  Box,
-  Typography,
-  Tabs,
-  Tab,
-  Button,
-  IconButton,
-  Breadcrumbs,
-  Chip,
-  Link as MuiLink
-} from '@mui/material'
+import { CircularProgress, Box, Typography, Tabs, Tab, Button, Breadcrumbs, Chip, Link as MuiLink } from '@mui/material'
 
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import Link from '@/components/Link'
+import { DetailPageHeader } from '@/components/detail'
 import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
 import { getUsersCached, getDepartmentsCached, getSitesCached, getActivitiesCached } from '@/services/sharedCacheUtils'
@@ -30,6 +20,7 @@ import type { Activity } from '@/services/activitiesService'
 import RiskDetailContext from './RiskDetailContext'
 import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import type { RiskStatus } from '@/types/risk/enums'
 
 type Props = {
   id: string
@@ -51,7 +42,7 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
   const router = useRouter()
   const t = useRiskTranslations()
 
-  const statusLabels: Partial<Record<import('@/types/risk/enums').RiskStatus, string>> = {
+  const statusLabels: Partial<Record<RiskStatus, string>> = {
     0: t?.enums?.riskStatus?.['0'],
     1: t?.enums?.riskStatus?.['1'],
     2: t?.enums?.riskStatus?.['2'],
@@ -147,67 +138,38 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
   return (
     <RiskDetailContext.Provider value={{ risk, refreshRisk: fetchRisk, departments, users, sites, activities }}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {/* Header */}
-        <Box>
-          <Breadcrumbs aria-label='breadcrumb' sx={{ mb: 2 }}>
-            <MuiLink
-              component={Link}
-              href={`/${locale}/apps/risk/list`}
-              sx={{
-                color: 'text.secondary',
-                display: 'flex',
-                alignItems: 'center',
-                textDecoration: 'none',
-                '&:hover': { color: 'primary.main' }
-              }}
-            >
-              <i className='ri-home-8-line' style={{ marginInlineEnd: 8, fontSize: 18 }} />
-              {t?.detail?.breadcrumb}
-            </MuiLink>
-            <Typography color='text.primary' sx={{ display: 'flex', alignItems: 'center', fontWeight: 500 }}>
-              {risk.riskNumber}
-            </Typography>
-          </Breadcrumbs>
-
-          <Box
-            sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-              <IconButton
-                onClick={() => window.history.back()}
-                sx={{ bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}
+        <DetailPageHeader
+          title={risk.riskNumber}
+          status={{ label: lifecycle.statusName, color: 'primary' }}
+          subtitle={
+            <>
+              <i className='ri-map-pin-2-line' style={{ fontSize: 14 }} />
+              {risk.locationName ?? '—'}
+            </>
+          }
+          breadcrumbs={
+            <Breadcrumbs aria-label='breadcrumb'>
+              <MuiLink
+                component={Link}
+                href={`/${locale}/apps/risk/list`}
+                sx={{
+                  color: 'text.secondary',
+                  display: 'flex',
+                  alignItems: 'center',
+                  textDecoration: 'none',
+                  '&:hover': { color: 'primary.main' }
+                }}
               >
-                <i className='ri-arrow-left-line' />
-              </IconButton>
-              <Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-                  <Typography variant='h4' fontWeight={700} sx={{ letterSpacing: '-0.5px' }}>
-                    {risk.riskNumber}
-                  </Typography>
-                  <Chip
-                    label={`${lifecycle.statusColor} ${lifecycle.statusName}`}
-                    size='small'
-                    sx={{
-                      bgcolor: 'var(--mui-palette-primary-lighter)',
-                      color: 'primary.main',
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      fontSize: '0.65rem'
-                    }}
-                  />
-                </Box>
-                <Typography
-                  variant='body2'
-                  color='text.secondary'
-                  sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
-                >
-                  <i className='ri-map-pin-2-line' style={{ fontSize: 14 }} />
-                  {risk.locationName ?? '—'}
-                </Typography>
-              </Box>
-            </Box>
-
-            <Box sx={{ display: 'flex', gap: 2 }}>
+                <i className='ri-home-8-line' style={{ marginInlineEnd: 8, fontSize: 18 }} />
+                {t?.detail?.breadcrumb}
+              </MuiLink>
+              <Typography color='text.primary' sx={{ display: 'flex', alignItems: 'center', fontWeight: 500 }}>
+                {risk.riskNumber}
+              </Typography>
+            </Breadcrumbs>
+          }
+          actions={
+            <>
               <PermissionGate permission={PERMISSIONS.RISKS.VIEW}>
                 <Button
                   variant='outlined'
@@ -227,9 +189,9 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
                   {t?.detail?.export}
                 </Button>
               </PermissionGate>
-            </Box>
-          </Box>
-        </Box>
+            </>
+          }
+        />
 
         {/* Tab Nav + Content */}
         <Box

@@ -381,7 +381,7 @@ const InspectionDetails = ({
     >
       <Grid container spacing={6}>
         {/* ================= Header Section ================= */}
-        <InspectionHeader data={data} langValue={langValue} resolveTemplateName={resolveTemplateName} />
+        <InspectionHeader data={data} resolveTemplateName={resolveTemplateName} />
 
         {/* ================= Tabs Section ================= */}
         <Grid size={{ xs: 12 }}>

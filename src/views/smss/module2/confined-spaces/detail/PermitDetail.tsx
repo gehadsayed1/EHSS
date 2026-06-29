@@ -2,22 +2,21 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react'
 
-import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 
 import { useSession } from 'next-auth/react'
 
 import {
-  Box, Typography, IconButton, Paper,
+  Box, Typography, Paper,
   Dialog, DialogTitle, DialogContent, DialogActions, Button,
   CircularProgress, FormHelperText, Alert, Snackbar, Chip, Tab
 } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
-import { ArrowLeft, ArrowRight, DoorOpen, ShieldCheck, Users, Activity, History } from 'lucide-react'
+import { DoorOpen, ShieldCheck, Users, Activity, History } from 'lucide-react'
 
 import { PermitDetailProvider } from './PermitDetailContext'
 import PermitOverviewContent from './PermitOverviewContent'
 import WorkflowActions from '../components/WorkflowActions'
-import PermitStatusBadge from '../components/PermitStatusBadge'
 import WorkerWorkflow from '../components/WorkerWorkflow'
 import GasReadingsTable from '../components/GasReadingsTable'
 import PermitTimeline from '../components/PermitTimeline'
@@ -33,6 +32,9 @@ import {
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
+import type { ThemeColor } from '@/@core/types'
+
+import { DetailPageHeader } from '@/components/detail'
 import { useGasReadings } from '@/hooks/useGasReadings'
 
 interface Props {
@@ -44,10 +46,25 @@ interface Props {
 type WorkflowDialogMode = 'signSafetySupervisor' | 'startWork' | 'completeWork' | 'closePermit' | null
 
 const PermitDetail = ({ initialPermit }: Props) => {
-  const { lang } = useParams()
-  const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
-  const router = useRouter()
   const t = useConfinedSpaceTranslations()
+
+  const permitStatusColorMap: Record<number, ThemeColor> = {
+    [PermitStatus.Draft]: 'warning',
+    [PermitStatus.PendingApproval]: 'info',
+    [PermitStatus.Approved]: 'success',
+    [PermitStatus.InProgress]: 'primary',
+    [PermitStatus.Completed]: 'success',
+    [PermitStatus.Closed]: 'secondary'
+  }
+
+  const permitStatusLabelMap: Record<number, string> = {
+    [PermitStatus.Draft]: t?.status?.draft ?? 'Draft',
+    [PermitStatus.PendingApproval]: t?.status?.pendingApproval ?? 'Pending Approval',
+    [PermitStatus.Approved]: t?.status?.approved ?? 'Approved',
+    [PermitStatus.InProgress]: t?.status?.inProgress ?? 'In Progress',
+    [PermitStatus.Completed]: t?.status?.completed ?? 'Completed',
+    [PermitStatus.Closed]: t?.status?.closed ?? 'Closed'
+  }
 
   const searchParams = useSearchParams()
 
@@ -270,23 +287,16 @@ return {
   return (
     <PermitDetailProvider permit={permit} refreshPermit={refreshPermit}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <Paper sx={{ p: 3, borderRadius: '14px', border: '1px solid', borderColor: 'divider' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <IconButton onClick={() => router.back()} sx={{ bgcolor: 'action.hover', '&:hover': { bgcolor: 'action.selected' } }}>
-              {isAr ? <ArrowRight size={20} /> : <ArrowLeft size={20} />}
-            </IconButton>
-            <Box sx={{ width: 52, height: 52, borderRadius: '14px', background: 'linear-gradient(135deg, var(--mui-palette-warning-light), var(--mui-palette-warning-dark))', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 14px rgba(var(--mui-palette-warning-mainChannel) / 0.35)' }}>
-              <DoorOpen size={26} color='white' />
-            </Box>
-            <Box>
-              <Typography variant='h5' fontWeight={700}>{permit.permitNumber}</Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                <Typography variant='body2' color='text.secondary'>{permit.templateName}</Typography>
-                <PermitStatusBadge status={permit.status} statusName={permit.statusName} size='small' />
-              </Box>
-            </Box>
-          </Box>
-        </Paper>
+        <DetailPageHeader
+          title={permit.permitNumber}
+          status={{ label: permitStatusLabelMap[permit.status] ?? permit.statusName ?? '', color: permitStatusColorMap[permit.status] ?? 'primary' }}
+          subtitle={
+            <Typography variant='body2' color='text.secondary'>
+              {permit.templateName}
+            </Typography>
+          }
+          icon={<DoorOpen size={26} style={{ color: 'white' }} />}
+        />
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
           <PermissionGate permission={PERMISSIONS.CONFINED_SPACES.VIEW}>

@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react'
 
-import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 
 import {
   Box,
@@ -13,8 +13,6 @@ import {
   Tab,
   CircularProgress,
   Button,
-  IconButton,
-  Stack,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -27,8 +25,6 @@ import {
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { useTheme, alpha } from '@mui/material/styles'
 import {
-  ArrowLeft,
-  ArrowRight,
   Leaf,
   Lock,
   Activity,
@@ -41,7 +37,6 @@ import {
 import { CaseDetailProvider } from './EnvironmentalCaseDetailContext'
 import CaseOverviewContent from './CaseOverviewContent'
 import RequirementWorkflow from '../components/RequirementWorkflow'
-import CaseStatusBadge from '../components/CaseStatusBadge'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 
 import { closeCaseAction } from '@/server/actions/environmentalActions'
@@ -49,6 +44,7 @@ import { getCaseById } from '@/services/operations-safety-services/environmental
 import type { CaseDetailType } from '@/services/operations-safety-services/environmental'
 import { useToast } from '../../useToast'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
+import { DetailPageHeader } from '@/components/detail'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { User } from '@/services/usersService'
@@ -375,7 +371,6 @@ const EnvironmentalCaseDetail = ({ initialCase, ssrUsers = [], ssrDepartments = 
   const { lang } = useParams()
   const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
   const isAr = langValue === 'ar'
-  const router = useRouter()
   const theme = useTheme()
   const { showToast, ToastElement } = useToast()
   const t = useEnvironmentalTranslations()
@@ -449,64 +444,31 @@ return
       <Grid container spacing={3}>
         {/* Header */}
         <Grid size={{ xs: 12 }}>
-          <Card sx={{ border: '1px solid', borderColor: 'divider' }}>
-            <CardContent>
-              <Stack direction='row' justifyContent='space-between' alignItems='center' spacing={2} flexWrap='wrap'>
-                <Stack direction='row' alignItems='center' spacing={2}>
-                  <IconButton
-                    onClick={() => router.back()}
-                    sx={{ bgcolor: 'action.hover', '&:hover': { bgcolor: 'action.selected' } }}
-                  >
-                    {isAr ? <ArrowRight size={20} /> : <ArrowLeft size={20} />}
-                  </IconButton>
-                  <Box
-                    sx={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: '50%',
-                      bgcolor: 'success.main',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
+          <DetailPageHeader
+            title={caseData.caseNumber}
+            status={{ label: caseData.statusName, color: caseData.status === 0 ? 'success' : 'secondary' }}
+            subtitle={isAr ? caseData.caseTypeNameAr : caseData.caseTypeName}
+            icon={<Leaf size={24} style={{ color: 'white' }} />}
+            actions={
+              caseData.status === 0 && (
+                <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CLOSE}>
+                  <Button
+                    variant='contained'
+                    color='error'
+                    startIcon={<Lock size={16} />}
+                    onClick={() => {
+                      setCloseSignature(null)
+                      setCloseError('')
+                      setCloseDialogOpen(true)
                     }}
+                    sx={{ borderRadius: '10px', fontWeight: 600 }}
                   >
-                    <Leaf size={24} color='white' />
-                  </Box>
-                  <Box>
-                    <Typography variant='h5' fontWeight={700}>
-                      {caseData.caseNumber}
-                    </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                      {/* Data localization — select correct field by locale */}
-                      <Typography variant='body2' color='text.secondary'>
-                        {isAr ? caseData.caseTypeNameAr : caseData.caseTypeName}
-                      </Typography>
-                      <CaseStatusBadge status={caseData.status} statusName={caseData.statusName} size='small' />
-                    </Box>
-                  </Box>
-                </Stack>
-
-                {/* status 0 = Open per API — only show close button when open */}
-                {caseData.status === 0 && (
-                  <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CLOSE}>
-                    <Button
-                      variant='contained'
-                      color='error'
-                      startIcon={<Lock size={16} />}
-                      onClick={() => {
-                        setCloseSignature(null)
-                        setCloseError('')
-                        setCloseDialogOpen(true)
-                      }}
-                      sx={{ borderRadius: '10px', fontWeight: 600 }}
-                    >
-                      {t.closeCase.button}
-                    </Button>
-                  </PermissionGate>
-                )}
-              </Stack>
-            </CardContent>
-          </Card>
+                    {t.closeCase.button}
+                  </Button>
+                </PermissionGate>
+              )
+            }
+          />
         </Grid>
 
         {/* Tabs */}

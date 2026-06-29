@@ -12,8 +12,6 @@ import {
   Grid,
   Tab,
   Button,
-  IconButton,
-  Stack,
   Chip,
   Snackbar,
   Alert,
@@ -26,12 +24,11 @@ import {
   Paper
 } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
-import { ArrowLeft, ArrowRight, Wrench } from 'lucide-react'
+import { Wrench } from 'lucide-react'
 
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { EquipmentDetailProvider } from './EquipmentDetailContext'
-import EquipmentStatusBadge from '../components/EquipmentStatusBadge'
 import AttachmentsPanel from '../components/AttachmentsPanel'
 import CreateInspectionForm from '../forms/CreateInspectionForm'
 import CreatePPMForm from '../forms/CreatePPMForm'
@@ -48,6 +45,9 @@ import type {
 } from '@/types/equipment'
 import { InspectionResult } from '@/types/equipment'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
+import type { ThemeColor } from '@/@core/types'
+
+import { DetailPageHeader } from '@/components/detail'
 
 type Props = {
   initialEquipment: EquipmentDTO
@@ -73,6 +73,12 @@ const EquipmentDetail = ({
   const isAr = langValue === 'ar'
   const router = useRouter()
   const t = useEquipmentTranslations()
+
+  const equipmentStatusColorMap: Record<number, ThemeColor> = {
+    0: 'success',
+    1: 'warning',
+    2: 'error'
+  }
 
   const [equipment] = useState<EquipmentDTO>(initialEquipment)
   const [inspections, setInspections] = useState<InspectionDTO[]>(initialInspections)
@@ -181,53 +187,12 @@ return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
       <Grid container spacing={3}>
         {/* Header */}
         <Grid size={{ xs: 12 }}>
-          <Card sx={{ border: '1px solid', borderColor: 'divider' }}>
-            <CardContent>
-              <Stack direction='row' justifyContent='space-between' alignItems='center' spacing={2} flexWrap='wrap'>
-                <Stack direction='row' alignItems='center' spacing={2}>
-                  <IconButton
-                    onClick={() => router.back()}
-                    sx={{ bgcolor: 'action.hover', '&:hover': { bgcolor: 'action.selected' } }}
-                  >
-                    {isAr ? <ArrowRight size={20} /> : <ArrowLeft size={20} />}
-                  </IconButton>
-                  <Box
-                    sx={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: '50%',
-                      bgcolor: 'primary.main',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    <Wrench size={24} color='white' />
-                  </Box>
-                  <Box>
-                    <Typography variant='h5' fontWeight={700}>
-                      {isAr ? equipment.nameAr : equipment.name}
-                    </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                      <Typography variant='body2' color='text.secondary' sx={{ fontFamily: 'monospace' }}>
-                        {equipment.equipmentNumber}
-                      </Typography>
-                      <EquipmentStatusBadge status={equipment.status} statusName={equipment.statusName} size='small' />
-                      {equipment.isUnderWarranty && (
-                        <Chip
-                          size='small'
-                          label={isAr ? 'تحت الضمان' : 'Under Warranty'}
-                          color='info'
-                          variant='outlined'
-                          sx={{ height: 20, fontSize: '0.7rem' }}
-                        />
-                      )}
-                    </Box>
-                  </Box>
-                </Stack>
-              </Stack>
-            </CardContent>
-          </Card>
+          <DetailPageHeader
+            title={equipment.equipmentNumber}
+            status={{ label: equipment.statusName ?? '', color: equipmentStatusColorMap[equipment.status] ?? 'primary' }}
+            subtitle={isAr ? equipment.nameAr : equipment.name}
+            icon={<Wrench size={24} style={{ color: 'white' }} />}
+          />
         </Grid>
 
         {/* Tabs */}

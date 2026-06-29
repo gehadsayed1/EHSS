@@ -2,14 +2,14 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react'
 
-import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 
 import {
-  Box, Typography, IconButton, Paper, Dialog, DialogTitle, DialogContent, DialogActions,
+  Box, Typography, Paper, Dialog, DialogTitle, DialogContent, DialogActions,
   Button, CircularProgress, FormHelperText, Alert, Snackbar, Tab, Chip
 } from '@mui/material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
-import { ArrowLeft, ArrowRight, FileKey, ClipboardList, Users, History } from 'lucide-react'
+import { FileKey, ClipboardList, Users, History } from 'lucide-react'
 
 import {
   signDeptHeadAction,
@@ -24,11 +24,13 @@ import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import { WorkPermitStatus, getPermitById } from '@/services/operations-safety-services/workPermits'
 import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
+import type { ThemeColor } from '@/@core/types'
+
+import { DetailPageHeader } from '@/components/detail'
 import { ACTION_CONFIGS } from '../types/event-contracts'
 import { WorkPermitDetailProvider } from './WorkPermitDetailContext'
 import WorkPermitOverviewContent from './WorkPermitOverviewContent'
 import WorkflowActions from '../components/WorkflowActions'
-import WorkPermitStatusBadge from '../components/WorkPermitStatusBadge'
 import RequirementsChecklist from '../components/RequirementsChecklist'
 import WorkPermitTimeline from '../components/WorkPermitTimeline'
 import WorkerWorkflow from '../components/WorkerWorkflow'
@@ -55,11 +57,26 @@ const ACTION_MAP: Record<WorkflowAction, (id: string, sig?: string) => Promise<{
 }
 
 const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }: Props) => {
-  const { lang } = useParams()
-  const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
-  const router = useRouter()
   const searchParams = useSearchParams()
   const t = useWorkPermitTranslations()
+
+  const permitStatusColorMap: Record<number, ThemeColor> = {
+    [WorkPermitStatus.Draft]: 'warning',
+    [WorkPermitStatus.Pending]: 'warning',
+    [WorkPermitStatus.Approved]: 'success',
+    [WorkPermitStatus.InProgress]: 'info',
+    [WorkPermitStatus.Completed]: 'success',
+    [WorkPermitStatus.Closed]: 'secondary'
+  }
+
+  const permitStatusLabelMap: Record<number, string> = {
+    [WorkPermitStatus.Draft]: t?.status?.draft ?? 'Draft',
+    [WorkPermitStatus.Pending]: t?.status?.pending ?? 'Pending',
+    [WorkPermitStatus.Approved]: t?.status?.approved ?? 'Approved',
+    [WorkPermitStatus.InProgress]: t?.status?.inProgress ?? 'In Progress',
+    [WorkPermitStatus.Completed]: t?.status?.completed ?? 'Completed',
+    [WorkPermitStatus.Closed]: t?.status?.closed ?? 'Closed'
+  }
 
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') ?? '0')
   const [dialogMode, setDialogMode] = useState<WorkflowDialogMode>(null)
@@ -273,36 +290,16 @@ return {
   return (
     <WorkPermitDetailProvider permit={permit} refreshPermit={refreshPermit}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <Paper
-          sx={{
-            p: 3,
-            borderRadius: '14px',
-            border: '1px solid',
-            borderColor: 'divider',
-            background: theme => `linear-gradient(135deg, ${theme.palette.background.paper}, ${theme.palette.action.hover})`
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <IconButton onClick={() => router.back()} sx={{ bgcolor: 'action.hover', '&:hover': { bgcolor: 'action.selected' } }}>
-              {isAr ? <ArrowRight size={20} /> : <ArrowLeft size={20} />}
-            </IconButton>
-            <Box sx={{
-              width: 52, height: 52, borderRadius: '14px',
-              background: 'linear-gradient(135deg, var(--mui-palette-warning-light), var(--mui-palette-warning-dark))',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-              boxShadow: t => `0 4px 14px ${t.palette.warning.light}40`
-            }}>
-              <FileKey size={26} color='white' />
-            </Box>
-            <Box>
-              <Typography variant='h5' fontWeight={700}>{permit.permitNumber}</Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                <Typography variant='body2' color='text.secondary'>{permit.templateName}</Typography>
-                <WorkPermitStatusBadge status={permit.status} size='small' />
-              </Box>
-            </Box>
-          </Box>
-        </Paper>
+        <DetailPageHeader
+          title={permit.permitNumber}
+          status={{ label: permitStatusLabelMap[permit.status] ?? permit.statusName ?? '', color: permitStatusColorMap[permit.status] ?? 'primary' }}
+          subtitle={
+            <Typography variant='body2' color='text.secondary'>
+              {permit.templateName}
+            </Typography>
+          }
+          icon={<FileKey size={26} style={{ color: 'white' }} />}
+        />
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
           <PermissionGate permission={PERMISSIONS.PERMITS.VIEW}>

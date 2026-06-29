@@ -5227,6 +5227,22 @@
       "actionDistribution": "توزيع الإجراءات",
       "errorLoading": "تعذّر تحميل الإحصائيات."
     },
+    "dashboard": {
+      "title": "سجل النشاطات",
+      "subtitle": "تتبع نشاط النظام وإجراءات المستخدم وسجل التدقيق",
+      "totalLogs": "إجمالي السجلات",
+      "successfulActions": "الإجراءات الناجحة",
+      "failedActions": "الإجراءات الفاشلة",
+      "successRate": "معدل النجاح {rate}%",
+      "actionDistribution": "توزيع الإجراءات",
+      "activitySummary": "ملخص النشاط",
+      "totalSystemLogs": "إجمالي سجلات النظام",
+      "trackingPeriod": "فترة التتبع",
+      "period": "الفترة",
+      "lastUpdated": "آخر تحديث",
+      "autoRefresh": "تحديث تلقائي كل 30 ثانية",
+      "refreshNow": "تحديث الآن"
+    },
     "modal": {
       "title": "تفاصيل سجل التدقيق",
       "fields": {

@@ -37,6 +37,7 @@ import { useAppPermission } from '@/hooks/usePermissions'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
+import { DetailPageHeader } from '@/components/detail'
 import type { FirstAidBox, FirstAidItem, FirstAidUsage, FirstAidAlert, ItemCatalog } from '@/services/firstAidService'
 import {
   getBox,
@@ -893,51 +894,39 @@ const BoxDetails = ({ id }: Props) => {
         )}
       >
         <div className='flex flex-1 flex-col'>
-          {/* Header */}
-          <div className='px-8 py-4 mb-6 bg-[var(--mui-palette-primary-lighterOpacity)]'>
-            <div className='flex justify-between items-center'>
-              <div className='flex items-center gap-3'>
-                <Button
-                  variant='text'
-                  color='inherit'
-                  startIcon={<i className='ri-arrow-left-line' />}
-                  onClick={() => router.push(`/${locale}/first-aid/boxes`)}
-                  sx={{ minWidth: 'unset', px: 1, mr: 1 }}
-                />
-                <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
-                  <HeartPulse className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
-                </div>
-                <div>
-                  <h1 className='text-3xl font-bold text-[var(--mui-palette-text-primary)]'>
-                    {box?.boxNumber ?? t.boxes.details_title}
-                  </h1>
-                  <Typography variant='body2' color='text.secondary'>
-                    {locale === 'ar' ? (box?.locationNameAr || box?.locationName) : box?.locationName}
-                  </Typography>
-                </div>
-              </div>
-              <div className='flex gap-2'>
-                <Button
-                  variant='outlined'
-                  color='secondary'
-                  startIcon={<i className='ri-printer-line' />}
-                  onClick={() => setExportDialogOpen(true)}
-                >
-                  {(dictionary['shared'] as any).Export ?? 'Export'}
-                </Button>
-                <PermissionGate permission={PERMISSIONS.FIRST_AID.MANAGE}>
+          <Box sx={{ px: 8, py: 4, mb: 6 }}>
+            <DetailPageHeader
+              title={box?.boxNumber ?? t.boxes.details_title}
+              status={{ label: box?.isActive ? t.boxes.active : t.boxes.inactive, color: box?.isActive ? 'success' : 'secondary' }}
+              subtitle={
+                locale === 'ar' ? (box?.locationNameAr || box?.locationName) : box?.locationName
+              }
+              icon={<HeartPulse size={28} style={{ color: 'white' }} />}
+              backHref={`/${locale}/first-aid/boxes`}
+              actions={
+                <Box sx={{ display: 'flex', gap: 2 }}>
                   <Button
                     variant='outlined'
-                    color='primary'
-                    startIcon={<i className='ri-edit-box-line' />}
-                    onClick={() => setEditDialogOpen(true)}
+                    color='secondary'
+                    startIcon={<i className='ri-printer-line' />}
+                    onClick={() => setExportDialogOpen(true)}
                   >
-                    {t.boxes.actions.edit}
+                    {(dictionary['shared'] as any).Export ?? 'Export'}
                   </Button>
-                </PermissionGate>
-              </div>
-            </div>
-          </div>
+                  <PermissionGate permission={PERMISSIONS.FIRST_AID.MANAGE}>
+                    <Button
+                      variant='outlined'
+                      color='primary'
+                      startIcon={<i className='ri-edit-box-line' />}
+                      onClick={() => setEditDialogOpen(true)}
+                    >
+                      {t.boxes.actions.edit}
+                    </Button>
+                  </PermissionGate>
+                </Box>
+              }
+            />
+          </Box>
 
           <div className='p-6 pt-0'>
             {/* Summary Cards */}
