@@ -286,14 +286,12 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
       } else {
         const payload = {
           id: data.id,
-          model: {
-            location: data.location.en,
-            locationAr: data.location.ar,
-            departmentId: data.departmentId,
-            inspectorId: data.inspectorId,
-            scheduledDate: data.scheduledDate.toISOString(),
-            status: typeof data.status === 'string' ? data.status : String(data.status || '')
-          }
+          location: data.location.en,
+          locationAr: data.location.ar,
+          departmentId: data.departmentId,
+          inspectorId: data.inspectorId,
+          scheduledDate: data.scheduledDate.toISOString(),
+          status: typeof data.status === 'string' ? data.status : String(data.status || '')
         }
         
         try {

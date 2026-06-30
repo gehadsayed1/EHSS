@@ -153,13 +153,13 @@ const InspectionDetails = ({
   useEffect(() => {
     getDepartmentsCached()
       .then(setDepartments)
-      .catch(() => {})
+      .catch((err) => console.error('Failed to load departments:', err))
     getInspectionTemplates()
       .then(setTemplates)
-      .catch(() => {})
+      .catch((err) => console.error('Failed to load templates:', err))
     getInspectionTypes()
       .then(response => setInspectionTypes(response.items))
-      .catch(() => {})
+      .catch((err) => console.error('Failed to load inspection types:', err))
   }, [])
 
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({

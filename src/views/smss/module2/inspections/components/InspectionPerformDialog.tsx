@@ -42,7 +42,41 @@ const InspectionPerformDialog = ({
   const t = useInspectionTranslations()
   const { showToast, ToastElement } = useToast()
 
-  // Validate inspection data
+  const { id: inspectionId, templateId } = inspectionData ?? {}
+
+  // Initialize hooks (must be before any conditional return — Rules of Hooks)
+  const {
+    status,
+    questions,
+    currentStep,
+    startAndFetchData,
+    submitInspection,
+    reset,
+    isLoading,
+    isSuccess,
+    isError
+  } = useInspectionPerform({
+    inspectionId: inspectionId ?? '',
+    templateId: templateId ?? '',
+    existingResults: inspectionData?.results || [],
+    onSuccess,
+    showToast
+  })
+
+  const draft = useInspectionDraft({
+    inspectionId: inspectionId ?? '',
+    questions,
+    dbResults: inspectionData?.results || []
+  })
+
+  const form = useInspectionForm({
+    initialResults: []
+  })
+
+  // Auto-save draft with JSON comparison to avoid infinite loops
+  const lastDraftRef = useRef('')
+
+  // Validate inspection data after hooks
   if (!inspectionData) {
     return (
       <Dialog fullWidth open={open} onClose={() => setOpen(false)} maxWidth='md' scroll='body'>
@@ -67,7 +101,7 @@ const InspectionPerformDialog = ({
     )
   }
 
-  if (!inspectionData.id || !inspectionData.templateId) {
+  if (!inspectionData?.id || !inspectionData?.templateId) {
     return (
       <Dialog fullWidth open={open} onClose={() => setOpen(false)} maxWidth='md' scroll='body'>
         <DialogTitle>
@@ -90,40 +124,6 @@ const InspectionPerformDialog = ({
       </Dialog>
     )
   }
-
-  const { id: inspectionId, templateId } = inspectionData
-
-  // Initialize hooks
-  const {
-    status,
-    questions,
-    currentStep,
-    startAndFetchData,
-    submitInspection,
-    reset,
-    isLoading,
-    isSuccess,
-    isError
-  } = useInspectionPerform({
-    inspectionId,
-    templateId,
-    existingResults: inspectionData.results || [],
-    onSuccess,
-    showToast
-  })
-
-  const draft = useInspectionDraft({
-    inspectionId,
-    questions,
-    dbResults: inspectionData.results || []
-  })
-
-  const form = useInspectionForm({
-    initialResults: []
-  })
-
-  // Auto-save draft with JSON comparison to avoid infinite loops
-  const lastDraftRef = useRef('')
 
   // Load data when dialog opens
   useEffect(() => {

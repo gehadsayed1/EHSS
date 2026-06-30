@@ -365,7 +365,7 @@ const Inspector = ({
       setNewUser({ email: '', password: '', fullName: '', fullNameAr: '', userName: '', departmentId: '' })
     } catch (error) {
       console.error('Error creating user:', error)
-      showToast(t?.messages?.created || 'User added successfully', 'success')
+      showToast(error instanceof Error ? error.message : (t?.messages?.createError || 'Failed to create user'), 'error')
     } finally {
       setIsSavingUser(false)
     }

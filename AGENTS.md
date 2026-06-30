@@ -231,6 +231,33 @@ Destructure the monolithic NotificationComposerView into small granular reusable
 - `src/views/notifications/NotificationComposerView.tsx` — Reduced from 353 to 302 lines. Removed inline `LinkTargetOption` interface + `LINK_TARGET_OPTIONS` array + all inline MUI markup for recipient, type select, and link target. Replaced with 3 child component imports + 3 JSX tags. Removed unused MUI imports (RadioGroup, FormControlLabel, Radio, FormControl, FormLabel, FormHelperText, Select, MenuItem).
 - `src/modules/notifications/index.ts` — Added barrel exports for `LinkTargetOption`, `LINK_TARGET_OPTIONS`, `NotificationTypeSelect`, `LinkTargetSelect`, `RecipientSelector`.
 
-### Verification
-- All modified files pass ESLint (0 errors, 0 warnings)
-- Icons render in both notification type dropdown (from `notificationStyles.ts` colors/icons) and link target dropdown (from `notificationLinks.ts` Remix icons)
+## Session Summary — Inspection Module Bug Fixes
+
+### Goal
+Fix inspection module payload shape mismatches, missing endpoints, silent error swallows, hook placement violations, and update swagger.json / SKILL.md.
+
+### Done
+- **Phase 1.1**: Fixed `updateInspectionAction` payload shape — removed nested `{ id, model: {...} }` wrapper, now sends flat `{ id, location, locationAr, ... }` matching `UpdateInspectionModel` (flat id at root).
+- **Phase 1.2**: Fixed `inspectionResults` in `useInspectionPerform` — strips `isAcceptedLocally`/`isSavedInDB` before POST to avoid `additionalProperties: false` 400 rejection from API.
+- **Phase 1.3**: Verified View/Edit buttons already work in `InspectionTable.tsx` — View navigates to detail page via Next.js `Link`, Edit opens `InspectionForm` via `OpenDialogOnElementClick`.
+- **Phase 1.4**: Fixed `Inspector.tsx` catch block — changed success toast `'success'` → `'error'` with `error.message` instead of hardcoded success message.
+- **Phase 1.5**: Added missing endpoints to `endpointPaths.ts` — `inspectionTemplatesToggle`, `inspectionChecklistsToggle`, `inspectionChecklistItemsPaged`, `inspectionFindingsPaged`, `inspectionUploadAttachment`, `inspectionDeleteUpload`. Added cache tags to `cacheTags.ts` — `inspectionTypes`, `inspectionTemplates`, `inspectionChecklists`, `inspectionChecklistItems`, `inspectionFindings`.
+- **Phase 2**: Fixed React Rules of Hooks violation in `InspectionPerformDialog.tsx` — moved `useInspectionPerform`, `useInspectionDraft`, `useInspectionForm` hooks before conditional early returns. Fixed silent `.catch(() => {})` in `InspectionDetails.tsx` — added `console.error` with descriptive messages.
+- **Phase 3**: Updated `swagger.json` with live API spec (827KB), expanded `SKILL.md` inspection endpoint table (6 → 36 rows covering all methods), updated `AGENTS.md`.
+
+### Key Decisions
+- Hooks must always come before any conditional return in React — `inspectionId`/`templateId` destructured early with `?? {}` fallback
+- API `CreateInspectionResultModel` uses `additionalProperties: false` — frontend must strip `isAcceptedLocally`/`isSavedInDB` from every result before POST
+- View/Edit actions in `InspectionTable.tsx` are self-contained (inline Link + OpenDialogOnElementClick) — `onView`/`onEdit` callbacks on `InspectionTable` are unused dead code
+
+### Relevant Files
+- `src/hooks/useInspectionPerform.ts` — stripped extra fields before POST (line 169)
+- `src/server/actions/inspectionActions.ts` — flattened update payload (removed `model` wrapper)
+- `src/views/smss/module2/inspections/components/InspectionPerformDialog.tsx` — hooks moved before early returns
+- `src/views/smss/module2/inspections/inspection-corrective-actions/Inspector.tsx` — toast severity fixed (line 368)
+- `src/views/smss/module2/inspections/InspectionDetails.tsx` — silent .catch() → console.error (lines 156-162)
+- `src/configs/endpointPaths.ts` — added 6 new inspection endpoints
+- `src/server/cacheTags.ts` — added 5 new inspection settings tags
+- `.opencode/skills/ehss-api/swagger.json` — replaced with live API spec
+- `.opencode/skills/ehss-api/SKILL.md` — expanded inspection endpoint table (6→36 rows)
+- `AGENTS.md` — added this session summary

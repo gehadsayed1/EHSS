@@ -165,9 +165,10 @@ export const useInspectionPerform = ({
           finalImageUrl = item.imageUrl
         }
 
-        // Submit result to backend
+        // Submit result to backend — strip frontend-only fields
+        const { isAcceptedLocally, isSavedInDB, ...cleanItem } = item
         await inspectionResults(inspectionId, {
-          ...item,
+          ...cleanItem,
           isCompliant: item.value === 'Yes',
           imageUrl: finalImageUrl || ''
         })

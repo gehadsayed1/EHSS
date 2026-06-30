@@ -80,17 +80,17 @@ async function handler(request: NextRequest, context: RouteContext) {
     const causeCode = err.cause?.code
 
     if (causeCode === 'UND_ERR_CONNECT_TIMEOUT' || causeCode === 'UND_ERR_HEADERS_TIMEOUT') {
-      console.error(`[API Proxy Timeout] ${request.method} ${url}`)
+      console.error(`[API Proxy Timeout] ${request.method} ${request.url}`)
       return NextResponse.json({ error: 'Upstream timeout' }, { status: 504 })
     }
 
     if (err.name === 'AbortError') {
-      console.error(`[API Proxy Timeout] ${request.method} ${url} — request aborted`)
+      console.error(`[API Proxy Timeout] ${request.method} ${request.url} — request aborted`)
       return NextResponse.json({ error: 'Upstream timeout' }, { status: 504 })
     }
 
     if (err instanceof TypeError && err.message.includes('fetch failed')) {
-      console.error(`[API Proxy Network Error] ${request.method} ${url}`, err.cause || '')
+      console.error(`[API Proxy Network Error] ${request.method} ${request.url}`, err.cause || '')
       return NextResponse.json({ error: 'Upstream unreachable' }, { status: 502 })
     }
 
