@@ -43,7 +43,8 @@ import {
   CheckCircle2,
   XCircle,
   Image as ImageIcon,
-  Trash2
+  Trash2,
+  ListChecks
 } from 'lucide-react'
 
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
@@ -178,6 +179,16 @@ return fallback ?? t?.common?.notSpecified ?? '—'
     return fallbackName ?? '—'
   }
 
+  const resolveChecklistName = () => {
+    if (!inspection.templateId) return '—'
+
+    const template = templateMap.get(inspection.templateId)
+
+    if (!template) return '—'
+
+    return isAr ? template.checklistNameAr || template.checklistName : template.checklistName
+  }
+
   const handleOpenEdit = (result: InspectionResult) => {
     setEditingResult(result)
     setEditForm({
@@ -241,6 +252,11 @@ return fallback ?? t?.common?.notSpecified ?? '—'
                   icon={<Form size={20} />}
                   label={t?.table?.fields?.type || 'Type'}
                   value={resolveTemplateName(inspection.templateId, inspection.templateName)}
+                />
+                <InfoItem
+                  icon={<ListChecks size={20} />}
+                  label={t?.detail?.execution?.template || 'Checklist'}
+                  value={resolveChecklistName()}
                 />
                 <InfoItem
                   icon={<MapPin size={20} />}

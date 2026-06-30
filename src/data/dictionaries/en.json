@@ -2592,6 +2592,8 @@
         "editDescription": "Update inspection information",
         "addTemplateTitle": "Add New Inspection Template",
         "addTemplateDescription": "Create a new inspection template for recurring inspections",
+        "editTemplateTitle": "Edit Inspection Template",
+        "editTemplateDescription": "Update inspection template details",
         "fields": {
           "number": "Inspection Number",
           "type": "Inspection Type",
@@ -2661,7 +2663,8 @@
           "assignment": "Assignment",
           "scheduling": "Scheduling",
           "configuration": "Configuration",
-          "configurationDesc": "Select inspection type and checklist"
+          "configurationDesc": "Select inspection type and checklist",
+          "configurationLockedDesc": "Template type and checklist cannot be changed after creation"
         }
       },
       "actions": {
@@ -2918,7 +2921,17 @@
         "save": "Save",
         "saving": "Saving...",
         "cancel": "Cancel",
-        "active-status": "Active Status"
+        "active-status": "Active Status",
+        "inspection-type-name-ar": "Name (Arabic)",
+        "inspection-type-description": "Description (English)",
+        "inspection-type-description-ar": "Description (Arabic)",
+        "inspection-type-display-order": "Display Order",
+        "form-add-subtitle": "Fill in the inspection type details",
+        "form-edit-subtitle": "Update the inspection type details",
+        "form-identity-section": "Basic Information",
+        "form-identity-section-subtitle": "Enter the inspection type name and description",
+        "form-settings-section": "Settings",
+        "form-settings-section-subtitle": "Configure frequency and display order"
       },
       "inspection-checklists": {
         "inspection-checklists-title": "Inspection Checklists Management",
@@ -2942,6 +2955,7 @@
         "priority": "Priority",
         "display-order": "Display Order",
         "no-questions": "No items added to this list yet.",
+        "items-count": "Items",
         "created-at": "Created At",
         "created-by": "Created By",
         "active": "Active",

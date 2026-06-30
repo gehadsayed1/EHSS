@@ -1,5 +1,7 @@
 'use client'
 
+import { useRef } from 'react'
+
 import { useParams, useRouter } from 'next/navigation'
 
 import { Box, Button, Typography } from '@mui/material'
@@ -7,20 +9,24 @@ import { Box, Button, Typography } from '@mui/material'
 import { useDictionary } from '@/contexts/DictionaryContext'
 
 import InspectionChecklistsListTable from './InspectionChecklistsListTable'
+import type { InspectionChecklistsTableHandle } from './InspectionChecklistsListTable'
 
 export default function InspectionChecklistsSettings() {
   const router = useRouter()
   const params = useParams()
   const lang = (Array.isArray(params?.lang) ? params.lang[0] : params?.lang) || 'en'
   const dictionary = useDictionary()
+  const tableRef = useRef<InspectionChecklistsTableHandle>(null)
 
   return (
-    <Box sx={{ p: { xs: 2, sm: 3 } }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
-        <Typography variant='h5' fontWeight={700} color='text.primary'>
-          {dictionary?.['module_2']?.settings?.['inspection-checklists']?.['inspection-checklists-title'] || 'Checklists'}
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 1.5 }}>
+    <Box sx={{ p: { xs: 2, sm: 3 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
+        <Box>
+          <Typography variant='h5' fontWeight={700} color='text.primary'>
+            {dictionary?.['module_2']?.settings?.['inspection-checklists']?.['inspection-checklists-title'] || 'Checklists'}
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
           <Button
             variant='outlined'
             color='secondary'
@@ -39,9 +45,26 @@ export default function InspectionChecklistsSettings() {
           >
             {dictionary?.['module_2']?.settings?.['inspection-types']?.['inspection-types-title'] || 'Types'}
           </Button>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => tableRef.current?.openAddForm()}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              borderRadius: '12px',
+              height: 40,
+              px: 2.5,
+              background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
+              '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
+            }}
+          >
+            {dictionary['module_2'].settings['inspection-checklists']['add-new-inspection-checklist']}
+          </Button>
         </Box>
       </Box>
-      <InspectionChecklistsListTable />
+      <InspectionChecklistsListTable ref={tableRef} />
     </Box>
   )
 }

@@ -151,6 +151,7 @@ export const ENDPOINT_PATHS = {
     inspections: '/Inspections',
     inspectionTemplates: '/Inspections/templates',
     inspectionTemplatesPaged: '/Inspections/templates/paged',
+    inspectionTemplateItem: (id: string) => `/Inspections/templates/${id}`,
     inspectionTemplateDelete: (id: string) => `/Inspections/templates/${id}`,
     sites: '/Sites',
     departments: '/Departments',

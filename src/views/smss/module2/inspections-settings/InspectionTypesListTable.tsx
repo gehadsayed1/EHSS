@@ -1,24 +1,25 @@
 /* eslint-disable */
 'use client'
 
-// React Imports
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, forwardRef, useImperativeHandle } from 'react'
 
-import html2canvas from 'html2canvas'
-import jsPDF from 'jspdf'
+import {
+  Box,
+  Chip,
+  CircularProgress,
+  IconButton,
+  Tooltip,
+  Typography,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TablePagination,
+  Paper
+} from '@mui/material'
 
-// MUI Imports
-import Typography from '@mui/material/Typography'
-import LinearProgress from '@mui/material/LinearProgress'
-import TextField from '@mui/material/TextField'
-import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
-import type { TextFieldProps } from '@mui/material/TextField'
-import DialogContent from '@mui/material/DialogContent'
-import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
-
-// THird-party Imports
-import classnames from 'classnames'
 import { rankItem } from '@tanstack/match-sorter-utils'
 import {
   createColumnHelper,
@@ -35,45 +36,15 @@ import {
 import type { ColumnDef, FilterFn } from '@tanstack/react-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
-// Type Imports
-import type { ButtonProps } from '@mui/material'
-import { Box, Button, Chip, CircularProgress, IconButton, Skeleton, TablePagination } from '@mui/material'
-
-import type { ThemeColor } from '@core/types'
-
-// Component Imports
-import CustomAvatar from '@core/components/mui/Avatar'
-
-// Style Imports
-import tableStyles from '@core/styles/table.module.css'
+import FilterContainer from '@/components/ssmsComponents/FilterContainer'
 import InspectionTypeForm from './InspectionTypeForm'
-import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import PrintTableModal from '@/components/ssmsComponents/PritableModal'
+import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import type { InspectionTypesDataType } from '@/services/operations-safety-services/inspections'
 import { deleteInspectionType, getInspectionTypes } from '@/services/operations-safety-services/inspections'
-import { CalendarRange, Clock, Plus, SquarePen, Trash2 } from 'lucide-react'
+import { CalendarRange, Clock } from 'lucide-react'
 import { useToast } from '../useToast'
 import { useParams } from 'next/navigation'
-
-// type InspectionResponseDataType {
-//   id: number
-//   inspectionNumber: string
-//   type: string
-//   location: string
-//   Inspector: string
-//   date: string
-//   status: string
-// }
-// type InspectionDataType = {
-//   id: number
-//   inspectionNumber: string
-//   type: string
-//   location: string
-//   inspector: string
-//   date: string
-//   status: string
-// }
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -84,191 +55,50 @@ declare module '@tanstack/table-core' {
   }
 }
 
-// const inspectionsTable: InspectionDataType[] = [
-//   {
-//     id: 1,
-//     inspectionNumber: 'INS-001',
-//     type: 'Safety Guidelines',
-//     location: 'Warehouse A',
-//     inspector: 'Ahmed Ali',
-//     date: '2026-03-01',
-//     status: 'Completed'
-//   },
-//   {
-//     id: 2,
-//     inspectionNumber: 'INS-002',
-//     type: 'HR Compliance',
-//     location: 'Head Office',
-//     inspector: 'Sara Mohamed',
-//     date: '2026-02-20',
-//     status: 'In Progress'
-//   },
-//   {
-//     id: 3,
-//     inspectionNumber: 'INS-003',
-//     type: 'Data Privacy',
-//     location: 'IT Department',
-//     inspector: 'Omar Hassan',
-//     date: '2026-01-15',
-//     status: 'Pending'
-//   }
-// ]
-
-// Vars
-// const projectTable: ProjectListDataType[] = [
-//   {
-//     id: 1,
-//     hours: '18:42',
-//     progressValue: 78,
-//     totalTask: '122/240',
-//     progressColor: 'success',
-//     projectType: 'React Project',
-//     projectTitle: 'BGC eCommerce App',
-//     img: '/images/logos/react-bg.png'
-//   },
-//   {
-//     id: 2,
-//     hours: '20:42',
-//     progressValue: 18,
-//     totalTask: '9/56',
-//     progressColor: 'error',
-//     projectType: 'Figma Project',
-//     projectTitle: 'Falcon Logo Design',
-//     img: '/images/logos/figma-bg.png'
-//   },
-//   {
-//     id: 3,
-//     hours: '120:87',
-//     progressValue: 62,
-//     totalTask: '290/320',
-//     progressColor: 'primary',
-//     projectType: 'VueJs Project',
-//     projectTitle: 'Dashboard Design',
-//     img: '/images/logos/vue-bg.png'
-//   },
-//   {
-//     id: 4,
-//     hours: '89:19',
-//     progressValue: 8,
-//     totalTask: '7/63',
-//     progressColor: 'error',
-//     projectType: 'Xamarin Project',
-//     projectTitle: 'Foodista Mobile App',
-//     img: '/images/icons/mobile-bg.png'
-//   },
-//   {
-//     id: 5,
-//     hours: '230:10',
-//     progressValue: 49,
-//     totalTask: '120/186',
-//     progressColor: 'warning',
-//     projectType: 'Python Project',
-//     projectTitle: 'Dojo React Project',
-//     img: '/images/logos/python-bg.png'
-//   },
-//   {
-//     id: 6,
-//     hours: '342:41',
-//     progressValue: 92,
-//     totalTask: '99/109',
-//     progressColor: 'success',
-//     projectType: 'Sketch Project',
-//     projectTitle: 'Blockchain Website',
-//     img: '/images/logos/sketch-bg.png'
-//   },
-//   {
-//     id: 7,
-//     hours: '12:45',
-//     progressValue: 88,
-//     totalTask: '98/110',
-//     progressColor: 'success',
-//     projectType: 'HTML Project',
-//     projectTitle: 'Hoffman Website',
-//     img: '/images/logos/html-bg.png'
-//   }
-// ]
-
 const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
-  // Rank the item
   const itemRank = rankItem(row.getValue(columnId), value)
-
-  // Store the itemRank info
-  addMeta({
-    itemRank
-  })
-
-  // Return if the item should be filtered in/out
+  addMeta({ itemRank })
   return itemRank.passed
 }
 
-const DebouncedInput = ({
-  value: initialValue,
-  onChange,
-  debounce = 500,
-  ...props
-}: {
-  value: string | number
-  onChange: (value: string | number) => void
-  debounce?: number
-} & Omit<TextFieldProps, 'onChange'>) => {
-  // States
-  const [value, setValue] = useState(initialValue)
-
-  useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
-
-    return () => clearTimeout(timeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
-
-  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
+export interface InspectionTypesTableHandle {
+  openAddForm: () => void
 }
 
-// Column Definitions
-//const columnHelper = createColumnHelper<ProjectListDataType>()
-
-const InspectionTypesListTable = () => {
+const InspectionTypesListTable = forwardRef<InspectionTypesTableHandle, object>((_props, ref) => {
   const params = useParams()
   const { lang } = params
   const langValue = Array.isArray(lang) ? lang[0] : lang
   const dictionary = useDictionary()
-  const tableRef = useRef<HTMLDivElement>(null)
 
   const { showToast, ToastElement } = useToast()
 
-  const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
-    children,
-    color,
-    variant
-  })
-
-  // States
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
   const [idToDelete, setIdToDelete] = useState<number | null>(null)
   const [nameToDelete, setNameToDelete] = useState('')
-  const [deleting, setDeleting] = useState(false) // حالة تحميل أثناء الحذف
+  const [deleting, setDeleting] = useState(false)
 
-  const [rowSelection, setRowSelection] = useState({})
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [data, setData] = useState<InspectionTypesDataType[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const columnHelper = createColumnHelper<InspectionTypesDataType>()
 
-  const [pagination, setPagination] = useState({
-    pageIndex: 0,
-    pageSize: 7
-  })
-
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 7 })
   const [totalCount, setTotalCount] = useState(0)
+
+  const [formOpen, setFormOpen] = useState(false)
+  const [formMode, setFormMode] = useState<'add' | 'edit'>('add')
+  const [formInitialData, setFormInitialData] = useState<InspectionTypesDataType | null>(null)
+
+  useImperativeHandle(ref, () => ({
+    openAddForm: () => {
+      setFormMode('add')
+      setFormInitialData(null)
+      setFormOpen(true)
+    }
+  }))
 
   const fetchInspectionTypes = async () => {
     setLoading(true)
@@ -317,18 +147,12 @@ const InspectionTypesListTable = () => {
     }
   }
 
-  const EditButton = ({ onClick }: { onClick?: () => void }) => (
-    <IconButton onClick={onClick}>
-      <SquarePen size={20} className='text-blue-500 hover:text-blue-700' />
-    </IconButton>
-  )
-
   const columns = useMemo<ColumnDef<InspectionTypesDataType, any>[]>(
     () => [
       columnHelper.accessor('nameAr', {
         header: dictionary['module_2'].settings['inspection-types']['inspection-types-list'],
         cell: ({ row }) => (
-          <Typography color='primary.main' variant='body2' sx={{ fontSize: '0.9rem' }}>
+          <Typography color='primary.main' variant='body2' sx={{ fontSize: '0.9rem', fontWeight: 600 }}>
             {langValue === 'ar' ? row.original.nameAr : row.original.name}
           </Typography>
         )
@@ -337,18 +161,27 @@ const InspectionTypesListTable = () => {
         header: dictionary['module_2'].settings['inspection-types']['inspection-type-frequency-days'],
         cell: ({ row }) => (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <div className='flex items-center justify-center w-8 h-8 rounded bg-slate-50 text-slate-500'>
-              <CalendarRange size={18} />
-            </div>
-
-            <div className='flex flex-col'>
-              <Typography className='font-medium' color='text.primary'>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 32,
+                height: 32,
+                borderRadius: '8px',
+                bgcolor: 'action.hover'
+              }}
+            >
+              <CalendarRange size={16} />
+            </Box>
+            <Box>
+              <Typography variant='body2' fontWeight={600}>
                 {row.original.frequencyDays}
               </Typography>
-              <Typography variant='caption' className='text-slate-400'>
+              <Typography variant='caption' color='text.secondary'>
                 {dictionary['module_2'].settings['inspection-types'].day}
               </Typography>
-            </div>
+            </Box>
           </Box>
         )
       }),
@@ -361,23 +194,16 @@ const InspectionTypesListTable = () => {
 
           return (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-              {/* 2. كتابة الـ JSX مرة واحدة فقط واستخدام المتغيرات الديناميكية */}
-              <Typography variant='body2' sx={{ fontWeight: '600', color: 'text.primary' }}>
+              <Typography variant='body2' sx={{ fontWeight: 600, color: 'text.primary' }}>
                 {dateObj.toLocaleDateString(currentLocale, {
                   day: 'numeric',
                   month: 'short',
                   year: 'numeric'
                 })}
               </Typography>
-
               <Typography
                 variant='caption'
-                sx={{
-                  color: 'text.secondary',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 0.25
-                }}
+                sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.25 }}
               >
                 <Clock size={14} strokeWidth={2.5} />
                 {dateObj.toLocaleTimeString(currentLocale, {
@@ -409,22 +235,32 @@ const InspectionTypesListTable = () => {
         id: 'action',
         header: `${dictionary['navigation'].actions}`,
         cell: ({ row }) => (
-          <div className='flex items-center'>
-            <OpenDialogOnElementClick
-              element={EditButton}
-              elementProps={{}}
-              dialog={InspectionTypeForm}
-              dialogProps={{ mode: 'edit', initialData: row.original, onSuccess: () => fetchInspectionTypes() }}
-            />
-
-            <IconButton
-              onClick={() =>
-                confirmDelete(row.original.id, langValue === 'ar' ? row.original.nameAr : row.original.name)
-              }
-            >
-              <Trash2 size={22} className='text-red-500' />
-            </IconButton>
-          </div>
+          <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center' }}>
+            <Tooltip title={dictionary['module_2'].settings['inspection-types']['edit-inspection-type'] || 'Edit'}>
+              <IconButton
+                size='small'
+                color='primary'
+                onClick={() => {
+                  setFormMode('edit')
+                  setFormInitialData(row.original)
+                  setFormOpen(true)
+                }}
+              >
+                <i className='ri-edit-line' style={{ fontSize: 16 }} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title={dictionary['shared']?.Delete || 'Delete'}>
+              <IconButton
+                size='small'
+                color='error'
+                onClick={() =>
+                  confirmDelete(row.original.id, langValue === 'ar' ? row.original.nameAr : row.original.name)
+                }
+              >
+                <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+              </IconButton>
+            </Tooltip>
+          </Box>
         ),
         enableSorting: false
       })
@@ -438,22 +274,12 @@ const InspectionTypesListTable = () => {
     manualFiltering: true,
     manualPagination: true,
     rowCount: totalCount,
-    filterFns: {
-      fuzzy: fuzzyFilter
-    },
-    state: {
-      rowSelection,
-      globalFilter,
-      pagination
-    },
-
-    enableRowSelection: true, //enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
+    filterFns: { fuzzy: fuzzyFilter },
+    state: { globalFilter, pagination },
     onPaginationChange: setPagination,
     globalFilterFn: fuzzyFilter,
-    onRowSelectionChange: setRowSelection,
-    getCoreRowModel: getCoreRowModel(),
     onGlobalFilterChange: setGlobalFilter,
+    getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -462,183 +288,127 @@ const InspectionTypesListTable = () => {
     getFacetedMinMaxValues: getFacetedMinMaxValues()
   })
 
-  //EXPORT PDF
-  const handleExportPDF = async () => {
-    if (!tableRef.current) return
-
-    const canvas = await html2canvas(tableRef.current, {
-      scale: 2
-    })
-
-    const imgData = canvas.toDataURL('image/png')
-
-    const pdf = new jsPDF('p', 'mm', 'a4')
-
-    const pageWidth = 210
-    const pageHeight = 297
-
-    const imgWidth = pageWidth
-    const imgHeight = (canvas.height * imgWidth) / canvas.width
-
-    let heightLeft = imgHeight
-    let position = 0
-
-    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
-    heightLeft -= pageHeight
-
-    //TOO LONNG TABLE
-    while (heightLeft > 0) {
-      position = heightLeft - imgHeight
-      pdf.addPage()
-      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight)
-      heightLeft -= pageHeight
-    }
-
-    pdf.save('table.pdf')
-  }
+  const activeFilterCount = globalFilter ? 1 : 0
 
   return (
-    <Card sx={{ boxShadow: 0, width: '100%' }}>
-      <div className='flex justify-start gap-2 my-2'>
-        <OpenDialogOnElementClick
-          element={Button}
-          elementProps={{
-            ...buttonProps(
-              dictionary['module_2'].settings['inspection-types']['add-new-inspection-type'],
-              'primary',
-              'contained'
-            ),
-            className: 'h-full min-w-[140px]',
-            startIcon: <Plus size={20} />
-          }}
-          dialog={InspectionTypeForm}
-          dialogProps={{ mode: 'add', onSuccess: () => fetchInspectionTypes() }}
-        />
-      </div>
-      <CardHeader
-        className='flex flex-wrap gap-4'
-        action={
-          <div className='flex items-center gap-2'>
-            <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
-              placeholder={dictionary['module_2'].settings['inspection-types']['inspection-types-search']}
-              className='min-w-[200px]'
-            />
-
-            <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-              <OpenDialogOnElementClick
-                element={Button}
-                elementProps={{
-                  ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                  startIcon: <i className='ri-upload-2-line' />,
-                  className: 'h-full min-w-[140px]'
-                }}
-                dialog={PrintTableModal}
-                dialogProps={{ tableRef: tableRef }}
-              />
-            </div>
-          </div>
-        }
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <FilterContainer
+        searchValue={globalFilter}
+        onSearchChange={value => {
+          setGlobalFilter(value)
+          setPagination(p => ({ ...p, pageIndex: 0 }))
+        }}
+        searchPlaceholder={dictionary['module_2'].settings['inspection-types']['inspection-types-search']}
+        onRefresh={fetchInspectionTypes}
+        loading={loading}
+        activeFilterCount={activeFilterCount}
+        onClearAll={() => setGlobalFilter('')}
+        refreshLabel={dictionary['shared'].Refresh || 'Refresh'}
       />
-      <div className='overflow-x-auto' ref={tableRef}>
-        <table className={tableStyles.table}>
-          <thead>
-            {table.getHeaderGroups().map(headerGroup => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <th key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <>
-                        <div
-                          className={classnames({
-                            'flex items-center': header.column.getIsSorted(),
-                            'cursor-pointer select-none': header.column.getCanSort()
-                          })}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
+
+      <Paper
+        elevation={0}
+        sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '16px', overflow: 'hidden' }}
+      >
+        <TableContainer>
+          <Table size='small'>
+            <TableHead>
+              {table.getHeaderGroups().map(headerGroup => (
+                <TableRow key={headerGroup.id} sx={{ bgcolor: 'action.hover' }}>
+                  {headerGroup.headers.map(header => (
+                    <TableCell
+                      key={header.id}
+                      sx={{ fontWeight: 700, fontSize: '0.8rem', py: 1.5 }}
+                      onClick={header.column.getToggleSortingHandler()}
+                    >
+                      {header.isPlaceholder ? null : (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, cursor: header.column.getCanSort() ? 'pointer' : 'default' }}>
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           {{
-                            asc: <i className='ri-arrow-up-s-line text-xl' />,
-                            desc: <i className='ri-arrow-down-s-line text-xl' />
+                            asc: <i className='ri-arrow-up-s-line' style={{ fontSize: 18 }} />,
+                            desc: <i className='ri-arrow-down-s-line' style={{ fontSize: 18 }} />
                           }[header.column.getIsSorted() as 'asc' | 'desc'] ?? null}
-                        </div>
-                      </>
-                    )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          {loading ? (
-            <tbody>
-              {[...Array(pagination.pageSize)].map((_, index) => (
-                <tr key={`skeleton-${index}`}>
-                  {columns.map((_, colIndex) => (
-                    <td key={`col-${colIndex}`}>
-                      <Skeleton variant='text' animation='wave' height={24} width={colIndex === 0 ? '80%' : '60%'} />
-                    </td>
+                        </Box>
+                      )}
+                    </TableCell>
                   ))}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          ) : error ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center py-4'>
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                    <i className='ri-error-warning-line text-xl text-[var(--mui-palette-error-main)]' />
-                    <Typography
-                      variant='body2'
-                      sx={{
-                        color: 'error.main',
-                        fontWeight: 500
-                      }}
-                    >
-                      {error}
-                    </Typography>
-                  </Box>
-                </td>
-              </tr>
-            </tbody>
-          ) : table.getFilteredRowModel().rows.length === 0 ? (
-            <tbody>
-              <tr>
-                <td colSpan={table.getVisibleFlatColumns().length} className='text-center'>
-                  {dictionary['shared'].No_data_available}
-                </td>
-              </tr>
-            </tbody>
-          ) : (
-            <tbody>
-              {table
-                .getRowModel()
-                .rows.slice(0, table.getState().pagination.pageSize)
-                .map(row => {
-                  return (
-                    <tr key={row.id} className={classnames({ selected: row.getIsSelected() })}>
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                      ))}
-                    </tr>
-                  )
-                })}
-            </tbody>
-          )}
-        </table>
-      </div>
-      <TablePagination
-        rowsPerPageOptions={[5, 7, 10, 25]}
-        component='div'
-        className='border-t'
-        count={totalCount}
-        rowsPerPage={pagination.pageSize}
-        page={pagination.pageIndex}
-        onPageChange={(_, page) => {
-          table.setPageIndex(page)
-        }}
-        onRowsPerPageChange={e => {
-          table.setPageSize(Number(e.target.value))
+            </TableHead>
+            <TableBody>
+              {loading && data.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={table.getVisibleFlatColumns().length} align='center' sx={{ py: 6 }}>
+                    <CircularProgress size={32} />
+                  </TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell colSpan={table.getVisibleFlatColumns().length} align='center' sx={{ py: 4 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                      <i className='ri-error-warning-line' style={{ color: 'var(--mui-palette-error-main)' }} />
+                      <Typography variant='body2' sx={{ color: 'error.main', fontWeight: 500 }}>
+                        {error}
+                      </Typography>
+                    </Box>
+                  </TableCell>
+                </TableRow>
+              ) : data.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={table.getVisibleFlatColumns().length} align='center' sx={{ py: 6 }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+                      <i className='ri-list-check-3' style={{ fontSize: 40, color: 'var(--mui-palette-text-disabled)' }} />
+                      <Typography variant='body2' color='text.secondary' fontWeight={600}>
+                        {dictionary['shared'].No_data_available}
+                      </Typography>
+                    </Box>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                table.getRowModel().rows.map(row => (
+                  <TableRow
+                    key={row.id}
+                    hover
+                    sx={{
+                      opacity: loading ? 0.6 : 1,
+                      transition: 'opacity 0.2s',
+                      '&:last-child td': { borderBottom: 0 }
+                    }}
+                  >
+                    {row.getVisibleCells().map(cell => (
+                      <TableCell key={cell.id} sx={{ py: 1.5 }}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <TablePagination
+          component='div'
+          count={totalCount}
+          page={pagination.pageIndex}
+          rowsPerPage={pagination.pageSize}
+          onPageChange={(_, page) => table.setPageIndex(page)}
+          onRowsPerPageChange={e => {
+            table.setPageSize(Number(e.target.value))
+          }}
+          rowsPerPageOptions={[5, 7, 10, 25]}
+          labelRowsPerPage='Rows per page'
+          sx={{ borderTop: '1px solid', borderColor: 'divider' }}
+        />
+      </Paper>
+
+      <InspectionTypeForm
+        open={formOpen}
+        setOpen={setFormOpen}
+        mode={formMode}
+        initialData={formInitialData as any}
+        onSuccess={() => {
+          showToast(formMode === 'add' ? 'تمت الإضافة بنجاح' : 'تم التحديث بنجاح', 'success')
+          fetchInspectionTypes()
         }}
       />
 
@@ -651,8 +421,8 @@ const InspectionTypesListTable = () => {
       />
 
       {ToastElement}
-    </Card>
+    </Box>
   )
-}
+})
 
 export default InspectionTypesListTable

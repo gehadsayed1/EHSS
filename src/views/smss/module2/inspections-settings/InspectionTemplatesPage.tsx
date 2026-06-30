@@ -14,6 +14,7 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  Grid,
   IconButton,
   Table,
   TableBody,
@@ -22,10 +23,8 @@ import {
   TableHead,
   TableRow,
   TablePagination,
-  TextField,
   Tooltip,
   Typography,
-  InputAdornment,
   Skeleton,
   Paper,
   Snackbar,
@@ -33,9 +32,10 @@ import {
   MenuItem,
   FormControl,
   InputLabel,
-  Alert
+  Alert,
+  Divider
 } from '@mui/material'
-import { Plus, Trash2, Search, InspectionPanel } from 'lucide-react'
+import { Plus, Trash2, InspectionPanel, Eye, SquarePen, Form, Settings, CalendarRange } from 'lucide-react'
 
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import {
@@ -44,9 +44,47 @@ import {
   type InspectionTemplateType,
   type InspectionTemplatesPagedResponse
 } from '@/services/operations-safety-services/inspections'
+import FilterContainer from '@/components/ssmsComponents/FilterContainer'
 import InspectionTemplateForm from '@/views/smss/module2/inspections/InspectionTemplateForm'
 
 const DEFAULT_PAGE_SIZE = 10
+
+const SectionHeader = ({
+  icon,
+  color,
+  title,
+  subtitle
+}: {
+  icon: React.ReactNode
+  color: string
+  title: string
+  subtitle: string
+}) => (
+  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+    <Box
+      sx={{
+        width: 40,
+        height: 40,
+        borderRadius: '10px',
+        background: `linear-gradient(135deg, ${color}, ${color}dd)`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0
+      }}
+    >
+      {icon}
+    </Box>
+    <Box>
+      <Typography variant='h6' fontWeight={600}>
+        {title}
+      </Typography>
+      <Typography variant='body2' color='text.secondary' sx={{ mt: 0.25 }}>
+        {subtitle}
+      </Typography>
+    </Box>
+  </Box>
+)
 
 const LoadingSkeleton = ({ rows = 5, columns = 6 }) => (
   <>
@@ -81,6 +119,8 @@ export default function InspectionTemplatesPage() {
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [isActiveFilter, setIsActiveFilter] = useState('')
   const [formOpen, setFormOpen] = useState(false)
+  const [editTarget, setEditTarget] = useState<InspectionTemplateType | null>(null)
+  const [viewTarget, setViewTarget] = useState<InspectionTemplateType | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<InspectionTemplateType | null>(null)
   const [deleting, setDeleting] = useState(false)
 
@@ -89,6 +129,8 @@ export default function InspectionTemplatesPage() {
     message: '',
     severity: 'success'
   })
+
+  const activeFilterCount = (searchTerm ? 1 : 0) + (isActiveFilter ? 1 : 0)
 
   const debounceTimer = useRef<NodeJS.Timeout | null>(null)
 
@@ -203,32 +245,38 @@ export default function InspectionTemplatesPage() {
             variant='contained'
             startIcon={<Plus size={18} />}
             onClick={() => setFormOpen(true)}
-            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              borderRadius: '12px',
+              height: 40,
+              px: 2.5,
+              background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
+              '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
+            }}
           >
             {t?.template?.addNew || 'Add New Template'}
           </Button>
         </Box>
       </Box>
 
-      {/* Filter Bar */}
-      <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
-        <TextField
-          size='small'
-          placeholder={t?.common?.search || 'Search...'}
-          value={searchTerm}
-          onChange={e => handleSearchChange(e.target.value)}
-          sx={{
-            minWidth: 240,
-            '& .MuiOutlinedInput-root': { borderRadius: '10px' }
-          }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position='start'>
-                <Search size={18} />
-              </InputAdornment>
-            )
-          }}
-        />
+      <FilterContainer
+        searchValue={searchTerm}
+        onSearchChange={handleSearchChange}
+        searchPlaceholder={t?.common?.search || 'Search...'}
+        onRefresh={fetchTemplates}
+        loading={loading}
+        activeFilterCount={activeFilterCount}
+        onClearAll={() => {
+          setSearchTerm('')
+          setDebouncedSearch('')
+          setIsActiveFilter('')
+        }}
+        filtersLabel={t?.table?.filter?.label || 'Filters'}
+        clearAllLabel={t?.table?.filter?.clearAll || 'Clear all'}
+        refreshLabel={t?.common?.refresh || 'Refresh'}
+      >
         <FormControl size='small' sx={{ minWidth: 160 }}>
           <InputLabel id='is-active-label'>{t?.template?.status || 'Status'}</InputLabel>
           <Select
@@ -243,7 +291,7 @@ export default function InspectionTemplatesPage() {
             <MenuItem value='false'>{t?.common?.inactive || 'Inactive'}</MenuItem>
           </Select>
         </FormControl>
-      </Box>
+      </FilterContainer>
 
       {/* Table */}
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
@@ -389,11 +437,23 @@ export default function InspectionTemplatesPage() {
                         borderColor: 'divider'
                       }}
                     >
-                      <Tooltip title={t?.common?.delete || 'Delete'}>
-                        <IconButton size='small' color='error' onClick={() => setDeleteTarget(tmpl)}>
-                          <Trash2 size={16} />
-                        </IconButton>
-                      </Tooltip>
+                      <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center' }}>
+                        <Tooltip title={t?.common?.view || 'View'}>
+                          <IconButton size='small' color='info' onClick={() => setViewTarget(tmpl)}>
+                            <Eye size={16} />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title={t?.common?.edit || 'Edit'} arrow>
+                          <IconButton size='small' color='primary' onClick={() => setEditTarget(tmpl)}>
+                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title={t?.common?.delete || 'Delete'}>
+                          <IconButton size='small' color='error' onClick={() => setDeleteTarget(tmpl)}>
+                            <Trash2 size={16} />
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
                     </TableCell>
                   </TableRow>
                 ))
@@ -420,8 +480,207 @@ export default function InspectionTemplatesPage() {
         />
       </Card>
 
-      {/* Template Form Dialog */}
-      <InspectionTemplateForm open={formOpen} setOpen={setFormOpen} onSuccess={fetchTemplates} />
+      {/* Template Add Form Dialog */}
+      <InspectionTemplateForm
+        open={formOpen}
+        setOpen={setFormOpen}
+        mode='add'
+        onSuccess={fetchTemplates}
+      />
+
+      {/* Template Edit Form Dialog */}
+      <InspectionTemplateForm
+        open={!!editTarget}
+        setOpen={(open: boolean) => { if (!open) setEditTarget(null) }}
+        mode='edit'
+        initialData={editTarget}
+        onSuccess={fetchTemplates}
+      />
+
+      {/* View Detail Dialog */}
+      <Dialog
+        open={!!viewTarget}
+        onClose={() => setViewTarget(null)}
+        maxWidth='md'
+        fullWidth
+        scroll='body'
+        PaperProps={{
+          sx: {
+            borderRadius: '14px',
+            boxShadow: theme =>
+              theme.palette.mode === 'dark'
+                ? '0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06)'
+                : '0 24px 64px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.04)',
+            overflow: 'hidden',
+            bgcolor: 'background.paper'
+          }
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 2,
+            p: 4,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            bgcolor: theme =>
+              theme.palette.mode === 'dark'
+                ? 'rgba(var(--mui-palette-background-defaultChannel) / 0.4)'
+                : 'rgba(var(--mui-palette-background-defaultChannel) / 0.6)'
+          }}
+        >
+          <Box
+            sx={{
+              width: 52,
+              height: 52,
+              borderRadius: '14px',
+              background: 'linear-gradient(135deg, var(--mui-palette-info-light), var(--mui-palette-info-dark))',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              boxShadow: '0 4px 12px rgba(var(--mui-palette-info-mainChannel) / 0.35)'
+            }}
+          >
+            <InspectionPanel className='w-7 h-7 text-white' />
+          </Box>
+          <Box sx={{ textAlign: 'center' }}>
+            <Typography variant='h4' fontWeight={700} sx={{ lineHeight: 1.2 }}>
+              {viewTarget?.name}
+            </Typography>
+            <Typography variant='body1' color='text.secondary' sx={{ mt: 0.5 }}>
+              {t?.template?.manageTemplatesDesc || 'Template details overview'}
+            </Typography>
+          </Box>
+        </Box>
+        <DialogContent sx={{ p: 0 }}>
+          <Box sx={{ p: 4 }}>
+            {viewTarget && (
+              <>
+                {/* Basic Information Section */}
+                <Box sx={{ mb: 4 }}>
+                  <SectionHeader
+                    icon={<Form className='w-5 h-5 text-white' />}
+                    color='var(--mui-palette-info-main)'
+                    title={t?.form?.sections?.basicInfo || 'Basic Information'}
+                    subtitle={t?.form?.sections?.basicInfoDesc || 'Template name and description'}
+                  />
+                  <Grid container spacing={3}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <Typography variant='caption' color='text.secondary' fontWeight={600} display='block' sx={{ mb: 0.5 }}>
+                        {t?.template?.nameAr || 'Name (AR)'}
+                      </Typography>
+                      <Typography variant='body1' fontWeight={500}>
+                        {viewTarget.nameAr || '—'}
+                      </Typography>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <Typography variant='caption' color='text.secondary' fontWeight={600} display='block' sx={{ mb: 0.5 }}>
+                        {t?.template?.name || 'Name'}
+                      </Typography>
+                      <Typography variant='body1' fontWeight={500}>
+                        {viewTarget.name}
+                      </Typography>
+                    </Grid>
+                    <Grid size={{ xs: 12 }}>
+                      <Typography variant='caption' color='text.secondary' fontWeight={600} display='block' sx={{ mb: 0.5 }}>
+                        {t?.template?.descriptionAr || 'Description (AR)'}
+                      </Typography>
+                      <Typography variant='body2' color='text.secondary'>
+                        {viewTarget.descriptionAr || '—'}
+                      </Typography>
+                    </Grid>
+                    <Grid size={{ xs: 12 }}>
+                      <Typography variant='caption' color='text.secondary' fontWeight={600} display='block' sx={{ mb: 0.5 }}>
+                        {t?.template?.description || 'Description'}
+                      </Typography>
+                      <Typography variant='body2' color='text.secondary'>
+                        {viewTarget.description || '—'}
+                      </Typography>
+                    </Grid>
+                  </Grid>
+                </Box>
+
+                <Divider sx={{ my: 4 }} />
+
+                {/* Configuration Section */}
+                <Box sx={{ mb: 4 }}>
+                  <SectionHeader
+                    icon={<Settings className='w-5 h-5 text-white' />}
+                    color='var(--mui-palette-warning-main)'
+                    title={t?.form?.sections?.configuration || 'Configuration'}
+                    subtitle={t?.form?.sections?.configurationDesc || 'Inspection type and checklist assignment'}
+                  />
+                  <Grid container spacing={3}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <Typography variant='caption' color='text.secondary' fontWeight={600} display='block' sx={{ mb: 0.5 }}>
+                        {t?.template?.inspectionTypeLabel || 'Inspection Type'}
+                      </Typography>
+                      <Typography variant='body1' fontWeight={500}>
+                        {viewTarget.inspectionTypeNameAr || viewTarget.inspectionTypeName}
+                      </Typography>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <Typography variant='caption' color='text.secondary' fontWeight={600} display='block' sx={{ mb: 0.5 }}>
+                        {t?.template?.checklistLabel || 'Checklist'}
+                      </Typography>
+                      <Typography variant='body1' fontWeight={500}>
+                        {viewTarget.checklistNameAr || viewTarget.checklistName}
+                      </Typography>
+                    </Grid>
+                  </Grid>
+                </Box>
+
+                <Divider sx={{ my: 4 }} />
+
+                {/* Status & Metadata Section */}
+                <Box>
+                  <SectionHeader
+                    icon={<CalendarRange className='w-5 h-5 text-white' />}
+                    color='var(--mui-palette-success-main)'
+                    title={t?.common?.status || 'Status & Metadata'}
+                    subtitle='Template status and creation information'
+                  />
+                  <Grid container spacing={3}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <Typography variant='caption' color='text.secondary' fontWeight={600} display='block' sx={{ mb: 0.5 }}>
+                        {t?.common?.status || 'Status'}
+                      </Typography>
+                      <Chip
+                        label={viewTarget.isActive ? (t?.common?.active || 'Active') : (t?.common?.inactive || 'Inactive')}
+                        color={viewTarget.isActive ? 'success' : 'default'}
+                        size='small'
+                        variant='outlined'
+                        sx={{ fontWeight: 600, fontSize: '0.7rem' }}
+                      />
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <Typography variant='caption' color='text.secondary' fontWeight={600} display='block' sx={{ mb: 0.5 }}>
+                        {t?.common?.createdAt || 'Created At'}
+                      </Typography>
+                      <Typography variant='body1' fontWeight={500}>
+                        {viewTarget.createdAt ? new Date(viewTarget.createdAt).toLocaleDateString() : '—'}
+                      </Typography>
+                    </Grid>
+                  </Grid>
+                </Box>
+              </>
+            )}
+          </Box>
+        </DialogContent>
+        <DialogActions sx={{ justifyContent: 'center', p: 3, borderTop: '1px solid', borderColor: 'divider' }}>
+          <Button
+            onClick={() => setViewTarget(null)}
+            variant='contained'
+            color='secondary'
+            sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600, px: 4 }}
+          >
+            {t?.common?.close || 'Close'}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={!!deleteTarget} onClose={() => !deleting && setDeleteTarget(null)} maxWidth='xs'>

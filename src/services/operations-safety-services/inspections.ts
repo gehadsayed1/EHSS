@@ -523,11 +523,30 @@ export const getInspectionTemplates = async (): Promise<InspectionTemplateType[]
 
 export const getInspectionTemplate = async (templateId: string): Promise<InspectionTemplateType> => {
   try {
-    const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.inspectionTemplates}/${templateId}`)
+    const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.inspectionTemplateItem(templateId))
 
     return response.data
   } catch (error) {
     console.log('Error fetching inspection template:', error)
+    throw error
+  }
+}
+
+export const updateInspectionTemplate = async (
+  templateId: string,
+  payload: Partial<AddInspectionTemplatePayloadType & { isActive?: boolean }>
+): Promise<InspectionTemplateType> => {
+  try {
+    const updatePayload = { id: templateId, ...payload }
+
+    const response = await axiosInstance.put(
+      ENDPOINT_PATHS.operationsSafety.inspectionTemplateItem(templateId),
+      updatePayload
+    )
+
+    return response.data
+  } catch (error) {
+    console.error('Error updating inspection template:', error)
     throw error
   }
 }
