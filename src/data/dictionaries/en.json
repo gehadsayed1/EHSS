@@ -2651,6 +2651,7 @@
           "checklistSubtitle": "Choose the inspection checklist template",
           "template": "Template Selection",
           "templateSubtitle": "Choose an inspection template",
+          "templateLocked": "Template cannot be changed after creation",
           "details": "Inspection Details",
           "location": "Location & Assignment",
           "locationSubtitle": "Specify where and when the inspection will take place",

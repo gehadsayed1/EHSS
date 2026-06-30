@@ -394,14 +394,16 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
           <Box sx={{ p: 4 }}>
           <form onSubmit={handleSubmit(onSubmit)}>
             <Box sx={{ mb: 4 }}>
-              {isAdd && (
-                <SectionHeader
-                  icon='ri-file-list-3-line'
-                  color='primary'
-                  title={t?.form?.sections?.template || 'Template Selection'}
-                  subtitle={t?.form?.sections?.templateSubtitle || 'Choose an inspection template'}
-                />
-              )}
+              <SectionHeader
+                icon='ri-file-list-3-line'
+                color='primary'
+                title={t?.form?.sections?.template || 'Template Selection'}
+                subtitle={
+                  isAdd
+                    ? (t?.form?.sections?.templateSubtitle || 'Choose an inspection template')
+                    : (t?.form?.sections?.templateLocked || 'Template cannot be changed after creation')
+                }
+              />
               <Grid container spacing={3}>
                 <Grid size={{ xs: 12, md: 6 }}>
                   <Controller
@@ -415,6 +417,7 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
                         onChange={(_, newValue) => {
                           onChange(newValue ? newValue.id : '')
                         }}
+                        disabled={isEdit}
                         renderOption={(props, option) => (
                           <li {...props} key={option.id}>
                             {lang === 'ar' ? option.nameAr : option.name}

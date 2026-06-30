@@ -58,7 +58,9 @@ import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import InspectionForm from './InspectionForm'
 
-import InspectionTableFilters from './InspectionTableFilters'
+import dynamic from 'next/dynamic'
+
+const InspectionTableFilters = dynamic(() => import('./InspectionTableFilters'), { ssr: false })
 import InspectionTable from './InspectionTable'
 
 // Server Action Imports

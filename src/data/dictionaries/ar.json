@@ -2689,6 +2689,7 @@
           "checklistSubtitle": "اختر قالب قائمة تحقق التفتيش",
           "template": "اختيار القالب",
           "templateSubtitle": "اختر قالب التفتيش",
+          "templateLocked": "لا يمكن تغيير القالب بعد الإنشاء",
           "details": "تفاصيل التفتيش",
           "location": "الموقع والتعيين",
           "locationSubtitle": "تحديد أين ومتى سيتم التفتيش",
