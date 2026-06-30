@@ -5,7 +5,7 @@ import { updateTag } from 'next/cache'
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import { requirePermission } from '@/features/permissions/utils/requirePermission'
-import type { InspectionDataType } from '@/services/operations-safety-services/inspections'
+import type { InspectionDataType, updateInspectionPayloadType } from '@/services/operations-safety-services/inspections'
 
 /**
  * Create a new inspection and invalidate relevant cache tags.
@@ -60,7 +60,7 @@ return { success: false, error: error instanceof Error ? error.message : 'Unknow
 /**
  * Update an inspection and invalidate relevant cache tags.
  */
-export async function updateInspectionAction(id: string, data: Partial<InspectionDataType>) {
+export async function updateInspectionAction(id: string, data: Partial<updateInspectionPayloadType>) {
   try {
     await requirePermission('Inspections.Edit')
 
