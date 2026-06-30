@@ -264,8 +264,8 @@ const Inspector = ({
       ...prev,
       [result.inspectionItemId]: {
         inspectionItemId: result.inspectionItemId,
-        descriptionAr: result.noteAr || '',
-        description: result.note || '',
+        descriptionAr: result.noteAr || result.note || '',
+        description: result.note || result.noteAr || '',
         imageUrls: initialImages,
         severity: 'متوسط',
         correctiveAction: '',
@@ -668,7 +668,7 @@ const Inspector = ({
                         borderRadius: '8px'
                       }}
                     >
-                      <Typography variant='body2'>{isAr ? (result.noteAr || '') : (result.note || '')}</Typography>
+                      <Typography variant='body2'>{isAr ? (result.noteAr || result.note || '') : (result.note || result.noteAr || '')}</Typography>
                     </Paper>
                   </Box>
 

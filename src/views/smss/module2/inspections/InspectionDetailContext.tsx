@@ -8,6 +8,7 @@ import type { InspectionTemplateType } from '@/services/operations-safety-servic
 interface InspectionDetailContextValue {
   inspection: InspectionDataType | null
   refreshInspection: () => void
+  updateInspectionData: (data: InspectionDataType) => void
   departments: Department[]
   templates: InspectionTemplateType[]
   inspectionTypes: InspectionTypesDataType[]
@@ -19,6 +20,7 @@ export function InspectionDetailProvider({
   children, 
   inspection, 
   refreshInspection, 
+  updateInspectionData,
   departments, 
   templates,
   inspectionTypes
@@ -26,13 +28,14 @@ export function InspectionDetailProvider({
   children: ReactNode
   inspection: InspectionDataType | null
   refreshInspection: () => void
+  updateInspectionData: (data: InspectionDataType) => void
   departments: Department[]
   templates: InspectionTemplateType[]
   inspectionTypes: InspectionTypesDataType[]
 }): React.ReactElement {
   return React.createElement(
     InspectionDetailContext.Provider,
-    { value: { inspection, refreshInspection, departments, templates, inspectionTypes } },
+    { value: { inspection, refreshInspection, updateInspectionData, departments, templates, inspectionTypes } },
     children
   )
 }

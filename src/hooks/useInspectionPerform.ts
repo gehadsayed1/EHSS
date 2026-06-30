@@ -195,12 +195,12 @@ export const useInspectionPerform = ({
         })
       }
 
-      await inspectionEnd(inspectionId, signatureString)
+      const endedInspection = await inspectionEnd(inspectionId, signatureString)
 
       // Clear local draft
       localStorage.removeItem(`inspection_draft_${inspectionId}`)
       
-      onSuccess?.()
+      onSuccess?.(endedInspection)
     } catch (error) {
       console.error('Error submitting inspection:', error)
       const errorMessage = error instanceof Error ? error.message : 'Error occurred during upload. Progress has been saved successfully.'

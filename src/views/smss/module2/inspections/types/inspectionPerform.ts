@@ -64,7 +64,7 @@ export interface UseInspectionPerformParams {
   inspectionId: string
   templateId: string
   existingResults?: InspectionItemResult[]
-  onSuccess?: () => void
+  onSuccess?: (data?: any) => void
   showToast?: (message: string, type: 'success' | 'error' | 'info') => void
 }
 
@@ -96,7 +96,7 @@ export interface InspectionPerformDialogProps {
   inspectionData: InspectionData | null
   localAnswers: InspectionItemResult[]
   setLocalAnswers: (answers: InspectionItemResult[]) => void
-  onSuccess?: () => void
+  onSuccess?: (data?: any) => void
   userRole?: string
 }
 

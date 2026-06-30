@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useCallback } from 'react'
+import { useMemo, useState, useCallback, useEffect } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -49,8 +49,8 @@ import {
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useLocale } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import { useInspectionDetail } from './InspectionDetailContext'
-import type { InspectionDataType, InspectionResult } from '@/services/operations-safety-services/inspections'
-import { updateInspectionResult } from '@/services/operations-safety-services/inspections'
+import type { InspectionDataType, InspectionResult, InspectionChecklistItem } from '@/services/operations-safety-services/inspections'
+import { updateInspectionResult, getInspectionChecklistItems, getInspectionTemplate } from '@/services/operations-safety-services/inspections'
 import { selectCurrentUser } from '@/redux-store/slices/userSlice'
 import { useToast } from '../useToast'
 
@@ -96,7 +96,7 @@ const InspectionDetailContent = () => {
   const t = useInspectionTranslations()
   const { showToast, ToastElement } = useToast()
 
-  const { inspection, departments, templates, inspectionTypes } = useInspectionDetail()
+  const { inspection, departments, templates, inspectionTypes, updateInspectionData } = useInspectionDetail()
   const user = useSelector(selectCurrentUser)
   const userRoles = user?.user?.roles ?? user?.roles ?? []
   const isAdmin = userRoles.includes('Admin')
@@ -115,6 +115,21 @@ const InspectionDetailContent = () => {
     imageUrl: string
   }>({ isCompliant: true, note: '', noteAr: '', value: '', imageUrl: '' })
   const [saving, setSaving] = useState(false)
+  const [questions, setQuestions] = useState<InspectionChecklistItem[]>([])
+
+  // Load checklist items for question text resolution
+  useEffect(() => {
+    if (!inspection?.templateId) return
+    getInspectionTemplate(inspection.templateId)
+      .then(template => {
+        if (template?.checklistId) {
+          getInspectionChecklistItems(template.checklistId).then(setQuestions).catch(() => {})
+        }
+      })
+      .catch(() => {})
+  }, [inspection?.templateId])
+
+  const questionMap = useMemo(() => new Map(questions.map(q => [q.id, q])), [questions])
 
   // Build lookup maps for locale-aware name resolution (same as risk module)
   const deptMap = useMemo(() => new Map(departments.map(d => [d.id, d])), [departments])
@@ -176,15 +191,19 @@ return fallback ?? t?.common?.notSpecified ?? '—'
   }
 
   const handleSaveResult = async () => {
-    if (!editingResult) return
+    if (!editingResult || !inspection) return
     setSaving(true)
     try {
-      await updateInspectionResult(editingResult.id, {
+      const updated = await updateInspectionResult(editingResult.id, {
         isCompliant: editForm.isCompliant,
         note: editForm.note,
         noteAr: editForm.noteAr,
         value: editForm.value,
         imageUrl: editForm.imageUrl
+      })
+      updateInspectionData({
+        ...inspection,
+        results: inspection.results.map(r => (r.id === updated.id ? updated : r))
       })
       showToast(t?.messages?.saved ?? 'Result updated successfully', 'success')
       setEditDialogOpen(false)
@@ -378,7 +397,10 @@ return locationValue || (t?.common?.notSpecified ?? '—')
                                 </Typography>
                                 <Box>
                                   <Typography variant='body2' fontWeight={600}>
-                                    {result.inspectionItemId}
+                                    {(() => {
+                                      const q = questionMap.get(result.inspectionItemId)
+                                      return q ? (isAr ? q.textAr || q.text : q.text) : result.inspectionItemId
+                                    })()}
                                   </Typography>
                                   <Chip
                                     label={
