@@ -274,7 +274,14 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
 
   // 2. فورم التعديل (سنستخدم مثيل واحد ونعيد تعيين قيمه عند الحاجة)
   const editFormMethods = useForm<InspectionItemSchemaType>({
-    resolver: valibotResolver(InspectionItemSchema)
+    resolver: valibotResolver(InspectionItemSchema),
+    defaultValues: {
+      checklistId: '',
+      text: '',
+      textAr: '',
+      weight: 'متوسط',
+      displayOrder: 1
+    }
   })
 
   // --- API Actions (Wrapped in useCallback for stability) ---
@@ -594,6 +601,15 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
       </DialogActions>
 
       {ToastElement}
+
+      {/* Delete confirmation dialog */}
+      <DeleteConfirmDialog
+        open={!!itemToDelete}
+        itemName={itemToDelete?.text || ''}
+        deleting={deleting}
+        onClose={() => setItemToDelete(null)}
+        onConfirm={handleDeleteItem}
+      />
     </Dialog>
   )
 }

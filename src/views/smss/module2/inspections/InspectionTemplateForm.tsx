@@ -352,6 +352,11 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
                       onChange={(_, newValue) => {
                         onChange(newValue ? newValue.id : '')
                       }}
+                      renderOption={(props, option) => (
+                        <li {...props} key={option.id}>
+                          {lang === 'ar' ? option.nameAr : option.name}
+                        </li>
+                      )}
                       renderInput={params => (
                         <TextField
                           {...params}
@@ -379,6 +384,11 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
                       onChange={(_, newValue) => {
                         onChange(newValue ? newValue.id : '')
                       }}
+                      renderOption={(props, option) => (
+                        <li {...props} key={option.id}>
+                          {lang === 'ar' ? option.nameAr : option.name}
+                        </li>
+                      )}
                       renderInput={params => (
                         <TextField
                           {...params}

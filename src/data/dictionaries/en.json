@@ -2919,6 +2919,7 @@
       },
       "inspection-checklists": {
         "inspection-checklists-title": "Inspection Checklists Management",
+        "inspection-checklists-subtitle": "Manage inspection checklists",
         "add-new-inspection-checklist": "Add new inspection checklist",
         "edit-inspection-checklist": "Edit inspection checklist",
         "inspection-checklists-search": "Search for inspection checklists",

@@ -1,7 +1,7 @@
 /* eslint-disable */
 'use client'
 
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 
 import {
   Box,
@@ -51,7 +51,6 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 
 import InspectionChecklistForm from './InspectionChecklistForm'
 import InspectionChecklistItemsSettings from './InspectionChecklistItemsSettings'
-import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 
 import type {
   InspectionChecklistsDataType
@@ -90,8 +89,6 @@ const makeFieldSx = (active: boolean) => ({
 const InspectionChecklistsListTable = () => {
   const { lang } = useParams()
   const dictionary = useDictionary()
-  const tableRef = useRef<HTMLDivElement>(null)
-
   const langValue = Array.isArray(lang) ? lang[0] : lang
 
   const [loading, setLoading] = useState(false)
@@ -111,8 +108,6 @@ const InspectionChecklistsListTable = () => {
   const [viewItemsOpen, setViewItemsOpen] = useState(false)
   const [viewItemsId, setViewItemsId] = useState<string>('')
   const [viewItemsName, setViewItemsName] = useState<string>('')
-
-  const [printModalOpen, setPrintModalOpen] = useState(false)
 
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean
@@ -348,11 +343,8 @@ const InspectionChecklistsListTable = () => {
         }}
       >
         <Box>
-          <Typography variant='h5' fontWeight={700} color='text.primary'>
-            {dictionary['module_2'].settings['inspection-checklists']['inspection-checklists-title']}
-          </Typography>
-          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
-            {t('inspection-checklists-subtitle', 'Manage inspection checklists')}
+          <Typography variant='body2' color='text.secondary'>
+            {dictionary['module_2'].settings['inspection-checklists']['inspection-checklists-subtitle']}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 1 }}>
@@ -372,15 +364,6 @@ const InspectionChecklistsListTable = () => {
             }}
           >
             {dictionary['module_2'].settings['inspection-checklists']['add-new-inspection-checklist']}
-          </Button>
-          <Button
-            variant='outlined'
-            color='secondary'
-            startIcon={<i className='ri-upload-2-line' />}
-            onClick={() => setPrintModalOpen(true)}
-            sx={{ borderRadius: '12px' }}
-          >
-            {dictionary['shared'].Export}
           </Button>
         </Box>
       </Box>
@@ -661,13 +644,6 @@ const InspectionChecklistsListTable = () => {
         </Alert>
       </Snackbar>
 
-      {/* Print/Export modal */}
-      <PrintTableModal
-        open={printModalOpen}
-        setOpen={setPrintModalOpen}
-        onClose={() => setPrintModalOpen(false)}
-        tableRef={tableRef}
-      />
     </Box>
   )
 }
