@@ -258,6 +258,7 @@ export interface InspectionChecklistsParams {
   Page?: number
   PageSize?: number
   SearchTerm?: string
+  isActive?: boolean
 }
 
 export interface InspectionChecklistsResponse {

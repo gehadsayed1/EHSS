@@ -2514,7 +2514,10 @@
         "department": "قسم",
         "assign": "تعيين",
         "compliant": "مطابق",
-        "notCompliant": "غير مطابق"
+        "notCompliant": "غير مطابق",
+        "all": "الكل",
+        "active": "نشط",
+        "inactive": "غير نشط"
       },
       "enums": {
         "status": {

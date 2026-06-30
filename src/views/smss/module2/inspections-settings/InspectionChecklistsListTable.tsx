@@ -13,6 +13,10 @@ import {
   IconButton,
   Tooltip,
   CircularProgress,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
   Table,
   TableBody,
   TableCell,
@@ -96,6 +100,7 @@ const InspectionChecklistsListTable = () => {
 
   const [data, setData] = useState<InspectionChecklistsDataType[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
+  const [isActiveFilter, setIsActiveFilter] = useState('')
   const columnHelper = createColumnHelper<InspectionChecklistsDataType>()
 
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 7 })
@@ -132,7 +137,8 @@ const InspectionChecklistsListTable = () => {
       const response = await getInspectionChecklists({
         Page: pagination.pageIndex + 1,
         PageSize: pagination.pageSize,
-        SearchTerm: globalFilter
+        SearchTerm: globalFilter,
+        isActive: isActiveFilter || undefined
       })
       setData(response.items)
       setTotalCount(response.totalCount || 0)
@@ -146,7 +152,7 @@ const InspectionChecklistsListTable = () => {
 
   useEffect(() => {
     fetchInspectionChecklists()
-  }, [globalFilter, pagination.pageIndex, pagination.pageSize])
+  }, [globalFilter, isActiveFilter, pagination.pageIndex, pagination.pageSize])
 
   const handleDeleteInspectionChecklist = async () => {
     if (!deleteDialog.item) return
@@ -327,7 +333,7 @@ const InspectionChecklistsListTable = () => {
     return dict[key] ?? fallback
   }
 
-  const activeFilterCount = globalFilter ? 1 : 0
+  const activeFilterCount = (globalFilter ? 1 : 0) + (isActiveFilter ? 1 : 0)
 
   return (
     <Box>
@@ -436,6 +442,23 @@ const InspectionChecklistsListTable = () => {
               }
             }}
           />
+          <FormControl size='small' sx={{ minWidth: 160 }}>
+            <InputLabel id='is-active-label'>{dictionary['module_2'].settings['inspection-checklists']['active-status']}</InputLabel>
+            <Select
+              labelId='is-active-label'
+              value={isActiveFilter}
+              label={dictionary['module_2'].settings['inspection-checklists']['active-status']}
+              onChange={e => {
+                setIsActiveFilter(e.target.value)
+                setPagination(p => ({ ...p, pageIndex: 0 }))
+              }}
+              sx={{ borderRadius: '10px' }}
+            >
+              <MenuItem value=''>{shared('All', 'All')}</MenuItem>
+              <MenuItem value='true'>{dictionary['module_2'].settings['inspection-checklists']['active']}</MenuItem>
+              <MenuItem value='false'>{dictionary['module_2'].settings['inspection-checklists']['not-active']}</MenuItem>
+            </Select>
+          </FormControl>
         </Box>
       </Box>
 

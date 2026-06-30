@@ -2448,7 +2448,10 @@
         "department": "Department",
         "assign": "Assign",
         "compliant": "Compliant",
-        "notCompliant": "Not Compliant"
+        "notCompliant": "Not Compliant",
+        "all": "All",
+        "active": "Active",
+        "inactive": "Inactive"
       },
       "enums": {
         "status": {
