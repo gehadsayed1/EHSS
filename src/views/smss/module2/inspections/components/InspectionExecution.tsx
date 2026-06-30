@@ -24,7 +24,7 @@ interface InspectionExecutionProps {
   inspectionDataForPerform: any
   localAnswers: any
   setLocalAnswers: (answers: any) => void
-  handleOperationSuccess: () => void
+  handleOperationSuccess: (data?: any) => void
   isAdmin: boolean
   isSafetyManager: boolean
   isInspector: boolean

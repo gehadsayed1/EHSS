@@ -1,18 +1,20 @@
 /* eslint-disable */
 'use client'
 
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, forwardRef, useImperativeHandle } from 'react'
 
 import {
   Box,
   Typography,
   Button,
-  TextField,
-  InputAdornment,
   Chip,
   IconButton,
   Tooltip,
   CircularProgress,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
   Table,
   TableBody,
   TableCell,
@@ -50,8 +52,8 @@ import { useParams } from 'next/navigation'
 import { useDictionary } from '@/contexts/DictionaryContext'
 
 import InspectionChecklistForm from './InspectionChecklistForm'
+import FilterContainer from '@/components/ssmsComponents/FilterContainer'
 import InspectionChecklistItemsSettings from './InspectionChecklistItemsSettings'
-import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 
 import type {
   InspectionChecklistsDataType
@@ -76,22 +78,20 @@ const fuzzyFilter: FilterFn<any> = (row, columnId, value, addMeta) => {
   return itemRank.passed
 }
 
-const makeFieldSx = (active: boolean) => ({
-  '& .MuiOutlinedInput-root': {
-    borderRadius: '12px',
-    bgcolor: active ? 'primary.lighter' : 'transparent',
-    '& fieldset': { borderColor: active ? 'primary.light' : 'divider', borderWidth: active ? '2px' : '1.5px' },
-    '&:hover fieldset': { borderColor: 'primary.light' },
-    '&.Mui-focused fieldset': { borderColor: 'primary.main', borderWidth: '2px' }
-  },
-  '& .MuiOutlinedInput-input': { fontSize: '0.875rem' }
-})
+export interface InspectionChecklistsTableHandle {
+  openAddForm: () => void
+}
 
-const InspectionChecklistsListTable = () => {
+const InspectionChecklistsListTable = forwardRef<InspectionChecklistsTableHandle, object>((_props, ref) => {
+  useImperativeHandle(ref, () => ({
+    openAddForm: () => {
+      setFormMode('add')
+      setFormInitialData(null)
+      setFormOpen(true)
+    }
+  }))
   const { lang } = useParams()
   const dictionary = useDictionary()
-  const tableRef = useRef<HTMLDivElement>(null)
-
   const langValue = Array.isArray(lang) ? lang[0] : lang
 
   const [loading, setLoading] = useState(false)
@@ -99,6 +99,7 @@ const InspectionChecklistsListTable = () => {
 
   const [data, setData] = useState<InspectionChecklistsDataType[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
+  const [isActiveFilter, setIsActiveFilter] = useState('')
   const columnHelper = createColumnHelper<InspectionChecklistsDataType>()
 
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 7 })
@@ -111,8 +112,6 @@ const InspectionChecklistsListTable = () => {
   const [viewItemsOpen, setViewItemsOpen] = useState(false)
   const [viewItemsId, setViewItemsId] = useState<string>('')
   const [viewItemsName, setViewItemsName] = useState<string>('')
-
-  const [printModalOpen, setPrintModalOpen] = useState(false)
 
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean
@@ -137,7 +136,8 @@ const InspectionChecklistsListTable = () => {
       const response = await getInspectionChecklists({
         Page: pagination.pageIndex + 1,
         PageSize: pagination.pageSize,
-        SearchTerm: globalFilter
+        SearchTerm: globalFilter,
+        isActive: isActiveFilter ? isActiveFilter === 'true' : undefined
       })
       setData(response.items)
       setTotalCount(response.totalCount || 0)
@@ -151,7 +151,7 @@ const InspectionChecklistsListTable = () => {
 
   useEffect(() => {
     fetchInspectionChecklists()
-  }, [globalFilter, pagination.pageIndex, pagination.pageSize])
+  }, [globalFilter, isActiveFilter, pagination.pageIndex, pagination.pageSize])
 
   const handleDeleteInspectionChecklist = async () => {
     if (!deleteDialog.item) return
@@ -186,13 +186,13 @@ const InspectionChecklistsListTable = () => {
           </Typography>
         )
       }),
-      columnHelper.accessor('createdByName', {
-        header: dictionary['module_2'].settings['inspection-checklists']['created-by'],
+      columnHelper.accessor('itemsCount', {
+        header: dictionary['module_2'].settings['inspection-checklists']['items-count'],
         cell: ({ row }) => (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <i className='ri-user-line' style={{ fontSize: 16, color: 'var(--mui-palette-text-secondary)' }} />
-            <Typography color='text.primary' variant='body2' sx={{ fontWeight: 500 }}>
-              {row.original.createdByName}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <i className='ri-list-check-2' style={{ fontSize: 17, color: 'var(--mui-palette-primary-main)' }} />
+            <Typography variant='body2' fontWeight={600}>
+              {row.original.itemsCount ?? 0}
             </Typography>
           </Box>
         )
@@ -332,129 +332,43 @@ const InspectionChecklistsListTable = () => {
     return dict[key] ?? fallback
   }
 
-  const activeFilterCount = globalFilter ? 1 : 0
+  const activeFilterCount = (globalFilter ? 1 : 0) + (isActiveFilter ? 1 : 0)
 
   return (
-    <Box>
-      {/* Page header */}
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          mb: 3,
-          flexWrap: 'wrap',
-          gap: 2
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <FilterContainer
+        searchValue={globalFilter}
+        onSearchChange={value => {
+          setGlobalFilter(value)
+          setPagination(p => ({ ...p, pageIndex: 0 }))
         }}
+        searchPlaceholder={dictionary['module_2'].settings['inspection-checklists']['inspection-checklists-search']}
+        onRefresh={fetchInspectionChecklists}
+        loading={loading}
+        activeFilterCount={activeFilterCount}
+        onClearAll={() => setGlobalFilter('')}
+        filtersLabel={t('filter-label', 'Filters')}
+        clearAllLabel={t('clear-all', 'Clear all')}
+        refreshLabel={shared('Refresh', 'Refresh')}
       >
-        <Box>
-          <Typography variant='h5' fontWeight={700} color='text.primary'>
-            {dictionary['module_2'].settings['inspection-checklists']['inspection-checklists-title']}
-          </Typography>
-          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
-            {t('inspection-checklists-subtitle', 'Manage inspection checklists')}
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setFormMode('add')
-              setFormInitialData(null)
-              setFormOpen(true)
-            }}
-            sx={{
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
-              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
-              '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
-            }}
-          >
-            {dictionary['module_2'].settings['inspection-checklists']['add-new-inspection-checklist']}
-          </Button>
-          <Button
-            variant='outlined'
-            color='secondary'
-            startIcon={<i className='ri-upload-2-line' />}
-            onClick={() => setPrintModalOpen(true)}
-            sx={{ borderRadius: '12px' }}
-          >
-            {dictionary['shared'].Export}
-          </Button>
-        </Box>
-      </Box>
-
-      {/* Filters */}
-      <Box
-        sx={{
-          border: '1px solid',
-          borderColor: 'divider',
-          borderRadius: '16px',
-          p: 2.5,
-          mb: 3,
-          bgcolor: 'background.paper'
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <i className='ri-filter-3-line' style={{ fontSize: 18, color: 'var(--mui-palette-primary-main)' }} />
-            <Typography variant='subtitle2' fontWeight={600}>
-              {t('filter-label', 'Filters')}
-            </Typography>
-            {activeFilterCount > 0 && (
-              <Chip
-                label={activeFilterCount}
-                size='small'
-                color='primary'
-                sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
-              />
-            )}
-          </Box>
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            {activeFilterCount > 0 && (
-              <Button
-                size='small'
-                variant='text'
-                color='error'
-                onClick={() => setGlobalFilter('')}
-                sx={{ fontSize: '0.75rem' }}
-              >
-                {t('clear-all', 'Clear all')}
-              </Button>
-            )}
-            <Tooltip title={shared('Refresh', 'Refresh')}>
-              <IconButton size='small' onClick={fetchInspectionChecklists} disabled={loading}>
-                <i className='ri-refresh-line' style={{ fontSize: 16 }} />
-              </IconButton>
-            </Tooltip>
-          </Box>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-          <TextField
-            size='small'
-            placeholder={dictionary['module_2'].settings['inspection-checklists']['inspection-checklists-search']}
-            value={globalFilter}
+        <FormControl size='small' sx={{ minWidth: 160 }}>
+          <InputLabel id='is-active-label'>{dictionary['module_2'].settings['inspection-checklists']['active-status']}</InputLabel>
+          <Select
+            labelId='is-active-label'
+            value={isActiveFilter}
+            label={dictionary['module_2'].settings['inspection-checklists']['active-status']}
             onChange={e => {
-              setGlobalFilter(e.target.value)
+              setIsActiveFilter(e.target.value)
               setPagination(p => ({ ...p, pageIndex: 0 }))
             }}
-            sx={{ ...makeFieldSx(!!globalFilter), minWidth: 220, flex: 1 }}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position='start'>
-                    <i
-                      className='ri-search-line'
-                      style={{ fontSize: 16, color: 'var(--mui-palette-text-secondary)' }}
-                    />
-                  </InputAdornment>
-                )
-              }
-            }}
-          />
-        </Box>
-      </Box>
+            sx={{ borderRadius: '10px' }}
+          >
+            <MenuItem value=''>{shared('All', 'All')}</MenuItem>
+            <MenuItem value='true'>{dictionary['module_2'].settings['inspection-checklists']['active']}</MenuItem>
+            <MenuItem value='false'>{dictionary['module_2'].settings['inspection-checklists']['not-active']}</MenuItem>
+          </Select>
+        </FormControl>
+      </FilterContainer>
 
       {/* Table */}
       <Paper
@@ -661,15 +575,8 @@ const InspectionChecklistsListTable = () => {
         </Alert>
       </Snackbar>
 
-      {/* Print/Export modal */}
-      <PrintTableModal
-        open={printModalOpen}
-        setOpen={setPrintModalOpen}
-        onClose={() => setPrintModalOpen(false)}
-        tableRef={tableRef}
-      />
     </Box>
   )
-}
+})
 
 export default InspectionChecklistsListTable

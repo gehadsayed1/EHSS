@@ -152,7 +152,7 @@ const horizontalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>
                 (dictionary['navigation'] as any)?.module2_services['inspections-statistics'] ||
                 'Inspections Statistics',
               href: '/operations-safety/inspections-statistics'
-            }
+            },
           ]
         },
 

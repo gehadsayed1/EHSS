@@ -27,43 +27,50 @@ npm run clear        # rm -rf node_modules .next
 - All routes are under `src/app/[lang]/` with i18n locale prefix (`ar` default, `en`).
 - `next.config.ts` redirects `/` → `/ar/dashboards/landing`, and `/:lang/dashboard` → `/:lang/dashboards/landing`. Unmatched paths default to `/ar/:path*`.
 - Route groups:
-  - `(dashboard)/(private)/` — authenticated dashboard pages
-  - `(modules)/` — feature modules (19 total):
-    - `training`, `incidents`, `risk-management`, `operations-safety`, `environmental`, `reports`, `document-library`, `audit-logs`, `niosh`, `lookups`, `master-data-compliance-management`, `first-aid`, `equipment`, `evacuation`, `observation`, `task`, `confined-space`, `spi`
+  - `(dashboard)/(private)/` — authenticated dashboard pages (business, executive, landing)
+  - `(modules)/` — feature modules (23 total):
+    - `admin-tasks`, `audit-logs`, `confined-space`, `document-library`, `environmental`, `equipment`, `evacuation`, `first-aid`, `incidents`, `inspection-checklists`, `inspection-templates`, `inspection-types`, `lookups`, `master-data-compliance-management`, `niosh`, `observation`, `operations-safety`, `reports`, `risk-management`, `spi`, `task`, `training`, `work-permits`
   - `(blank-layout-pages)/` — login, register, forgot-password (guest-only group)
-  - `front-pages/` — public-facing pages: pricing, help-center, landing-page, payment, checkout
 - **Landing page**: `src/views/landing/LandingDashboardView.tsx` — main dashboard after login.
 
 ### Code organization
-- `src/services/` — API client modules: training/, incident/, operations-safety-services/, (companyDataModule)/, spi/, plus standalone files (firstAidService, nioshService, reportService, documentLibraryService, jsaService, risk* services).
-- `src/configs/endpointPaths.ts` — **single source of truth** for all API endpoint paths. Nested modules: training, auth, departments, sites, employees, incidents, users, Risk, operationsSafety (inspections, work permits, environmental cases, confined space permits, audits), documentLibrary, companyData, lookup, notifications, equipment, accidentRate, spi, evacuation, auditLogs, niosh, reports.
+- `src/services/` — API client modules: training/, incident/, operations-safety-services/, (companyDataModule)/, spi/, plus standalone files (firstAidService, nioshService, reportService, documentLibraryService, observationService, taskService, jsaService, risk* services).
+- `src/configs/endpointPaths.ts` — **single source of truth** for all API endpoint paths. 31 top-level module keys: training, auth, departments, sites, employees, externalEntities, roles, incidents, users, Risk, operationsSafety (inspections, work permits, environmental, confined space, audits), documentLibrary, companyData, lookup, notifications, notify, equipment, accidentRate, spi, evacuation, auditLogs, niosh, reports, task, tasks (plural — unified admin tasks), observation.
 - `src/configs/i18n.ts` — locales: `['en', 'ar']`, default `ar`, direction map.
 - `src/views/` — page-level view components:
-  - `smss/module1/` — Company info, safety policy/structure, employees, contracts, licenses, external entities, user permissions
-  - `smss/module2/` — inspections, audits, confined-spaces, environmental-cases, equipment, evacuations, work-permits, settings
-  - `smss/module3/` — dashboard, incidents
-  - `smss/module6/` — risk (hazards, controls, reviews, JSA, statistics, details)
-  - `smss/confined-space/` — dashboard + templates
-  - `smss/environmental/` — dashboard + case-types + templates
-  - `smss/equipment/` — dashboard + types + checklists + inspections + ppms + calibrations
-  - `smss/evacuation/` — dashboard + team-assignments + templates
-  - `smss/first-aid/` — boxes CRUD, usage, alerts, items
-  - `smss/niosh/` — analysis CRUD with guidance cards
-  - `smss/reports/` — templates, schedules, KPIs, prebuilt reports, generator
-  - `smss/documentLibrary/` — categories tree + documents + dashboard
-  - `smss/audit-logs/` — dashboard viewer
-  - `smss/lookups/` — activities, regions, cities CRUD + statistics
-  - `smss/observation/` — dashboard
-  - `smss/task/` — dashboard
-  - `spi/` — accident-rate, LTIR, LTIFR, accident-cost-rate calculators + dashboard
-- `src/types/` — TypeScript types: training/, incidents/, risk/, smss/, spi/, reports/, equipment/, notifications, menuTypes.
+  - `smss/module1/` — Company info, safety policy/structure, employees, contracts, licenses, external entities, user permissions (57 files)
+  - `smss/module2/` — Operations safety: audits, confined-spaces, environmental-cases, equipment, evacuations, inspections, inspections-settings, work-permits, work-permits-settings (160 files — largest)
+  - `smss/module3/` — Incident dashboard + incident list (3 files)
+  - `smss/module6/` — Risk management: hazards, controls, reviews, JSA, risk register, statistics, details (68 files)
+  - `smss/admin-tasks/` — Cross-module unified task tracking dashboard (10 files)
+  - `smss/confined-space/` — dashboard + templates (6 files)
+  - `smss/environmental/` — dashboard + case-types + templates (7 files)
+  - `smss/equipment/` — dashboard + types + checklists + inspections + ppms + calibrations (8 files)
+  - `smss/evacuation/` — dashboard + team-assignments + templates (8 files)
+  - `smss/first-aid/` — boxes CRUD, usage, alerts, items (13 files)
+  - `smss/niosh/` — analysis CRUD with guidance cards (8 files)
+  - `smss/reports/` — templates, schedules, KPIs, prebuilt reports, generator (10 files)
+  - `smss/documentLibrary/` — categories tree + documents + dashboard (3 files)
+  - `smss/audit-logs/` — dashboard viewer (1 file)
+  - `smss/lookups/` — activities, regions, cities CRUD + statistics (15 files)
+  - `smss/observation/` — full observation CRUD: detail, forms, list, dashboard (17 files)
+  - `smss/task/` — full operations safety task CRUD: detail, forms, list, ratings, workflow, dashboard (19 files)
+  - `smss/shared/` — ModuleStatCard component (1 file)
+  - `spi/` — accident-rate, LTIR, LTIFR, accident-cost-rate calculators + dashboard (5 files)
+  - `incidents/` — standalone incident module with form, list, actions, details (24 files)
+  - `modules/training/` — standalone training module: certificates, employees, plans, programs, sessions (17 files)
+  - `executive/` — Executive dashboard with KPI strips, chart widgets (14 files)
+  - `landing/` — LandingDashboardView + excel data export (2 files)
+  - `audit-logs/` — full audit log viewer with components, hooks, services, state (18 files)
+  - `notifications/` — composer, preferences, list (3 files)
+- `src/types/` — TypeScript types: training/ (11), incidents/ (12), risk/ (5), smss/ (companyDataModule/ 10 + 7 root-level), spi/, reports/, equipment/, apps/ (10), pages/ (4), notifications, menuTypes, unified-task.types, confined-space-translations, environmental-translations, observation-translations, task-translations, work-permit-translations, corrective-status.enum.
 - `src/prisma/schema.prisma` — local SQLite schema (used by next-auth).
-- `src/server/actions/` — 20 server action files (confinedSpace, environmental, equipment, evacuation, hazards, inspections, JSA, NIOSH, reports, risks, etc.)
-- `src/server/queries/` — 21 query files (audits, confinedSpaces, dashboardStats, environmental, equipment, evacuation, hazards, inspections, JSA, lookups, NIOSH, reports, risks, etc.)
+- `src/server/actions/` — 24 server action files: activity, assessment, city, confinedSpace, confinedSpaceTemplate, control, environmental, environmentalCaseType, environmentalTemplate, equipment, evacuation, evacuationTemplate, hazard, inspection, jsa, niosh, observation, region, report, review, risk, task, workPermit, workPermitTemplate.
+- `src/server/queries/` — 27 query files: activity, auditLog, audit, city, combinedDashboard, company, confinedSpaces, control, dashboardStatistics, environmental, equipment, evacuation, hazard, inspection, jsa, lookup, lookupStatistics, niosh, observation, region, report, review, risk, statistics, task, unifiedTask, workPermits.
 - `src/redux-store/` — Redux store with slices: calendar, chat, company, email, incident, kanban, notification, user.
-- `src/hooks/` — 35 hooks covering audits, confined space, environmental, equipment, evacuation, incidents, inspections, translations, etc.
-- `src/components/` — layout/, safety/ (AccidentRateWidget), ssmsComponents/ (ConfirmDialog, DepartmentPicker, ExportModals, FileUploader, FormStepper, LeafletMap, LibraryPickerModal, MapPicker, SignaturePadField, UserPicker, etc.), reports/, spi/, workflow/, dialogs/.
-- `src/constants/` — assignmentTypes.ts, controlTypes.ts
+- `src/hooks/` — 39 hooks across 39 files: paged data hooks (~14), translation hooks (~11), incident sub-entity hooks (~7), inspection performance hooks (~4), utility hooks (~3). Includes companyDataModule/ (5 hooks: useBase64Img, useExternalEntities, useGlobalSearch, useLicenses, useLicenseTypes).
+- `src/components/` — 16 subdirectories + 9 standalone files. Notable: layout/ (horizontal/vertical/shared — ~30 files), dialogs/ (16 subdirs — ~28 files), ssmsComponents/ (18 files incl. incidents/ subdir), dashboard/ (15 widgets), reports/ (4 templates + 12 section components), spi/ (8 SPI components), safety/ (AccidentRateWidget + hook), anatomy/ (body maps for injuries), workflow/ (ActivityTimeline), theme/ (theme system).
+- `src/constants/` — assignmentTypes.ts, controlTypes.ts, confinedSpaceConstants.ts (PPE + entry conditions), featureFlags.ts.
 
 ### Path aliases (tsconfig.json)
 - `@/*` → `./src/*`
@@ -91,7 +98,7 @@ npm run clear        # rm -rf node_modules .next
 
 ## API integration
 - Backend API at `API_URL` env var (`https://project.demo.uvix10.com/SSMS/api`).
-- All endpoints defined in `src/configs/endpointPaths.ts` as `ENDPOINT_PATHS`.
+- All endpoints defined in `src/configs/endpointPaths.ts` as `ENDPOINT_PATHS`. 31 top-level module keys: training, auth, departments, sites, employees, externalEntities, roles, incidents, users, Risk, operationsSafety (inspections, work permits, environmental, confined space, audits), documentLibrary, companyData, lookup, notifications, notify, equipment, accidentRate, spi, evacuation, auditLogs, niosh, reports, task, tasks (plural — unified admin tasks), observation.
 - Services use axios (imported via shared API client).
 - SignalR (`@microsoft/signalr`) for real-time notifications.
 - Server actions in `src/server/actions/` and queries in `src/server/queries/` use `fetchWithAuth`.
@@ -231,6 +238,33 @@ Destructure the monolithic NotificationComposerView into small granular reusable
 - `src/views/notifications/NotificationComposerView.tsx` — Reduced from 353 to 302 lines. Removed inline `LinkTargetOption` interface + `LINK_TARGET_OPTIONS` array + all inline MUI markup for recipient, type select, and link target. Replaced with 3 child component imports + 3 JSX tags. Removed unused MUI imports (RadioGroup, FormControlLabel, Radio, FormControl, FormLabel, FormHelperText, Select, MenuItem).
 - `src/modules/notifications/index.ts` — Added barrel exports for `LinkTargetOption`, `LINK_TARGET_OPTIONS`, `NotificationTypeSelect`, `LinkTargetSelect`, `RecipientSelector`.
 
-### Verification
-- All modified files pass ESLint (0 errors, 0 warnings)
-- Icons render in both notification type dropdown (from `notificationStyles.ts` colors/icons) and link target dropdown (from `notificationLinks.ts` Remix icons)
+## Session Summary — Inspection Module Bug Fixes
+
+### Goal
+Fix inspection module payload shape mismatches, missing endpoints, silent error swallows, hook placement violations, and update swagger.json / SKILL.md.
+
+### Done
+- **Phase 1.1**: Fixed `updateInspectionAction` payload shape — removed nested `{ id, model: {...} }` wrapper, now sends flat `{ id, location, locationAr, ... }` matching `UpdateInspectionModel` (flat id at root).
+- **Phase 1.2**: Fixed `inspectionResults` in `useInspectionPerform` — strips `isAcceptedLocally`/`isSavedInDB` before POST to avoid `additionalProperties: false` 400 rejection from API.
+- **Phase 1.3**: Verified View/Edit buttons already work in `InspectionTable.tsx` — View navigates to detail page via Next.js `Link`, Edit opens `InspectionForm` via `OpenDialogOnElementClick`.
+- **Phase 1.4**: Fixed `Inspector.tsx` catch block — changed success toast `'success'` → `'error'` with `error.message` instead of hardcoded success message.
+- **Phase 1.5**: Added missing endpoints to `endpointPaths.ts` — `inspectionTemplatesToggle`, `inspectionChecklistsToggle`, `inspectionChecklistItemsPaged`, `inspectionFindingsPaged`, `inspectionUploadAttachment`, `inspectionDeleteUpload`. Added cache tags to `cacheTags.ts` — `inspectionTypes`, `inspectionTemplates`, `inspectionChecklists`, `inspectionChecklistItems`, `inspectionFindings`.
+- **Phase 2**: Fixed React Rules of Hooks violation in `InspectionPerformDialog.tsx` — moved `useInspectionPerform`, `useInspectionDraft`, `useInspectionForm` hooks before conditional early returns. Fixed silent `.catch(() => {})` in `InspectionDetails.tsx` — added `console.error` with descriptive messages.
+- **Phase 3**: Updated `swagger.json` with live API spec (827KB), expanded `SKILL.md` inspection endpoint table (6 → 36 rows covering all methods), updated `AGENTS.md`.
+
+### Key Decisions
+- Hooks must always come before any conditional return in React — `inspectionId`/`templateId` destructured early with `?? {}` fallback
+- API `CreateInspectionResultModel` uses `additionalProperties: false` — frontend must strip `isAcceptedLocally`/`isSavedInDB` from every result before POST
+- View/Edit actions in `InspectionTable.tsx` are self-contained (inline Link + OpenDialogOnElementClick) — `onView`/`onEdit` callbacks on `InspectionTable` are unused dead code
+
+### Relevant Files
+- `src/hooks/useInspectionPerform.ts` — stripped extra fields before POST (line 169)
+- `src/server/actions/inspectionActions.ts` — flattened update payload (removed `model` wrapper)
+- `src/views/smss/module2/inspections/components/InspectionPerformDialog.tsx` — hooks moved before early returns
+- `src/views/smss/module2/inspections/inspection-corrective-actions/Inspector.tsx` — toast severity fixed (line 368)
+- `src/views/smss/module2/inspections/InspectionDetails.tsx` — silent .catch() → console.error (lines 156-162)
+- `src/configs/endpointPaths.ts` — added 6 new inspection endpoints
+- `src/server/cacheTags.ts` — added 5 new inspection settings tags
+- `.opencode/skills/ehss-api/swagger.json` — replaced with live API spec
+- `.opencode/skills/ehss-api/SKILL.md` — expanded inspection endpoint table (6→36 rows)
+- `AGENTS.md` — added this session summary

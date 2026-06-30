@@ -153,13 +153,13 @@ const InspectionDetails = ({
   useEffect(() => {
     getDepartmentsCached()
       .then(setDepartments)
-      .catch(() => {})
+      .catch((err) => console.error('Failed to load departments:', err))
     getInspectionTemplates()
       .then(setTemplates)
-      .catch(() => {})
+      .catch((err) => console.error('Failed to load templates:', err))
     getInspectionTypes()
       .then(response => setInspectionTypes(response.items))
-      .catch(() => {})
+      .catch((err) => console.error('Failed to load inspection types:', err))
   }, [])
 
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
@@ -238,14 +238,16 @@ const InspectionDetails = ({
     setActiveTab(newValue)
   }
 
-  // Event handler for successful operations - refreshes data immediately
-  const handleOperationSuccess = () => {
-    // Immediately refresh inspection data to show new results
-    if (inspectionId) {
-      fetchData(inspectionId, true) // true for silent refresh (no loading indicator)
+  // Event handler for successful operations — uses API response when available, fallback to silent refresh
+  const handleOperationSuccess = (endedInspection?: InspectionDataType) => {
+    if (endedInspection) {
+      // Instant update using the API response (e.g. inspectionEnd) — no re-fetch needed
+      setData(endedInspection)
+    } else if (inspectionId) {
+      // Fallback: silent refresh (no loading indicator)
+      fetchData(inspectionId, true)
     }
 
-    // Also notify parent container for any additional updates
     onOperationSuccess?.()
   }
 
@@ -271,13 +273,6 @@ const InspectionDetails = ({
         })) || []
     }
   }, [data?.id, data?.templateId, data?.templateName, data?.results])
-
-  // Create a wrapper function that matches the expected signature for context
-  const refreshInspection = () => {
-    if (inspectionId) {
-      fetchData(inspectionId)
-    }
-  }
 
   useEffect(() => {
     if (typeof inspectionId === 'string') fetchData(inspectionId)
@@ -368,13 +363,14 @@ const InspectionDetails = ({
   if (!data) return <Typography>{t?.detail?.notFound ?? 'No Data Found'}</Typography>
 
   const handleRefreshInspection = () => {
-    fetchInspectionDetails(inspectionId)
+    fetchData(inspectionId, true)
   }
 
   return (
     <InspectionDetailProvider
       inspection={data}
       refreshInspection={handleRefreshInspection}
+      updateInspectionData={setData}
       departments={departments}
       templates={templates}
       inspectionTypes={inspectionTypes}
@@ -459,7 +455,11 @@ const InspectionDetails = ({
 
                 {(isAdmin || isSafetyManager) && (
                   <TabPanel value='findings'>
-                    <SafetyManager inspectionId={inspectionId} inspectionData={data} />
+                    <SafetyManager
+                      inspectionId={inspectionId}
+                      inspectionData={data}
+                      onSuccess={() => fetchData(inspectionId, true)}
+                    />
                   </TabPanel>
                 )}
 

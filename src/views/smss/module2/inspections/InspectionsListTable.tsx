@@ -58,7 +58,9 @@ import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import InspectionForm from './InspectionForm'
 
-import InspectionTableFilters from './InspectionTableFilters'
+import dynamic from 'next/dynamic'
+
+const InspectionTableFilters = dynamic(() => import('./InspectionTableFilters'), { ssr: false })
 import InspectionTable from './InspectionTable'
 
 // Server Action Imports
@@ -138,11 +140,15 @@ type InspectionsListTableProps = {
   templates?: InspectionTemplateType[]
 }
 
+const EMPTY_INSPECTORS: never[] = []
+const EMPTY_DEPARTMENTS: never[] = []
+const EMPTY_TEMPLATES: never[] = []
+
 const InspectionsListTable = ({
   initialData,
-  inspectors: ssrInspectors = [],
-  departments: ssrDepartments = [],
-  templates: ssrTemplates = []
+  inspectors: ssrInspectors = EMPTY_INSPECTORS,
+  departments: ssrDepartments = EMPTY_DEPARTMENTS,
+  templates: ssrTemplates = EMPTY_TEMPLATES
 }: InspectionsListTableProps = {}) => {
   const router = useRouter()
 

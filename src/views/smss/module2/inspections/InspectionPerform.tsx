@@ -17,7 +17,7 @@ const InspectionPerform = ({
   inspectionData: InspectionData | null
   localAnswers: InspectionItemResult[]
   setLocalAnswers: (answers: InspectionItemResult[]) => void
-  onSuccess?: () => void
+  onSuccess?: (data?: any) => void
   userRole?: string
 }) => {
 

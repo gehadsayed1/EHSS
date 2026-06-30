@@ -5,7 +5,6 @@ import { forwardRef, useEffect, useState } from 'react'
 
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   Grid,
   TextField,
@@ -27,10 +26,12 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import {
   addInspectionTemplate,
+  updateInspectionTemplate,
   getInspectionChecklists,
   getInspectionTypes,
   InspectionChecklistsDataType,
-  InspectionTypesDataType
+  InspectionTypesDataType,
+  InspectionTemplateType
 } from '@/services/operations-safety-services/inspections'
 import { useParams } from 'next/navigation'
 
@@ -70,14 +71,7 @@ const SectionHeader = ({
   title: string
   subtitle: string
 }) => (
-  <Box
-    sx={{
-      display: 'flex',
-      alignItems: 'center',
-      gap: 2,
-      mb: 3
-    }}
-  >
+  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
     <Box
       sx={{
         width: 40,
@@ -106,19 +100,21 @@ const SectionHeader = ({
 type Props = {
   open: boolean
   setOpen: (open: boolean) => void
+  mode?: 'add' | 'edit'
+  initialData?: InspectionTemplateType | null
   onSuccess?: () => void
 }
 
-const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
+const InspectionTemplateForm = ({ open, setOpen, mode = 'add', initialData = null, onSuccess }: Props) => {
   const dictionary = useDictionary()
   const t = useInspectionTranslations()
+  const isEdit = mode === 'edit'
 
   const [inspectionTypes, setInspectionTypes] = useState<InspectionTypesDataType[]>([])
-  // Inspection Types API
   useEffect(() => {
     const fetchInspectionTypes = async () => {
       try {
-        const result = await getInspectionTypes()
+        const result = await getInspectionTypes({ PageSize: 9999 })
         setInspectionTypes(result.items)
       } catch (error) {
         console.error('Error fetching inspection types:', error)
@@ -131,11 +127,10 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
   }, [open])
 
   const [inspectionChecklists, setInspectionChecklists] = useState<InspectionChecklistsDataType[]>([])
-  // Inspection Checklists API
   useEffect(() => {
     const fetchInspectionChecklists = async () => {
       try {
-        const result = await getInspectionChecklists()
+        const result = await getInspectionChecklists({ PageSize: 9999 })
         setInspectionChecklists(result.items)
       } catch (error) {
         console.error('Error fetching inspection checklists:', error)
@@ -152,6 +147,7 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
   const {
     control,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting }
   } = useForm<InspectionTemplateSchemaType>({
     resolver: valibotResolver(InspectionTemplateSchema),
@@ -165,23 +161,47 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
     }
   })
 
+  useEffect(() => {
+    if (open && isEdit && initialData) {
+      reset({
+        name: initialData.name || '',
+        nameAr: initialData.nameAr || '',
+        description: initialData.description || '',
+        descriptionAr: initialData.descriptionAr || '',
+        inspectionTypeId: initialData.inspectionTypeId,
+        checklistId: initialData.checklistId
+      })
+    } else if (open && !isEdit) {
+      reset({
+        name: '',
+        nameAr: '',
+        description: '',
+        descriptionAr: '',
+        inspectionTypeId: 1,
+        checklistId: ''
+      })
+    }
+  }, [open, isEdit, initialData, reset])
+
   const handleClose = () => {
     setOpen(false)
   }
 
   const onSubmit = async (data: InspectionTemplateSchemaType) => {
-    // console.log(data)
     try {
-      const result = await addInspectionTemplate(data)
-      console.log('Successfully added:', result)
+      if (isEdit && initialData?.id) {
+        const result = await updateInspectionTemplate(initialData.id, data)
+        console.log('Successfully updated:', result)
+      } else {
+        const result = await addInspectionTemplate(data)
+        console.log('Successfully added:', result)
+      }
       onSuccess && onSuccess()
       handleClose()
     } catch (error) {
       console.error('Submission error:', error)
     }
   }
-
-  // console.log('Form Errors:', errors)
 
   return (
     <Dialog
@@ -235,10 +255,12 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
           </Box>
           <Box sx={{ textAlign: 'center' }}>
             <Typography variant='h4' fontWeight={700} sx={{ lineHeight: 1.2 }}>
-              {t?.form?.addTemplateTitle || 'Add New Inspection Template'}
+              {isEdit ? (t?.form?.editTemplateTitle || 'Edit Inspection Template') : (t?.form?.addTemplateTitle || 'Add New Inspection Template')}
             </Typography>
             <Typography variant='body1' color='text.secondary' sx={{ mt: 0.5 }}>
-              {t?.form?.addTemplateDescription || 'Create a new inspection template for recurring inspections'}
+              {isEdit
+                ? (t?.form?.editTemplateDescription || 'Update inspection template details')
+                : (t?.form?.addTemplateDescription || 'Create a new inspection template for recurring inspections')}
             </Typography>
           </Box>
         </Box>
@@ -337,7 +359,9 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
                   icon={<Settings className='w-5 h-5 text-white' />}
                   color='var(--mui-palette-warning-main)'
                   title={t?.form?.sections?.configuration || 'Configuration'}
-                  subtitle={t?.form?.sections?.configurationDesc || 'Select inspection type and checklist'}
+                  subtitle={isEdit
+                    ? (t?.form?.sections?.configurationLockedDesc || 'Template type and checklist cannot be changed after creation')
+                    : (t?.form?.sections?.configurationDesc || 'Select inspection type and checklist')}
                 />
                 <Grid container spacing={3}>
               <Grid size={{ xs: 12, sm: 6 }}>
@@ -352,6 +376,12 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
                       onChange={(_, newValue) => {
                         onChange(newValue ? newValue.id : '')
                       }}
+                      disabled={isEdit}
+                      renderOption={(props, option) => (
+                        <li {...props} key={option.id}>
+                          {lang === 'ar' ? option.nameAr : option.name}
+                        </li>
+                      )}
                       renderInput={params => (
                         <TextField
                           {...params}
@@ -379,6 +409,12 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
                       onChange={(_, newValue) => {
                         onChange(newValue ? newValue.id : '')
                       }}
+                      disabled={isEdit}
+                      renderOption={(props, option) => (
+                        <li {...props} key={option.id}>
+                          {lang === 'ar' ? option.nameAr : option.name}
+                        </li>
+                      )}
                       renderInput={params => (
                         <TextField
                           {...params}
@@ -399,9 +435,9 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
             <Box sx={{ mt: 6 }}>
               <Divider />
               <CardActions sx={{ justifyContent: 'end', pt: 4, px: 0, gap: 2 }}>
-                <Button 
-                  type='submit' 
-                  variant='contained' 
+                <Button
+                  type='submit'
+                  variant='contained'
                   disabled={isSubmitting}
                   sx={{
                     borderRadius: '10px',
@@ -414,10 +450,10 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
                     ? t?.common?.saving || 'Saving...'
                     : t?.common?.save || 'Save'}
                 </Button>
-                <Button 
-                  type='button' 
-                  variant='outlined' 
-                  color='secondary' 
+                <Button
+                  type='button'
+                  variant='outlined'
+                  color='secondary'
                   onClick={handleClose}
                   sx={{
                     borderRadius: '10px',

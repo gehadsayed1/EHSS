@@ -5,7 +5,7 @@ import { updateTag } from 'next/cache'
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
 import { requirePermission } from '@/features/permissions/utils/requirePermission'
-import type { InspectionDataType } from '@/services/operations-safety-services/inspections'
+import type { InspectionDataType, updateInspectionPayloadType } from '@/services/operations-safety-services/inspections'
 
 /**
  * Create a new inspection and invalidate relevant cache tags.
@@ -60,22 +60,19 @@ return { success: false, error: error instanceof Error ? error.message : 'Unknow
 /**
  * Update an inspection and invalidate relevant cache tags.
  */
-export async function updateInspectionAction(id: string, data: Partial<InspectionDataType>) {
+export async function updateInspectionAction(id: string, data: Partial<updateInspectionPayloadType>) {
   try {
     await requirePermission('Inspections.Edit')
 
-
-    // Extract only the fields that can be updated - API expects id at root level
+    // API expects flat payload with id at root level
     const payload = {
-      id: data.id,
-      model: {
-        location: data.location,
-        locationAr: data.locationAr,
-        departmentId: data.departmentId,
-        inspectorId: data.inspectorId,
-        scheduledDate: data.scheduledDate,
-        status: typeof data.status === 'string' ? data.status : String(data.status || '')
-      }
+      id,
+      location: data.location,
+      locationAr: data.locationAr,
+      departmentId: data.departmentId,
+      inspectorId: data.inspectorId,
+      scheduledDate: data.scheduledDate,
+      status: typeof data.status === 'string' ? data.status : String(data.status || '')
     }
 
     const result = await serverFetch<InspectionDataType>(`/Inspections/${id}`, {

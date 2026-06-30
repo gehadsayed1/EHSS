@@ -191,8 +191,8 @@ const AuditStatisticsView = ({ initialData }: Props) => {
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <StatsCard
               title={t?.statistics?.cards?.closed || 'Closed Audits'}
-              value={`${data?.closureRate ?? 0}%`}
-              subValue={`${data?.closedAudits ?? 0} ${t?.statistics?.cards?.audits || 'Audits'}`}
+              value={`${Math.round(data?.closureRate ?? 0)}%`}
+              subValue={`${Math.round(data?.closedAudits ?? 0)} ${t?.statistics?.cards?.audits || 'Audits'}`}
               icon={<CheckCircle2 />}
               color='success'
             />
@@ -325,14 +325,14 @@ const AuditStatisticsView = ({ initialData }: Props) => {
                 <CardContent sx={{ textAlign: 'center', py: 6 }}>
                   <CircularProgress
                     variant='determinate'
-                    value={data?.closureRate ?? 0}
+                    value={Math.round(data?.closureRate ?? 0)}
                     size={100}
                     thickness={5}
                     color='success'
                   />
                   <Box sx={{ mt: 3 }}>
                     <Typography variant='h5' fontWeight={700}>
-                      {data?.closureRate ?? 0}%
+                      {Math.round(data?.closureRate ?? 0)}%
                     </Typography>
                     <Typography variant='caption' color='text.secondary'>
                       {t?.statistics?.rates?.closure || 'Closure Rate'}

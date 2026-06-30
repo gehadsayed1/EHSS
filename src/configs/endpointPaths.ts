@@ -150,6 +150,8 @@ export const ENDPOINT_PATHS = {
   operationsSafety: {
     inspections: '/Inspections',
     inspectionTemplates: '/Inspections/templates',
+    inspectionTemplatesPaged: '/Inspections/templates/paged',
+    inspectionTemplateItem: (id: string) => `/Inspections/templates/${id}`,
     inspectionTemplateDelete: (id: string) => `/Inspections/templates/${id}`,
     sites: '/Sites',
     departments: '/Departments',
@@ -176,6 +178,12 @@ export const ENDPOINT_PATHS = {
     inspectionTypesSettings: '/Inspections/types',
     inspectionChecklistsSettings: '/Inspections/checklists',
     inspectionChecklistsItems: '/Inspections/items',
+    inspectionChecklistItemsPaged: (checklistId: string) => `/Inspections/checklists/${checklistId}/items/paged`,
+    inspectionTemplatesToggle: (id: string) => `/Inspections/templates/${id}/toggle`,
+    inspectionChecklistsToggle: (id: string) => `/Inspections/checklists/${id}/toggle`,
+    inspectionFindingsPaged: '/Inspections/findings/paged',
+    inspectionUploadAttachment: '/Inspections/upload-attachment',
+    inspectionDeleteUpload: '/Inspections/upload',
     workPermits: {
       workPermitsTypesSettings: '/Permits/types',
       workPermitsTemplatesSettings: '/Permits/templates',

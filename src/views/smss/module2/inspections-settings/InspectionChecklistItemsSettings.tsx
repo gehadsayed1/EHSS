@@ -9,7 +9,6 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions,
   Typography,
   Button,
   Box,
@@ -274,7 +273,14 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
 
   // 2. فورم التعديل (سنستخدم مثيل واحد ونعيد تعيين قيمه عند الحاجة)
   const editFormMethods = useForm<InspectionItemSchemaType>({
-    resolver: valibotResolver(InspectionItemSchema)
+    resolver: valibotResolver(InspectionItemSchema),
+    defaultValues: {
+      checklistId: '',
+      text: '',
+      textAr: '',
+      weight: 'متوسط',
+      displayOrder: 1
+    }
   })
 
   // --- API Actions (Wrapped in useCallback for stability) ---
@@ -403,33 +409,55 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
       open={open}
       onClose={handleClose}
       maxWidth='md'
-      scroll='paper' // تغيير لـ paper ليبقى الهيدر والفوتر ثابتين
-      sx={{ '& .MuiDialog-paper': { background: 'var(--c1-bg-color)', minHeight: '80vh' } }}
+      scroll='paper'
+      PaperProps={{
+        sx: {
+          borderRadius: '16px',
+          overflow: 'hidden',
+          bgcolor: 'background.paper',
+          minHeight: '80vh'
+        }
+      }}
     >
       {/* --- Header --- */}
-      <DialogTitle
-        className='[background:var(--c1-bg-linear)] flex gap-3 justify-between items-center sm:pli-10'
-        sx={{ borderBottom: '1px solid var(--mui-palette-divider)' }}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 2,
+          p: 4,
+          pb: 2,
+          borderBottom: '1px solid',
+          borderColor: 'divider'
+        }}
       >
-        <Stack direction='row' spacing={3} alignItems='center'>
-          <div className='flex items-start justify-center aspect-square w-12 p-2 bg-[var(--mui-palette-primary-main)] rounded-full'>
-            <i className='ri-list-check-3' style={{ fontSize: 24, color: 'var(--mui-palette-primary-contrastText)' }} />
-          </div>
-          <Box>
-            <Typography variant='h5' component='div' className='font-bold'>
-              {dictionary['module_2'].settings['inspection-checklists']['inspection-checklist-items']}
+        <Box
+          sx={{
+            width: 50,
+            height: 50,
+            borderRadius: '14px',
+            background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)'
+          }}
+        >
+          <i className='ri-list-check-3' style={{ fontSize: 24, color: 'white' }} />
+        </Box>
+        <Box sx={{ textAlign: 'center' }}>
+          <Typography variant='h5' fontWeight={700}>
+            {dictionary['module_2'].settings['inspection-checklists']['inspection-checklist-items']}
+          </Typography>
+          {checklistName && (
+            <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
+              {dictionary['module_2'].settings['inspection-checklists'].list}: {checklistName}
             </Typography>
-            {checklistName && (
-              <Typography variant='body2' color='text.secondary'>
-                {dictionary['module_2'].settings['inspection-checklists'].list}: {checklistName}
-              </Typography>
-            )}
-          </Box>
-        </Stack>
-        {/* <IconButton onClick={handleClose} size='small'>
-          <X />
-        </IconButton> */}
-      </DialogTitle>
+          )}
+        </Box>
+      </Box>
 
       {/* --- Content --- */}
       <DialogContent sx={{ p: 0, display: 'flex', flexDirection: 'column' }}>
@@ -587,13 +615,22 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
       </DialogContent>
 
       {/* --- Footer Actions --- */}
-      <DialogActions sx={{ p: 4, borderTop: '1px solid var(--mui-palette-divider)' }}>
-        <Button sx={{ mt: 4 }} onClick={handleClose} variant='outlined' color='secondary'>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, p: 4, borderTop: '1px solid', borderColor: 'divider' }}>
+        <Button onClick={handleClose} variant='outlined' color='secondary' sx={{ borderRadius: '10px', px: 4, py: 1.5, fontWeight: 600 }}>
           {dictionary['module_2'].critical[46]}
         </Button>
-      </DialogActions>
+      </Box>
 
       {ToastElement}
+
+      {/* Delete confirmation dialog */}
+      <DeleteConfirmDialog
+        open={!!itemToDelete}
+        itemName={itemToDelete?.text || ''}
+        deleting={deleting}
+        onClose={() => setItemToDelete(null)}
+        onConfirm={handleDeleteItem}
+      />
     </Dialog>
   )
 }

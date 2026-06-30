@@ -1,48 +1,70 @@
 'use client'
 
-import { CalendarRange, InspectionPanel } from 'lucide-react'
+import { useRef } from 'react'
 
-import classNames from 'classnames'
+import { useParams, useRouter } from 'next/navigation'
+
+import { Box, Button, Typography } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { useSettings } from '@/@core/hooks/useSettings'
 
 import InspectionTypesListTable from './InspectionTypesListTable'
+import type { InspectionTypesTableHandle } from './InspectionTypesListTable'
 
 export default function InspectionTypesSettings() {
+  const router = useRouter()
+  const params = useParams()
+  const lang = (Array.isArray(params?.lang) ? params.lang[0] : params?.lang) || 'en'
   const dictionary = useDictionary()
-  const { settings } = useSettings()
+  const tableRef = useRef<InspectionTypesTableHandle>(null)
 
   return (
-    <div className='flex bs-full justify-center'>
-      <div
-        className={classNames(
-          'flex bs-full items-start justify-center flex-1 relative md:!min-is-[unset] [background:var(--c1-bg-linear)]',
-          {
-            'border-ie': settings.skin === 'bordered'
-          }
-        )}
-      >
-        <div className='flex flex-1 flex-col'>
-          <div className='text-center px-6 py-3 mb-6 bg-[var(--mui-palette-primary-lighterOpacity)] rounded-lg'>
-            <div className='flex justify-start items-center gap-[8px]'>
-              {/* ✅ التعديل هنا: تم تغيير items-start إلى items-center لجعل الأيقونة في الوسط */}
-              <div className='flex items-center justify-center aspect-square w-12 p-2 bg-[var(--mui-palette-primary-main)] rounded-full'>
-                <CalendarRange className='w-6 h-6 text-[var(--mui-palette-primary-contrastText)]' />
-              </div>
-              <div>
-                <h1 className='text-2xl font-bold text-[var(--mui-palette-text-primary)]'>
-                  {dictionary['module_2'].settings['inspection-types']['inspection-types-title']}
-                </h1>
-              </div>
-            </div>
-          </div>
-
-          <div className='grid grid-cols-1 gap-5 p-6 pt-0 m-auto flex-1 w-full '>
-            <InspectionTypesListTable />
-          </div>
-        </div>
-      </div>
-    </div>
+    <Box sx={{ p: { xs: 2, sm: 3 }, display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
+        <Box>
+          <Typography variant='h5' fontWeight={700} color='text.primary'>
+            {dictionary['module_2'].settings['inspection-types']['inspection-types-title']}
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+          <Button
+            variant='outlined'
+            color='secondary'
+            startIcon={<span className='ri-file-list-3-line' style={{ fontSize: 16 }} />}
+            onClick={() => router.push(`/${lang}/inspection-templates`)}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+          >
+            {dictionary?.['navigation']?.module2_services?.['inspection-templates'] || 'Templates'}
+          </Button>
+          <Button
+            variant='outlined'
+            color='secondary'
+            startIcon={<span className='ri-survey-line' style={{ fontSize: 16 }} />}
+            onClick={() => router.push(`/${lang}/inspection-checklists`)}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+          >
+            {dictionary?.['module_2']?.settings?.['inspection-checklists']?.['inspection-checklists-title'] || 'Checklists'}
+          </Button>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => tableRef.current?.openAddForm()}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              borderRadius: '12px',
+              height: 40,
+              px: 2.5,
+              background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
+              '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
+            }}
+          >
+            {dictionary['module_2'].settings['inspection-types']['add-new-inspection-type']}
+          </Button>
+        </Box>
+      </Box>
+      <InspectionTypesListTable ref={tableRef} />
+    </Box>
   )
 }

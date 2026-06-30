@@ -1,6 +1,6 @@
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import axiosInstance from '@/libs/axios'
-import { CorrectiveStatus } from '@/types/corrective-status.enum'
+import type { CorrectiveStatus } from '@/types/corrective-status.enum'
 
 export interface InspectionsParams {
   Page?: number
@@ -140,6 +140,25 @@ export interface InspectionTemplateType {
   createdAt: string
 }
 
+export interface InspectionTemplatesParams {
+  Page?: number
+  PageSize?: number
+  SearchTerm?: string
+  isActive?: string
+  SortBy?: string
+  SortOrder?: string
+}
+
+export interface InspectionTemplatesPagedResponse {
+  items: InspectionTemplateType[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
+}
+
 export interface AddInspectionTemplatePayloadType {
   name: string
   nameAr: string
@@ -239,6 +258,7 @@ export interface InspectionChecklistsParams {
   Page?: number
   PageSize?: number
   SearchTerm?: string
+  isActive?: boolean
 }
 
 export interface InspectionChecklistsResponse {
@@ -503,11 +523,30 @@ export const getInspectionTemplates = async (): Promise<InspectionTemplateType[]
 
 export const getInspectionTemplate = async (templateId: string): Promise<InspectionTemplateType> => {
   try {
-    const response = await axiosInstance.get(`${ENDPOINT_PATHS.operationsSafety.inspectionTemplates}/${templateId}`)
+    const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.inspectionTemplateItem(templateId))
 
     return response.data
   } catch (error) {
     console.log('Error fetching inspection template:', error)
+    throw error
+  }
+}
+
+export const updateInspectionTemplate = async (
+  templateId: string,
+  payload: Partial<AddInspectionTemplatePayloadType & { isActive?: boolean }>
+): Promise<InspectionTemplateType> => {
+  try {
+    const updatePayload = { id: templateId, ...payload }
+
+    const response = await axiosInstance.put(
+      ENDPOINT_PATHS.operationsSafety.inspectionTemplateItem(templateId),
+      updatePayload
+    )
+
+    return response.data
+  } catch (error) {
+    console.error('Error updating inspection template:', error)
     throw error
   }
 }
@@ -530,6 +569,19 @@ export const deleteInspectionTemplate = async (templateId: string): Promise<void
     await axiosInstance.delete(`${ENDPOINT_PATHS.operationsSafety.inspectionTemplateDelete(templateId)}`)
   } catch (error) {
     console.error('Error deleting inspection template:', error)
+    throw error
+  }
+}
+
+export const getInspectionTemplatesPaged = async (
+  params: InspectionTemplatesParams = {}
+): Promise<InspectionTemplatesPagedResponse> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.inspectionTemplatesPaged, { params })
+
+    return response.data
+  } catch (error) {
+    console.log('Error fetching paged inspection templates:', error)
     throw error
   }
 }

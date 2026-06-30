@@ -174,7 +174,10 @@
       "task-ratings": "My Ratings",
       "safety_tasks_evaluation": "Safety Tasks & Employee Evaluation",
       "settings": "Inspection Types And Checklists Settings",
-      "inspections-statistics": "Inspections Statistics"
+      "inspections-statistics": "Inspections Statistics",
+      "inspection-templates": "Templates",
+      "inspection-types": "Types",
+      "inspection-checklists": "Checklists"
     },
     "module4_title": "Training & Capacity Building",
     "module4_services": {
@@ -2445,7 +2448,10 @@
         "department": "Department",
         "assign": "Assign",
         "compliant": "Compliant",
-        "notCompliant": "Not Compliant"
+        "notCompliant": "Not Compliant",
+        "all": "All",
+        "active": "Active",
+        "inactive": "Inactive"
       },
       "enums": {
         "status": {
@@ -2586,6 +2592,8 @@
         "editDescription": "Update inspection information",
         "addTemplateTitle": "Add New Inspection Template",
         "addTemplateDescription": "Create a new inspection template for recurring inspections",
+        "editTemplateTitle": "Edit Inspection Template",
+        "editTemplateDescription": "Update inspection template details",
         "fields": {
           "number": "Inspection Number",
           "type": "Inspection Type",
@@ -2646,13 +2654,17 @@
           "basicInfoDesc": "Enter the template name and description",
           "checklist": "Checklist Selection",
           "checklistSubtitle": "Choose the inspection checklist template",
+          "template": "Template Selection",
+          "templateSubtitle": "Choose an inspection template",
+          "templateLocked": "Template cannot be changed after creation",
           "details": "Inspection Details",
           "location": "Location & Assignment",
           "locationSubtitle": "Specify where and when the inspection will take place",
           "assignment": "Assignment",
           "scheduling": "Scheduling",
           "configuration": "Configuration",
-          "configurationDesc": "Select inspection type and checklist"
+          "configurationDesc": "Select inspection type and checklist",
+          "configurationLockedDesc": "Template type and checklist cannot be changed after creation"
         }
       },
       "actions": {
@@ -2909,10 +2921,21 @@
         "save": "Save",
         "saving": "Saving...",
         "cancel": "Cancel",
-        "active-status": "Active Status"
+        "active-status": "Active Status",
+        "inspection-type-name-ar": "Name (Arabic)",
+        "inspection-type-description": "Description (English)",
+        "inspection-type-description-ar": "Description (Arabic)",
+        "inspection-type-display-order": "Display Order",
+        "form-add-subtitle": "Fill in the inspection type details",
+        "form-edit-subtitle": "Update the inspection type details",
+        "form-identity-section": "Basic Information",
+        "form-identity-section-subtitle": "Enter the inspection type name and description",
+        "form-settings-section": "Settings",
+        "form-settings-section-subtitle": "Configure frequency and display order"
       },
       "inspection-checklists": {
         "inspection-checklists-title": "Inspection Checklists Management",
+        "inspection-checklists-subtitle": "Manage inspection checklists",
         "add-new-inspection-checklist": "Add new inspection checklist",
         "edit-inspection-checklist": "Edit inspection checklist",
         "inspection-checklists-search": "Search for inspection checklists",
@@ -2932,6 +2955,7 @@
         "priority": "Priority",
         "display-order": "Display Order",
         "no-questions": "No items added to this list yet.",
+        "items-count": "Items",
         "created-at": "Created At",
         "created-by": "Created By",
         "active": "Active",
@@ -6568,6 +6592,7 @@
         "status": "Status",
         "notes": "Notes",
         "checklist": "Checklist",
+        "template": "Template",
         "name": "Name (English)",
         "nameAr": "Name (Arabic)",
         "description": "Description (English)",
@@ -6686,6 +6711,8 @@
         "basicInfoDesc": "Enter the template name and description",
         "checklist": "Checklist Selection",
         "checklistSubtitle": "Choose the inspection checklist template",
+        "template": "Template Selection",
+        "templateSubtitle": "Choose an inspection template",
         "details": "Inspection Details",
         "location": "Location & Assignment",
         "locationSubtitle": "Specify where and when the inspection will take place",
@@ -6862,7 +6889,12 @@
       "manageTemplatesDesc": "Create and manage inspection templates",
       "noTemplates": "No templates found",
       "types": "Types",
-      "checklists": "Checklists"
+      "checklists": "Checklists",
+      "name": "Name",
+      "nameAr": "Name (AR)",
+      "inspectionTypeLabel": "Type",
+      "checklistLabel": "Checklist",
+      "status": "Status"
     },
     "safetyManager": {
       "loadingFindings": "Checking The Status Of Findings...",

@@ -174,7 +174,10 @@
       "task-ratings": "تقييماتي",
       "safety_tasks_evaluation": "المهام وتقييم الاداء",
       "settings": "إعدادات أنواع و قوائم التفتيش",
-      "inspections-statistics": "إحصائيات التفتيش"
+      "inspections-statistics": "إحصائيات التفتيش",
+      "inspection-templates": "القوالب",
+      "inspection-types": "الأنواع",
+      "inspection-checklists": "قوائم الفحص"
     },
     "module4_title": "التدريب",
     "module4_services": {
@@ -2511,7 +2514,10 @@
         "department": "قسم",
         "assign": "تعيين",
         "compliant": "مطابق",
-        "notCompliant": "غير مطابق"
+        "notCompliant": "غير مطابق",
+        "all": "الكل",
+        "active": "نشط",
+        "inactive": "غير نشط"
       },
       "enums": {
         "status": {
@@ -2652,6 +2658,8 @@
         "editDescription": "تحديث معلومات التفتيش",
         "addTemplateTitle": "إضافة قالب تفتيش جديد",
         "addTemplateDescription": "إنشاء قالب تفتيش جديد للتفتيشات المتكررة",
+        "editTemplateTitle": "تعديل قالب التفتيش",
+        "editTemplateDescription": "تحديث تفاصيل قالب التفتيش",
         "fields": {
           "number": "رقم التفتيش",
           "type": "نوع التفتيش",
@@ -2662,6 +2670,7 @@
           "status": "الحالة",
           "notes": "ملاحظات",
           "checklist": "قائمة التحقق",
+          "template": "القالب",
           "name": "الاسم (الإنجليزية)",
           "nameAr": "الاسم (العربية)",
           "description": "الوصف (الإنجليزية)",
@@ -2683,13 +2692,17 @@
           "basicInfoDesc": "أدخل اسم القالب والوصف",
           "checklist": "اختيار قائمة التحقق",
           "checklistSubtitle": "اختر قالب قائمة تحقق التفتيش",
+          "template": "اختيار القالب",
+          "templateSubtitle": "اختر قالب التفتيش",
+          "templateLocked": "لا يمكن تغيير القالب بعد الإنشاء",
           "details": "تفاصيل التفتيش",
           "location": "الموقع والتعيين",
           "locationSubtitle": "تحديد أين ومتى سيتم التفتيش",
           "assignment": "التعيين",
           "scheduling": "الجدولة",
           "configuration": "الإعدادات",
-          "configurationDesc": "اختر نوع التفتيش وقائمة التحقق"
+          "configurationDesc": "اختر نوع التفتيش وقائمة التحقق",
+          "configurationLockedDesc": "لا يمكن تغيير نوع القالب وقائمة الفحص بعد الإنشاء"
         }
       },
       "actions": {
@@ -2946,11 +2959,22 @@
         "save": "حفظ",
         "saving": "جاري الحفظ...",
         "cancel": "إلغاء",
-        "active-status": "حالة النشاط"
+        "active-status": "حالة النشاط",
+        "inspection-type-name-ar": "الاسم (عربي)",
+        "inspection-type-description": "الوصف (إنجليزي)",
+        "inspection-type-description-ar": "الوصف (عربي)",
+        "inspection-type-display-order": "ترتيب العرض",
+        "form-add-subtitle": "املأ تفاصيل نوع التفتيش",
+        "form-edit-subtitle": "تحديث تفاصيل نوع التفتيش",
+        "form-identity-section": "المعلومات الأساسية",
+        "form-identity-section-subtitle": "أدخل اسم ووصف نوع التفتيش",
+        "form-settings-section": "الإعدادات",
+        "form-settings-section-subtitle": "تكوين التكرار وترتيب العرض"
       },
       "inspection-checklists": {
         "inspection-checklists-title": "إدارة قوائم التفتيش",
-        "add-new-inspection-checklist": "إضافة قائمة تفتيش جديدة",
+        "inspection-checklists-subtitle": "إدارة قوائم التفتيش والتحقق منها",
+        "add-new-inspection-checklist": "اضافة قائمة فحص جديدة",
         "edit-inspection-checklist": "تعديل قائمة تفتيش حالية",
         "inspection-checklists-search": "ابحث عن قوائم التفتيش",
         "inspection-checklists-list": "قائمة قوائم التفتيش",
@@ -2960,7 +2984,7 @@
         "inspection-checklist-status": "الحالة",
         "inspection-checklist-items-count": "عدد الاختبارات",
         "list": "قائمة",
-        "inspection-checklist-items": "عناصر قائمة تفتيش",
+        "inspection-checklist-items": "عناصر قائمة الفحص",
         "current-items": "الأسئلة الحالية",
         "add-new-item": "إضافة سؤال جديد",
         "edit-current-item": "تعديل بيانات السؤال",
@@ -2969,6 +2993,7 @@
         "priority": "الأولوية",
         "display-order": "ترتيب العرض",
         "no-questions": "لا توجد أسئلة في هذه القائمة حتى الآن.",
+        "items-count": "العناصر",
         "created-at": "تاريخ الإنشاء",
         "created-by": "المنشئ",
         "active": "نشط",
@@ -6643,6 +6668,7 @@
         "status": "الحالة",
         "notes": "ملاحظات",
         "checklist": "قائمة التحقق",
+        "template": "القالب",
         "name": "الاسم (بالإنجليزية)",
         "nameAr": "الاسم (بالعربية)",
         "description": "الوصف (بالإنجليزية)",
@@ -6833,12 +6859,17 @@
       }
     },
     "template": {
-      "addNew": "إضافة نموذج تفتيش جديد",
+      "addNew": "اضافة قالب جديد",
       "manageTemplates": "قوالب الفحص",
       "manageTemplatesDesc": "إنشاء وإدارة قوالب الفحص",
       "noTemplates": "لا توجد قوالب",
       "types": "الأنواع",
-      "checklists": "قوائم الفحص"
+      "checklists": "قوائم الفحص",
+      "name": "الاسم",
+      "nameAr": "الاسم (عربي)",
+      "inspectionTypeLabel": "النوع",
+      "checklistLabel": "قائمة الفحص",
+      "status": "الحالة"
     },
     "detail": {
       "tabs": {

@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useCallback } from 'react'
+import { useMemo, useState, useCallback, useEffect } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -43,14 +43,23 @@ import {
   CheckCircle2,
   XCircle,
   Image as ImageIcon,
-  Trash2
+  Trash2,
+  ListChecks
 } from 'lucide-react'
 
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useLocale } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import { useInspectionDetail } from './InspectionDetailContext'
-import type { InspectionDataType, InspectionResult } from '@/services/operations-safety-services/inspections'
-import { updateInspectionResult } from '@/services/operations-safety-services/inspections'
+import type {
+  InspectionDataType,
+  InspectionResult,
+  InspectionChecklistItem
+} from '@/services/operations-safety-services/inspections'
+import {
+  updateInspectionResult,
+  getInspectionChecklistItems,
+  getInspectionTemplate
+} from '@/services/operations-safety-services/inspections'
 import { selectCurrentUser } from '@/redux-store/slices/userSlice'
 import { useToast } from '../useToast'
 
@@ -82,9 +91,13 @@ const parseSig = (v: string | null | undefined): string | null => {
   if (!v) return null
   let result: string
 
-  try { result = JSON.parse(v) } catch { result = v }
-  
-return result.startsWith('data:image/') ? result : null
+  try {
+    result = JSON.parse(v)
+  } catch {
+    result = v
+  }
+
+  return result.startsWith('data:image/') ? result : null
 }
 
 const InspectionDetailContent = () => {
@@ -96,7 +109,7 @@ const InspectionDetailContent = () => {
   const t = useInspectionTranslations()
   const { showToast, ToastElement } = useToast()
 
-  const { inspection, departments, templates, inspectionTypes } = useInspectionDetail()
+  const { inspection, departments, templates, inspectionTypes, updateInspectionData } = useInspectionDetail()
   const user = useSelector(selectCurrentUser)
   const userRoles = user?.user?.roles ?? user?.roles ?? []
   const isAdmin = userRoles.includes('Admin')
@@ -115,6 +128,23 @@ const InspectionDetailContent = () => {
     imageUrl: string
   }>({ isCompliant: true, note: '', noteAr: '', value: '', imageUrl: '' })
   const [saving, setSaving] = useState(false)
+  const [questions, setQuestions] = useState<InspectionChecklistItem[]>([])
+
+  // Load checklist items for question text resolution
+  useEffect(() => {
+    if (!inspection?.templateId) return
+    getInspectionTemplate(inspection.templateId)
+      .then(template => {
+        if (template?.checklistId) {
+          getInspectionChecklistItems(template.checklistId)
+            .then(setQuestions)
+            .catch(() => {})
+        }
+      })
+      .catch(() => {})
+  }, [inspection?.templateId])
+
+  const questionMap = useMemo(() => new Map(questions.map(q => [q.id, q])), [questions])
 
   // Build lookup maps for locale-aware name resolution (same as risk module)
   const deptMap = useMemo(() => new Map(departments.map(d => [d.id, d])), [departments])
@@ -134,8 +164,7 @@ const InspectionDetailContent = () => {
       }
     }
 
-    
-return fallback ?? t?.common?.notSpecified ?? '—'
+    return fallback ?? t?.common?.notSpecified ?? '—'
   }
 
   // Arabic-only detection function (same as risk module)
@@ -163,6 +192,17 @@ return fallback ?? t?.common?.notSpecified ?? '—'
     return fallbackName ?? '—'
   }
 
+  const resolveChecklistName = () => {
+    const templateId = inspection?.templateId
+    if (!templateId) return '—'
+
+    const template = templateMap.get(templateId)
+
+    if (!template) return '—'
+
+    return isAr ? template.checklistNameAr || template.checklistName : template.checklistName
+  }
+
   const handleOpenEdit = (result: InspectionResult) => {
     setEditingResult(result)
     setEditForm({
@@ -176,15 +216,19 @@ return fallback ?? t?.common?.notSpecified ?? '—'
   }
 
   const handleSaveResult = async () => {
-    if (!editingResult) return
+    if (!editingResult || !inspection) return
     setSaving(true)
     try {
-      await updateInspectionResult(editingResult.id, {
+      const updated = await updateInspectionResult(editingResult.id, {
         isCompliant: editForm.isCompliant,
         note: editForm.note,
         noteAr: editForm.noteAr,
         value: editForm.value,
         imageUrl: editForm.imageUrl
+      })
+      updateInspectionData({
+        ...inspection,
+        results: inspection.results.map(r => (r.id === updated.id ? updated : r))
       })
       showToast(t?.messages?.saved ?? 'Result updated successfully', 'success')
       setEditDialogOpen(false)
@@ -224,6 +268,11 @@ return fallback ?? t?.common?.notSpecified ?? '—'
                   value={resolveTemplateName(inspection.templateId, inspection.templateName)}
                 />
                 <InfoItem
+                  icon={<ListChecks size={20} />}
+                  label={t?.detail?.execution?.template || 'Checklist'}
+                  value={resolveChecklistName()}
+                />
+                <InfoItem
                   icon={<MapPin size={20} />}
                   label={t?.table?.fields?.location || 'Location'}
                   value={(() => {
@@ -235,8 +284,7 @@ return fallback ?? t?.common?.notSpecified ?? '—'
                       return t?.common?.notSpecified ?? '—'
                     }
 
-                    
-return locationValue || (t?.common?.notSpecified ?? '—')
+                    return locationValue || (t?.common?.notSpecified ?? '—')
                   })()}
                 />
                 <InfoItem
@@ -312,7 +360,7 @@ return locationValue || (t?.common?.notSpecified ?? '—')
                             maxWidth: '100%',
                             height: 'auto',
                             maxHeight: 56,
-                            display: 'block',
+                            display: 'block'
                           }}
                         />
                       </Box>
@@ -373,12 +421,20 @@ return locationValue || (t?.common?.notSpecified ?? '—')
                           <Grid container spacing={2} alignItems='center'>
                             <Grid size={{ xs: 12, sm: 5 }}>
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Typography variant='body2' fontWeight={600} color='text.secondary' sx={{ minWidth: 24 }}>
+                                <Typography
+                                  variant='body2'
+                                  fontWeight={600}
+                                  color='text.secondary'
+                                  sx={{ minWidth: 24 }}
+                                >
                                   {index + 1}.
                                 </Typography>
                                 <Box>
                                   <Typography variant='body2' fontWeight={600}>
-                                    {result.inspectionItemId}
+                                    {(() => {
+                                      const q = questionMap.get(result.inspectionItemId)
+                                      return q ? (isAr ? q.textAr || q.text : q.text) : result.inspectionItemId
+                                    })()}
                                   </Typography>
                                   <Chip
                                     label={
@@ -389,13 +445,7 @@ return locationValue || (t?.common?.notSpecified ?? '—')
                                     size='small'
                                     color={result.isCompliant ? 'success' : 'error'}
                                     variant='tonal'
-                                    icon={
-                                      result.isCompliant ? (
-                                        <CheckCircle2 size={12} />
-                                      ) : (
-                                        <XCircle size={12} />
-                                      )
-                                    }
+                                    icon={result.isCompliant ? <CheckCircle2 size={12} /> : <XCircle size={12} />}
                                     sx={{ mt: 0.5, fontWeight: 600 }}
                                   />
                                 </Box>
@@ -443,9 +493,7 @@ return locationValue || (t?.common?.notSpecified ?? '—')
 
       {/* Edit Result Dialog */}
       <Dialog open={editDialogOpen} onClose={() => !saving && setEditDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle sx={{ fontWeight: 700 }}>
-          {t?.detail?.editResult ?? 'Edit Inspection Result'}
-        </DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>{t?.detail?.editResult ?? 'Edit Inspection Result'}</DialogTitle>
         <DialogContent dividers sx={{ py: 3 }}>
           <Stack spacing={3}>
             <FormControlLabel
@@ -490,7 +538,14 @@ return locationValue || (t?.common?.notSpecified ?? '—')
                 component='img'
                 src={editForm.imageUrl}
                 alt='preview'
-                sx={{ width: 120, height: 90, objectFit: 'cover', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}
+                sx={{
+                  width: 120,
+                  height: 90,
+                  objectFit: 'cover',
+                  borderRadius: 1,
+                  border: '1px solid',
+                  borderColor: 'divider'
+                }}
               />
             )}
           </Stack>
@@ -499,7 +554,12 @@ return locationValue || (t?.common?.notSpecified ?? '—')
           <Button onClick={() => setEditDialogOpen(false)} disabled={saving}>
             {t?.common?.cancel ?? 'Cancel'}
           </Button>
-          <Button variant='contained' onClick={handleSaveResult} disabled={saving} startIcon={saving ? <CircularProgress size={16} /> : <CheckCircle2 size={16} />}>
+          <Button
+            variant='contained'
+            onClick={handleSaveResult}
+            disabled={saving}
+            startIcon={saving ? <CircularProgress size={16} /> : <CheckCircle2 size={16} />}
+          >
             {saving ? (t?.common?.saving ?? 'Saving...') : (t?.common?.save ?? 'Save')}
           </Button>
         </DialogActions>

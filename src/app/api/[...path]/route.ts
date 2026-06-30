@@ -32,10 +32,9 @@ async function handler(request: NextRequest, context: RouteContext) {
       headers['Content-Type'] = 'application/json'
     }
 
-    const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), 30000)
+    const signal = AbortSignal.timeout(20000)
 
-    const init: RequestInit = { method: request.method, headers, signal: controller.signal }
+    const init: RequestInit = { method: request.method, headers, signal }
     let requestBodyText: string | null = null
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -48,7 +47,6 @@ async function handler(request: NextRequest, context: RouteContext) {
     }
 
     const response = await fetch(url, init)
-    clearTimeout(timeoutId)
 
     // Status codes 204 (No Content) and 205 (Reset Content) MUST NOT include a body.
     // Constructing a Response with a body on these statuses throws "Invalid response status code 204".
@@ -78,8 +76,25 @@ async function handler(request: NextRequest, context: RouteContext) {
       headers: { 'Content-Type': responseContentType }
     })
   } catch (error) {
-    console.error('API proxy error:', error)
+    const err = error as Error & { cause?: { code?: string } }
+    const causeCode = err.cause?.code
 
+    if (causeCode === 'UND_ERR_CONNECT_TIMEOUT' || causeCode === 'UND_ERR_HEADERS_TIMEOUT') {
+      console.error(`[API Proxy Timeout] ${request.method} ${request.url}`)
+      return NextResponse.json({ error: 'Upstream timeout' }, { status: 504 })
+    }
+
+    if (err.name === 'AbortError') {
+      console.error(`[API Proxy Timeout] ${request.method} ${request.url} — request aborted`)
+      return NextResponse.json({ error: 'Upstream timeout' }, { status: 504 })
+    }
+
+    if (err instanceof TypeError && err.message.includes('fetch failed')) {
+      console.error(`[API Proxy Network Error] ${request.method} ${request.url}`, err.cause || '')
+      return NextResponse.json({ error: 'Upstream unreachable' }, { status: 502 })
+    }
+
+    console.error('[API Proxy Error]', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }

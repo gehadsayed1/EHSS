@@ -1,4 +1,4 @@
-import { Control, FieldArrayWithId, UseFormGetValues, UseFormSetValue, UseFormTrigger } from 'react-hook-form'
+import type { Control, FieldArrayWithId, UseFormGetValues, UseFormTrigger } from 'react-hook-form'
 
 // Core inspection data types
 export interface InspectionData {
@@ -64,7 +64,7 @@ export interface UseInspectionPerformParams {
   inspectionId: string
   templateId: string
   existingResults?: InspectionItemResult[]
-  onSuccess?: () => void
+  onSuccess?: (data?: any) => void
   showToast?: (message: string, type: 'success' | 'error' | 'info') => void
 }
 
@@ -96,7 +96,7 @@ export interface InspectionPerformDialogProps {
   inspectionData: InspectionData | null
   localAnswers: InspectionItemResult[]
   setLocalAnswers: (answers: InspectionItemResult[]) => void
-  onSuccess?: () => void
+  onSuccess?: (data?: any) => void
   userRole?: string
 }
 
@@ -159,8 +159,11 @@ export interface InspectionChecklistItemResponse {
   id: string
   text: string
   textAr: string
-  order: number
-  isActive: boolean
+  category: string | null
+  categoryAr: string | null
+  responseType: string
+  weight: string
+  displayOrder: number
 }
 
 export interface InspectionUploadResponse {

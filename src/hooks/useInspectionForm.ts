@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react'
+import { useEffect, useCallback, useRef } from 'react'
 
 import { useForm, useFieldArray, Control } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
@@ -54,14 +54,18 @@ export const useInspectionForm = ({ initialResults, onLocalAnswersChange }: UseI
     name: 'results'
   })
 
+  const onLocalAnswersChangeRef = useRef(onLocalAnswersChange)
+
+  onLocalAnswersChangeRef.current = onLocalAnswersChange
+
   // Watch for changes in results and notify parent
   const results = watch('results')
 
   useEffect(() => {
-    if (onLocalAnswersChange && results.length > 0) {
-      onLocalAnswersChange(results)
+    if (onLocalAnswersChangeRef.current && results.length > 0) {
+      onLocalAnswersChangeRef.current(results)
     }
-  }, [results, onLocalAnswersChange])
+  }, [results])
 
   // Reset form when initial results change
   useEffect(() => {

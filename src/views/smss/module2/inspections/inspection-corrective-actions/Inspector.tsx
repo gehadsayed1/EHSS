@@ -264,8 +264,8 @@ const Inspector = ({
       ...prev,
       [result.inspectionItemId]: {
         inspectionItemId: result.inspectionItemId,
-        descriptionAr: result.noteAr || '',
-        description: result.note || '',
+        descriptionAr: result.noteAr || result.note || '',
+        description: result.note || result.noteAr || '',
         imageUrls: initialImages,
         severity: 'متوسط',
         correctiveAction: '',
@@ -365,7 +365,7 @@ const Inspector = ({
       setNewUser({ email: '', password: '', fullName: '', fullNameAr: '', userName: '', departmentId: '' })
     } catch (error) {
       console.error('Error creating user:', error)
-      showToast(t?.messages?.created || 'User added successfully', 'success')
+      showToast(error instanceof Error ? error.message : (t?.messages?.createError || 'Failed to create user'), 'error')
     } finally {
       setIsSavingUser(false)
     }
@@ -668,7 +668,7 @@ const Inspector = ({
                         borderRadius: '8px'
                       }}
                     >
-                      <Typography variant='body2'>{isAr ? (result.noteAr || '') : (result.note || '')}</Typography>
+                      <Typography variant='body2'>{isAr ? (result.noteAr || result.note || '') : (result.note || result.noteAr || '')}</Typography>
                     </Paper>
                   </Box>
 

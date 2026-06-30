@@ -141,6 +141,21 @@ export const CACHE_TAGS = {
   /** Invalidate: user management changes affecting inspectors */
   inspectors: 'inspectors',
 
+  /** Invalidate: create, update, delete, toggle of inspection types */
+  inspectionTypes: 'inspection-types',
+
+  /** Invalidate: create, update, delete, toggle of inspection templates */
+  inspectionTemplates: 'inspection-templates',
+
+  /** Invalidate: create, update, delete, toggle of inspection checklists */
+  inspectionChecklists: 'inspection-checklists',
+
+  /** Invalidate: inspection checklist items (reorder, delete, create) */
+  inspectionChecklistItems: 'inspection-checklist-items',
+
+  /** Invalidate: inspection findings paged list */
+  inspectionFindings: 'inspection-findings',
+
   // ── Reports domain ─────────────────────────────────────────────────────────
   /** Invalidate: generate, delete */
   reports: 'reports',
