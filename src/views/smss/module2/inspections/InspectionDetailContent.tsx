@@ -50,8 +50,16 @@ import {
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useLocale } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import { useInspectionDetail } from './InspectionDetailContext'
-import type { InspectionDataType, InspectionResult, InspectionChecklistItem } from '@/services/operations-safety-services/inspections'
-import { updateInspectionResult, getInspectionChecklistItems, getInspectionTemplate } from '@/services/operations-safety-services/inspections'
+import type {
+  InspectionDataType,
+  InspectionResult,
+  InspectionChecklistItem
+} from '@/services/operations-safety-services/inspections'
+import {
+  updateInspectionResult,
+  getInspectionChecklistItems,
+  getInspectionTemplate
+} from '@/services/operations-safety-services/inspections'
 import { selectCurrentUser } from '@/redux-store/slices/userSlice'
 import { useToast } from '../useToast'
 
@@ -83,9 +91,13 @@ const parseSig = (v: string | null | undefined): string | null => {
   if (!v) return null
   let result: string
 
-  try { result = JSON.parse(v) } catch { result = v }
-  
-return result.startsWith('data:image/') ? result : null
+  try {
+    result = JSON.parse(v)
+  } catch {
+    result = v
+  }
+
+  return result.startsWith('data:image/') ? result : null
 }
 
 const InspectionDetailContent = () => {
@@ -124,7 +136,9 @@ const InspectionDetailContent = () => {
     getInspectionTemplate(inspection.templateId)
       .then(template => {
         if (template?.checklistId) {
-          getInspectionChecklistItems(template.checklistId).then(setQuestions).catch(() => {})
+          getInspectionChecklistItems(template.checklistId)
+            .then(setQuestions)
+            .catch(() => {})
         }
       })
       .catch(() => {})
@@ -150,8 +164,7 @@ const InspectionDetailContent = () => {
       }
     }
 
-    
-return fallback ?? t?.common?.notSpecified ?? '—'
+    return fallback ?? t?.common?.notSpecified ?? '—'
   }
 
   // Arabic-only detection function (same as risk module)
@@ -180,9 +193,10 @@ return fallback ?? t?.common?.notSpecified ?? '—'
   }
 
   const resolveChecklistName = () => {
-    if (!inspection.templateId) return '—'
+    const templateId = inspection?.templateId
+    if (!templateId) return '—'
 
-    const template = templateMap.get(inspection.templateId)
+    const template = templateMap.get(templateId)
 
     if (!template) return '—'
 
@@ -270,8 +284,7 @@ return fallback ?? t?.common?.notSpecified ?? '—'
                       return t?.common?.notSpecified ?? '—'
                     }
 
-                    
-return locationValue || (t?.common?.notSpecified ?? '—')
+                    return locationValue || (t?.common?.notSpecified ?? '—')
                   })()}
                 />
                 <InfoItem
@@ -347,7 +360,7 @@ return locationValue || (t?.common?.notSpecified ?? '—')
                             maxWidth: '100%',
                             height: 'auto',
                             maxHeight: 56,
-                            display: 'block',
+                            display: 'block'
                           }}
                         />
                       </Box>
@@ -408,7 +421,12 @@ return locationValue || (t?.common?.notSpecified ?? '—')
                           <Grid container spacing={2} alignItems='center'>
                             <Grid size={{ xs: 12, sm: 5 }}>
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Typography variant='body2' fontWeight={600} color='text.secondary' sx={{ minWidth: 24 }}>
+                                <Typography
+                                  variant='body2'
+                                  fontWeight={600}
+                                  color='text.secondary'
+                                  sx={{ minWidth: 24 }}
+                                >
                                   {index + 1}.
                                 </Typography>
                                 <Box>
@@ -427,13 +445,7 @@ return locationValue || (t?.common?.notSpecified ?? '—')
                                     size='small'
                                     color={result.isCompliant ? 'success' : 'error'}
                                     variant='tonal'
-                                    icon={
-                                      result.isCompliant ? (
-                                        <CheckCircle2 size={12} />
-                                      ) : (
-                                        <XCircle size={12} />
-                                      )
-                                    }
+                                    icon={result.isCompliant ? <CheckCircle2 size={12} /> : <XCircle size={12} />}
                                     sx={{ mt: 0.5, fontWeight: 600 }}
                                   />
                                 </Box>
@@ -481,9 +493,7 @@ return locationValue || (t?.common?.notSpecified ?? '—')
 
       {/* Edit Result Dialog */}
       <Dialog open={editDialogOpen} onClose={() => !saving && setEditDialogOpen(false)} maxWidth='sm' fullWidth>
-        <DialogTitle sx={{ fontWeight: 700 }}>
-          {t?.detail?.editResult ?? 'Edit Inspection Result'}
-        </DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>{t?.detail?.editResult ?? 'Edit Inspection Result'}</DialogTitle>
         <DialogContent dividers sx={{ py: 3 }}>
           <Stack spacing={3}>
             <FormControlLabel
@@ -528,7 +538,14 @@ return locationValue || (t?.common?.notSpecified ?? '—')
                 component='img'
                 src={editForm.imageUrl}
                 alt='preview'
-                sx={{ width: 120, height: 90, objectFit: 'cover', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}
+                sx={{
+                  width: 120,
+                  height: 90,
+                  objectFit: 'cover',
+                  borderRadius: 1,
+                  border: '1px solid',
+                  borderColor: 'divider'
+                }}
               />
             )}
           </Stack>
@@ -537,7 +554,12 @@ return locationValue || (t?.common?.notSpecified ?? '—')
           <Button onClick={() => setEditDialogOpen(false)} disabled={saving}>
             {t?.common?.cancel ?? 'Cancel'}
           </Button>
-          <Button variant='contained' onClick={handleSaveResult} disabled={saving} startIcon={saving ? <CircularProgress size={16} /> : <CheckCircle2 size={16} />}>
+          <Button
+            variant='contained'
+            onClick={handleSaveResult}
+            disabled={saving}
+            startIcon={saving ? <CircularProgress size={16} /> : <CheckCircle2 size={16} />}
+          >
             {saving ? (t?.common?.saving ?? 'Saving...') : (t?.common?.save ?? 'Save')}
           </Button>
         </DialogActions>

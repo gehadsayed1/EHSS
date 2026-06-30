@@ -137,7 +137,7 @@ const InspectionChecklistsListTable = forwardRef<InspectionChecklistsTableHandle
         Page: pagination.pageIndex + 1,
         PageSize: pagination.pageSize,
         SearchTerm: globalFilter,
-        isActive: isActiveFilter || undefined
+        isActive: isActiveFilter ? isActiveFilter === 'true' : undefined
       })
       setData(response.items)
       setTotalCount(response.totalCount || 0)
