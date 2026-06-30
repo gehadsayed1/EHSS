@@ -400,8 +400,8 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
                 <SectionHeader
                   icon='ri-file-list-3-line'
                   color='primary'
-                  title={t?.form?.sections?.checklist || 'Checklist Selection'}
-                  subtitle={t?.form?.sections?.checklistSubtitle || 'Choose the inspection checklist template'}
+                  title={t?.form?.sections?.template || 'Template Selection'}
+                  subtitle={t?.form?.sections?.templateSubtitle || 'Choose an inspection template'}
                 />
               )}
               <Grid container spacing={3}>
@@ -426,7 +426,7 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
                           <TextField
                             {...params}
                             fullWidth
-                            label={t?.form?.fields?.checklist || 'Checklist'}
+                            label={t?.form?.fields?.template || 'Template'}
                             error={!!errors.templateId}
                             helperText={errors.templateId?.message}
                             sx={fieldSx}

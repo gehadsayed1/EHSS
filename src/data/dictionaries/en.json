@@ -174,7 +174,10 @@
       "task-ratings": "My Ratings",
       "safety_tasks_evaluation": "Safety Tasks & Employee Evaluation",
       "settings": "Inspection Types And Checklists Settings",
-      "inspections-statistics": "Inspections Statistics"
+      "inspections-statistics": "Inspections Statistics",
+      "inspection-templates": "Templates",
+      "inspection-types": "Types",
+      "inspection-checklists": "Checklists"
     },
     "module4_title": "Training & Capacity Building",
     "module4_services": {
@@ -2646,6 +2649,8 @@
           "basicInfoDesc": "Enter the template name and description",
           "checklist": "Checklist Selection",
           "checklistSubtitle": "Choose the inspection checklist template",
+          "template": "Template Selection",
+          "templateSubtitle": "Choose an inspection template",
           "details": "Inspection Details",
           "location": "Location & Assignment",
           "locationSubtitle": "Specify where and when the inspection will take place",
@@ -6568,6 +6573,7 @@
         "status": "Status",
         "notes": "Notes",
         "checklist": "Checklist",
+        "template": "Template",
         "name": "Name (English)",
         "nameAr": "Name (Arabic)",
         "description": "Description (English)",
@@ -6686,6 +6692,8 @@
         "basicInfoDesc": "Enter the template name and description",
         "checklist": "Checklist Selection",
         "checklistSubtitle": "Choose the inspection checklist template",
+        "template": "Template Selection",
+        "templateSubtitle": "Choose an inspection template",
         "details": "Inspection Details",
         "location": "Location & Assignment",
         "locationSubtitle": "Specify where and when the inspection will take place",
@@ -6862,7 +6870,12 @@
       "manageTemplatesDesc": "Create and manage inspection templates",
       "noTemplates": "No templates found",
       "types": "Types",
-      "checklists": "Checklists"
+      "checklists": "Checklists",
+      "name": "Name",
+      "nameAr": "Name (AR)",
+      "inspectionTypeLabel": "Type",
+      "checklistLabel": "Checklist",
+      "status": "Status"
     },
     "safetyManager": {
       "loadingFindings": "Checking The Status Of Findings...",

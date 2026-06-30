@@ -1,6 +1,6 @@
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import axiosInstance from '@/libs/axios'
-import { CorrectiveStatus } from '@/types/corrective-status.enum'
+import type { CorrectiveStatus } from '@/types/corrective-status.enum'
 
 export interface InspectionsParams {
   Page?: number
@@ -138,6 +138,25 @@ export interface InspectionTemplateType {
   isActive: boolean
   createdByName: string | null
   createdAt: string
+}
+
+export interface InspectionTemplatesParams {
+  Page?: number
+  PageSize?: number
+  SearchTerm?: string
+  isActive?: string
+  SortBy?: string
+  SortOrder?: string
+}
+
+export interface InspectionTemplatesPagedResponse {
+  items: InspectionTemplateType[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+  hasPreviousPage: boolean
+  hasNextPage: boolean
 }
 
 export interface AddInspectionTemplatePayloadType {
@@ -530,6 +549,19 @@ export const deleteInspectionTemplate = async (templateId: string): Promise<void
     await axiosInstance.delete(`${ENDPOINT_PATHS.operationsSafety.inspectionTemplateDelete(templateId)}`)
   } catch (error) {
     console.error('Error deleting inspection template:', error)
+    throw error
+  }
+}
+
+export const getInspectionTemplatesPaged = async (
+  params: InspectionTemplatesParams = {}
+): Promise<InspectionTemplatesPagedResponse> => {
+  try {
+    const response = await axiosInstance.get(ENDPOINT_PATHS.operationsSafety.inspectionTemplatesPaged, { params })
+
+    return response.data
+  } catch (error) {
+    console.log('Error fetching paged inspection templates:', error)
     throw error
   }
 }

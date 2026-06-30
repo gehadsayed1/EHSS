@@ -150,6 +150,7 @@ export const ENDPOINT_PATHS = {
   operationsSafety: {
     inspections: '/Inspections',
     inspectionTemplates: '/Inspections/templates',
+    inspectionTemplatesPaged: '/Inspections/templates/paged',
     inspectionTemplateDelete: (id: string) => `/Inspections/templates/${id}`,
     sites: '/Sites',
     departments: '/Departments',

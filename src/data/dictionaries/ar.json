@@ -174,7 +174,10 @@
       "task-ratings": "تقييماتي",
       "safety_tasks_evaluation": "المهام وتقييم الاداء",
       "settings": "إعدادات أنواع و قوائم التفتيش",
-      "inspections-statistics": "إحصائيات التفتيش"
+      "inspections-statistics": "إحصائيات التفتيش",
+      "inspection-templates": "القوالب",
+      "inspection-types": "الأنواع",
+      "inspection-checklists": "قوائم الفحص"
     },
     "module4_title": "التدريب",
     "module4_services": {
@@ -2662,6 +2665,7 @@
           "status": "الحالة",
           "notes": "ملاحظات",
           "checklist": "قائمة التحقق",
+          "template": "القالب",
           "name": "الاسم (الإنجليزية)",
           "nameAr": "الاسم (العربية)",
           "description": "الوصف (الإنجليزية)",
@@ -2683,6 +2687,8 @@
           "basicInfoDesc": "أدخل اسم القالب والوصف",
           "checklist": "اختيار قائمة التحقق",
           "checklistSubtitle": "اختر قالب قائمة تحقق التفتيش",
+          "template": "اختيار القالب",
+          "templateSubtitle": "اختر قالب التفتيش",
           "details": "تفاصيل التفتيش",
           "location": "الموقع والتعيين",
           "locationSubtitle": "تحديد أين ومتى سيتم التفتيش",
@@ -6643,6 +6649,7 @@
         "status": "الحالة",
         "notes": "ملاحظات",
         "checklist": "قائمة التحقق",
+        "template": "القالب",
         "name": "الاسم (بالإنجليزية)",
         "nameAr": "الاسم (بالعربية)",
         "description": "الوصف (بالإنجليزية)",
@@ -6838,7 +6845,12 @@
       "manageTemplatesDesc": "إنشاء وإدارة قوالب الفحص",
       "noTemplates": "لا توجد قوالب",
       "types": "الأنواع",
-      "checklists": "قوائم الفحص"
+      "checklists": "قوائم الفحص",
+      "name": "الاسم",
+      "nameAr": "الاسم (عربي)",
+      "inspectionTypeLabel": "النوع",
+      "checklistLabel": "قائمة الفحص",
+      "status": "الحالة"
     },
     "detail": {
       "tabs": {

@@ -206,7 +206,12 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               icon: 'ri-search-line',
               color: MENU_COLORS.orange,
               exactMatch: false,
-              activeUrls: ['/operations-safety/inspections'],
+              activeUrls: [
+                '/operations-safety/inspections',
+                '/inspection-templates',
+                '/inspection-types',
+                '/inspection-checklists'
+              ],
               notActiveUrls: ['/operations-safety/inspections-statistics']
             },
             {
@@ -224,7 +229,7 @@ const verticalMenuData = (dictionary: Awaited<ReturnType<typeof getDictionary>>)
               color: MENU_COLORS.orange,
               exactMatch: false,
               activeUrls: ['/operations-safety/inspections-statistics']
-            }
+            },
           ]
         },
 
