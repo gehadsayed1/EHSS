@@ -118,7 +118,7 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
   useEffect(() => {
     const fetchInspectionTypes = async () => {
       try {
-        const result = await getInspectionTypes()
+        const result = await getInspectionTypes({ PageSize: 9999 })
         setInspectionTypes(result.items)
       } catch (error) {
         console.error('Error fetching inspection types:', error)
@@ -135,7 +135,7 @@ const InspectionTemplateForm = ({ open, setOpen, onSuccess }: Props) => {
   useEffect(() => {
     const fetchInspectionChecklists = async () => {
       try {
-        const result = await getInspectionChecklists()
+        const result = await getInspectionChecklists({ PageSize: 9999 })
         setInspectionChecklists(result.items)
       } catch (error) {
         console.error('Error fetching inspection checklists:', error)

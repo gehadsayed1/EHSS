@@ -1,4 +1,4 @@
-import { Control, FieldArrayWithId, UseFormGetValues, UseFormSetValue, UseFormTrigger } from 'react-hook-form'
+import type { Control, FieldArrayWithId, UseFormGetValues, UseFormTrigger } from 'react-hook-form'
 
 // Core inspection data types
 export interface InspectionData {
@@ -159,8 +159,11 @@ export interface InspectionChecklistItemResponse {
   id: string
   text: string
   textAr: string
-  order: number
-  isActive: boolean
+  category: string | null
+  categoryAr: string | null
+  responseType: string
+  weight: string
+  displayOrder: number
 }
 
 export interface InspectionUploadResponse {

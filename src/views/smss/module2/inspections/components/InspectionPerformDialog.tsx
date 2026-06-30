@@ -1,7 +1,9 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
+
 import { useParams } from 'next/navigation'
+
 import {
   Dialog,
   DialogTitle,
@@ -120,13 +122,16 @@ const InspectionPerformDialog = ({
     initialResults: []
   })
 
-  
+  // Auto-save draft with JSON comparison to avoid infinite loops
+  const lastDraftRef = useRef('')
+
   // Load data when dialog opens
   useEffect(() => {
     if (open) {
       const loadData = async () => {
         try {
           const { initialResults } = await startAndFetchData()
+
           form.reset({
             results: initialResults,
             signature: null
@@ -142,6 +147,16 @@ const InspectionPerformDialog = ({
     }
   }, [open, startAndFetchData, form.reset, reset])
 
+  // Auto-save draft on results change
+  useEffect(() => {
+    const serialized = JSON.stringify(form.results)
+
+    if (form.results.length > 0 && serialized !== lastDraftRef.current) {
+      lastDraftRef.current = serialized
+      draft.autoSaveDraft(form.results)
+    }
+  })
+
   // Handle form submission
   const handleFinalSubmit = async (formData: any) => {
     try {
@@ -151,13 +166,6 @@ const InspectionPerformDialog = ({
       console.error('Failed to submit inspection:', error)
     }
   }
-
-  // Auto-save draft - temporarily disabled to prevent infinite loop
-  // useEffect(() => {
-  //   if (form.results.length > 0) {
-  //     draft.autoSaveDraft(form.results)
-  //   }
-  // }, [form.results, draft.autoSaveDraft])
 
   const completedCount = form.completedCount
 
@@ -236,8 +244,9 @@ const InspectionPerformDialog = ({
             trigger={form.trigger}
             onLocalAccept={(index: number) => {
               const result = form.getResult(index)
+
               if (result) {
-                form.updateResult(index, result)
+                form.updateResult(index, { ...result, isAcceptedLocally: true })
               }
             }}
             lang={lang as string}
