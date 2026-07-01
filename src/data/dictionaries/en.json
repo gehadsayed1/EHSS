@@ -4898,7 +4898,7 @@
       },
       "knowledgeReports": {
         "title": "Knowledge & Reports",
-        "subtitle": "Document library and report analytics"
+        "subtitle": "Document library, reports & activity logs"
       },
       "corporateGovernance": {
         "title": "Corporate Governance",
@@ -5010,6 +5010,13 @@
         "chartTitle": "Reports Statistics",
         "stats": ["Total Reports", "Total Schedules", "Active Schedules", "Total KPIs"],
         "chartLabels": ["Total Reports", "Active Schedules", "KPIs"]
+      },
+      "auditLogs": {
+        "title": "Activity Logs",
+        "subtitle": "System audit trail & user activity",
+        "chartTitle": "Activity by Action",
+        "stats": ["Total Logs"],
+        "chartLabels": []
       },
       "documentLibrary": {
         "title": "Document Library",

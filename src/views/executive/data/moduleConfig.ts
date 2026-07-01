@@ -245,7 +245,7 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     icon: 'ri-folder-check-line',
     color: '#1E88E5',
     gradient: 'linear-gradient(135deg,#1E88E5,#64B5F6)',
-    href: '/audit-logs/dashboard',
+    href: '/operations-safety/audits/statistics',
     statKeys: ['totalAudits', 'openAudits', 'inProgressAudits', 'closedAudits'],
     statLabels: ['Total', 'Open', 'In Progress', 'Closed'],
     chartKind: 'donut',
@@ -253,6 +253,24 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     chartSeriesKeys: ['openAudits', 'inProgressAudits', 'closedAudits'],
     chartLabels: ['Open', 'In Progress', 'Closed'],
     linkLabel: 'Audits'
+  },
+
+  // ── Audit Logs — donut: action breakdown ─────────────────────────────────
+  {
+    key: 'auditLogs',
+    title: 'Activity Logs',
+    subtitle: 'System audit trail & user activity',
+    icon: 'ri-history-line',
+    color: '#78909C',
+    gradient: 'linear-gradient(135deg,#78909C,#B0BEC5)',
+    href: '/audit-logs/dashboard',
+    statKeys: ['totalLogs'],
+    statLabels: ['Total Logs'],
+    chartKind: 'donut',
+    chartTitle: 'Activity by Action',
+    chartSeriesKeys: ['statisticsByAction'],
+    chartLabels: [],
+    linkLabel: 'Activity Logs'
   },
 
   // ── Reports — bar: summary counts ────────────────────────────────────────
@@ -476,6 +494,7 @@ export function getStatIcon(statKey: string): string {
   if (/contract/i.test(statKey)) return 'ri-file-text-line'
   if (/polic/i.test(statKey)) return 'ri-file-list-3-line'
   if (/entity|partner|supplier/i.test(statKey)) return 'ri-building-line'
+  if (/log/i.test(statKey)) return 'ri-history-line'
   if (/hazard/i.test(statKey)) return 'ri-alert-line'
   if (/accident/i.test(statKey)) return 'ri-error-warning-line'
   if (/nearMiss|near/i.test(statKey)) return 'ri-error-warning-line'

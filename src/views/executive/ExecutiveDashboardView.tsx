@@ -52,7 +52,7 @@ const MODULE_GROUPS = [
     titleKey: 'knowledgeReports',
     icon: 'ri-file-text-line',
     color: '#775DD0',
-    modules: ['documentLibrary', 'reports']
+    modules: ['documentLibrary', 'reports', 'auditLogs']
   }
 ]
 
@@ -134,7 +134,19 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks, tas
     inspection: s.inspection,
     audit: s.audit,
     reports: s.reports,
-    documentLibrary: s.documentLibrary
+    documentLibrary: s.documentLibrary,
+    auditLogs: s.auditLogs
+      ? {
+          ...s.auditLogs,
+          statisticsByAction: (s.auditLogs.statistics ?? []).reduce(
+            (acc, item) => {
+              acc[item.action] = item.count
+              return acc
+            },
+            {} as Record<string, number>
+          )
+        }
+      : null
   }
 
   const governanceDataMap: Record<string, unknown | null> = {
