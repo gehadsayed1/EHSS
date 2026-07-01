@@ -887,9 +887,10 @@
   "module_3": {
     "incidents": {
       "status": {
+        "open": "مفتوح",
+        "pendingInvestigation": "بانتظار التحقيق",
         "underInvestigation": "قيد التحقيق",
         "completed": "مكتمل",
-        "open": "مفتوح",
         "closed": "مغلق"
       },
       "types": {

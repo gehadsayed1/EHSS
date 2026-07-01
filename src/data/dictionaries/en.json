@@ -898,9 +898,10 @@
   "module_3": {
     "incidents": {
       "status": {
+        "open": "Open",
+        "pendingInvestigation": "Pending Investigation",
         "underInvestigation": "Under Investigation",
         "completed": "Completed",
-        "open": "Open",
         "closed": "Closed"
       },
       "types": {
