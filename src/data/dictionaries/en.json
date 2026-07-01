@@ -4673,7 +4673,7 @@
         }
       },
       "operationsSafety": {
-        "title": "Operations Safety",
+        "title": "Inspection and Operation Safety",
         "subtitle": "Inspections, checklists & findings",
         "mainLabel": "Total Inspections",
         "kpis": {
