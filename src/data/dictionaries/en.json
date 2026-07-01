@@ -5014,9 +5014,9 @@
       "auditLogs": {
         "title": "Activity Logs",
         "subtitle": "System audit trail & user activity",
-        "chartTitle": "Activity by Action",
-        "stats": ["Total Logs"],
-        "chartLabels": []
+        "chartTitle": "Action Success Rate",
+        "stats": ["Total Logs", "Successful", "Failed"],
+        "chartLabels": ["Successful", "Failed"]
       },
       "documentLibrary": {
         "title": "Document Library",

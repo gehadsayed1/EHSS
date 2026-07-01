@@ -137,14 +137,9 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks, tas
     documentLibrary: s.documentLibrary,
     auditLogs: s.auditLogs
       ? {
-          ...s.auditLogs,
-          statisticsByAction: (s.auditLogs.statistics ?? []).reduce(
-            (acc, item) => {
-              acc[item.action] = item.count
-              return acc
-            },
-            {} as Record<string, number>
-          )
+          totalLogs: s.auditLogs.totalLogs,
+          totalSuccess: (s.auditLogs.statistics ?? []).reduce((sum, item) => sum + item.successCount, 0),
+          totalFailed: (s.auditLogs.statistics ?? []).reduce((sum, item) => sum + item.failedCount, 0)
         }
       : null
   }

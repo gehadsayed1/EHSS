@@ -255,7 +255,7 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     linkLabel: 'Audits'
   },
 
-  // ── Audit Logs — donut: action breakdown ─────────────────────────────────
+  // ── Audit Logs — donut: success vs failed ────────────────────────────────
   {
     key: 'auditLogs',
     title: 'Activity Logs',
@@ -264,12 +264,12 @@ export const MODULE_CONFIGS: ModuleConfigEntry[] = [
     color: '#78909C',
     gradient: 'linear-gradient(135deg,#78909C,#B0BEC5)',
     href: '/audit-logs/dashboard',
-    statKeys: ['totalLogs'],
-    statLabels: ['Total Logs'],
+    statKeys: ['totalLogs', 'totalSuccess', 'totalFailed'],
+    statLabels: ['Total Logs', 'Successful', 'Failed'],
     chartKind: 'donut',
-    chartTitle: 'Activity by Action',
-    chartSeriesKeys: ['statisticsByAction'],
-    chartLabels: [],
+    chartTitle: 'Action Success Rate',
+    chartSeriesKeys: ['totalSuccess', 'totalFailed'],
+    chartLabels: ['Successful', 'Failed'],
     linkLabel: 'Activity Logs'
   },
 
@@ -495,6 +495,8 @@ export function getStatIcon(statKey: string): string {
   if (/polic/i.test(statKey)) return 'ri-file-list-3-line'
   if (/entity|partner|supplier/i.test(statKey)) return 'ri-building-line'
   if (/log/i.test(statKey)) return 'ri-history-line'
+  if (/success/i.test(statKey)) return 'ri-checkbox-circle-line'
+  if (/fail/i.test(statKey)) return 'ri-close-circle-line'
   if (/hazard/i.test(statKey)) return 'ri-alert-line'
   if (/accident/i.test(statKey)) return 'ri-error-warning-line'
   if (/nearMiss|near/i.test(statKey)) return 'ri-error-warning-line'
