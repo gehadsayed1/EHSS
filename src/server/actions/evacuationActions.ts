@@ -40,8 +40,10 @@ import type {
   CreateCorrectiveActionPayload,
   CreateTeamAssignmentPayload
 } from '@/views/smss/module2/evacuations/types/evacuation-contracts'
+import type { TaskListItemDTO } from '@/server/queries/taskQueries'
 
 const EP = ENDPOINT_PATHS.evacuation
+const TASK_EP = ENDPOINT_PATHS.task
 
 // ─── Core CRUD Actions ────────────────────────────────────────────────────────
 
@@ -138,7 +140,8 @@ return { success: false, error: error instanceof Error ? error.message : 'Unknow
 
 /**
  * End an evacuation (mark as completed).
- * Body: EndEvacuationPayload with findings and injury info.
+ * Body: EndEvacuationPayload with findings, injury info, and optional correctiveAction.
+ * If correctiveAction.assignedToUserId is set, also creates a linked Task module task.
  */
 export async function endEvacuationAction(id: string, payload: EndEvacuationPayload) {
   try {
@@ -152,6 +155,33 @@ export async function endEvacuationAction(id: string, payload: EndEvacuationPayl
     updateTag(CACHE_TAGS.evacuations)
     updateTag(CACHE_TAGS.evacuationById(id))
     updateTag(CACHE_TAGS.evacuationStats)
+
+    // Create a linked Task module task if corrective action has an assigned user
+    if (payload.correctiveAction?.assignedToUserId) {
+      try {
+        const now = new Date().toISOString()
+
+        await serverFetch<TaskListItemDTO>(TASK_EP.create, {
+          method: 'POST',
+          body: JSON.stringify({
+            title: `Evacuation Corrective Action - #${result.evacuationNumber}`,
+            titleAr: `إجراء تصحيحي للإخلاء - #${result.evacuationNumber}`,
+            description: payload.correctiveAction.description ?? '',
+            descriptionAr: null,
+            source: 0,
+            sourceId: id,
+            assignedToUserId: payload.correctiveAction.assignedToUserId,
+            assignedToDepartmentId: null,
+            startDate: now,
+            dueDate: now
+          })
+        })
+
+        updateTag(CACHE_TAGS.tasks)
+      } catch (taskError) {
+        console.error('[evacuationActions] Failed to create linked task:', taskError)
+      }
+    }
 
     return { success: true, data: result }
   } catch (error) {

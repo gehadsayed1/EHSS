@@ -43,8 +43,7 @@ import {
   startEvacuationAction,
   endEvacuationAction,
   cancelEvacuationAction,
-  uploadEvacuationAttachmentAction,
-  createCorrectiveActionAction
+  uploadEvacuationAttachmentAction
 } from '@/server/actions/evacuationActions'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
@@ -352,12 +351,18 @@ return
     setEnding(true)
 
     try {
+      const correctiveAction =
+        endCorrectiveActionDesc.trim() && endCorrectiveActionUserId
+          ? { description: endCorrectiveActionDesc, assignedToUserId: endCorrectiveActionUserId }
+          : null
+
       const result = await endEvacuationAction(evacuation.id, {
         evacuationId: evacuation.id,
         endTime: new Date().toISOString(),
         findings: endFindings,
         hasInjuries: endHasInjuries,
-        injuryDetails: endInjuryDetails
+        injuryDetails: endInjuryDetails,
+        correctiveAction
       })
 
       if (!result.success) {
@@ -366,25 +371,15 @@ return
 return
       }
 
-      await refreshEvacuation()
-
       // Upload files after end succeeds
       const fileUploads = endFiles.map(async file => {
         const fd = new FormData()
+
         fd.append('file', file)
         await uploadEvacuationAttachmentAction(evacuation.id, fd)
       })
 
-      // Create corrective action if filled
-      const correctiveActionPromise =
-        endCorrectiveActionDesc.trim() && endCorrectiveActionUserId
-          ? createCorrectiveActionAction(evacuation.id, {
-              description: endCorrectiveActionDesc,
-              assignedToUserId: endCorrectiveActionUserId
-            })
-          : Promise.resolve(null)
-
-      await Promise.all([...fileUploads, correctiveActionPromise])
+      await Promise.all(fileUploads)
 
       setEndDialogOpen(false)
       showSnackbar(t.lifecycle.end.success, 'success')
