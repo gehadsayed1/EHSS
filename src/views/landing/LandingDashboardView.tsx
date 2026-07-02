@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+
 import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
@@ -14,9 +16,8 @@ import { useTheme } from '@mui/material/styles'
 
 import { useSession } from 'next-auth/react'
 
-import { useSelector } from 'react-redux'
-
 import type { AllDashboardStatistics } from '@/server/queries/dashboardStatisticsQueries'
+import type { CompanyInfo } from '@/server/queries/companyQueries'
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 
@@ -28,11 +29,12 @@ import { buildLandingExcelSheets } from './landingExcelData'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { RouteGuard } from '@/features/permissions/components/RouteGuard'
 import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
-import { selectCompany } from '@/redux-store/slices/companySlice'
+import CompanyInfoModal from '@/components/ssmsComponents/CompanyInfoModal'
 import HealthScoreBanner from '@/views/executive/HealthScoreBanner'
 
 interface Props {
   stats: AllDashboardStatistics
+  company: CompanyInfo | null
   lang: string
   taskSummary: UnifiedTaskSummary | null
   latestPolicy?: SafetyPolicy | null
@@ -365,7 +367,7 @@ return (
   )
 }
 
-const LandingDashboardView = ({ stats, lang, taskSummary, latestPolicy }: Props) => {
+const LandingDashboardView = ({ stats, company, lang, taskSummary, latestPolicy }: Props) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const dictionary = useDictionary()
@@ -377,8 +379,8 @@ const LandingDashboardView = ({ stats, lang, taskSummary, latestPolicy }: Props)
   const tst = tl?.status ?? {}
   const tm = tl?.modules ?? {}
   const openDashboardLabel: string = tl?.openDashboard ?? 'Open Dashboard'
+  const [openCompanyModal, setOpenCompanyModal] = useState(false)
   const { data: session } = useSession()
-  const company = useSelector(selectCompany) as { name?: string; nameAr?: string } | null
 
   const companyName = lang === 'ar'
     ? company?.nameAr || company?.name || ''
@@ -524,8 +526,7 @@ const LandingDashboardView = ({ stats, lang, taskSummary, latestPolicy }: Props)
             <Button
               variant='contained'
               size='small'
-              component='a'
-              href={`/${lang}/master-data-compliance-management/company-info`}
+              onClick={() => setOpenCompanyModal(true)}
               startIcon={<i className='ri-building-4-line' />}
               sx={{ borderRadius: '10px', fontWeight: 600, px: 2.5, bgcolor: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(10px)', color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' } }}
             >
@@ -1692,6 +1693,7 @@ return (
         </Grid>
       </Box>
     </Box>
+      <CompanyInfoModal open={openCompanyModal} setOpen={setOpenCompanyModal} data={company} lang={lang} />
     </DashboardPrintButton>
     </RouteGuard>
   )

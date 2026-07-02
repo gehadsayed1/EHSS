@@ -1,6 +1,7 @@
 import type { Locale } from '@/configs/i18n'
 import { i18n } from '@/configs/i18n'
 import { fetchAllDashboardStatistics } from '@/server/queries/dashboardStatisticsQueries'
+import { fetchCompanyInfo } from '@/server/queries/companyQueries'
 import { fetchUnifiedTaskSummary } from '@/server/queries/unifiedTaskQueries'
 import { serverFetch } from '@/server/fetchWithAuth'
 import LandingDashboardView from '@/views/landing/LandingDashboardView'
@@ -15,7 +16,10 @@ const LandingPage = async ({ params }: PageProps) => {
   const { lang: rawLang } = await params
   const lang: Locale = i18n.locales.includes(rawLang as Locale) ? (rawLang as Locale) : i18n.defaultLocale
 
-  const stats = await fetchAllDashboardStatistics()
+  const [stats, company] = await Promise.all([
+    fetchAllDashboardStatistics(),
+    fetchCompanyInfo()
+  ])
 
   let taskSummary: UnifiedTaskSummary | null = null
 
@@ -39,7 +43,7 @@ const LandingPage = async ({ params }: PageProps) => {
     latestPolicy = null
   }
 
-  return <LandingDashboardView stats={stats} lang={lang} taskSummary={taskSummary} latestPolicy={latestPolicy} />
+  return <LandingDashboardView stats={stats} company={company} lang={lang} taskSummary={taskSummary} latestPolicy={latestPolicy} />
 }
 
 export default LandingPage

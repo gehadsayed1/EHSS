@@ -12,25 +12,25 @@ export interface CompanyInfo {
   activity?: string
   activityName?: string
   activityNameAr?: string
-  activityId?: string
+  activityId?: number
   address?: string
   addressAr?: string
   city?: string
   cityName?: string
   cityNameAr?: string
-  cityId?: string
+  cityId?: number
   region?: string
   regionName?: string
   regionNameAr?: string
-  regionId?: string
+  regionId?: number
   postalCode?: string
+  mapLocation?: string
   phone?: string
   phoneNumber?: string
   email?: string
   website?: string
   employeeCount?: number
-  totalEmployees?: number
-  [key: string]: unknown
+  totalEmployees?: number | string
 }
 
 export async function fetchCompanyInfo(): Promise<CompanyInfo | null> {
