@@ -150,7 +150,13 @@ const Login = ({ mode }: { mode: Mode }) => {
       router.replace(redirectURL)
     } else {
       if (res?.error) {
-        const error = JSON.parse(res.error)
+        let error: ErrorType | null = null
+
+        try {
+          error = JSON.parse(res.error)
+        } catch {
+          error = { message: [res.error] }
+        }
 
         console.log(res.error)
         toast.error(dictionary.shared.messages.error)
@@ -225,6 +231,7 @@ const Login = ({ mode }: { mode: Mode }) => {
                   autoFocus
                   type='email'
                   label={dictionary['login'].email}
+                  autoComplete='email'
                   onChange={e => {
                     field.onChange(e.target.value)
                     errorState !== null && setErrorState(null)
@@ -252,6 +259,7 @@ const Login = ({ mode }: { mode: Mode }) => {
                   label={dictionary['login'].password}
                   id='login-password'
                   type={isPasswordShown ? 'text' : 'password'}
+                  autoComplete='current-password'
                   onChange={e => {
                     field.onChange(e.target.value)
                     errorState !== null && setErrorState(null)

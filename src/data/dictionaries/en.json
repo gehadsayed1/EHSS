@@ -898,9 +898,10 @@
   "module_3": {
     "incidents": {
       "status": {
+        "open": "Open",
+        "pendingInvestigation": "Pending Investigation",
         "underInvestigation": "Under Investigation",
         "completed": "Completed",
-        "open": "Open",
         "closed": "Closed"
       },
       "types": {
@@ -4673,7 +4674,7 @@
         }
       },
       "operationsSafety": {
-        "title": "Operations Safety",
+        "title": "Inspection and Operation Safety",
         "subtitle": "Inspections, checklists & findings",
         "mainLabel": "Total Inspections",
         "kpis": {
@@ -4898,7 +4899,7 @@
       },
       "knowledgeReports": {
         "title": "Knowledge & Reports",
-        "subtitle": "Document library and report analytics"
+        "subtitle": "Document library, reports & activity logs"
       },
       "corporateGovernance": {
         "title": "Corporate Governance",
@@ -5010,6 +5011,13 @@
         "chartTitle": "Reports Statistics",
         "stats": ["Total Reports", "Total Schedules", "Active Schedules", "Total KPIs"],
         "chartLabels": ["Total Reports", "Active Schedules", "KPIs"]
+      },
+      "auditLogs": {
+        "title": "Activity Logs",
+        "subtitle": "System audit trail & user activity",
+        "chartTitle": "Action Success Rate",
+        "stats": ["Total Logs", "Successful", "Failed"],
+        "chartLabels": ["Successful", "Failed"]
       },
       "documentLibrary": {
         "title": "Document Library",
@@ -8628,7 +8636,17 @@
         "hasInjuries": "Injuries Reported",
         "injuryDetails": "Injury Details",
         "createdBy": "Created By",
-        "createdAt": "Created At"
+        "createdAt": "Created At",
+        "correctiveActions": "Corrective Actions",
+        "markComplete": "Mark Complete",
+        "completeDialogTitle": "Complete Corrective Action",
+        "completionNotes": "Notes (English)",
+        "completionNotesAr": "Notes (Arabic)",
+        "completionNotePlaceholder": "Enter completion notes...",
+        "uploadAttachment": "Upload Attachment",
+        "signatureRequired": "Digital Signature Required",
+        "confirmCompletion": "Confirm Completion",
+        "completedLabel": "Completed"
       },
       "timeline": {
         "title": "Activity Timeline",
@@ -8683,7 +8701,8 @@
         "confirm": "Complete",
         "ending": "Completing...",
         "success": "Evacuation completed successfully",
-        "failed": "Failed to complete evacuation"
+        "failed": "Failed to complete evacuation",
+        "caCreationFailed": "Failed to create corrective action"
       },
       "cancel": {
         "button": "Cancel",

@@ -217,10 +217,11 @@ const IncidentList = () => {
     }
 
     const statusLabels: Record<number, string> = {
-      1: locale === 'ar' ? 'بانتظار التحقيق' : 'Pending Investigation',
-      2: locale === 'ar' ? 'قيد التحقيق' : 'Under Investigation',
-      3: locale === 'ar' ? 'مكتمل' : 'Completed',
-      4: locale === 'ar' ? 'مغلق' : 'Closed'
+      0: dictionary['module_3'].incidents.status.open,
+      1: dictionary['module_3'].incidents.status.pendingInvestigation,
+      2: dictionary['module_3'].incidents.status.underInvestigation,
+      3: dictionary['module_3'].incidents.status.completed,
+      4: dictionary['module_3'].incidents.status.closed
     }
 
     const priorityLabels: Record<number, string> = {
@@ -615,8 +616,11 @@ const IncidentList = () => {
           }}
         >
           <MenuItem value=''>{dictionary['shared'].Status}</MenuItem>
-          <MenuItem value='1'>{dictionary['module_3'].incidents.status.underInvestigation}</MenuItem>
-          <MenuItem value='2'>{dictionary['module_3'].incidents.status.completed}</MenuItem>
+          <MenuItem value='0'>{dictionary['module_3'].incidents.status.open}</MenuItem>
+          <MenuItem value='1'>{dictionary['module_3'].incidents.status.pendingInvestigation}</MenuItem>
+          <MenuItem value='2'>{dictionary['module_3'].incidents.status.underInvestigation}</MenuItem>
+          <MenuItem value='3'>{dictionary['module_3'].incidents.status.completed}</MenuItem>
+          <MenuItem value='4'>{dictionary['module_3'].incidents.status.closed}</MenuItem>
         </TextField>
 
         <TextField

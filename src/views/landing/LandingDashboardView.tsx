@@ -1245,6 +1245,97 @@ return (
               ]}
             />
           </Grid>
+          <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
+            <ModuleCard
+              title={tm.auditManagement?.title ?? 'Audit Management'}
+              subtitle={tm.auditManagement?.subtitle ?? 'Audits, findings & closure tracking'}
+              icon='ri-folder-check-line'
+              color='#1E88E5'
+              gradient='linear-gradient(135deg,#1E88E5,#64B5F6)'
+              href={`/${lang}/operations-safety/audits/statistics`}
+              status={
+                n(s.audit?.openFindings) > 5 || n(s.audit?.overdueFindings) > 0
+                  ? 'warning'
+                  : n(s.audit?.highPriorityOverdue) > 0
+                    ? 'critical'
+                    : 'healthy'
+              }
+              statusLabel={getStatusLabel(
+                n(s.audit?.openFindings) > 5 || n(s.audit?.overdueFindings) > 0
+                  ? 'warning'
+                  : n(s.audit?.highPriorityOverdue) > 0
+                    ? 'critical'
+                    : 'healthy'
+              )}
+              openDashboardLabel={openDashboardLabel}
+              mainValue={n(s.audit?.totalAudits)}
+              mainLabel={tm.auditManagement?.mainLabel ?? 'Total Audits'}
+              kpis={[
+                {
+                  label: tm.auditManagement?.kpis?.openAudits ?? 'Open Audits',
+                  value: n(s.audit?.openAudits),
+                  color: '#FEB019'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.inProgressAudits ?? 'In Progress',
+                  value: n(s.audit?.inProgressAudits),
+                  color: '#008FFB'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.closedAudits ?? 'Closed Audits',
+                  value: n(s.audit?.closedAudits),
+                  color: '#00E396'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.totalFindings ?? 'Total Findings',
+                  value: n(s.audit?.totalFindings)
+                },
+                {
+                  label: tm.auditManagement?.kpis?.openFindings ?? 'Open Findings',
+                  value: n(s.audit?.openFindings),
+                  color: '#FEB019'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.approvedFindings ?? 'Approved Findings',
+                  value: n(s.audit?.approvedFindings),
+                  color: '#00E396'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.overdueFindings ?? 'Overdue Findings',
+                  value: n(s.audit?.overdueFindings),
+                  color: '#FF4560'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.closureRate ?? 'Closure Rate',
+                  value: `${n(s.audit?.closureRate).toFixed(1)}%`,
+                  color: n(s.audit?.closureRate) >= 50 ? '#00E396' : '#FF4560'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.completionRate ?? 'Completion Rate',
+                  value: `${n(s.audit?.completionRate).toFixed(1)}%`,
+                  color: n(s.audit?.completionRate) >= 50 ? '#00E396' : '#FF4560'
+                },
+                {
+                  label: tm.auditManagement?.kpis?.avgClosureDays ?? 'Avg Closure Days',
+                  value: n(s.audit?.averageClosureDays)
+                }
+              ]}
+              bars={[
+                {
+                  label: tm.auditManagement?.bars?.closureRate ?? 'Closure Rate',
+                  value: n(s.audit?.closedAudits),
+                  total: n(s.audit?.totalAudits) || 1,
+                  color: '#00E396'
+                },
+                {
+                  label: tm.auditManagement?.bars?.findingsApprovalRate ?? 'Findings Approval Rate',
+                  value: n(s.audit?.approvedFindings),
+                  total: n(s.audit?.totalFindings) || 1,
+                  color: '#008FFB'
+                }
+              ]}
+            />
+          </Grid>
         </Grid>
       </Box>
 
@@ -1394,97 +1485,6 @@ return (
                   label: tm.reportsManagement?.kpis?.scheduledReports ?? 'Total Schedules',
                   value: n(s.reports?.totalSchedules),
                   color: '#775DD0'
-                }
-              ]}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
-            <ModuleCard
-              title={tm.auditManagement?.title ?? 'Audit Management'}
-              subtitle={tm.auditManagement?.subtitle ?? 'Audits, findings & closure tracking'}
-              icon='ri-folder-check-line'
-              color='#1E88E5'
-              gradient='linear-gradient(135deg,#1E88E5,#64B5F6)'
-              href={`/${lang}/operations-safety/audits/statistics`}
-              status={
-                n(s.audit?.openFindings) > 5 || n(s.audit?.overdueFindings) > 0
-                  ? 'warning'
-                  : n(s.audit?.highPriorityOverdue) > 0
-                    ? 'critical'
-                    : 'healthy'
-              }
-              statusLabel={getStatusLabel(
-                n(s.audit?.openFindings) > 5 || n(s.audit?.overdueFindings) > 0
-                  ? 'warning'
-                  : n(s.audit?.highPriorityOverdue) > 0
-                    ? 'critical'
-                    : 'healthy'
-              )}
-              openDashboardLabel={openDashboardLabel}
-              mainValue={n(s.audit?.totalAudits)}
-              mainLabel={tm.auditManagement?.mainLabel ?? 'Total Audits'}
-              kpis={[
-                {
-                  label: tm.auditManagement?.kpis?.openAudits ?? 'Open Audits',
-                  value: n(s.audit?.openAudits),
-                  color: '#FEB019'
-                },
-                {
-                  label: tm.auditManagement?.kpis?.inProgressAudits ?? 'In Progress',
-                  value: n(s.audit?.inProgressAudits),
-                  color: '#008FFB'
-                },
-                {
-                  label: tm.auditManagement?.kpis?.closedAudits ?? 'Closed Audits',
-                  value: n(s.audit?.closedAudits),
-                  color: '#00E396'
-                },
-                {
-                  label: tm.auditManagement?.kpis?.totalFindings ?? 'Total Findings',
-                  value: n(s.audit?.totalFindings)
-                },
-                {
-                  label: tm.auditManagement?.kpis?.openFindings ?? 'Open Findings',
-                  value: n(s.audit?.openFindings),
-                  color: '#FEB019'
-                },
-                {
-                  label: tm.auditManagement?.kpis?.approvedFindings ?? 'Approved Findings',
-                  value: n(s.audit?.approvedFindings),
-                  color: '#00E396'
-                },
-                {
-                  label: tm.auditManagement?.kpis?.overdueFindings ?? 'Overdue Findings',
-                  value: n(s.audit?.overdueFindings),
-                  color: '#FF4560'
-                },
-                {
-                  label: tm.auditManagement?.kpis?.closureRate ?? 'Closure Rate',
-                  value: `${n(s.audit?.closureRate).toFixed(1)}%`,
-                  color: n(s.audit?.closureRate) >= 50 ? '#00E396' : '#FF4560'
-                },
-                {
-                  label: tm.auditManagement?.kpis?.completionRate ?? 'Completion Rate',
-                  value: `${n(s.audit?.completionRate).toFixed(1)}%`,
-                  color: n(s.audit?.completionRate) >= 50 ? '#00E396' : '#FF4560'
-                },
-                {
-                  label: tm.auditManagement?.kpis?.avgClosureDays ?? 'Avg Closure Days',
-                  value: n(s.audit?.averageClosureDays)
-                }
-              ]}
-              bars={[
-                {
-                  label: tm.auditManagement?.bars?.closureRate ?? 'Closure Rate',
-                  value: n(s.audit?.closedAudits),
-                  total: n(s.audit?.totalAudits) || 1,
-                  color: '#00E396'
-                },
-                {
-                  label: tm.auditManagement?.bars?.findingsApprovalRate ?? 'Findings Approval Rate',
-                  value: n(s.audit?.approvedFindings),
-                  total: n(s.audit?.totalFindings) || 1,
-                  color: '#008FFB'
                 }
               ]}
             />

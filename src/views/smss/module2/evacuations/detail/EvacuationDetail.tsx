@@ -371,23 +371,32 @@ return
       // Upload files after end succeeds
       const fileUploads = endFiles.map(async file => {
         const fd = new FormData()
+
         fd.append('file', file)
         await uploadEvacuationAttachmentAction(evacuation.id, fd)
       })
 
       // Create corrective action if filled
-      const correctiveActionPromise =
-        endCorrectiveActionDesc.trim() && endCorrectiveActionUserId
-          ? createCorrectiveActionAction(evacuation.id, {
-              description: endCorrectiveActionDesc,
-              assignedToUserId: endCorrectiveActionUserId
-            })
-          : Promise.resolve(null)
+      const hasCorrectiveAction = endCorrectiveActionDesc.trim() && endCorrectiveActionUserId
+      let caError: string | null = null
+
+      const correctiveActionPromise = hasCorrectiveAction
+        ? createCorrectiveActionAction(evacuation.id, {
+            description: endCorrectiveActionDesc,
+            assignedToUserId: endCorrectiveActionUserId
+          }).then(res => { if (!res.success) caError = res.error ?? 'Unknown error' })
+        : Promise.resolve()
 
       await Promise.all([...fileUploads, correctiveActionPromise])
 
       setEndDialogOpen(false)
-      showSnackbar(t.lifecycle.end.success, 'success')
+
+      if (hasCorrectiveAction && caError) {
+        showSnackbar((t.lifecycle.end.caCreationFailed || 'Failed to create corrective action') + ': ' + caError, 'error')
+      } else {
+        showSnackbar(t.lifecycle.end.success, 'success')
+      }
+
       await refreshEvacuation()
     } catch {
       setEndError(t.lifecycle.end.failed)

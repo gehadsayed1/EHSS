@@ -186,6 +186,7 @@ export interface EndEvacuationPayload {
   findings: string
   hasInjuries: boolean
   injuryDetails: string
+  correctiveAction?: CreateCorrectiveActionPayload | null
 }
 
 export interface CreateCorrectiveActionPayload {

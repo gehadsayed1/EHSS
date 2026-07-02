@@ -40,7 +40,6 @@ import type {
   CreateCorrectiveActionPayload,
   CreateTeamAssignmentPayload
 } from '@/views/smss/module2/evacuations/types/evacuation-contracts'
-
 const EP = ENDPOINT_PATHS.evacuation
 
 // ─── Core CRUD Actions ────────────────────────────────────────────────────────
@@ -355,7 +354,7 @@ export async function completeCorrectiveActionAction(actionId: string, evacuatio
   try {
     await requirePermission('Evacuation.Edit')
 
-    await serverFetch(EP.correctiveActions.complete(actionId), { method: 'POST' })
+    await serverFetch(EP.correctiveActions.complete(actionId), { method: 'PATCH' })
 
     updateTag(CACHE_TAGS.evacuationCorrectiveActions(evacuationId))
     updateTag(CACHE_TAGS.evacuationById(evacuationId))

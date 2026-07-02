@@ -887,9 +887,10 @@
   "module_3": {
     "incidents": {
       "status": {
+        "open": "مفتوح",
+        "pendingInvestigation": "بانتظار التحقيق",
         "underInvestigation": "قيد التحقيق",
         "completed": "مكتمل",
-        "open": "مفتوح",
         "closed": "مغلق"
       },
       "types": {
@@ -4765,7 +4766,7 @@
         }
       },
       "operationsSafety": {
-        "title": "سلامة العمليات",
+        "title": "التفتيش",
         "subtitle": "التفتيش وقوائم التحقق والنتائج",
         "mainLabel": "إجمالي عمليات التفتيش",
         "kpis": {
@@ -4990,7 +4991,7 @@
       },
       "knowledgeReports": {
         "title": "المعرفة والتقارير",
-        "subtitle": "مكتبة الوثائق وتحليلات التقارير"
+        "subtitle": "مكتبة الوثائق وتحليلات التقارير وسجلات النشاطات"
       },
       "corporateGovernance": {
         "title": "الحوكمة المؤسسية",
@@ -5103,11 +5104,18 @@
         "stats": ["إجمالي التقارير", "إجمالي الجداول", "جداول نشطة", "إجمالي مؤشرات الأداء"],
         "chartLabels": ["إجمالي التقارير", "جداول نشطة", "مؤشرات الأداء"]
       },
+      "auditLogs": {
+        "title": "سجل النشاطات",
+        "subtitle": "سجل تدقيق كامل لإجراءات النظام ونشاط المستخدمين",
+        "chartTitle": "معدل نجاح الإجراءات",
+        "stats": ["إجمالي السجلات", "ناجح", "فاشل"],
+        "chartLabels": ["ناجح", "فاشل"]
+      },
       "documentLibrary": {
         "title": "مكتبة الوثائق",
-        "subtitle": "الوثائق والفئات والتخزين",
+        "subtitle": "الوثائق والتصنيفات والتخزين",
         "chartTitle": "توزيع أنواع الملفات",
-        "stats": ["إجمالي الوثائق", "الفئات", "إجمالي الاستخدامات", "حجم التخزين"],
+        "stats": ["إجمالي الوثائق", "التصنيفات", "إجمالي الاستخدامات", "حجم التخزين"],
         "chartLabels": ["PDF", "Word", "Excel", "صور", "فيديو"]
       },
       "licenses": {
@@ -8627,7 +8635,17 @@
         "hasInjuries": "إصابات مُبلَّغ عنها",
         "injuryDetails": "تفاصيل الإصابات",
         "createdBy": "أنشئ بواسطة",
-        "createdAt": "تاريخ الإنشاء"
+        "createdAt": "تاريخ الإنشاء",
+        "correctiveActions": "الإجراءات التصحيحية",
+        "markComplete": "تحديد كـ مكتمل",
+        "completeDialogTitle": "إكمال الإجراء التصحيحي",
+        "completionNotes": "ملاحظات (إنجليزية)",
+        "completionNotesAr": "ملاحظات (عربية)",
+        "completionNotePlaceholder": "أدخل ملاحظات الإكمال...",
+        "uploadAttachment": "رفع مرفق",
+        "signatureRequired": "التوقيع الرقمي مطلوب",
+        "confirmCompletion": "تأكيد الإكمال",
+        "completedLabel": "مكتمل"
       },
       "timeline": {
         "title": "الجدول الزمني للنشاط",
@@ -8682,7 +8700,8 @@
         "confirm": "إكمال",
         "ending": "جاري الإكمال...",
         "success": "تم إكمال الإخلاء بنجاح",
-        "failed": "فشل في إكمال الإخلاء"
+        "failed": "فشل في إكمال الإخلاء",
+        "caCreationFailed": "فشل في إنشاء الإجراء التصحيحي"
       },
       "cancel": {
         "button": "إلغاء",

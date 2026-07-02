@@ -181,6 +181,16 @@ export interface EvacuationTranslations {
       injuryDetails: string
       createdBy: string
       createdAt: string
+      correctiveActions: string
+      markComplete: string
+      completeDialogTitle: string
+      completionNotes: string
+      completionNotesAr: string
+      completionNotePlaceholder: string
+      uploadAttachment: string
+      signatureRequired: string
+      confirmCompletion: string
+      completedLabel: string
     }
     timeline: {
       title: string
@@ -236,6 +246,7 @@ export interface EvacuationTranslations {
       ending: string
       success: string
       failed: string
+      caCreationFailed: string
     }
     cancel: {
       button: string
@@ -405,7 +416,5 @@ export interface EvacuationTranslations {
     add: string
     remove: string
     deleteConfirmation: string
-    success: string
-    failed: string
   }
 }
