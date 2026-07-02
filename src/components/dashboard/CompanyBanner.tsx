@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+
 import Link from 'next/link'
 
 import Box from '@mui/material/Box'
@@ -11,6 +13,7 @@ import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import CompanyInfoModal from '@/components/ssmsComponents/CompanyInfoModal'
 import type { CompanyInfo } from '@/server/queries/companyQueries'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 
@@ -23,6 +26,7 @@ interface Props {
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || ''
 
 const CompanyBanner = ({ company, lang, latestPolicy }: Props) => {
+  const [openCompanyModal, setOpenCompanyModal] = useState(false)
   const d = useDictionary()
   const isRtl = lang === 'ar'
   const isAr = lang === 'ar'
@@ -63,7 +67,9 @@ const CompanyBanner = ({ company, lang, latestPolicy }: Props) => {
       <CardContent sx={{ p: { xs: 3, md: 4 }, '&:last-child': { pb: { xs: 3, md: 4 } }, pt: 4.5 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
           <Avatar
+            onClick={() => setOpenCompanyModal(true)}
             sx={{
+              cursor: 'pointer',
               width: 68,
               height: 68,
               borderRadius: '14px',
@@ -174,8 +180,7 @@ const CompanyBanner = ({ company, lang, latestPolicy }: Props) => {
           <Button
             variant='contained'
             size='small'
-            component={Link}
-            href={`/${lang}/master-data-compliance-management/company-info`}
+            onClick={() => setOpenCompanyModal(true)}
             startIcon={<i className='ri-building-4-line' />}
             sx={{ borderRadius: '10px', fontWeight: 600, px: 3 }}
           >
@@ -194,6 +199,8 @@ const CompanyBanner = ({ company, lang, latestPolicy }: Props) => {
             </Button>
         </Box>
       </CardContent>
+
+      <CompanyInfoModal open={openCompanyModal} setOpen={setOpenCompanyModal} data={company} lang={lang} />
     </Card>
   )
 }

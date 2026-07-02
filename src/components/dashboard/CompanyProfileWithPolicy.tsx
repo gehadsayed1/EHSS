@@ -1,9 +1,12 @@
 'use client'
 
+import { useState } from 'react'
+
 import Link from 'next/link'
 
 import { Avatar, Box, Button, Card, CardContent, Divider, Stack, Typography } from '@mui/material'
 
+import CompanyInfoModal from '@/components/ssmsComponents/CompanyInfoModal'
 import type { Company } from '@/types/smss/companyDataModule/companyInfoTypes'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 
@@ -15,7 +18,10 @@ interface Props {
 }
 
 const CompanyProfileWithPolicy = ({ company, latestPolicy, locale, dictionary }: Props) => {
+  const [openCompanyModal, setOpenCompanyModal] = useState(false)
+
   const hasCompany = !!company
+
   const companyName =
     locale === 'ar' ? company?.nameAr || company?.name || '-' : company?.name || company?.nameAr || '-'
 
@@ -57,7 +63,9 @@ const CompanyProfileWithPolicy = ({ company, latestPolicy, locale, dictionary }:
             <Avatar
               src={logoUrl ? logoUrl : undefined}
               alt={companyName}
+              onClick={() => setOpenCompanyModal(true)}
               sx={{
+                cursor: 'pointer',
                 width: 96,
                 height: 96,
                 bgcolor: 'transparent',
@@ -91,8 +99,7 @@ const CompanyProfileWithPolicy = ({ company, latestPolicy, locale, dictionary }:
 
           <Stack spacing={1.5} className='no-print'>
             <Button
-              component={Link}
-              href={`/${locale}/master-data-compliance-management/company-info`}
+              onClick={() => setOpenCompanyModal(true)}
               variant='contained'
             >
               {dictionary?.module_1?.companyInfo?.companyInformation || 'Company Info'}
@@ -119,8 +126,7 @@ const CompanyProfileWithPolicy = ({ company, latestPolicy, locale, dictionary }:
             </Typography>
             <Box className='no-print'>
               <Button
-                component={Link}
-                href={`/${locale}/master-data-compliance-management/company-info`}
+                onClick={() => setOpenCompanyModal(true)}
                 variant='outlined'
                 size='small'
                 sx={{ mt: 2 }}
@@ -132,6 +138,7 @@ const CompanyProfileWithPolicy = ({ company, latestPolicy, locale, dictionary }:
         )}
       </CardContent>
 
+      <CompanyInfoModal open={openCompanyModal} setOpen={setOpenCompanyModal} data={company} lang={locale} />
     </Card>
   )
 }

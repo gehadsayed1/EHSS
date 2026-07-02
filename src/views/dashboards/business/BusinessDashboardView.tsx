@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+
 import Link from 'next/link'
 
 import { useSession } from 'next-auth/react'
@@ -22,6 +24,7 @@ import type { UnifiedTaskSummary } from '@/types/unified-task.types'
 import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
 import DashboardExcelButton from '@/components/dashboard/DashboardExcelButton'
 import TaskSummaryWidget from '@/components/dashboard/TaskSummaryWidget'
+import CompanyInfoModal from '@/components/ssmsComponents/CompanyInfoModal'
 import { buildBusinessExcelSheets } from './businessExcelData'
 
 interface Props {
@@ -123,6 +126,7 @@ const InfoTile = ({ icon, label, value, color, bgColor }: InfoField) => (
 )
 
 export default function BusinessDashboardView({ company, lang, latestPolicy, taskSummary, sessionUserId }: Props) {
+  const [openCompanyModal, setOpenCompanyModal] = useState(false)
   const dictionary = useDictionary()
   const locale = lang === 'ar' ? 'ar' : 'en'
   const t = dictionary?.businessDashboard ?? {}
@@ -200,8 +204,7 @@ export default function BusinessDashboardView({ company, lang, latestPolicy, tas
           <Button
             variant='contained'
             size='small'
-            component={Link}
-            href={`/${locale}/master-data-compliance-management/company-info`}
+            onClick={() => setOpenCompanyModal(true)}
             startIcon={<i className='ri-building-4-line' />}
             sx={{ borderRadius: '10px', fontWeight: 600, px: 2.5 }}
           >
@@ -362,6 +365,7 @@ export default function BusinessDashboardView({ company, lang, latestPolicy, tas
         </CardContent>
       </Card>
     </Box>
+      <CompanyInfoModal open={openCompanyModal} setOpen={setOpenCompanyModal} data={company} lang={lang} />
     </DashboardPrintButton>
   )
 }
