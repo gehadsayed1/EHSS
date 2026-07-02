@@ -8636,7 +8636,17 @@
         "hasInjuries": "Injuries Reported",
         "injuryDetails": "Injury Details",
         "createdBy": "Created By",
-        "createdAt": "Created At"
+        "createdAt": "Created At",
+        "correctiveActions": "Corrective Actions",
+        "markComplete": "Mark Complete",
+        "completeDialogTitle": "Complete Corrective Action",
+        "completionNotes": "Notes (English)",
+        "completionNotesAr": "Notes (Arabic)",
+        "completionNotePlaceholder": "Enter completion notes...",
+        "uploadAttachment": "Upload Attachment",
+        "signatureRequired": "Digital Signature Required",
+        "confirmCompletion": "Confirm Completion",
+        "completedLabel": "Completed"
       },
       "timeline": {
         "title": "Activity Timeline",
@@ -8691,7 +8701,8 @@
         "confirm": "Complete",
         "ending": "Completing...",
         "success": "Evacuation completed successfully",
-        "failed": "Failed to complete evacuation"
+        "failed": "Failed to complete evacuation",
+        "caCreationFailed": "Failed to create corrective action"
       },
       "cancel": {
         "button": "Cancel",

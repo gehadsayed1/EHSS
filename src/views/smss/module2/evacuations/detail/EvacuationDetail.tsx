@@ -43,7 +43,8 @@ import {
   startEvacuationAction,
   endEvacuationAction,
   cancelEvacuationAction,
-  uploadEvacuationAttachmentAction
+  uploadEvacuationAttachmentAction,
+  createCorrectiveActionAction
 } from '@/server/actions/evacuationActions'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
@@ -351,18 +352,12 @@ return
     setEnding(true)
 
     try {
-      const correctiveAction =
-        endCorrectiveActionDesc.trim() && endCorrectiveActionUserId
-          ? { description: endCorrectiveActionDesc, assignedToUserId: endCorrectiveActionUserId }
-          : null
-
       const result = await endEvacuationAction(evacuation.id, {
         evacuationId: evacuation.id,
         endTime: new Date().toISOString(),
         findings: endFindings,
         hasInjuries: endHasInjuries,
-        injuryDetails: endInjuryDetails,
-        correctiveAction
+        injuryDetails: endInjuryDetails
       })
 
       if (!result.success) {
@@ -370,6 +365,8 @@ return
         
 return
       }
+
+      await refreshEvacuation()
 
       // Upload files after end succeeds
       const fileUploads = endFiles.map(async file => {
@@ -379,10 +376,27 @@ return
         await uploadEvacuationAttachmentAction(evacuation.id, fd)
       })
 
-      await Promise.all(fileUploads)
+      // Create corrective action if filled
+      const hasCorrectiveAction = endCorrectiveActionDesc.trim() && endCorrectiveActionUserId
+      let caError: string | null = null
+
+      const correctiveActionPromise = hasCorrectiveAction
+        ? createCorrectiveActionAction(evacuation.id, {
+            description: endCorrectiveActionDesc,
+            assignedToUserId: endCorrectiveActionUserId
+          }).then(res => { if (!res.success) caError = res.error ?? 'Unknown error' })
+        : Promise.resolve()
+
+      await Promise.all([...fileUploads, correctiveActionPromise])
 
       setEndDialogOpen(false)
-      showSnackbar(t.lifecycle.end.success, 'success')
+
+      if (hasCorrectiveAction && caError) {
+        showSnackbar((t.lifecycle.end.caCreationFailed || 'Failed to create corrective action') + ': ' + caError, 'warning')
+      } else {
+        showSnackbar(t.lifecycle.end.success, 'success')
+      }
+
       await refreshEvacuation()
     } catch {
       setEndError(t.lifecycle.end.failed)

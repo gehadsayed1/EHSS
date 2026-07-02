@@ -778,7 +778,7 @@ export const ENDPOINT_PATHS = {
       /** POST /Evacuation/{evacuationId}/corrective-actions — create */
       create: (evacuationId: string) => `/Evacuation/${evacuationId}/corrective-actions`,
 
-      /** POST /Evacuation/corrective-actions/{actionId}/complete */
+      /** PATCH /Evacuation/corrective-actions/{actionId}/complete */
       complete: (actionId: string) => `/Evacuation/corrective-actions/${actionId}/complete`
     },
 
