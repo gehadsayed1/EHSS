@@ -392,7 +392,7 @@ return
       setEndDialogOpen(false)
 
       if (hasCorrectiveAction && caError) {
-        showSnackbar((t.lifecycle.end.caCreationFailed || 'Failed to create corrective action') + ': ' + caError, 'warning')
+        showSnackbar((t.lifecycle.end.caCreationFailed || 'Failed to create corrective action') + ': ' + caError, 'error')
       } else {
         showSnackbar(t.lifecycle.end.success, 'success')
       }

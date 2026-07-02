@@ -246,6 +246,7 @@ export interface EvacuationTranslations {
       ending: string
       success: string
       failed: string
+      caCreationFailed: string
     }
     cancel: {
       button: string
@@ -415,8 +416,5 @@ export interface EvacuationTranslations {
     add: string
     remove: string
     deleteConfirmation: string
-      success: string
-      failed: string
-      caCreationFailed: string
   }
 }
