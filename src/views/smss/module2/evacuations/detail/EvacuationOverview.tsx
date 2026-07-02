@@ -57,9 +57,19 @@ const InfoRow = ({ label, value, icon }: { label: string; value: React.ReactNode
 const EvacuationOverview = () => {
   const { lang } = useParams()
   const isAr = (Array.isArray(lang) ? lang[0] : lang) === 'ar'
-  const { evacuation } = useEvacuationDetail()
+  const { evacuation, refreshEvacuation } = useEvacuationDetail()
   const t = useEvacuationTranslations()
   const ov = t.detail.overview
+  const { showToast, ToastElement } = useToast()
+
+  const handleCorrectiveActionCompleted = (success: boolean, error?: string) => {
+    if (success) {
+      showToast(ov.completedLabel || 'Completed successfully', 'success')
+    } else {
+      showToast(error || 'Failed to complete corrective action', 'error')
+    }
+    refreshEvacuation()
+  }
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return '—'
@@ -73,7 +83,8 @@ const EvacuationOverview = () => {
   }
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+    <>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* Core details */}
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
@@ -432,13 +443,20 @@ const EvacuationOverview = () => {
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
               {evacuation.correctiveActions.map((ca) => (
-                <CorrectiveActionRow key={ca.id} action={ca} isAr={isAr} />
+                <CorrectiveActionRow
+                  key={ca.id}
+                  action={ca}
+                  isAr={isAr}
+                  onComplete={handleCorrectiveActionCompleted}
+                />
               ))}
             </Box>
           </Box>
         </>
       )}
     </Box>
+      {ToastElement}
+    </>
   )
 }
 
@@ -638,14 +656,15 @@ const AttachmentCard = ({ attachment, isAr }: { attachment: EvacuationAttachment
 
 const CorrectiveActionRow = ({
   action,
-  isAr
+  isAr,
+  onComplete
 }: {
   action: EvacuationCorrectiveActionDto
   isAr: boolean
+  onComplete: (success: boolean, error?: string) => void
 }) => {
   const ov = useEvacuationTranslations().detail.overview
-  const { evacuation, refreshEvacuation } = useEvacuationDetail()
-  const { showToast, ToastElement } = useToast()
+  const { evacuation } = useEvacuationDetail()
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return '—'
@@ -699,15 +718,15 @@ const CorrectiveActionRow = ({
       const result = await completeCorrectiveActionAction(action.id, evacuation.id)
 
       if (!result.success) {
-        showToast(result.error || 'Failed to complete corrective action', 'error')
+        onComplete(false, result.error)
+        setSubmitting(false)
         return
       }
 
+      onComplete(true)
       handleClose()
-      showToast(ov.completedLabel || 'Completed successfully', 'success')
-      await refreshEvacuation()
     } catch {
-      showToast('Failed to complete corrective action', 'error')
+      onComplete(false, 'Failed to complete corrective action')
     } finally {
       setSubmitting(false)
     }
@@ -874,8 +893,6 @@ const CorrectiveActionRow = ({
           </Button>
         </DialogActions>
       </Dialog>
-
-      {ToastElement}
     </>
   )
 }
