@@ -238,11 +238,36 @@ export interface TaskTranslations {
     cancel: string
   }
   dashboard: {
+    pageTitle: string
+    pageSubtitle: string
     myTasks: string
     myTasksEmpty: string
     myRatings: string
     myRatingsHint: string
     goToRatings: string
+    statCards: {
+      totalTasks: string
+      openTasks: string
+      inProgress: string
+      completedTasks: string
+      overdueTasks: string
+    }
+    backlogHealth: string
+    progressRows: {
+      completed: string
+      inProgress: string
+      open: string
+      overdue: string
+    }
+    performanceIndicators: string
+    completionRate: string
+    overdueRate: string
+    ratingCaptions: {
+      completed: string
+      overdue: string
+      total: string
+    }
+    overdueSummary: string
   }
   ratings: {
     pageTitle: string
