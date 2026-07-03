@@ -9945,6 +9945,38 @@
       "descriptionRequired": "Description is required",
       "signatureRequired": "Signature is required",
       "assignedToRequired": "Assignee is required"
+    },
+    "dashboard": {
+      "pageTitle": "Task Management",
+      "pageSubtitle": "Task backlog, completion rates, and overdue tracking",
+      "myTasks": "My Tasks",
+      "myTasksEmpty": "No tasks assigned to you",
+      "myRatings": "My Ratings",
+      "myRatingsHint": "View your performance ratings on the ratings page",
+      "goToRatings": "Go to Ratings",
+      "statCards": {
+        "totalTasks": "Total Tasks",
+        "openTasks": "Open Tasks",
+        "inProgress": "In Progress",
+        "completedTasks": "Completed Tasks",
+        "overdueTasks": "Overdue Tasks"
+      },
+      "backlogHealth": "Task Backlog Health",
+      "progressRows": {
+        "completed": "Completed",
+        "inProgress": "In Progress",
+        "open": "Open",
+        "overdue": "Overdue"
+      },
+      "performanceIndicators": "Performance Indicators",
+      "completionRate": "Completion Rate",
+      "overdueRate": "Overdue Rate",
+      "ratingCaptions": {
+        "completed": "Completed",
+        "overdue": "Overdue",
+        "total": "Total"
+      },
+      "overdueSummary": "{overdue} overdue out of {total} total tasks"
     }
   },
   "search": {

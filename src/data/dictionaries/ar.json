@@ -9945,6 +9945,38 @@
       "descriptionRequired": "الوصف مطلوب",
       "signatureRequired": "التوقيع مطلوب",
       "assignedToRequired": "المسند إليه مطلوب"
+    },
+    "dashboard": {
+      "pageTitle": "إدارة المهام",
+      "pageSubtitle": "تراكم المهام ومعدلات الإنجاز وتتبع المتأخرات",
+      "myTasks": "مهامي",
+      "myTasksEmpty": "لا توجد مهام مسندة إليك",
+      "myRatings": "تقييماتي",
+      "myRatingsHint": "عرض تقييمات أدائك في صفحة التقييمات",
+      "goToRatings": "انتقال إلى التقييمات",
+      "statCards": {
+        "totalTasks": "إجمالي المهام",
+        "openTasks": "مهام مفتوحة",
+        "inProgress": "قيد التنفيذ",
+        "completedTasks": "مهام مكتملة",
+        "overdueTasks": "مهام متأخرة"
+      },
+      "backlogHealth": "صحة تراكم المهام",
+      "progressRows": {
+        "completed": "مكتملة",
+        "inProgress": "قيد التنفيذ",
+        "open": "مفتوحة",
+        "overdue": "متأخرة"
+      },
+      "performanceIndicators": "مؤشرات الأداء",
+      "completionRate": "معدل الإنجاز",
+      "overdueRate": "معدل التأخير",
+      "ratingCaptions": {
+        "completed": "مكتملة",
+        "overdue": "متأخرة",
+        "total": "الإجمالي"
+      },
+      "overdueSummary": "{overdue} متأخرة من أصل {total} مهمة إجمالية"
     }
   },
   "adminTasks": {
