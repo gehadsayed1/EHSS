@@ -24,6 +24,15 @@ export enum EvacuationStatus {
   Cancelled = 3 // ⚫ ملغي
 }
 
+export const INCIDENT_TASK_STATUS = {
+  Draft: 0,
+  Open: 1,
+  InProgress: 2,
+  Pending: 3,
+  Completed: 4,
+  Approved: 5
+} as const
+
 // ─── Supporting DTOs ──────────────────────────────────────────────────────────
 
 export interface ProcedureDto {
@@ -96,7 +105,8 @@ export interface EvacuationCorrectiveActionDto {
   assignedToUserId: string
   assignedToUserName: string
   assignedToUserNameAr: string | null
-  status: 'Open' | 'Completed'
+  status: number
+  statusName?: string | null
   createdAt: string
   completedAt: string | null
 }

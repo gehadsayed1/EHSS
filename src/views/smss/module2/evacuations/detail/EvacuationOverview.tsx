@@ -15,12 +15,10 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  TextField,
-  FormHelperText,
   CircularProgress
 } from '@mui/material'
 import { useParams } from 'next/navigation'
-import { Eye, ExternalLink, CheckCircle, Upload, FileText, X, Square } from 'lucide-react'
+import { Eye, ExternalLink, CheckCircle, Square } from 'lucide-react'
 
 import { useEvacuationDetail } from './EvacuationDetailContext'
 import EvacuationStatusBadge from '../components/EvacuationStatusBadge'
@@ -28,8 +26,8 @@ import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 import { useToast } from '@/views/smss/module2/useToast'
 import { isImageFile, getFileIcon, formatFileSize, resolveFileUrl } from '@/services/attachmentService'
 import type { EvacuationAttachmentDto, EvacuationCorrectiveActionDto } from '../types/evacuation-contracts'
+import { INCIDENT_TASK_STATUS, EvacuationStatus } from '../types/evacuation-contracts'
 import { completeCorrectiveActionAction } from '@/server/actions/evacuationActions'
-import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 
 const InfoRow = ({ label, value, icon }: { label: string; value: React.ReactNode; icon?: string }) => (
   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
@@ -675,225 +673,110 @@ const CorrectiveActionRow = ({
     })
   }
 
-  const isCompleted = action.status === 'Completed'
+  const isCompleted = action.status === INCIDENT_TASK_STATUS.Completed
+  const canComplete = evacuation.status === EvacuationStatus.Completed && !isCompleted
+  const [completing, setCompleting] = useState(false)
 
-  // Dialog state
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [completionNote, setCompletionNote] = useState('')
-  const [completionNoteAr, setCompletionNoteAr] = useState('')
-  const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const [signature, setSignature] = useState<any>(null)
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState('')
-
-  const handleOpen = () => {
-    setCompletionNote('')
-    setCompletionNoteAr('')
-    setSelectedFile(null)
-    setSignature(null)
-    setError('')
-    setDialogOpen(true)
-  }
-
-  const handleClose = () => {
-    if (submitting) return
-    setDialogOpen(false)
-  }
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setSelectedFile(e.target.files[0])
+  const handleComplete = async () => {
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[EvacuationOverview] Mark Complete clicked:', { actionId: action.id, evacuationId: evacuation.id })
     }
-  }
-
-  const handleConfirm = async () => {
-    if (!signature) {
-      setError(ov.signatureRequired || 'Signature is required')
-      return
-    }
-
-    setSubmitting(true)
-
+    setCompleting(true)
     try {
       const result = await completeCorrectiveActionAction(action.id, evacuation.id)
-
+      if (process.env.NODE_ENV === 'development') {
+        if (result.success) {
+          console.log('[EvacuationOverview] Mark Complete SUCCESS')
+        } else {
+          console.error('[EvacuationOverview] Mark Complete FAILED:', result.error)
+        }
+      }
       if (!result.success) {
         onComplete(false, result.error)
-        setSubmitting(false)
         return
       }
-
       onComplete(true)
-      handleClose()
     } catch {
+      console.error('[EvacuationOverview] Mark Complete threw exception')
       onComplete(false, 'Failed to complete corrective action')
     } finally {
-      setSubmitting(false)
+      setCompleting(false)
     }
   }
 
   return (
-    <>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: 1.5,
+        p: 2,
+        borderRadius: '10px',
+        border: '1px solid',
+        borderColor: 'divider',
+        bgcolor: isCompleted ? 'success.lighter' : 'background.paper'
+      }}
+    >
       <Box
         sx={{
+          mt: 0.25,
+          width: 28,
+          height: 28,
+          borderRadius: '50%',
           display: 'flex',
-          alignItems: 'flex-start',
-          gap: 1.5,
-          p: 2,
-          borderRadius: '10px',
-          border: '1px solid',
-          borderColor: 'divider',
-          bgcolor: isCompleted ? 'success.lighter' : 'background.paper'
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+          bgcolor: isCompleted ? 'success.main' : 'warning.lighter'
         }}
       >
-        <Box
-          sx={{
-            mt: 0.25,
-            width: 28,
-            height: 28,
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            bgcolor: isCompleted ? 'success.main' : 'warning.lighter'
-          }}
-        >
-          {isCompleted ? (
-            <CheckCircle size={14} color='white' />
-          ) : (
-            <i className='ri-error-warning-line' style={{ fontSize: 14, color: 'var(--mui-palette-warning-main)' }} />
-          )}
-        </Box>
-        <Box sx={{ flex: 1 }}>
-          <Typography variant='body2' fontWeight={600} color='text.primary'>
-            {action.description}
-          </Typography>
-          <Box sx={{ display: 'flex', gap: 1.5, mt: 0.5, flexWrap: 'wrap', alignItems: 'center' }}>
-            <Chip
-              size='small'
-              icon={<i className='ri-user-line' style={{ fontSize: 12 }} />}
-              label={isAr && action.assignedToUserNameAr ? action.assignedToUserNameAr : action.assignedToUserName}
-              sx={{ height: 20, fontSize: '0.7rem' }}
-            />
-            <Chip
-              size='small'
-              label={isCompleted ? (ov.completedLabel || 'Completed') : 'Open'}
-              color={isCompleted ? 'success' : 'warning'}
-              sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
-            />
-            <Typography variant='caption' color='text.disabled'>
-              Created: {formatDate(action.createdAt)}
-            </Typography>
-            {action.completedAt && (
-              <Typography variant='caption' color='text.disabled'>
-                Completed: {formatDate(action.completedAt)}
-              </Typography>
-            )}
-          </Box>
-        </Box>
-        {!isCompleted && (
-          <Button
-            variant='contained'
-            color='success'
-            size='small'
-            startIcon={<Square size={14} />}
-            onClick={handleOpen}
-            sx={{ flexShrink: 0, minWidth: 120, height: 32, fontSize: '0.75rem' }}
-          >
-            {ov.markComplete || 'Mark Complete'}
-          </Button>
+        {isCompleted ? (
+          <CheckCircle size={14} color='white' />
+        ) : (
+          <i className='ri-error-warning-line' style={{ fontSize: 14, color: 'var(--mui-palette-warning-main)' }} />
         )}
       </Box>
-
-      <Dialog open={dialogOpen} onClose={handleClose} fullWidth maxWidth='sm'>
-        <DialogTitle sx={{ fontWeight: 'bold' }}>
-          {ov.completeDialogTitle || 'Complete Corrective Action'}
-        </DialogTitle>
-        <DialogContent dividers sx={{ py: 3 }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-            <TextField
-              fullWidth
-              multiline
-              rows={2}
-              label={ov.completionNotes || 'Notes (English)'}
-              placeholder={ov.completionNotePlaceholder || 'Enter completion notes...'}
-              value={completionNote}
-              onChange={e => setCompletionNote(e.target.value)}
-            />
-            <TextField
-              fullWidth
-              multiline
-              rows={2}
-              label={ov.completionNotesAr || 'Notes (Arabic)'}
-              placeholder={ov.completionNotePlaceholder || 'Enter completion notes...'}
-              value={completionNoteAr}
-              onChange={e => setCompletionNoteAr(e.target.value)}
-            />
-            <Box>
-              <input
-                accept='image/*,.pdf'
-                style={{ display: 'none' }}
-                id='corrective-action-file'
-                type='file'
-                onChange={handleFileChange}
-              />
-              <label htmlFor='corrective-action-file'>
-                <Button variant='outlined' component='span' startIcon={<Upload size={16} />}>
-                  {selectedFile
-                    ? selectedFile.name
-                    : (ov.uploadAttachment || 'Upload Attachment')}
-                </Button>
-              </label>
-              {selectedFile && (
-                <Box sx={{ mt: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <FileText size={14} />
-                  <Typography variant='caption'>{selectedFile.name}</Typography>
-                  <IconButton size='small' color='error' onClick={() => setSelectedFile(null)}>
-                    <X size={14} />
-                  </IconButton>
-                </Box>
-              )}
-            </Box>
-            <Box textAlign='center'>
-              <Typography variant='body2' sx={{ mb: 1.5, fontWeight: 600 }}>
-                {ov.signatureRequired || 'Digital Signature Required'}
-              </Typography>
-              <SignaturePadField
-                value={signature}
-                onChange={val => {
-                  setSignature(val)
-                  setError('')
-                }}
-              />
-              {error && (
-                <FormHelperText error sx={{ textAlign: 'center', mt: 1 }}>
-                  {error}
-                </FormHelperText>
-              )}
-            </Box>
-          </Box>
-        </DialogContent>
-        <DialogActions sx={{ p: 3, gap: 1 }}>
-          <Button onClick={handleClose} color='inherit' disabled={submitting}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleConfirm}
-            variant='contained'
-            color='success'
-            disabled={submitting}
-            sx={{ minWidth: 120 }}
-          >
-            {submitting ? (
-              <CircularProgress size={20} color='inherit' />
-            ) : (
-              (ov.confirmCompletion || 'Confirm Completion')
-            )}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </>
+      <Box sx={{ flex: 1 }}>
+        <Typography variant='body2' fontWeight={600} color='text.primary'>
+          {action.description}
+        </Typography>
+        <Box sx={{ display: 'flex', gap: 1.5, mt: 0.5, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Chip
+            size='small'
+            icon={<i className='ri-user-line' style={{ fontSize: 12 }} />}
+            label={isAr && action.assignedToUserNameAr ? action.assignedToUserNameAr : action.assignedToUserName}
+            sx={{ height: 20, fontSize: '0.7rem' }}
+          />
+          <Chip
+            size='small'
+            label={action.statusName ?? (isCompleted ? (ov.completedLabel || 'Completed') : 'Open')}
+            color={isCompleted ? 'success' : 'warning'}
+            sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
+          />
+          <Typography variant='caption' color='text.disabled'>
+            Created: {formatDate(action.createdAt)}
+          </Typography>
+          {action.completedAt && (
+            <Typography variant='caption' color='text.disabled'>
+              Completed: {formatDate(action.completedAt)}
+            </Typography>
+          )}
+        </Box>
+      </Box>
+      {canComplete && (
+        <Button
+          variant='contained'
+          color='success'
+          size='small'
+          disabled={completing}
+          startIcon={completing ? <CircularProgress size={14} color='inherit' /> : <Square size={14} />}
+          onClick={handleComplete}
+          sx={{ flexShrink: 0, minWidth: 120, height: 32, fontSize: '0.75rem' }}
+        >
+          {ov.markComplete || 'Mark Complete'}
+        </Button>
+      )}
+    </Box>
   )
 }
 

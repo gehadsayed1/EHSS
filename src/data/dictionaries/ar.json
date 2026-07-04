@@ -8667,7 +8667,8 @@
         "complete": "إتمام",
         "statusPending": "قيد التنفيذ",
         "statusCompleted": "مكتمل",
-        "proceduresCompleted": "تم تحديد الإجراءات كمكتملة"
+        "proceduresCompleted": "تم تحديد الإجراءات كمكتملة",
+        "notOwnMember": "يمكنك فقط إنهاء إجراءاتك الخاصة"
       },
       "validation": {
         "cancelReasonRequired": "سبب الإلغاء مطلوب"

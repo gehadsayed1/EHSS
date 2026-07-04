@@ -8668,7 +8668,8 @@
         "complete": "Complete",
         "statusPending": "Pending",
         "statusCompleted": "Completed",
-        "proceduresCompleted": "Procedures marked as completed"
+        "proceduresCompleted": "Procedures marked as completed",
+        "notOwnMember": "You can only complete your own assigned procedures"
       },
       "validation": {
         "cancelReasonRequired": "Cancellation reason is required"
