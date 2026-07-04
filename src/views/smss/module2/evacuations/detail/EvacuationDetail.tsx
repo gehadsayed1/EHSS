@@ -58,7 +58,7 @@ import { DetailPageHeader } from '@/components/detail'
 
 import type { ThemeColor } from '@/@core/types'
 
-// ─── Timeline ─────────────────────────────────────────────────────────────────
+// --- Timeline -----------------------------------------------------------------
 
 const EvacuationTimeline = ({
   evacuation,
@@ -237,7 +237,7 @@ const EvacuationTimeline = ({
   )
 }
 
-// ─── Main component ───────────────────────────────────────────────────────────
+// --- Main component -----------------------------------------------------------
 
 type Props = {
   initialEvacuation: EvacuationDetailDto
@@ -323,7 +323,7 @@ const EvacuationDetail = ({
     }
   }, [evacuation.id])
 
-  // ── Lifecycle handlers ────────────────────────────────────────────────────
+  // -- Lifecycle handlers ----------------------------------------------------
 
   const handleStart = async () => {
     setStarting(true)
@@ -352,6 +352,14 @@ return
     setEnding(true)
 
     try {
+      const hasCA = endCorrectiveActionDesc.trim() && endCorrectiveActionUserId
+      if (process.env.NODE_ENV === 'development') {
+        console.log('[EvacuationDetail] handleEnd correctiveAction:', {
+          description: endCorrectiveActionDesc,
+          assignedToUserId: endCorrectiveActionUserId,
+          hasCA
+        })
+      }
       const result = await endEvacuationAction(evacuation.id, {
         evacuationId: evacuation.id,
         endTime: new Date().toISOString(),
@@ -361,9 +369,16 @@ return
       })
 
       if (!result.success) {
+        if (process.env.NODE_ENV === 'development') {
+          console.error('[EvacuationDetail] handleEnd FAILED:', result.error)
+        }
         setEndError(result.error || t.lifecycle.end.failed)
         
-return
+        return
+      }
+
+      if (process.env.NODE_ENV === 'development') {
+        console.log('[EvacuationDetail] handleEnd SUCCESS, creating CA...')
       }
 
       await refreshEvacuation()
@@ -376,22 +391,30 @@ return
         await uploadEvacuationAttachmentAction(evacuation.id, fd)
       })
 
-      // Create corrective action if filled
-      const hasCorrectiveAction = endCorrectiveActionDesc.trim() && endCorrectiveActionUserId
+      // Create corrective action if filled (separate call, backend now fixed)
       let caError: string | null = null
 
-      const correctiveActionPromise = hasCorrectiveAction
+      const correctiveActionPromise = hasCA
         ? createCorrectiveActionAction(evacuation.id, {
             description: endCorrectiveActionDesc,
             assignedToUserId: endCorrectiveActionUserId
-          }).then(res => { if (!res.success) caError = res.error ?? 'Unknown error' })
+          }).then(res => {
+            if (process.env.NODE_ENV === 'development') {
+              if (res.success) {
+                console.log('[EvacuationDetail] CA creation SUCCESS:', res.data)
+              } else {
+                console.error('[EvacuationDetail] CA creation FAILED:', res.error)
+              }
+            }
+            if (!res.success) caError = res.error ?? 'Unknown error'
+          })
         : Promise.resolve()
 
       await Promise.all([...fileUploads, correctiveActionPromise])
 
       setEndDialogOpen(false)
 
-      if (hasCorrectiveAction && caError) {
+      if (hasCA && caError) {
         showSnackbar((t.lifecycle.end.caCreationFailed || 'Failed to create corrective action') + ': ' + caError, 'error')
       } else {
         showSnackbar(t.lifecycle.end.success, 'success')
@@ -404,6 +427,7 @@ return
       setEnding(false)
     }
   }
+
 
   const handleCancel = async () => {
     setCancelError('')
@@ -712,7 +736,7 @@ return
             <UserPicker
               label={t.lifecycle.end.assignTo}
               value={endCorrectiveActionUserId}
-              onChange={(userId) => setEndCorrectiveActionUserId(userId)}
+              onChange={(_name, _jobTitle, userId) => setEndCorrectiveActionUserId(userId ?? _name)}
               locale={langValue}
             />
           </Box>

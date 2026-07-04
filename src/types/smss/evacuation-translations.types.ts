@@ -213,6 +213,7 @@ export interface EvacuationTranslations {
       statusPending: string
       statusCompleted: string
       proceduresCompleted: string
+      notOwnMember: string
     }
     validation: {
       cancelReasonRequired: string

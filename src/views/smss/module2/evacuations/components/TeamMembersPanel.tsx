@@ -38,14 +38,29 @@ const TeamMembersPanel = ({ teamMembers, evacuationId, evacuationStatus, onSucce
     severity: 'success'
   })
 
-  const canComplete = evacuationStatus === 1 // InProgress only
+  const canComplete = evacuationStatus === 2 // Completed only
 
   const handleComplete = async (memberId: string) => {
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[TeamMembersPanel] Complete clicked:', { memberId, evacuationId })
+    }
     setCompleting(memberId)
     try {
       const result = await completeTeamMemberAction(evacuationId, memberId)
+      if (process.env.NODE_ENV === 'development') {
+        if (result.success) {
+          console.log('[TeamMembersPanel] Complete SUCCESS:', { memberId })
+        } else {
+          console.error('[TeamMembersPanel] Complete FAILED:', result.error)
+        }
+      }
       if (!result.success) {
-        setSnackbar({ open: true, message: result.error || 'Failed to complete', severity: 'error' })
+        const isOwnershipError = result.error?.includes('إنهاء إجراءاتك الخاصة')
+        setSnackbar({
+          open: true,
+          message: isOwnershipError ? t.detail.teamMembers.notOwnMember : (result.error || 'Failed to complete'),
+          severity: 'error'
+        })
         return
       }
       setSnackbar({
@@ -55,6 +70,7 @@ const TeamMembersPanel = ({ teamMembers, evacuationId, evacuationStatus, onSucce
       })
       onSuccess()
     } catch {
+      console.error('[TeamMembersPanel] Complete exception:', { memberId })
       setSnackbar({
         open: true,
         message: t.form.errors.unexpectedError,

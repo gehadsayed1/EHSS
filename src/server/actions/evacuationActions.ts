@@ -143,6 +143,13 @@ export async function endEvacuationAction(id: string, payload: EndEvacuationPayl
   try {
     await requirePermission('Evacuation.End')
 
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[evacuationActions] endEvacuationAction payload:', {
+        id,
+        correctiveAction: payload.correctiveAction
+      })
+    }
+
     const result = await serverFetch<EvacuationDetailDto>(EP.end(id), {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -154,7 +161,7 @@ export async function endEvacuationAction(id: string, payload: EndEvacuationPayl
 
     return { success: true, data: result }
   } catch (error) {
-    console.error('[evacuationActions] endEvacuationAction failed:', error)
+    console.error('[evacuationActions] endEvacuationAction failed:', error, 'payload:', JSON.stringify(payload))
     
 return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
@@ -192,15 +199,24 @@ return { success: false, error: error instanceof Error ? error.message : 'Unknow
 export async function completeTeamMemberAction(evacuationId: string, memberId: string) {
   try {
     await requirePermission('Evacuation.Start')
+
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[evacuationActions] completeTeamMemberAction:', { evacuationId, memberId })
+    }
+
     await serverFetch(EP.completeMember(evacuationId, memberId), {
       method: 'POST'
     })
+
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[evacuationActions] Team member completed:', { memberId })
+    }
 
     updateTag(CACHE_TAGS.evacuationById(evacuationId))
 
     return { success: true }
   } catch (error) {
-    console.error('[evacuationActions] completeTeamMemberAction failed:', error)
+    console.error('[evacuationActions] completeTeamMemberAction failed:', error, { evacuationId, memberId })
     
 return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
@@ -328,6 +344,10 @@ export async function createCorrectiveActionAction(
   try {
     await requirePermission('Evacuation.End')
 
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[evacuationActions] createCorrectiveActionAction:', { evacuationId, payload })
+    }
+
     const result = await serverFetch<EvacuationCorrectiveActionDto>(
       EP.correctiveActions.create(evacuationId),
       {
@@ -336,12 +356,16 @@ export async function createCorrectiveActionAction(
       }
     )
 
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[evacuationActions] CA created:', result)
+    }
+
     updateTag(CACHE_TAGS.evacuationCorrectiveActions(evacuationId))
     updateTag(CACHE_TAGS.evacuationById(evacuationId))
 
     return { success: true, data: result }
   } catch (error) {
-    console.error('[evacuationActions] createCorrectiveActionAction failed:', error)
+    console.error('[evacuationActions] createCorrectiveActionAction failed:', error, 'payload:', JSON.stringify(payload))
     
 return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
@@ -354,14 +378,22 @@ export async function completeCorrectiveActionAction(actionId: string, evacuatio
   try {
     await requirePermission('Evacuation.Edit')
 
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[evacuationActions] completeCorrectiveActionAction:', { actionId, evacuationId })
+    }
+
     await serverFetch(EP.correctiveActions.complete(actionId), { method: 'PATCH' })
+
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[evacuationActions] CA completed:', { actionId })
+    }
 
     updateTag(CACHE_TAGS.evacuationCorrectiveActions(evacuationId))
     updateTag(CACHE_TAGS.evacuationById(evacuationId))
 
     return { success: true }
   } catch (error) {
-    console.error('[evacuationActions] completeCorrectiveActionAction failed:', error)
+    console.error('[evacuationActions] completeCorrectiveActionAction failed:', error, { actionId, evacuationId })
     
 return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
   }
