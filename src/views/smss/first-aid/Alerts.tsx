@@ -349,7 +349,7 @@ const Alerts = () => {
                     />
                     <ExportButton
                       fetcher={async () => {
-                        const result = await getAlertsPaged({ PageSize: 10000 })
+                        const result = await getAlertsPaged({ pageSize: 10000 })
                         return result.items || []
                       }}
                       columns={alertExportColumns}

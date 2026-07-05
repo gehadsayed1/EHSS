@@ -322,7 +322,7 @@ const ItemsCatalog = () => {
                   <div className='flex items-center gap-2'>
                     <ExportButton
                       fetcher={async () => {
-                        const result = await getItemsCatalogPaged({ PageSize: 10000 })
+                        const result = await getItemsCatalogPaged({ pageSize: 10000 })
                         return result.items || []
                       }}
                       columns={itemCatalogExportColumns}

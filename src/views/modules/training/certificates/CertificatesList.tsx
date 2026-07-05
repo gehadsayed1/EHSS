@@ -531,7 +531,7 @@ const CertificatesList = () => {
         <ExportButton
           fetcher={async () => {
             const { getCertificatesPaged } = await import('@/services/training/certificates')
-            const result = await getCertificatesPaged({ PageSize: 10000 })
+            const result = await getCertificatesPaged({ pageSize: 10000 })
             return result.items || []
           }}
           columns={certificateExportColumns}

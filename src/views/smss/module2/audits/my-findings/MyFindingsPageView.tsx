@@ -8,6 +8,7 @@ import { ListChecks } from 'lucide-react'
 
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useMyFindings } from '@/hooks/useMyFindings'
+import type { AuditFinding } from '@/services/operations-safety-services/audits/types'
 import ExportButton from '@/components/shared/ExportButton'
 import { myFindingExportColumns } from '@/utils/exportColumns'
 import { getMyAuditFindingsPaged } from '@/services/operations-safety-services/audits'

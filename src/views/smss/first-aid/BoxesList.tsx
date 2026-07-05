@@ -320,7 +320,7 @@ const BoxesList = () => {
                       </PermissionGate>
                       <ExportButton
                         fetcher={async () => {
-                          const result = await getBoxesPaged({ PageSize: 10000 })
+                          const result = await getBoxesPaged({ pageSize: 10000 })
                           return result.items || []
                         }}
                         columns={boxExportColumns}

@@ -596,25 +596,27 @@ return
           </Typography>
         </Box>
         <PermissionGate permission={PERMISSIONS.CONTROLS.CREATE}>
-          <ExportButton
-            fetcher={() => getControls({ page: 1, pageSize: 10000 }).then(r => r.items || [])}
-            columns={controlExportColumns}
-            filename='controls'
-            sheetName='Controls'
-            title='Controls Management Report'
-            rtl={locale === 'ar'}
-          />
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setEditTarget(null)
-              setModalOpen(true)
-            }}
-            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-          >
-            {c?.createControl}
-          </Button>
+          <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+            <ExportButton
+              fetcher={() => getControls({ Page: 1, PageSize: 10000 }).then(r => r.items || [])}
+              columns={controlExportColumns}
+              filename='controls'
+              sheetName='Controls'
+              title='Controls Management Report'
+              rtl={locale === 'ar'}
+            />
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setEditTarget(null)
+                setModalOpen(true)
+              }}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+            >
+              {c?.createControl}
+            </Button>
+          </Box>
         </PermissionGate>
       </Box>
 

@@ -410,7 +410,7 @@ return (
         <ExportButton
           fetcher={async () => {
             const { getPlansPaged } = await import('@/services/training/plans')
-            const result = await getPlansPaged({ PageSize: 10000 })
+            const result = await getPlansPaged({ pageSize: 10000 })
             return result.items || []
           }}
           columns={planExportColumns}

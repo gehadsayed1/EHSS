@@ -394,27 +394,29 @@ return
             {t?.table?.filters}
           </Typography>
         </Box>
-        <ExportButton
-          fetcher={() => getRisks({ page: 1, pageSize: 10000 }).then(r => r.items || [])}
-          columns={riskExportColumns}
-          filename='risk-register'
-          sheetName='Risk Register'
-          title='Risk Register Report'
-          rtl={locale === 'ar'}
-        />
-        <PermissionGate permission={PERMISSIONS.RISKS.CREATE}>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setSelectedRisk(null)
-              setAddRiskOpen(true)
-            }}
-            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-          >
-            {t?.table?.addNew}
-          </Button>
-        </PermissionGate>
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+          <ExportButton
+            fetcher={() => getRisks({ Page: 1, PageSize: 10000 }).then(r => r.items || [])}
+            columns={riskExportColumns}
+            filename='risk-register'
+            sheetName='Risk Register'
+            title='Risk Register Report'
+            rtl={locale === 'ar'}
+          />
+          <PermissionGate permission={PERMISSIONS.RISKS.CREATE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setSelectedRisk(null)
+                setAddRiskOpen(true)
+              }}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+            >
+              {t?.table?.addNew}
+            </Button>
+          </PermissionGate>
+        </Box>
       </Box>
 
       {/* Filter bar */}

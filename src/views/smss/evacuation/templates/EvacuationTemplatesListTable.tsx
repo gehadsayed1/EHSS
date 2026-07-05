@@ -249,32 +249,34 @@ return
             {tl.subtitle}
           </Typography>
         </Box>
-        <PermissionGate permission={PERMISSIONS.EVACUATION.TEMPLATES_MANAGE}>
-          <Button
-            variant='contained'
-            color='warning'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setSelectedItem(null)
-              setCreateOpen(true)
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+          <PermissionGate permission={PERMISSIONS.EVACUATION.TEMPLATES_MANAGE}>
+            <Button
+              variant='contained'
+              color='warning'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setSelectedItem(null)
+                setCreateOpen(true)
+              }}
+              sx={{ borderRadius: '12px', fontWeight: 700, height: 40, px: 2.5 }}
+            >
+              {tl.addNew}
+            </Button>
+          </PermissionGate>
+          <ExportButton
+            fetcher={async () => {
+              const { default: axiosInstance } = await import('@/libs/axios')
+              const { ENDPOINT_PATHS } = await import('@/configs/endpointPaths')
+              const res = await axiosInstance.get(`${ENDPOINT_PATHS.evacuation.templates.list}/paged?Page=1&PageSize=10000`)
+              return (res.data?.items ?? res.data ?? [])
             }}
-            sx={{ borderRadius: '12px', fontWeight: 700, height: 40, px: 2.5 }}
-          >
-            {tl.addNew}
-          </Button>
-        </PermissionGate>
-        <ExportButton
-          fetcher={async () => {
-            const { default: axiosInstance } = await import('@/libs/axios')
-            const { ENDPOINT_PATHS } = await import('@/configs/endpointPaths')
-            const res = await axiosInstance.get(`${ENDPOINT_PATHS.evacuation.templates.list}/paged?Page=1&PageSize=10000`)
-            return (res.data?.items ?? res.data ?? [])
-          }}
-          columns={evacTemplateExportColumns}
-          filename="Evacuation_Templates"
-          sheetName="Templates"
-          title="Evacuation Templates"
-        />
+            columns={evacTemplateExportColumns}
+            filename="Evacuation_Templates"
+            sheetName="Templates"
+            title="Evacuation Templates"
+          />
+        </Box>
       </Box>
 
       {/* Filters + Table — only render after mount to avoid TablePagination ID mismatch */}

@@ -201,7 +201,7 @@ const Corrector = () => {
           <ExportButton
             fetcher={async () => {
               const { default: axiosInstance } = await import('@/libs/axios')
-              const { default: EP } = await import('@/configs/endpointPaths')
+              const { ENDPOINT_PATHS: EP } = await import('@/configs/endpointPaths')
               const resp = await axiosInstance.get(EP.operationsSafety.inspectionCorrectorFindings)
               return resp.data || []
             }}

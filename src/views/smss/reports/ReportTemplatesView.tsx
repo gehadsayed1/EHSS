@@ -209,26 +209,28 @@ return
             </Typography>
           </Box>
         </Box>
-        <PermissionGate permission={PERMISSIONS.REPORTS.MANAGE}>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setEditTemplate(null)
-              setModalOpen(true)
-            }}
-            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-          >
-            {t?.templates?.addButton ?? 'New Template'}
-          </Button>
-        </PermissionGate>
-        <ExportButton
-          fetcher={() => getTemplates({ Page: 1, PageSize: 10000 }).then(r => r.items)}
-          columns={reportTemplateExportColumns}
-          filename="Report_Templates"
-          sheetName="Templates"
-          title="Report Templates"
-        />
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+          <PermissionGate permission={PERMISSIONS.REPORTS.MANAGE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setEditTemplate(null)
+                setModalOpen(true)
+              }}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+            >
+              {t?.templates?.addButton ?? 'New Template'}
+            </Button>
+          </PermissionGate>
+          <ExportButton
+            fetcher={() => getTemplates({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+            columns={reportTemplateExportColumns}
+            filename="Report_Templates"
+            sheetName="Templates"
+            title="Report Templates"
+          />
+        </Box>
       </Box>
 
       {/* Filter bar */}

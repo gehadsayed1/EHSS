@@ -436,26 +436,28 @@ const AuditTemplatesListTable = () => {
                 : 'Administrative and technical templates with predefined findings')}
           </Typography>
         </Box>
-        <ExportButton
-          fetcher={async () => {
-            const result = await getAuditTemplatesPaged({ Page: 1, PageSize: 10000 })
-            return result.items || []
-          }}
-          columns={templateExportColumns}
-          filename='audit-templates'
-          sheetName='Audit Templates'
-          langValue={langValue}
-        />
-        <PermissionGate permission={PERMISSIONS.AUDITS.TEMPLATES_MANAGE}>
-          <Button
-            variant='contained'
-            startIcon={<Plus size={18} />}
-            sx={{ borderRadius: '10px', px: 3, py: 1.25, fontWeight: 600 }}
-            onClick={handleAddNew}
-          >
-            {templatesT['add-new'] || (isAr ? 'إضافة نموذج' : 'Add template')}
-          </Button>
-        </PermissionGate>
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+          <ExportButton
+            fetcher={async () => {
+              const result = await getAuditTemplatesPaged({ Page: 1, PageSize: 10000 })
+              return result.items || []
+            }}
+            columns={templateExportColumns}
+            filename='audit-templates'
+            sheetName='Audit Templates'
+            langValue={langValue}
+          />
+          <PermissionGate permission={PERMISSIONS.AUDITS.TEMPLATES_MANAGE}>
+            <Button
+              variant='contained'
+              startIcon={<Plus size={18} />}
+              sx={{ borderRadius: '10px', px: 3, py: 1.25, fontWeight: 600 }}
+              onClick={handleAddNew}
+            >
+              {templatesT['add-new'] || (isAr ? 'إضافة نموذج' : 'Add template')}
+            </Button>
+          </PermissionGate>
+        </Box>
       </Box>
 
       <Box sx={{ maxWidth: 360 }}>

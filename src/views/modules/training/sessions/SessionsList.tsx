@@ -577,7 +577,7 @@ return (
         <ExportButton
           fetcher={async () => {
             const { getSessionsPaged } = await import('@/services/training/sessions')
-            const result = await getSessionsPaged({ PageSize: 10000 })
+            const result = await getSessionsPaged({ pageSize: 10000 })
             return result.items || []
           }}
           columns={sessionExportColumns}

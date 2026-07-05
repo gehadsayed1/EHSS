@@ -244,26 +244,28 @@ const AuditTypesListTable = () => {
                 : 'Manage audit classifications used in templates and runtime audits')}
           </Typography>
         </Box>
-        <ExportButton
-          fetcher={() => Promise.resolve(data)}
-          columns={auditTypeExportColumns}
-          filename='audit-types'
-          sheetName='Audit Types'
-          langValue={langValue}
-        />
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          sx={{ borderRadius: '10px', px: 3, py: 1.25, fontSize: '0.9375rem', fontWeight: 600 }}
-          onClick={() => {
-            setSelectedType(null)
-            setFormMode('add')
-            setOpenForm(true)
-          }}
-          suppressHydrationWarning
-        >
-          {settingsT.addTitle || (isAr ? 'إضافة نوع مراجعة' : 'Add Audit Type')}
-        </Button>
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+          <ExportButton
+            fetcher={() => Promise.resolve(data)}
+            columns={auditTypeExportColumns}
+            filename='audit-types'
+            sheetName='Audit Types'
+            langValue={langValue}
+          />
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            sx={{ borderRadius: '10px', px: 3, py: 1.25, fontSize: '0.9375rem', fontWeight: 600 }}
+            onClick={() => {
+              setSelectedType(null)
+              setFormMode('add')
+              setOpenForm(true)
+            }}
+            suppressHydrationWarning
+          >
+            {settingsT.addTitle || (isAr ? 'إضافة نوع مراجعة' : 'Add Audit Type')}
+          </Button>
+        </Box>
       </Box>
 
       <SharedTable

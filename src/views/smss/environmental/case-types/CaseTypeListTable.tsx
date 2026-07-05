@@ -227,31 +227,33 @@ return
             {tl?.subtitle ?? 'Define the categories used to classify environmental cases'}
           </Typography>
         </Box>
-        <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.TEMPLATES_MANAGE}>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setSelectedItem(null)
-              setModalOpen(true)
-            }}
-            sx={{
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
-              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
-              '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
-            }}
-          >
-            {tl?.addNew ?? 'Add Case Type'}
-          </Button>
-        </PermissionGate>
-        <ExportButton
-          fetcher={() => getCaseTypesPaged({ Page: 1, PageSize: 10000 }).then(r => r.items)}
-          columns={caseTypeExportColumns}
-          filename="Case_Types"
-          sheetName="Case Types"
-          title="Case Types"
-        />
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+          <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.TEMPLATES_MANAGE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setSelectedItem(null)
+                setModalOpen(true)
+              }}
+              sx={{
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+                boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
+                '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
+              }}
+            >
+              {tl?.addNew ?? 'Add Case Type'}
+            </Button>
+          </PermissionGate>
+          <ExportButton
+            fetcher={() => getCaseTypesPaged({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+            columns={caseTypeExportColumns}
+            filename="Case_Types"
+            sheetName="Case Types"
+            title="Case Types"
+          />
+        </Box>
       </Box>
 
       {/* ── Filters ── */}

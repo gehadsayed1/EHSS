@@ -213,26 +213,28 @@ return
             </Typography>
           </Box>
         </Box>
-        <PermissionGate permission={PERMISSIONS.REPORTS.SCHEDULE}>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setEditSchedule(null)
-              setModalOpen(true)
-            }}
-            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-          >
-            {t?.schedules?.addButton ?? 'New Schedule'}
-          </Button>
-        </PermissionGate>
-        <ExportButton
-          fetcher={() => getSchedules({ Page: 1, PageSize: 10000 }).then(r => r.items)}
-          columns={scheduleExportColumns}
-          filename="Report_Schedules"
-          sheetName="Schedules"
-          title="Report Schedules"
-        />
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+          <PermissionGate permission={PERMISSIONS.REPORTS.SCHEDULE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setEditSchedule(null)
+                setModalOpen(true)
+              }}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+            >
+              {t?.schedules?.addButton ?? 'New Schedule'}
+            </Button>
+          </PermissionGate>
+          <ExportButton
+            fetcher={() => getSchedules({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+            columns={scheduleExportColumns}
+            filename="Report_Schedules"
+            sheetName="Schedules"
+            title="Report Schedules"
+          />
+        </Box>
       </Box>
 
       {/* Search */}

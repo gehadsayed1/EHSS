@@ -475,7 +475,7 @@ const ProgramsList = () => {
         <ExportButton
           fetcher={async () => {
             const { getProgramsPaged } = await import('@/services/training/programs')
-            const result = await getProgramsPaged({ PageSize: 10000 })
+            const result = await getProgramsPaged({ pageSize: 10000 })
             return result.items || []
           }}
           columns={programExportColumns}

@@ -150,7 +150,7 @@ return
           </Typography>
         </Box>
         <ExportButton
-          fetcher={() => getAllReviewsPaged({ page: 1, pageSize: 10000 }).then(r => r.items || [])}
+          fetcher={() => getAllReviewsPaged({ Page: 1, PageSize: 10000 }).then(r => r.items || [])}
           columns={reviewExportColumns}
           filename='risk-reviews'
           sheetName='Risk Reviews'

@@ -453,7 +453,10 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
         </Box>
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
           <ExportButton
-            fetcher={() => getCorrectiveActions()}
+            fetcher={async () => {
+              const result = await getCorrectiveActions({ pageSize: 10000 })
+              return Array.isArray(result) ? result : (result.items ?? [])
+            }}
             columns={correctiveActionExportColumns}
             filename='corrective-actions'
             sheetName='Corrective Actions'

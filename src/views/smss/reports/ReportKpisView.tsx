@@ -207,26 +207,28 @@ return
             </Typography>
           </Box>
         </Box>
-        <PermissionGate permission={PERMISSIONS.REPORTS.KPIS}>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setEditKpi(null)
-              setModalOpen(true)
-            }}
-            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-          >
-            {t?.kpis?.addButton ?? 'New KPI'}
-          </Button>
-        </PermissionGate>
-        <ExportButton
-          fetcher={() => getKpis({ Page: 1, PageSize: 10000 }).then(r => r.items)}
-          columns={kpiExportColumns}
-          filename="KPIs"
-          sheetName="KPIs"
-          title="KPI Management"
-        />
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+          <PermissionGate permission={PERMISSIONS.REPORTS.KPIS}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setEditKpi(null)
+                setModalOpen(true)
+              }}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+            >
+              {t?.kpis?.addButton ?? 'New KPI'}
+            </Button>
+          </PermissionGate>
+          <ExportButton
+            fetcher={() => getKpis({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+            columns={kpiExportColumns}
+            filename="KPIs"
+            sheetName="KPIs"
+            title="KPI Management"
+          />
+        </Box>
       </Box>
 
       {/* Filter bar */}

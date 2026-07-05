@@ -338,7 +338,7 @@ return
         <Box sx={{ display: 'flex', gap: 1.5 }}>
           <ExportButton
             fetcher={async () => {
-              const result = await getNioshAnalyses({ PageSize: 10000 })
+              const result = await getNioshAnalyses({ pageSize: 10000 })
               return result.items || []
             }}
             columns={nioshExportColumns}
