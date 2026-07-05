@@ -45,7 +45,7 @@ export default function ExportButton<T = any>({
   const resolvedRtl = rtl ?? (langValue ? langValue === 'ar' : undefined)
   const [exporting, setExporting] = useState(false)
   const { data: session } = useSession()
-  const { base64: logoBase64 } = useBase64Img()
+  const { base64: logoBase64, isLoading: logoLoading } = useBase64Img()
 
   const handleClick = async () => {
     if (exporting) return
@@ -100,7 +100,7 @@ export default function ExportButton<T = any>({
       <Box
         component='button'
         onClick={handleClick}
-        disabled={loading || exporting}
+        disabled={loading || exporting || logoLoading}
         sx={{
           display: 'inline-flex',
           alignItems: 'center',
@@ -109,14 +109,14 @@ export default function ExportButton<T = any>({
           height: 40,
           borderRadius: '10px',
           border: 'none',
-          bgcolor: loading || exporting ? 'action.disabled' : 'success.main',
+          bgcolor: loading || exporting || logoLoading ? 'action.disabled' : 'success.main',
           color: '#fff',
-          cursor: loading || exporting ? 'default' : 'pointer',
-          '&:hover': { bgcolor: loading || exporting ? 'action.disabled' : 'success.dark' },
+          cursor: loading || exporting || logoLoading ? 'default' : 'pointer',
+          '&:hover': { bgcolor: loading || exporting || logoLoading ? 'action.disabled' : 'success.dark' },
           transition: 'background-color 0.2s'
         }}
       >
-        {loading || exporting ? (
+        {loading || exporting || logoLoading ? (
           <CircularProgress size={18} sx={{ color: '#fff' }} />
         ) : (
           <i className='ri-file-excel-2-line' style={{ fontSize: 20 }} />
@@ -130,7 +130,7 @@ export default function ExportButton<T = any>({
       variant='outlined'
       color='success'
       startIcon={
-        loading || exporting ? (
+        loading || exporting || logoLoading ? (
           <Box sx={{ display: 'flex' }}>
             <CircularProgress size={16} color='inherit' />
           </Box>
@@ -139,7 +139,7 @@ export default function ExportButton<T = any>({
         )
       }
       onClick={handleClick}
-      disabled={loading || exporting}
+      disabled={loading || exporting || logoLoading}
       sx={{
         borderRadius: 0.5,
         fontWeight: 600,

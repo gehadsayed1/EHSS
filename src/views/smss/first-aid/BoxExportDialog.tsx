@@ -15,6 +15,7 @@ import { X } from 'lucide-react'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { FirstAidBox, FirstAidItem } from '@/services/firstAidService'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 
 type Props = {
   open: boolean
@@ -66,6 +67,7 @@ const BoxExportDialog = ({ open, box, onClose }: Props) => {
 
   const t = dictionary['first_aid']
   const isRtl = locale === 'ar'
+  const { base64: companyLogo } = useBase64Img()
 
   const activeAlerts = (box?.alerts ?? []).filter(a => a.status === 0)
   const items = box?.items ?? []
@@ -139,7 +141,7 @@ const BoxExportDialog = ({ open, box, onClose }: Props) => {
           {/* ── Header: logo + brand + title ── */}
           <div style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '2px solid #32475c', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <img src='/images/logos/SSMS_Logo.png' alt='Logo' style={{ height: '50px', width: 'auto' }} />
+              <img src={companyLogo || '/images/logos/SSMS_Logo.png'} alt='Logo' style={{ height: '125px', width: 'auto' }} />
               <div style={{ width: '2px', height: '48px', background: '#32475c', margin: '0 4px' }} />
               <div>
                 <p style={{ margin: 0, fontWeight: 900, color: '#32475c', fontSize: '18px', lineHeight: '1' }}>EHSS</p>

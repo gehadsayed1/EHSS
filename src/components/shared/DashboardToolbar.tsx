@@ -33,7 +33,7 @@ export default function DashboardToolbar({
   const params = useParams()
   const locale = (params?.lang as string) ?? 'en'
   const { data: session } = useSession()
-  const { base64: logoBase64 } = useBase64Img()
+  const { base64: logoBase64, isLoading: logoLoading } = useBase64Img()
 
   const userName =
     locale === 'ar'
@@ -57,7 +57,7 @@ export default function DashboardToolbar({
           sheets={excelSheets}
           filename={filename}
           logoBase64={logoBase64}
-          loading={loading}
+          loading={loading || logoLoading}
           primaryColor={primaryColor}
           userInfo={{ userName: userName ?? undefined, employeeId: session?.user?.employeeId ?? undefined }}
           locale={locale}

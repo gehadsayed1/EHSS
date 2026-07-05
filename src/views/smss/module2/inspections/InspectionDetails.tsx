@@ -377,7 +377,21 @@ const InspectionDetails = ({
     >
       <Grid container spacing={6}>
         {/* ================= Header Section ================= */}
-        <InspectionHeader data={data} resolveTemplateName={resolveTemplateName} />
+        <InspectionHeader
+          data={data}
+          resolveTemplateName={resolveTemplateName}
+          actions={
+            <Button
+              variant='outlined'
+              startIcon={isExporting ? <CircularProgress size={16} /> : <DownloadCloud size={16} />}
+              onClick={handleExportPDF}
+              disabled={isExporting}
+              sx={{ borderRadius: 1, fontWeight: 600, textTransform: 'none' }}
+            >
+              {isExporting ? 'Exporting...' : 'Export PDF'}
+            </Button>
+          }
+        />
 
         {/* ================= Tabs Section ================= */}
         <Grid size={{ xs: 12 }}>

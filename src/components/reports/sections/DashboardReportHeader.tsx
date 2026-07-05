@@ -1,4 +1,8 @@
+'use client'
+
 import { Box, Typography, Divider } from '@mui/material'
+
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 
 interface DashboardReportHeaderProps {
   locale?: string
@@ -6,13 +10,13 @@ interface DashboardReportHeaderProps {
 
 const DashboardReportHeader = ({ locale = 'en' }: DashboardReportHeaderProps) => {
   const isRtl = locale === 'ar'
-  const logoSrc = '/images/logos/SSMS_Logo.png'
+  const { base64: logoSrc } = useBase64Img()
 
   return (
     <Box sx={{ mb: 6 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <img src={logoSrc} alt='EHSS Logo' style={{ height: 60, width: 'auto' }} />
+          <img src={logoSrc} alt='EHSS Logo' style={{ height: 125, width: 'auto' }} />
           <Divider
             orientation='vertical'
             flexItem

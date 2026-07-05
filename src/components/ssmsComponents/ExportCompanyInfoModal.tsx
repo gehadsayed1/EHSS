@@ -118,7 +118,7 @@ const ExportCompanyInfoModal = ({
                 </Typography>
               </Box>
               <Box sx={{ width: '1px', height: 42, bgcolor: BORDER, mx: 1.5 }} />
-              <img src='/images/logos/SSMS_Logo.png' alt='System Logo' style={{ height: 48, width: 'auto' }} />
+              <img src='/images/logos/SSMS_Logo.png' alt='System Logo' style={{ height: 125, width: 'auto' }} />
             </Box>
           </Box>
 

@@ -1,3 +1,5 @@
+'use client'
+
 import React, { useRef, useState, useEffect } from 'react'
 
 import {
@@ -16,6 +18,7 @@ import { X, Download } from 'lucide-react'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { exportToPdfWithFileName } from './ExportTableModal'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 
 interface ExportDataGridModalProps {
   open: boolean
@@ -37,11 +40,13 @@ export const ExportDataGridModal = ({
   renderItem,
   title,
   isRtl,
-  logoSrc = '/images/logos/SSMS_Logo.png',
+  logoSrc,
   headerInfo
 }: ExportDataGridModalProps) => {
   const dictionary = useDictionary()
   const reportRef = useRef<HTMLDivElement>(null)
+  const { base64: companyLogo } = useBase64Img()
+  const resolvedLogoSrc = logoSrc || companyLogo || '/images/logos/SSMS_Logo.png'
   const [fullData, setFullData] = useState<any[]>(data || [])
   const [isLoading, setIsLoading] = useState(false)
 
@@ -115,7 +120,7 @@ export const ExportDataGridModal = ({
             <Box sx={{ mb: 4 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Stack direction='row' alignItems='center' spacing={2}>
-                  <img src={logoSrc} alt='Logo' style={{ height: 50 }} />
+                  <img src={resolvedLogoSrc} alt='Logo' style={{ height: 125 }} />
                   <Divider orientation='vertical' flexItem sx={{ borderRightWidth: 2, borderColor: '#32475c' }} />
                   <Box>
                     <Typography variant='h6' sx={{ fontWeight: 900, color: '#32475c' }}>

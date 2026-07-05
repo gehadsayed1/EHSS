@@ -1,10 +1,13 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useParams, usePathname, useRouter } from 'next/navigation'
 
 import { CircularProgress, Box, Typography, Tabs, Tab, Button, Breadcrumbs, Chip, Link as MuiLink } from '@mui/material'
+
+import jsPDF from 'jspdf'
+import html2canvas from 'html2canvas'
 
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
@@ -52,10 +55,12 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
   const [risk, setRisk] = useState<RiskDataType | null>(initialRisk ?? null)
   const [loading, setLoading] = useState(!initialRisk)
   const [error, setError] = useState<string | null>(null)
+  const [exporting, setExporting] = useState(false)
   const [departments, setDepartments] = useState<Department[]>([])
   const [users, setUsers] = useState<User[]>([])
   const [sites, setSites] = useState<Site[]>([])
   const [activities, setActivities] = useState<Activity[]>([])
+  const printRef = useRef<HTMLDivElement>(null)
 
   // Fetch lookups once on mount for name resolution in OverviewSection
   useEffect(() => {
@@ -106,6 +111,52 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
 
   const handleTabChange = (_: React.SyntheticEvent, slug: string) => {
     router.push(`/${locale}/apps/risk/${id}/${slug}`)
+  }
+
+  const handlePrint = () => {
+    window.print()
+  }
+
+  const handleExport = async () => {
+    const element = printRef.current
+
+    if (!element) return
+    setExporting(true)
+    try {
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff',
+        width: 794
+      })
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.95)
+      const pdf = new jsPDF('p', 'mm', 'a4')
+      const pdfWidth = pdf.internal.pageSize.getWidth()
+      const pdfHeight = pdf.internal.pageSize.getHeight()
+      const renderImgWidth = pdfWidth
+      const renderImgHeight = (canvas.height * pdfWidth) / canvas.width
+
+      let heightLeft = renderImgHeight
+      let position = 0
+
+      pdf.addImage(imgData, 'JPEG', 0, position, renderImgWidth, renderImgHeight)
+      heightLeft -= pdfHeight
+
+      while (heightLeft > 0) {
+        position = heightLeft - renderImgHeight
+        pdf.addPage()
+        pdf.addImage(imgData, 'JPEG', 0, position, renderImgWidth, renderImgHeight)
+        heightLeft -= pdfHeight
+      }
+
+      pdf.save(`Risk-Report-${risk?.riskNumber || id}.pdf`)
+    } catch (error) {
+      console.error('Export error:', error)
+    } finally {
+      setExporting(false)
+    }
   }
 
   if (loading) {
@@ -175,6 +226,7 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
                   variant='outlined'
                   color='secondary'
                   startIcon={<i className='ri-printer-line' />}
+                  onClick={handlePrint}
                   sx={{ borderRadius: 1 }}
                 >
                   {t?.detail?.print}
@@ -183,10 +235,12 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
               <PermissionGate permission={PERMISSIONS.RISKS.VIEW}>
                 <Button
                   variant='contained'
-                  startIcon={<i className='ri-share-forward-line' />}
+                  startIcon={exporting ? <CircularProgress size={16} sx={{ color: 'inherit' }} /> : <i className='ri-share-forward-line' />}
+                  onClick={handleExport}
+                  disabled={exporting}
                   sx={{ borderRadius: 1, boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.3)' }}
                 >
-                  {t?.detail?.export}
+                  {exporting ? 'Exporting...' : t?.detail?.export}
                 </Button>
               </PermissionGate>
             </>
@@ -195,6 +249,7 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
 
         {/* Tab Nav + Content */}
         <Box
+          ref={printRef}
           sx={{
             bgcolor: 'background.paper',
             borderRadius: 0.5,
