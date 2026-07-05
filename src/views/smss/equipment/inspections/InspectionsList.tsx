@@ -21,6 +21,10 @@ import type { InspectionDTO, PagedResult, EquipmentTypeDTO, ChecklistDTO } from 
 import { InspectionResult } from '@/types/equipment'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 import { DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { eqInspExportColumns } from '@/utils/exportColumns'
+import axiosInstance from '@/libs/axios'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 type Props = {
   initialInspections: PagedResult<InspectionDTO> | undefined
@@ -50,13 +54,25 @@ const EquipmentInspectionsList = ({ initialInspections }: Props) => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      <Box>
-        <Typography variant='h5' fontWeight={700}>
-          {t?.inspections?.page?.title ?? 'Equipment Inspections'}
-        </Typography>
-        <Typography variant='body2' color='text.secondary'>
-          {t?.inspections?.page?.subtitle ?? 'View all inspection records'}
-        </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Box>
+          <Typography variant='h5' fontWeight={700}>
+            {t?.inspections?.page?.title ?? 'Equipment Inspections'}
+          </Typography>
+          <Typography variant='body2' color='text.secondary'>
+            {t?.inspections?.page?.subtitle ?? 'View all inspection records'}
+          </Typography>
+        </Box>
+        <ExportButton
+          fetcher={async () => {
+            const resp = await axiosInstance.get(ENDPOINT_PATHS.equipment.inspections.listPaged, { params: { Page: 1, PageSize: 10000 } })
+            return (resp.data as PagedResult<InspectionDTO>).items || []
+          }}
+          columns={eqInspExportColumns}
+          filename='equipment-inspections'
+          sheetName='Inspections'
+          langValue={isAr ? 'ar' : 'en'}
+        />
       </Box>
 
       <Card

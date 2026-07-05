@@ -54,6 +54,8 @@ import SafetyRoleView from './SafetyRoleView'
 
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { safetyRoleExportColumns } from '@/utils/exportColumns'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -373,11 +375,15 @@ const SafetyStructureListTable = () => {
                 </PermissionGate>
 
                 <PermissionGate permission={PERMISSIONS.SAFETY_ROLES.VIEW}>
-                  <Button
-                    {...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined')}
-                    startIcon={<i className='ri-upload-2-line' />}
-                    className='h-full min-w-[140px]'
-                    onClick={() => setIsStructureViewOpen(true)}
+                  <ExportButton
+                    fetcher={async () => {
+                      const res = await safetyRolesService.getRoles()
+                      return res.data
+                    }}
+                    columns={safetyRoleExportColumns}
+                    filename="Safety_Roles"
+                    sheetName="Roles"
+                    title="Safety Roles"
                   />
                 </PermissionGate>
               </div>

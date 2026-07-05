@@ -35,6 +35,8 @@ import Snackbar from '@mui/material/Snackbar'
 import { getSchedules } from '@/services/reportService'
 import { deleteScheduleAction, toggleScheduleAction, runScheduleNowAction } from '@/server/actions/reportActions'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { scheduleExportColumns } from '@/utils/exportColumns'
 import type { ReportScheduleListResponse, ReportSchedule } from '@/types/reports'
 import { ScheduleStatus } from '@/types/reports'
 import AddScheduleModal from './AddScheduleModal'
@@ -224,6 +226,13 @@ return
             {t?.schedules?.addButton ?? 'New Schedule'}
           </Button>
         </PermissionGate>
+        <ExportButton
+          fetcher={() => getSchedules({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+          columns={scheduleExportColumns}
+          filename="Report_Schedules"
+          sheetName="Schedules"
+          title="Report Schedules"
+        />
       </Box>
 
       {/* Search */}

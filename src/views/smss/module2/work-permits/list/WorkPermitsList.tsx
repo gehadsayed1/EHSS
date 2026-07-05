@@ -18,7 +18,7 @@ import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementCl
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { deleteWorkPermitAction } from '@/server/actions/workPermitActions'
-import { getPermitById } from '@/services/operations-safety-services/workPermits'
+import { getPermitById, getPermits } from '@/services/operations-safety-services/workPermits'
 import type {
   WorkPermitListItem,
   WorkPermitDetail,
@@ -31,6 +31,8 @@ import type { Department } from '@/server/queries/lookupQueries'
 import { parsePage, parsePageSize, DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pagination'
 import type { PermitFilters } from '../components/WorkPermitFilters'
 import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
+import ExportButton from '@/components/shared/ExportButton'
+import { permitExportColumns } from '@/utils/exportColumns'
 
 const EmptyState = ({
   hasFilters,
@@ -309,6 +311,16 @@ return
             </Button>
           </Tooltip>
 
+          <ExportButton
+            fetcher={async () => {
+              const response = await getPermits({ Page: 1, PageSize: 10000 })
+              return response.items || []
+            }}
+            columns={permitExportColumns}
+            filename='work-permits'
+            sheetName='Work Permits'
+            langValue={langValue}
+          />
           <PermissionGate permission={PERMISSIONS.PERMITS.CREATE}>
             <OpenDialogOnElementClick
               element={Button}

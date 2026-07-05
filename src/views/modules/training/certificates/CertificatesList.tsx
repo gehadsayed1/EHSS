@@ -42,6 +42,8 @@ import {
 import type { TrainingProgram } from '@/types/training'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { certificateExportColumns } from '@/utils/exportColumns'
 
 import CertificateFormDrawer from './CertificateFormDrawer'
 
@@ -526,6 +528,18 @@ const CertificatesList = () => {
           />
         </Box>
 
+        <ExportButton
+          fetcher={async () => {
+            const { getCertificatesPaged } = await import('@/services/training/certificates')
+            const result = await getCertificatesPaged({ PageSize: 10000 })
+            return result.items || []
+          }}
+          columns={certificateExportColumns}
+          filename='training-certificates'
+          sheetName='Certificates'
+          rtl={locale === 'ar'}
+          buttonLabel={dictionary['shared']?.ExportExcel || (locale === 'ar' ? 'تصدير Excel' : 'Export Excel')}
+        />
         <PermissionGate permission={PERMISSIONS.TRAINING_CERTIFICATES.CREATE}>
           <Button
             variant='contained'

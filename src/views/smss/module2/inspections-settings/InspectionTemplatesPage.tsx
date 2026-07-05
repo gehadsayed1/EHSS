@@ -46,6 +46,8 @@ import {
 } from '@/services/operations-safety-services/inspections'
 import FilterContainer from '@/components/ssmsComponents/FilterContainer'
 import InspectionTemplateForm from '@/views/smss/module2/inspections/InspectionTemplateForm'
+import ExportButton from '@/components/shared/ExportButton'
+import { inspTemplateExportColumns } from '@/utils/exportColumns'
 
 const DEFAULT_PAGE_SIZE = 10
 
@@ -258,6 +260,13 @@ export default function InspectionTemplatesPage() {
           >
             {t?.template?.addNew || 'Add New Template'}
           </Button>
+          <ExportButton
+            fetcher={() => getInspectionTemplatesPaged({ Page: 1, PageSize: 10000, SortBy: 'createdAt', SortOrder: 'desc' }).then(r => r.items)}
+            columns={inspTemplateExportColumns}
+            filename="Inspection_Templates"
+            sheetName="Templates"
+            title="Inspection Templates"
+          />
         </Box>
       </Box>
 

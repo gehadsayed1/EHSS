@@ -19,6 +19,10 @@ import {
 import type { CalibrationDTO, PagedResult, EquipmentTypeDTO } from '@/types/equipment'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 import { DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { calibrationExportColumns } from '@/utils/exportColumns'
+import axiosInstance from '@/libs/axios'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 type Props = {
   initialCalibrations: PagedResult<CalibrationDTO> | undefined
@@ -49,13 +53,25 @@ const CalibrationList = ({ initialCalibrations }: Props) => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      <Box>
-        <Typography variant='h5' fontWeight={700}>
-          {t?.calibrations?.page?.title ?? 'Calibrations'}
-        </Typography>
-        <Typography variant='body2' color='text.secondary'>
-          {t?.calibrations?.page?.subtitle ?? 'Track all equipment calibration records'}
-        </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Box>
+          <Typography variant='h5' fontWeight={700}>
+            {t?.calibrations?.page?.title ?? 'Calibrations'}
+          </Typography>
+          <Typography variant='body2' color='text.secondary'>
+            {t?.calibrations?.page?.subtitle ?? 'Track all equipment calibration records'}
+          </Typography>
+        </Box>
+        <ExportButton
+          fetcher={async () => {
+            const resp = await axiosInstance.get(ENDPOINT_PATHS.equipment.calibrations.listPaged, { params: { Page: 1, PageSize: 10000 } })
+            return (resp.data as PagedResult<CalibrationDTO>).items || []
+          }}
+          columns={calibrationExportColumns}
+          filename='calibrations'
+          sheetName='Calibrations'
+          langValue={isAr ? 'ar' : 'en'}
+        />
       </Box>
 
       <Card

@@ -54,6 +54,8 @@ import { externalEntitiesService } from '@/services/(companyDataModule)/external
 import type { FilterField } from '../SearchFilterBar'
 import SearchFilterBar from '../SearchFilterBar'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
+import ExportButton from '@/components/shared/ExportButton'
+import { extEntityExportColumns } from '@/utils/exportColumns'
 import { buttonProps } from '../(contracts)/ContractsTableList'
 import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
@@ -358,6 +360,16 @@ const ExternalEntitiesTableList = () => {
                           dialogProps={{ refetch: refetch }}
                         />
                       </PermissionGate>
+                      <ExportButton
+                        fetcher={async () => {
+                          const result = await externalEntitiesService.getPagedExternalEntities({ PageSize: 10000 })
+                          return result.items || []
+                        }}
+                        columns={extEntityExportColumns}
+                        filename='external-entities'
+                        sheetName='External Entities'
+                        rtl={locale === 'ar'}
+                      />
                       <PermissionGate permission={PERMISSIONS.EXTERNAL.VIEW_ONLY}>
                         <OpenDialogOnElementClick
                           element={Button}

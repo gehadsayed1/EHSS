@@ -45,6 +45,8 @@ import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 
 import type { FirstAidAlert } from '@/services/firstAidService'
 import { getAlertsPaged, resolveAlert } from '@/services/firstAidService'
+import ExportButton from '@/components/shared/ExportButton'
+import { alertExportColumns } from '@/utils/exportColumns'
 
 const DebouncedInput = ({
   value: initialValue,
@@ -344,6 +346,17 @@ const Alerts = () => {
                       onChange={handleSearchChange}
                       placeholder={t.alerts.search_placeholder}
                       className='min-w-[200px]'
+                    />
+                    <ExportButton
+                      fetcher={async () => {
+                        const result = await getAlertsPaged({ PageSize: 10000 })
+                        return result.items || []
+                      }}
+                      columns={alertExportColumns}
+                      filename='first-aid-alerts'
+                      sheetName='Alerts'
+                      rtl={locale === 'ar'}
+                      iconOnly
                     />
                     <OpenDialogOnElementClick
                       element={Button}

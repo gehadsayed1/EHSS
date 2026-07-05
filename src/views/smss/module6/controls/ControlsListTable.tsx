@@ -70,6 +70,8 @@ import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { controlExportColumns } from '@/utils/exportColumns'
 
 // ─── Shared field height helper ───────────────────────────────────────────────
 const INPUT_HEIGHT = 40
@@ -150,6 +152,8 @@ const LoadingState = ({ l }: { l: Record<string, string> }) => (
     </Typography>
   </Box>
 )
+
+// ─── Export column definitions ────────────────────────────────────────────────
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -592,6 +596,14 @@ return
           </Typography>
         </Box>
         <PermissionGate permission={PERMISSIONS.CONTROLS.CREATE}>
+          <ExportButton
+            fetcher={() => getControls({ page: 1, pageSize: 10000 }).then(r => r.items || [])}
+            columns={controlExportColumns}
+            filename='controls'
+            sheetName='Controls'
+            title='Controls Management Report'
+            rtl={locale === 'ar'}
+          />
           <Button
             variant='contained'
             startIcon={<i className='ri-add-line' />}

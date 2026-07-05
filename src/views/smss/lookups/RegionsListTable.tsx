@@ -26,6 +26,8 @@ import type { RegionListItemDTO, RegionListResponse, RegionParams } from '@/serv
 import { deleteRegionAction, toggleRegionAction } from '@/server/actions/regionActions'
 import { getLookupAllCached } from '@/services/sharedCacheUtils'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { regionExportColumns } from '@/utils/exportColumns'
 import RegionsTable from './RegionsTable'
 import RegionsFilters from './RegionsFilters'
 import AddRegionModal from './AddRegionModal'
@@ -216,23 +218,34 @@ const RegionsListTable = ({ initialData, allCities: ssrCities = [] }: Props) => 
             {totalRows} {t?.common?.results ?? 'results'}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setSelectedItem(null)
-            setCreateOpen(true)
-          }}
-          sx={{
-            textTransform: 'none',
-            fontWeight: 600,
-            borderRadius: '10px',
-            height: 40,
-            px: 2.5
-          }}
-        >
-          {t?.regions?.addNew ?? 'Add Region'}
-        </Button>
+        <Box sx={{ display: 'flex', gap: 1.5 }}>
+          <ExportButton
+            fetcher={async () => {
+              const result = await getRegionsPaged({ PageSize: 10000 })
+              return result.items || []
+            }}
+            columns={regionExportColumns}
+            filename='regions'
+            sheetName='Regions'
+          />
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setSelectedItem(null)
+              setCreateOpen(true)
+            }}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              borderRadius: '10px',
+              height: 40,
+              px: 2.5
+            }}
+          >
+            {t?.regions?.addNew ?? 'Add Region'}
+          </Button>
+        </Box>
       </Box>
 
       {/* Filters */}

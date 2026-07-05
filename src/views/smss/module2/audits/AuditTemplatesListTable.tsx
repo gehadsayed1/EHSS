@@ -23,6 +23,8 @@ import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/re
 import SharedTable from '@/components/table/SharedTable'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import ExportButton from '@/components/shared/ExportButton'
+import { templateExportColumns } from '@/utils/exportColumns'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { AuditTemplateListItemDTO } from '@/services/operations-safety-services/audits/types'
@@ -434,6 +436,16 @@ const AuditTemplatesListTable = () => {
                 : 'Administrative and technical templates with predefined findings')}
           </Typography>
         </Box>
+        <ExportButton
+          fetcher={async () => {
+            const result = await getAuditTemplatesPaged({ Page: 1, PageSize: 10000 })
+            return result.items || []
+          }}
+          columns={templateExportColumns}
+          filename='audit-templates'
+          sheetName='Audit Templates'
+          langValue={langValue}
+        />
         <PermissionGate permission={PERMISSIONS.AUDITS.TEMPLATES_MANAGE}>
           <Button
             variant='contained'

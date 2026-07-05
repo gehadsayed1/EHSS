@@ -46,6 +46,8 @@ import type { User } from '@/services/usersService'
 import type { Site } from '@/services/sitesService'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import { getDepartmentsCached } from '@/services/sharedCacheUtils'
+import ExportButton from '@/components/shared/ExportButton'
+import { nioshExportColumns } from '@/utils/exportColumns'
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
@@ -333,14 +335,25 @@ return
             {t?.table?.subtitle ?? 'Manage and review ergonomic lifting assessments'}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => setAddModalOpen(true)}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-        >
-          {t?.table?.addNew ?? 'New Analysis'}
-        </Button>
+        <Box sx={{ display: 'flex', gap: 1.5 }}>
+          <ExportButton
+            fetcher={async () => {
+              const result = await getNioshAnalyses({ PageSize: 10000 })
+              return result.items || []
+            }}
+            columns={nioshExportColumns}
+            filename='niosh-analyses'
+            sheetName='NIOSH'
+          />
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => setAddModalOpen(true)}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+          >
+            {t?.table?.addNew ?? 'New Analysis'}
+          </Button>
+        </Box>
       </Box>
 
       {/* ── Filter bar ── */}

@@ -36,6 +36,8 @@ import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { boxExportColumns } from '@/utils/exportColumns'
 
 import type { FirstAidBox } from '@/services/firstAidService'
 import { getBoxesPaged, deleteBox, getBox } from '@/services/firstAidService'
@@ -316,6 +318,17 @@ const BoxesList = () => {
                           {t.boxes.actions.create}
                         </Button>
                       </PermissionGate>
+                      <ExportButton
+                        fetcher={async () => {
+                          const result = await getBoxesPaged({ PageSize: 10000 })
+                          return result.items || []
+                        }}
+                        columns={boxExportColumns}
+                        filename='first-aid-boxes'
+                        sheetName='Boxes'
+                        rtl={locale === 'ar'}
+                        iconOnly
+                      />
                       <OpenDialogOnElementClick
                         element={Button}
                         elementProps={{

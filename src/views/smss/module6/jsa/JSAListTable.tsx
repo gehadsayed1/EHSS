@@ -49,6 +49,8 @@ import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { jsaExportColumns } from '@/utils/exportColumns'
 
 // ─── Shared field height helper ───────────────────────────────────────────────
 const INPUT_HEIGHT = 40
@@ -339,6 +341,14 @@ return
             {j?.subtitle}
           </Typography>
         </Box>
+        <ExportButton
+          fetcher={() => getJSAPaged({ page: 1, pageSize: 10000 }).then(r => r.items || [])}
+          columns={jsaExportColumns}
+          filename='jsa'
+          sheetName='JSA'
+          title='Job Safety Analysis Report'
+          rtl={isAr}
+        />
         <PermissionGate permission={PERMISSIONS.JSA.CREATE}>
           <Button
             variant='contained'

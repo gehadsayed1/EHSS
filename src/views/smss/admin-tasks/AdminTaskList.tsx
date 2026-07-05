@@ -18,6 +18,8 @@ import AdminTaskFilters from '@/views/smss/admin-tasks/components/AdminTaskFilte
 import type { UnifiedTaskListResponse } from '@/types/unified-task.types'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { toUiPage, parsePage, parsePageSize, buildPageParams } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { taskListExportColumns } from '@/utils/exportColumns'
 
 interface Props {
   initialData?: UnifiedTaskListResponse
@@ -147,28 +149,40 @@ const AdminTaskList = ({ initialData, sessionUserId, isAdminUser: isAdminUserPro
   return (
     <Box sx={{ pb: 6 }}>
       <Box sx={{ mb: 4 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Box
-            sx={{
-              width: 48,
-              height: 48,
-              borderRadius: 2,
-              bgcolor: '#1E88E515',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'space-between' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Box
+              sx={{
+                width: 48,
+                height: 48,
+                borderRadius: 2,
+                bgcolor: '#1E88E515',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <i className='ri-radar-line' style={{ fontSize: 26, color: '#1E88E5' }} />
+            </Box>
+            <Box>
+              <Typography variant='h4' fontWeight={800}>
+                {t.title ?? 'Task Tracking'}
+              </Typography>
+              <Typography variant='body2' color='text.secondary'>
+                {t.subtitle ?? 'Monitor and track tasks across all modules'}
+              </Typography>
+            </Box>
+          </Box>
+          <ExportButton
+            fetcher={async () => {
+              const { default: axiosInstance } = await import('@/libs/axios')
+              const res = await axiosInstance.get('/Tasks', { params: { PageSize: 10000 } })
+              return res.data?.items || []
             }}
-          >
-            <i className='ri-radar-line' style={{ fontSize: 26, color: '#1E88E5' }} />
-          </Box>
-          <Box>
-            <Typography variant='h4' fontWeight={800}>
-              {t.title ?? 'Task Tracking'}
-            </Typography>
-            <Typography variant='body2' color='text.secondary'>
-              {t.subtitle ?? 'Monitor and track tasks across all modules'}
-            </Typography>
-          </Box>
+            columns={taskListExportColumns}
+            filename='admin-tasks'
+            sheetName='Tasks'
+          />
         </Box>
       </Box>
 

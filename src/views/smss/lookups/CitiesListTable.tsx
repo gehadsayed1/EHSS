@@ -35,6 +35,8 @@ import type {
 import { deleteCityAction, toggleCityAction } from '@/server/actions/cityActions'
 import { getLookupAllCached } from '@/services/sharedCacheUtils'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { cityExportColumns } from '@/utils/exportColumns'
 import CitiesTable from './CitiesTable'
 import CitiesFilters from './CitiesFilters'
 import AddCityModal from './AddCityModal'
@@ -227,23 +229,34 @@ const CitiesListTable = ({ initialData, allRegions: ssrRegions = [], allActiviti
             {totalRows} {t?.common?.results ?? 'results'}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setSelectedItem(null)
-            setCreateOpen(true)
-          }}
-          sx={{
-            textTransform: 'none',
-            fontWeight: 600,
-            borderRadius: '10px',
-            height: 40,
-            px: 2.5
-          }}
-        >
-          {t?.cities?.addNew ?? 'Add City'}
-        </Button>
+        <Box sx={{ display: 'flex', gap: 1.5 }}>
+          <ExportButton
+            fetcher={async () => {
+              const result = await getCitiesPaged({ PageSize: 10000 })
+              return result.items || []
+            }}
+            columns={cityExportColumns}
+            filename='cities'
+            sheetName='Cities'
+          />
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setSelectedItem(null)
+              setCreateOpen(true)
+            }}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              borderRadius: '10px',
+              height: 40,
+              px: 2.5
+            }}
+          >
+            {t?.cities?.addNew ?? 'Add City'}
+          </Button>
+        </Box>
       </Box>
 
       {/* Filters */}

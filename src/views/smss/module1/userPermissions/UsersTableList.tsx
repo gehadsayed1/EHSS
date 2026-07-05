@@ -67,6 +67,8 @@ import { useAppPermission } from '@/hooks/usePermissions'
 import { selectCurrentUser } from '@/redux-store/slices/userSlice'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { userExportColumns } from '@/utils/exportColumns'
 
 // --- Table Configurations ---
 
@@ -501,6 +503,16 @@ const UsersTableList = () => {
                 action={
                   <div className='flex items-center gap-2'>
                     <div className='flex items-center max-sm:flex-col gap-4 is-auto'>
+                      <ExportButton
+                        fetcher={async () => {
+                          const result = await usersService.getPagedUsers({ PageSize: 10000 })
+                          return result.items || []
+                        }}
+                        columns={userExportColumns}
+                        filename='users'
+                        sheetName='Users'
+                        rtl={locale === 'ar'}
+                      />
                       {isMounted && isAdmin && (
                         <PermissionGate permission={PERMISSIONS.USERS.CREATE}>
                           <OpenDialogOnElementClick

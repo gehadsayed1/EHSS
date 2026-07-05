@@ -44,6 +44,8 @@ import { getCaseTypesPaged } from '@/services/operations-safety-services/environ
 import type { CaseTypeDetailType } from '@/services/operations-safety-services/environmental'
 import { deleteCaseTypeAction } from '@/server/actions/environmentalCaseTypeActions'
 import CaseTypeModal from './CaseTypeModal'
+import ExportButton from '@/components/shared/ExportButton'
+import { caseTypeExportColumns } from '@/utils/exportColumns'
 
 type Props = {
   initialData?: {
@@ -243,6 +245,13 @@ return
             {tl?.addNew ?? 'Add Case Type'}
           </Button>
         </PermissionGate>
+        <ExportButton
+          fetcher={() => getCaseTypesPaged({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+          columns={caseTypeExportColumns}
+          filename="Case_Types"
+          sheetName="Case Types"
+          title="Case Types"
+        />
       </Box>
 
       {/* ── Filters ── */}

@@ -59,6 +59,8 @@ import { deleteReportAction } from '@/server/actions/reportActions'
 import { generateReport } from '@/services/reportExecutionEngine'
 import { mapApiTypeToReportCode } from '@/utils/reportTypeMapper'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { reportExportColumns } from '@/utils/exportColumns'
 import type { ReportListResponse, ReportListItemDTO } from '@/types/reports'
             import { useReportsTranslations } from '@/hooks/useReportsTranslations'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
@@ -278,6 +280,18 @@ return
               {totalRows} {t?.list?.subtitle ?? 'reports total'}
             </Typography>
           </Box>
+          <ExportButton
+            fetcher={async () => {
+              const { default: axiosInstance } = await import('@/libs/axios')
+              const { ENDPOINT_PATHS } = await import('@/configs/endpointPaths')
+              const res = await axiosInstance.get(`${ENDPOINT_PATHS.reports.list}?Page=1&PageSize=10000`)
+              return res.data?.items ?? []
+            }}
+            columns={reportExportColumns}
+            filename="Generated_Reports"
+            sheetName="Reports"
+            title="Generated Reports"
+          />
         </Box>
       </Box>
 

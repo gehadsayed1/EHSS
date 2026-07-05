@@ -30,6 +30,8 @@ import MenuItem from '@mui/material/MenuItem'
 import { getKpis } from '@/services/reportService'
 import { deleteKpiAction, toggleKpiAction } from '@/server/actions/reportActions'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { kpiExportColumns } from '@/utils/exportColumns'
 import type { KPIListResponse, KPI } from '@/types/reports'
 import AddKpiModal from './AddKpiModal'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
@@ -218,6 +220,13 @@ return
             {t?.kpis?.addButton ?? 'New KPI'}
           </Button>
         </PermissionGate>
+        <ExportButton
+          fetcher={() => getKpis({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+          columns={kpiExportColumns}
+          filename="KPIs"
+          sheetName="KPIs"
+          title="KPI Management"
+        />
       </Box>
 
       {/* Filter bar */}

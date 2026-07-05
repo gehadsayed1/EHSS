@@ -37,6 +37,10 @@ import { deleteChecklistAction } from '@/server/actions/equipmentActions'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 import ChecklistModal from './ChecklistModal'
 import { DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { checklistExportColumns } from '@/utils/exportColumns'
+import axiosInstance from '@/libs/axios'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 type Props = {
   initialChecklists: PagedResult<ChecklistDTO> | undefined
@@ -107,6 +111,16 @@ const ChecklistListTable = ({ initialChecklists }: Props) => {
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+          <ExportButton
+            fetcher={async () => {
+              const resp = await axiosInstance.get(ENDPOINT_PATHS.equipment.checklists.listPaged, { params: { Page: 1, PageSize: 10000 } })
+              return (resp.data as PagedResult<ChecklistDTO>).items || []
+            }}
+            columns={checklistExportColumns}
+            filename='equipment-checklists'
+            sheetName='Checklists'
+            langValue={langValue}
+          />
           {/* Admin shortcut: Equipment */}
           <Tooltip title={t?.list?.title ?? 'Equipment'}>
             <Button

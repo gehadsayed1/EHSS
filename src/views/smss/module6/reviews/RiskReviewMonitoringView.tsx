@@ -34,6 +34,8 @@ import { deleteReviewAction } from '@/server/actions/reviewActions'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { reviewExportColumns } from '@/utils/exportColumns'
 
 type RiskReviewMonitoringViewProps = {
 
@@ -147,6 +149,14 @@ return
             {m?.subtitle}
           </Typography>
         </Box>
+        <ExportButton
+          fetcher={() => getAllReviewsPaged({ page: 1, pageSize: 10000 }).then(r => r.items || [])}
+          columns={reviewExportColumns}
+          filename='risk-reviews'
+          sheetName='Risk Reviews'
+          title='Risk Review & Monitoring Report'
+          rtl={document.documentElement.lang === 'ar'}
+        />
         <IconButton onClick={fetchData} size='small' sx={{ color: 'text.secondary' }}>
           <i className='ri-refresh-line' />
         </IconButton>

@@ -61,6 +61,8 @@ import { getDepartments } from '@/services/departmentService'
 import { getSites } from '@/services/sitesService'
 import { buttonProps } from '../(contracts)/ContractsTableList'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
+import ExportButton from '@/components/shared/ExportButton'
+import { employeeExportColumns } from '@/utils/exportColumns'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { GlobalConfirmationDialog } from '../GlobalConfirmationDialog'
@@ -610,6 +612,16 @@ const EmployeeTableList = () => {
                         />
                       </PermissionGate>
 
+                      <ExportButton
+                        fetcher={async () => {
+                          const result = await employeesService.getPagedEmployees({ PageSize: 10000 })
+                          return result.items || []
+                        }}
+                        columns={employeeExportColumns}
+                        filename='employees'
+                        sheetName='Employees'
+                        rtl={locale === 'ar'}
+                      />
                       {/* زر التصدير / الطباعة */}
                       <PermissionGate permission={PERMISSIONS.EMPLOYEES.VIEW}>
                         <OpenDialogOnElementClick

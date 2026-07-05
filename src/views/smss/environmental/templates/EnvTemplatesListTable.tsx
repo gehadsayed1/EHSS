@@ -33,6 +33,8 @@ import { deleteTemplateAction } from '@/server/actions/environmentalTemplateActi
 import EnvTemplatesTable from './EnvTemplatesTable'
 import EnvTemplatesFilters from './EnvTemplatesFilters'
 import AddEnvTemplateModal from './AddEnvTemplateModal'
+import ExportButton from '@/components/shared/ExportButton'
+import { envTemplateExportColumns } from '@/utils/exportColumns'
 
 type Props = {
   initialData?: {
@@ -256,9 +258,16 @@ return
                 '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-success-mainChannel) / 0.45)' }
               }}
             >
-              {tl?.addNew ?? 'Add Template'}
-            </Button>
+            {tl?.addNew ?? 'Add Template'}
+          </Button>
           </PermissionGate>
+          <ExportButton
+            fetcher={() => getTemplatesPaged({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+            columns={envTemplateExportColumns}
+            filename="Environmental_Templates"
+            sheetName="Templates"
+            title="Environmental Templates"
+          />
         </Box>
       </Box>
 

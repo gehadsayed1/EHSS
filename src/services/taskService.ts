@@ -17,6 +17,11 @@ export async function getTaskById(id: string) {
 return response.data
 }
 
+export async function fetchTasksPagedClient(params: Record<string, any> = {}): Promise<any> {
+  const response = await axiosInstance.get(EP.listPaged, { params })
+  return response.data
+}
+
 export interface MyTaskListItem {
   id: string
   taskNumber: string

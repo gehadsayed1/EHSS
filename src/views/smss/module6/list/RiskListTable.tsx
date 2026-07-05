@@ -55,6 +55,8 @@ import { getLocalizedUrl } from '@/utils/i18n'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { Locale } from '@configs/i18n'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { riskExportColumns } from '@/utils/exportColumns'
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
@@ -128,6 +130,7 @@ const RiskListTable = ({
   const router = useRouter()
   const searchParams = useSearchParams()
   const t = useRiskTranslations()
+
 
   // ── Data state ──
   // List rows use the lean RiskListItemDTO (no SDS fields, no nested arrays).
@@ -391,6 +394,14 @@ return
             {t?.table?.filters}
           </Typography>
         </Box>
+        <ExportButton
+          fetcher={() => getRisks({ page: 1, pageSize: 10000 }).then(r => r.items || [])}
+          columns={riskExportColumns}
+          filename='risk-register'
+          sheetName='Risk Register'
+          title='Risk Register Report'
+          rtl={locale === 'ar'}
+        />
         <PermissionGate permission={PERMISSIONS.RISKS.CREATE}>
           <Button
             variant='contained'

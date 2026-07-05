@@ -7,8 +7,6 @@ import { useParams, useRouter } from 'next/navigation'
 import { Typography, Box, Button, Alert, Snackbar, CircularProgress } from '@mui/material'
 import { ClipboardCheck } from 'lucide-react'
 
-import { toast } from 'react-hot-toast'
-
 import type {
   AuditListItemDTO,
   AuditTemplateListItemDTO,
@@ -20,11 +18,12 @@ import {
   deleteAudit,
   getAuditTemplatesAll,
   getAuditTypes,
-  exportAuditsToExcel
+  getAuditsPaged
 } from '@/services/operations-safety-services/audits'
-import { useDictionary } from '@/contexts/DictionaryContext'
 import { getDepartments } from '@/services/departmentService'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
+import ExportButton from '@/components/shared/ExportButton'
+import { auditExportColumns } from '@/utils/exportColumns'
 import { useAudits } from '@/hooks/useAudits'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
@@ -48,8 +47,6 @@ const AuditsListTable = () => {
   const [auditTypes, setAuditTypes] = useState<AuditType[]>([])
   const [departments, setDepartments] = useState<Department[]>([])
   const [templates, setTemplates] = useState<AuditTemplateListItemDTO[]>([])
-  const [exportingExcel, setExportingExcel] = useState(false)
-  const dictionary = useDictionary()
 
   const [globalFilter, setGlobalFilter] = useState('')
   const [filters, setFilters] = useState({ status: '', typeId: '', from: '', to: '' })
@@ -147,26 +144,8 @@ const AuditsListTable = () => {
   }
 
   const handleExportExcel = async () => {
-    try {
-      setExportingExcel(true)
-
-      const exportParams = {
-        SearchTerm: auditParams.SearchTerm,
-        status: filters.status,
-        typeId: filters.typeId,
-        from: filters.from,
-        to: filters.to,
-        SortBy: auditParams.SortBy,
-        SortOrder: auditParams.SortOrder
-      }
-
-      await exportAuditsToExcel(exportParams)
-      toast.success(dictionary['shared']?.ExportSuccess || 'Exported successfully')
-    } catch (err) {
-      toast.error(dictionary['shared']?.ExportError || 'Failed to export')
-    } finally {
-      setExportingExcel(false)
-    }
+    const resp = await getAuditsPaged({ Page: 1, PageSize: 10000, ...auditParams, status: filters.status, typeId: filters.typeId, from: filters.from, to: filters.to })
+    return resp.items || []
   }
 
   return (
@@ -198,19 +177,13 @@ const AuditsListTable = () => {
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <PermissionGate permission={PERMISSIONS.AUDITS.VIEW}>
-            <Button
-              variant='outlined'
-              color='secondary'
-              startIcon={exportingExcel ? <CircularProgress size={20} /> : <i className='ri-file-excel-line' />}
-              disabled={exportingExcel || loading}
-              sx={{ borderRadius: '10px' }}
-              onClick={handleExportExcel}
-              suppressHydrationWarning
-            >
-              {dictionary['shared']?.Export || 'Export'}
-            </Button>
-          </PermissionGate>
+          <ExportButton
+            fetcher={handleExportExcel}
+            columns={auditExportColumns}
+            filename='audits'
+            sheetName='Audits'
+            langValue={langValue}
+          />
           <PermissionGate permission={PERMISSIONS.AUDITS.CREATE}>
             <Button
               variant='contained'

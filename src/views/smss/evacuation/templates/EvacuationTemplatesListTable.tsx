@@ -21,6 +21,8 @@ import {
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import EvacuationTemplateOverview from './EvacuationTemplateOverview'
+import ExportButton from '@/components/shared/ExportButton'
+import { evacTemplateExportColumns } from '@/utils/exportColumns'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 import type {
   EvacuationTemplateDto,
@@ -261,6 +263,18 @@ return
             {tl.addNew}
           </Button>
         </PermissionGate>
+        <ExportButton
+          fetcher={async () => {
+            const { default: axiosInstance } = await import('@/libs/axios')
+            const { ENDPOINT_PATHS } = await import('@/configs/endpointPaths')
+            const res = await axiosInstance.get(`${ENDPOINT_PATHS.evacuation.templates.list}/paged?Page=1&PageSize=10000`)
+            return (res.data?.items ?? res.data ?? [])
+          }}
+          columns={evacTemplateExportColumns}
+          filename="Evacuation_Templates"
+          sheetName="Templates"
+          title="Evacuation Templates"
+        />
       </Box>
 
       {/* Filters + Table — only render after mount to avoid TablePagination ID mismatch */}

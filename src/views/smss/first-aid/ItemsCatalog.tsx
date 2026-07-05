@@ -40,6 +40,8 @@ import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { itemCatalogExportColumns } from '@/utils/exportColumns'
 
 import type { ItemCatalog } from '@/services/firstAidService'
 import { getItemsCatalogPaged, createItemCatalog, updateItemCatalog, deleteItemCatalog } from '@/services/firstAidService'
@@ -317,12 +319,25 @@ const ItemsCatalog = () => {
               <CardHeader
                 title={t.item_catalog.list_title}
                 action={
-                  <DebouncedInput
-                    value={searchTerm}
-                    onChange={handleSearchChange}
-                    placeholder={t.item_catalog.search_placeholder}
-                    sx={{ minWidth: 240 }}
-                  />
+                  <div className='flex items-center gap-2'>
+                    <ExportButton
+                      fetcher={async () => {
+                        const result = await getItemsCatalogPaged({ PageSize: 10000 })
+                        return result.items || []
+                      }}
+                      columns={itemCatalogExportColumns}
+                      filename='first-aid-items-catalog'
+                      sheetName='Item Catalog'
+                      rtl={locale === 'ar'}
+                      iconOnly
+                    />
+                    <DebouncedInput
+                      value={searchTerm}
+                      onChange={handleSearchChange}
+                      placeholder={t.item_catalog.search_placeholder}
+                      sx={{ minWidth: 240 }}
+                    />
+                  </div>
                 }
               />
               <CardContent sx={{ p: 0, '&:last-child': { pb: 0 } }}>

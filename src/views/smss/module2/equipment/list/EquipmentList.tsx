@@ -30,6 +30,10 @@ import { deleteEquipmentAction } from '@/server/actions/equipmentActions'
 import type { EquipmentDTO, EquipmentTypeDTO, PagedResult } from '@/types/equipment'
 import { parsePage, parsePageSize, DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pagination'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
+import ExportButton from '@/components/shared/ExportButton'
+import { equipmentExportColumns } from '@/utils/exportColumns'
+import axiosInstance from '@/libs/axios'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
@@ -331,6 +335,16 @@ return {
             </Button>
           </Tooltip>
 
+          <ExportButton
+            fetcher={async () => {
+              const resp = await axiosInstance.get(ENDPOINT_PATHS.equipment.assets.listPaged, { params: { Page: 1, PageSize: 10000 } })
+              return (resp.data as PagedResult<EquipmentDTO>).items || []
+            }}
+            columns={equipmentExportColumns}
+            filename='equipment'
+            sheetName='Equipment'
+            langValue={langValue}
+          />
           {/* Create equipment */}
           <PermissionGate permission={PERMISSIONS.EQUIPMENT.CREATE}>
             <OpenDialogOnElementClick

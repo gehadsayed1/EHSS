@@ -42,6 +42,8 @@ import ProgramForm from './ProgramForm'
 import ProgramDetailsView from './ProgramDetailsView'
 import SharedTable from '@/components/table/SharedTable'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
+import ExportButton from '@/components/shared/ExportButton'
+import { programExportColumns } from '@/utils/exportColumns'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -470,6 +472,18 @@ const ProgramsList = () => {
           </TextField>
         </Box>
 
+        <ExportButton
+          fetcher={async () => {
+            const { getProgramsPaged } = await import('@/services/training/programs')
+            const result = await getProgramsPaged({ PageSize: 10000 })
+            return result.items || []
+          }}
+          columns={programExportColumns}
+          filename='training-programs'
+          sheetName='Programs'
+          rtl={locale === 'ar'}
+          buttonLabel={dictionary['shared']?.ExportExcel || (locale === 'ar' ? 'تصدير Excel' : 'Export Excel')}
+        />
         <PermissionGate permission={PERMISSIONS.TRAINING_PROGRAMS.CREATE}>
           <Button
             variant='contained'

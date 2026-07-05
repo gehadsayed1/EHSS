@@ -12,6 +12,8 @@ import SharedTable from '@/components/table/SharedTable'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import ExportButton from '@/components/shared/ExportButton'
+import { auditTypeExportColumns } from '@/utils/exportColumns'
 import type { AuditType } from '@/services/operations-safety-services/audits/types'
 import { deleteAuditType, getAuditTypes } from '@/services/operations-safety-services/audits'
 import { useToast } from '../../useToast'
@@ -242,6 +244,13 @@ const AuditTypesListTable = () => {
                 : 'Manage audit classifications used in templates and runtime audits')}
           </Typography>
         </Box>
+        <ExportButton
+          fetcher={() => Promise.resolve(data)}
+          columns={auditTypeExportColumns}
+          filename='audit-types'
+          sheetName='Audit Types'
+          langValue={langValue}
+        />
         <Button
           variant='contained'
           startIcon={<i className='ri-add-line' />}

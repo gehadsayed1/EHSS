@@ -30,6 +30,8 @@ import Divider from '@mui/material/Divider'
 import { getTemplates } from '@/services/reportService'
 import { deleteTemplateAction, toggleTemplateAction } from '@/server/actions/reportActions'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { reportTemplateExportColumns } from '@/utils/exportColumns'
 import type { ReportTemplateListResponse, ReportTemplate } from '@/types/reports'
 import AddTemplateModal from './AddTemplateModal'
 import { useReportsTranslations } from '@/hooks/useReportsTranslations'
@@ -220,6 +222,13 @@ return
             {t?.templates?.addButton ?? 'New Template'}
           </Button>
         </PermissionGate>
+        <ExportButton
+          fetcher={() => getTemplates({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+          columns={reportTemplateExportColumns}
+          filename="Report_Templates"
+          sheetName="Templates"
+          title="Report Templates"
+        />
       </Box>
 
       {/* Filter bar */}

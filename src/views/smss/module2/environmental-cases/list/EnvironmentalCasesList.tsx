@@ -22,6 +22,9 @@ import type { CaseFilters } from '../components/CaseTableFilters'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { caseExportColumns } from '@/utils/exportColumns'
+import { getCases } from '@/services/operations-safety-services/environmental'
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
@@ -269,6 +272,16 @@ return {
             </Button>
           </Tooltip>
 
+          <ExportButton
+            fetcher={async () => {
+              const response = await getCases({ Page: 1, PageSize: 10000 })
+              return response.items || []
+            }}
+            columns={caseExportColumns}
+            filename='environmental-cases'
+            sheetName='Environmental Cases'
+            langValue={langValue}
+          />
           {/* Create case */}
           <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CREATE}>
             <OpenDialogOnElementClick

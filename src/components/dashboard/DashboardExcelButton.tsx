@@ -22,6 +22,7 @@ export interface ExcelSheet {
   title?: string
   groups?: SectionGroup[]
   columnWidths?: number[]
+  rtl?: boolean
 }
 
 export interface UserInfo {
@@ -201,7 +202,7 @@ function buildMetadataLine(companyName?: string, userInfo?: UserInfo, locale?: s
   return parts.join('  •  ')
 }
 
-async function buildWorkbook(
+export async function buildWorkbook(
   sheets: ExcelSheet[],
   logoBase64?: string | null,
   primaryColor?: string,
@@ -329,6 +330,7 @@ async function buildWorkbook(
       } else {
         const isEven = ri % 2 === 0
         const bg = isEven ? brandLightArgb : ALT_ROW_BG
+        const isRtl = sheet.rtl
 
         ar.cells.forEach((val, ci) => {
           const cell = r.getCell(ci + 1)
@@ -336,7 +338,7 @@ async function buildWorkbook(
           cell.value = val ?? ''
           applyCellStyle(cell, {
             fontSize: 10,
-            align: ci === 0 ? 'left' : 'center',
+            align: isRtl ? 'right' : ci === 0 ? 'left' : 'center',
             border: true,
             bgColor: bg
           })

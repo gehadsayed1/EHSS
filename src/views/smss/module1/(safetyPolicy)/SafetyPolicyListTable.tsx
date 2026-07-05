@@ -64,7 +64,6 @@ import { getExternalEntities } from '@/services/externalEntitesServices'
 import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 import type { ExternalEntitiesType } from '@/types/smss/companyDataModule/externalEntitiesTypes'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
-
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 

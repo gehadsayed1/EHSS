@@ -31,6 +31,8 @@ import {
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { CompanyInfo } from '@/server/queries/companyQueries'
+import ExportButton from '@/components/shared/ExportButton'
+import type { ListExportColumn } from '@/utils/listExcelColumns'
 
 const API_BASE = process.env.NEXT_PUBLIC_DATABASE_URL || ''
 
@@ -97,6 +99,23 @@ export default function CompanyInfoModal({ open, setOpen, data, lang }: Props) {
     : company?.logo || null
 
   const employees = company?.totalEmployees ?? company?.employeeCount
+
+  const companyExportColumns: ListExportColumn<CompanyInfo>[] = [
+    { key: 'name', label: ci?.companyName ?? 'Company Name', width: 22 },
+    { key: 'nameAr', label: ci?.companyNameAr ?? 'Company Name (AR)', width: 22 },
+    { key: 'activityName', label: ci?.companyActivity ?? 'Activity', width: 22 },
+    { key: 'commercialRegister', label: ci?.commercialRegister ?? 'Commercial Register', width: 18 },
+    { key: 'taxNumber', label: ci?.taxNumber ?? 'Tax Number', width: 16 },
+    { key: 'industrialLicense', label: ci?.industrialLicense ?? 'Industrial License', width: 18 },
+    { key: 'address', label: ci?.companyAddress ?? 'Address', width: 25 },
+    { key: 'cityName', label: ci?.city ?? 'City', width: 16 },
+    { key: 'regionName', label: ci?.region ?? 'Region', width: 16 },
+    { key: 'postalCode', label: ci?.postalCode ?? 'Postal Code', width: 14 },
+    { key: 'phone', label: ci?.phoneNumber ?? 'Phone', width: 18 },
+    { key: 'email', label: ci?.email ?? 'Email', width: 22 },
+    { key: 'website', label: ci?.website ?? 'Website', width: 22 },
+    { key: (row) => String(row.totalEmployees ?? row.employeeCount ?? '-'), label: ci?.employeeCount ?? 'Employees', width: 14 }
+  ]
 
   return (
     <Dialog open={open} onClose={() => setOpen(false)} maxWidth='md' fullWidth scroll='paper'>
@@ -244,7 +263,15 @@ export default function CompanyInfoModal({ open, setOpen, data, lang }: Props) {
         </Box>
       </DialogContent>
 
-      <DialogActions sx={{ px: 3, py: 2 }}>
+      <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
+        <ExportButton
+          fetcher={async () => (company ? [company] : [])}
+          columns={companyExportColumns}
+          filename='company-info'
+          sheetName='Company Info'
+          title={name || 'Company Information'}
+          rtl={isAr}
+        />
         <Button onClick={() => setOpen(false)} color='inherit'>
           {dictionary?.shared?.Close ?? 'Close'}
         </Button>

@@ -45,6 +45,8 @@ import { getLocalizedUrl } from '@/utils/i18n'
 import type { Locale } from '@configs/i18n'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { hazardExportColumns } from '@/utils/exportColumns'
 
 // ─── Shared field height helper ───────────────────────────────────────────────
 const INPUT_HEIGHT = 40
@@ -391,6 +393,14 @@ return
             {h?.subtitle}
           </Typography>
         </Box>
+        <ExportButton
+          fetcher={() => getHazardsPaged({ page: 1, pageSize: 10000 }).then(r => r.items || [])}
+          columns={hazardExportColumns}
+          filename='hazards'
+          sheetName='Hazards'
+          title='Hazard Identification Report'
+          rtl={locale === 'ar'}
+        />
         <PermissionGate permission={PERMISSIONS.HAZARDS.CREATE}>
           <Button
             variant='contained'

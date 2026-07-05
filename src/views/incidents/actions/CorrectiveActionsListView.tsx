@@ -22,10 +22,22 @@ import {
 import type { CorrectiveAction } from '@/types/incidents'
 import { useAppPermission } from '@/hooks/usePermissions'
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
+import ExportButton from '@/components/shared/ExportButton'
+import type { ListExportColumn } from '@/utils/listExcelColumns'
 
 import CorrectiveActionsFilterBar from './components/CorrectiveActionsFilterBar'
 import CorrectiveActionsTable from './components/CorrectiveActionsTable'
 import ActionDialogs from './components/ActionDialogs'
+
+const correctiveActionExportColumns: ListExportColumn<any>[] = [
+  { key: 'description', label: 'Description', width: 30 },
+  { key: 'descriptionAr', label: 'Description (AR)', width: 30 },
+  { key: 'type', label: 'Type', width: 15 },
+  { key: 'priority', label: 'Priority', width: 12 },
+  { key: 'status', label: 'Status', width: 15 },
+  { key: 'assignedToName', label: 'Assigned To', width: 20 },
+  { key: 'dueDate', label: 'Due Date', width: 15, format: 'date' },
+]
 
 const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
   const dictionary = useDictionary()
@@ -398,14 +410,24 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
             {shared.TotalCases || 'Total cases'}: {totalCount}
           </Typography>
         </Box>
-        <Tooltip title={shared.AddAction || 'Add Action'}>
-          <IconButton
-            onClick={() => handleOpen()}
-            sx={{ bgcolor: 'primary.main', color: 'white', borderRadius: '10px', width: 40, height: 40, '&:hover': { bgcolor: 'primary.dark' } }}
-          >
-            <i className='ri-add-line' style={{ fontSize: 20 }} />
-          </IconButton>
-        </Tooltip>
+        <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+          <ExportButton
+            fetcher={() => getCorrectiveActions()}
+            columns={correctiveActionExportColumns}
+            filename='corrective-actions'
+            sheetName='Corrective Actions'
+            title='Corrective Actions Report'
+            iconOnly
+          />
+          <Tooltip title={shared.AddAction || 'Add Action'}>
+            <IconButton
+              onClick={() => handleOpen()}
+              sx={{ bgcolor: 'primary.main', color: 'white', borderRadius: '10px', width: 40, height: 40, '&:hover': { bgcolor: 'primary.dark' } }}
+            >
+              <i className='ri-add-line' style={{ fontSize: 20 }} />
+            </IconButton>
+          </Tooltip>
+        </Box>
       </Box>
 
       {/* Filter Bar */}
