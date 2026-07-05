@@ -20,10 +20,10 @@ export const incidentExportColumns: ListExportColumn<IncidentListItem>[] = [
 export const correctiveActionExportColumns: ListExportColumn<any>[] = [
   { key: 'description', label: 'Description', width: 30 },
   { key: 'descriptionAr', label: 'Description (AR)', width: 30 },
-  { key: 'type', label: 'Type', width: 15 },
-  { key: 'priority', label: 'Priority', width: 12 },
-  { key: 'status', label: 'Status', width: 15 },
-  { key: 'assignedToName', label: 'Assigned To', width: 20 },
+  { key: 'actionTypeName', label: 'Type', width: 15 },
+  { key: 'priorityName', label: 'Priority', width: 12 },
+  { key: 'statusName', label: 'Status', width: 15 },
+  { key: 'assignedToUserName', label: 'Assigned To', width: 20 },
   { key: 'dueDate', label: 'Due Date', width: 15, format: 'date' }
 ]
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, useMemo } from 'react'
 
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
@@ -22,6 +22,11 @@ import {
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { EquipmentStatisticsDTO } from '@/types/equipment'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
+import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
+import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildEquipmentStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 const safeNum = (v: number | undefined | null): number =>
   v == null || isNaN(v) || !isFinite(v) ? 0 : v
@@ -69,11 +74,13 @@ const EquipmentDashboard = () => {
   const d = t.dashboard
   const [data, setData] = useState<EquipmentStatisticsDTO | null>(null)
   const [loading, setLoading] = useState(true)
+  const printRef = useRef<DashboardPrintButtonHandle>(null)
+  const excelSheets = useMemo(() => buildEquipmentStatisticsExcelSheets(data), [data])
 
   useEffect(() => {
     import('@/libs/axios').then(({ default: axiosInstance }) =>
       axiosInstance
-        .get('/Equipment/statistics')
+        .get(ENDPOINT_PATHS.equipment.statistics.overview)
         .then(r => setData(r.data))
         .catch(() => setData(null))
         .finally(() => setLoading(false))
@@ -116,32 +123,15 @@ const EquipmentDashboard = () => {
   }
 
   return (
-    <Box sx={{ pb: 6 }}>
-      <Box sx={{ mb: 6 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-          <Box
-            sx={{
-              width: 48,
-              height: 48,
-              borderRadius: 2,
-              bgcolor: '#00B8A915',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <i className='ri-tools-line' style={{ fontSize: 26, color: '#00B8A9' }} />
-          </Box>
-          <Box>
-            <Typography variant='h4' fontWeight={800}>
-              {d.title}
-            </Typography>
-            <Typography variant='body2' color='text.secondary'>
-              {d.subtitle}
-            </Typography>
-          </Box>
-        </Box>
-      </Box>
+    <DashboardPrintButton ref={printRef}>
+      <Box sx={{ pb: 6 }}>
+        <DashboardToolbar
+          title={d.title}
+          subtitle={d.subtitle}
+          printRef={printRef}
+          excelSheets={excelSheets}
+          filename='equipment-statistics'
+        />
 
       <Grid container spacing={4} sx={{ mb: 6 }}>
         {[
@@ -306,6 +296,7 @@ const EquipmentDashboard = () => {
         </Grid>
       </Grid>
     </Box>
+    </DashboardPrintButton>
   )
 }
 

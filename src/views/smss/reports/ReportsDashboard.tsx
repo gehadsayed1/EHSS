@@ -7,7 +7,7 @@
  * Falls back to a client-side fetch if SSR data is unavailable.
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, useMemo } from 'react'
 
 import { useRouter } from 'next/navigation'
 
@@ -35,6 +35,10 @@ import { mapApiTypeToReportCode } from '@/utils/reportTypeMapper'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { ResponsiveContainer, PieChart, Pie, Cell } from '@/libs/Recharts'
+import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
+import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildReportsStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
 interface Props {
   initialStatistics?: ReportStatistics | null
@@ -51,6 +55,8 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
   const t = useReportsTranslations()
   const [data, setData] = useState<ReportStatistics | null>(initialStatistics ?? null)
   const [loading, setLoading] = useState(!initialStatistics)
+  const printRef = useRef<DashboardPrintButtonHandle>(null)
+  const excelSheets = useMemo(() => buildReportsStatisticsExcelSheets(data), [data])
 
   // CSR fallback — only fires when SSR did not provide data
   useEffect(() => {
@@ -65,33 +71,15 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
   const nav = (path: string) => router.push(getLocalizedUrl(path, locale as Locale))
 
   return (
-    <Box sx={{ pb: 6 }}>
-      {/* Hero Header */}
-      <Box sx={{ mb: 6 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-          <Box
-            sx={{
-              width: 52,
-              height: 52,
-              borderRadius: '14px',
-              bgcolor: `${ACCENT}15`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <i className='ri-file-chart-line' style={{ fontSize: 28, color: ACCENT }} />
-          </Box>
-          <Box>
-            <Typography variant='h4' fontWeight={800}>
-              {t?.dashboard?.title ?? 'Reports Management'}
-            </Typography>
-            <Typography variant='body2' color='text.secondary'>
-              {t?.dashboard?.subtitle ?? 'Generated reports, scheduled reports, and reporting activity'}
-            </Typography>
-          </Box>
-        </Box>
-      </Box>
+    <DashboardPrintButton ref={printRef}>
+      <Box sx={{ pb: 6 }}>
+        <DashboardToolbar
+          title={t?.dashboard?.title ?? 'Reports Management'}
+          subtitle={t?.dashboard?.subtitle ?? 'Generated reports, scheduled reports, and reporting activity'}
+          printRef={printRef}
+          excelSheets={excelSheets}
+          filename='reports-statistics'
+        />
 
       {/* KPI Cards */}
       <Grid container spacing={4} sx={{ mb: 6 }}>
@@ -388,6 +376,7 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
         </Grid>
       </Grid>
     </Box>
+    </DashboardPrintButton>
   )
 }
 

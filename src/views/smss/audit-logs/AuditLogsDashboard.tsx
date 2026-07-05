@@ -11,7 +11,7 @@
  *   - Period range display
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useMemo } from 'react'
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -25,6 +25,11 @@ import Tooltip from '@mui/material/Tooltip'
 import LinearProgress from '@mui/material/LinearProgress'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
+import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildAuditLogsStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -61,6 +66,7 @@ const REFRESH_INTERVAL = 30_000 // 30 seconds
 
 const AuditLogsDashboard = () => {
   const dictionary = useDictionary()
+  const printRef = useRef<DashboardPrintButtonHandle>(null)
   const d = (dictionary as any)?.auditLogs?.dashboard ?? {}
 
   // Translation helper with fallback
@@ -83,6 +89,7 @@ const AuditLogsDashboard = () => {
 
   const [data, setData] = useState<AuditLogStatsResponse | null>(null)
   const [loading, setLoading] = useState(true)
+  const excelSheets = useMemo(() => buildAuditLogsStatisticsExcelSheets(data as any), [data])
   const [refreshing, setRefreshing] = useState(false)
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -91,7 +98,7 @@ const AuditLogsDashboard = () => {
     if (isManual) setRefreshing(true)
     try {
       const { default: axiosInstance } = await import('@/libs/axios')
-      const res = await axiosInstance.get('/AuditLogs/statistics')
+      const res = await axiosInstance.get(ENDPOINT_PATHS.auditLogs.statistics)
       setData(res.data)
       setLastUpdated(new Date())
     } catch {
@@ -123,68 +130,16 @@ const AuditLogsDashboard = () => {
   const maxCount = sortedStats[0]?.count ?? 1
 
   return (
-    <Box sx={{ pb: 6 }}>
-      {/* ── Header ── */}
-      <Box
-        sx={{
-          mb: 5,
-          display: 'flex',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 2
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Box
-            sx={{
-              width: 52,
-              height: 52,
-              borderRadius: 2,
-              bgcolor: '#775DD015',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0
-            }}
-          >
-            <i className='ri-file-list-3-line' style={{ fontSize: 28, color: '#775DD0' }} />
-          </Box>
-          <Box>
-            <Typography variant='h4' fontWeight={800}>
-              {t.title}
-            </Typography>
-            <Typography variant='body2' color='text.secondary'>
-              {t.subtitle}
-            </Typography>
-            {lastUpdated && (
-              <Typography variant='caption' color='text.disabled'>
-                {t.lastUpdated}: {fmtTime(lastUpdated)}
-                {' · '}
-                <span style={{ color: '#775DD0' }}>{t.autoRefresh}</span>
-              </Typography>
-            )}
-          </Box>
-        </Box>
-
-        {/* Manual refresh button */}
-        <Tooltip title={t.refreshNow}>
-          <IconButton
-            onClick={() => fetchData(true)}
-            disabled={refreshing}
-            sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '10px', width: 40, height: 40 }}
-          >
-            <i
-              className='ri-refresh-line'
-              style={{
-                fontSize: 18,
-                color: '#775DD0',
-                animation: refreshing ? 'spin 1s linear infinite' : 'none'
-              }}
-            />
-          </IconButton>
-        </Tooltip>
-      </Box>
+    <DashboardPrintButton ref={printRef}>
+      <Box sx={{ pb: 6 }}>
+        <DashboardToolbar
+          title={t.title}
+          subtitle={t.subtitle}
+          printRef={printRef}
+          excelSheets={excelSheets}
+          filename='audit-logs-statistics'
+          primaryColor='#775DD0'
+        />
 
       {/* Refresh progress bar */}
       {refreshing && <LinearProgress sx={{ mb: 3, borderRadius: 1 }} />}
@@ -500,6 +455,7 @@ const AuditLogsDashboard = () => {
       {/* Spin animation for refresh icon */}
       <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
     </Box>
+    </DashboardPrintButton>
   )
 }
 

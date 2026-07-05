@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, useMemo } from 'react'
 
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
@@ -14,16 +14,23 @@ import { useObservationTranslations } from '@/hooks/useObservationTranslations'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { ObservationStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import { PieChart, Pie, Cell, ResponsiveContainer } from '@/libs/Recharts'
+import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
+import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildObservationStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 const ObservationDashboard = () => {
   const t = useObservationTranslations()
   const [data, setData] = useState<ObservationStatistics | null>(null)
   const [loading, setLoading] = useState(true)
+  const printRef = useRef<DashboardPrintButtonHandle>(null)
+  const excelSheets = useMemo(() => buildObservationStatisticsExcelSheets(data), [data])
 
   useEffect(() => {
     import('@/libs/axios').then(({ default: axiosInstance }) =>
       axiosInstance
-        .get('/Observation/statistics')
+        .get(ENDPOINT_PATHS.observation.statistics)
         .then(r => setData(r.data))
         .catch(() => setData(null))
         .finally(() => setLoading(false))
@@ -37,32 +44,15 @@ const ObservationDashboard = () => {
   const total = data?.totalObservations || 1
 
   return (
-    <Box sx={{ pb: 6 }}>
-      <Box sx={{ mb: 6 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-          <Box
-            sx={{
-              width: 48,
-              height: 48,
-              borderRadius: 2,
-              bgcolor: '#008FFB15',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <i className='ri-eye-line' style={{ fontSize: 26, color: '#008FFB' }} />
-          </Box>
-          <Box>
-            <Typography variant='h4' fontWeight={800}>
-              {t?.dashboard?.title ?? 'Observation Management'}
-            </Typography>
-            <Typography variant='body2' color='text.secondary'>
-              {t?.dashboard?.subtitle ?? 'Safety observations, unsafe conditions, and resolution tracking'}
-            </Typography>
-          </Box>
-        </Box>
-      </Box>
+    <DashboardPrintButton ref={printRef}>
+      <Box sx={{ pb: 6 }}>
+        <DashboardToolbar
+          title={t?.dashboard?.title ?? 'Observation Management'}
+          subtitle={t?.dashboard?.subtitle ?? 'Safety observations, unsafe conditions, and resolution tracking'}
+          printRef={printRef}
+          excelSheets={excelSheets}
+          filename='observation-statistics'
+        />
 
       <Grid container spacing={4} sx={{ mb: 6 }}>
         {[
@@ -277,6 +267,7 @@ const ObservationDashboard = () => {
         </Grid>
       </Grid>
     </Box>
+    </DashboardPrintButton>
   )
 }
 

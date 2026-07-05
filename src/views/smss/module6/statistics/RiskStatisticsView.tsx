@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 
 import dynamic from 'next/dynamic'
 
@@ -10,6 +10,10 @@ import type { ApexOptions } from 'apexcharts'
 import { getRiskStatistics } from '@/services/riskService'
 import type { RiskStatisticsResponse } from '@/services/riskService'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
+import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
+import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildRiskStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'), { ssr: false })
 
@@ -110,13 +114,13 @@ type RiskStatisticsViewProps = {
 const RiskStatisticsView = ({ initialData }: RiskStatisticsViewProps = {}) => {
   const t = useRiskTranslations()
   const s = t?.statistics
+  const printRef = useRef<DashboardPrintButtonHandle>(null)
 
   const [data, setData] = useState<RiskStatisticsResponse | null>(initialData ?? null)
   const [loading, setLoading] = useState(!initialData)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    // Skip the initial fetch when server-side data was provided
     if (initialData) return
     getRiskStatistics()
       .then(setData)
@@ -226,17 +230,20 @@ const RiskStatisticsView = ({ initialData }: RiskStatisticsViewProps = {}) => {
     { label: s?.cards?.totalJSAs, key: 'totalJSAs', icon: 'ri-file-list-3-line', color: '#008FFB' }
   ]
 
+  const excelSheets = buildRiskStatisticsExcelSheets(data)
+
   return (
+    <DashboardPrintButton ref={printRef}>
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      {/* Page Title */}
-      <Box>
-        <Typography variant='h4' fontWeight={700}>
-          {s?.title}
-        </Typography>
-        <Typography variant='body2' color='text.secondary'>
-          {s?.subtitle}
-        </Typography>
-      </Box>
+      <DashboardToolbar
+        title={s?.title ?? 'Risk Statistics'}
+        subtitle={s?.subtitle}
+        printRef={printRef}
+        excelSheets={excelSheets}
+        filename='risk-statistics'
+        loading={loading}
+        primaryColor='#008FFB'
+      />
 
       {/* ── Summary Cards ── */}
       <Grid container spacing={3}>
@@ -429,6 +436,7 @@ const RiskStatisticsView = ({ initialData }: RiskStatisticsViewProps = {}) => {
         ))}
       </Grid>
     </Box>
+    </DashboardPrintButton>
   )
 }
 

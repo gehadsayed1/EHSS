@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, useMemo } from 'react'
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -12,6 +12,11 @@ import Typography from '@mui/material/Typography'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { EvacuationStatisticsDto } from '../module2/evacuations/types/evacuation-contracts'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
+import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
+import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildEvacuationStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 const ProgressRow = ({
   label,
@@ -55,11 +60,13 @@ const EvacuationDashboard = () => {
   const db = t.dashboard
   const [data, setData] = useState<EvacuationStatisticsDto | null>(null)
   const [loading, setLoading] = useState(true)
+  const printRef = useRef<DashboardPrintButtonHandle>(null)
+  const excelSheets = useMemo(() => buildEvacuationStatisticsExcelSheets(data), [data])
 
   useEffect(() => {
     import('@/libs/axios').then(({ default: axiosInstance }) =>
       axiosInstance
-        .get('/Evacuation/statistics')
+        .get(ENDPOINT_PATHS.evacuation.statistics)
         .then(r => setData(r.data))
         .catch(() => setData(null))
         .finally(() => setLoading(false))
@@ -70,33 +77,15 @@ const EvacuationDashboard = () => {
   const avgTime = data?.averageEvacuationTimeMinutes ?? 0
 
   return (
-    <Box sx={{ pb: 6 }}>
-      {/* Header */}
-      <Box sx={{ mb: 6 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-          <Box
-            sx={{
-              width: 48,
-              height: 48,
-              borderRadius: 2,
-              bgcolor: 'warning.lighter',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <i className='ri-run-line' style={{ fontSize: 26, color: 'var(--mui-palette-warning-main)' }} />
-          </Box>
-          <Box>
-            <Typography variant='h4' fontWeight={800}>
-              {db.title}
-            </Typography>
-            <Typography variant='body2' color='text.secondary'>
-              {db.subtitle}
-            </Typography>
-          </Box>
-        </Box>
-      </Box>
+    <DashboardPrintButton ref={printRef}>
+      <Box sx={{ pb: 6 }}>
+        <DashboardToolbar
+          title={db.title}
+          subtitle={db.subtitle}
+          printRef={printRef}
+          excelSheets={excelSheets}
+          filename='evacuation-statistics'
+        />
 
       {/* Stat cards */}
       <Grid container spacing={4} sx={{ mb: 6 }}>
@@ -210,6 +199,7 @@ const EvacuationDashboard = () => {
         </Grid>
       </Grid>
     </Box>
+    </DashboardPrintButton>
   )
 }
 

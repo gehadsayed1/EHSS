@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, useMemo } from 'react'
 
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
@@ -14,16 +14,23 @@ import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslatio
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { EnvironmentalStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import { PieChart, Pie, Cell, ResponsiveContainer } from '@/libs/Recharts'
+import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
+import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildEnvironmentalStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 const EnvironmentalDashboard = () => {
   const t = useEnvironmentalTranslations()
   const [data, setData] = useState<EnvironmentalStatistics | null>(null)
   const [loading, setLoading] = useState(true)
+  const printRef = useRef<DashboardPrintButtonHandle>(null)
+  const excelSheets = useMemo(() => buildEnvironmentalStatisticsExcelSheets(data), [data])
 
   useEffect(() => {
     import('@/libs/axios').then(({ default: axiosInstance }) =>
       axiosInstance
-        .get('/Environmental/statistics')
+        .get(ENDPOINT_PATHS.operationsSafety.environmental.statistics.overview)
         .then(r => setData(r.data))
         .catch(() => setData(null))
         .finally(() => setLoading(false))
@@ -35,32 +42,15 @@ const EnvironmentalDashboard = () => {
   const complianceRate = data?.completionPercentage ?? 0
 
   return (
-    <Box sx={{ pb: 6 }}>
-      <Box sx={{ mb: 6 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-          <Box
-            sx={{
-              width: 48,
-              height: 48,
-              borderRadius: 2,
-              bgcolor: '#00E39615',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <i className='ri-leaf-line' style={{ fontSize: 26, color: '#00E396' }} />
-          </Box>
-          <Box>
-            <Typography variant='h4' fontWeight={800}>
-              {t?.dashboard?.title ?? 'Environmental Monitoring'}
-            </Typography>
-            <Typography variant='body2' color='text.secondary'>
-              {t?.dashboard?.subtitle ?? 'Environmental cases, requirements tracking, and compliance health'}
-            </Typography>
-          </Box>
-        </Box>
-      </Box>
+    <DashboardPrintButton ref={printRef}>
+      <Box sx={{ pb: 6 }}>
+        <DashboardToolbar
+          title={t?.dashboard?.title ?? 'Environmental Monitoring'}
+          subtitle={t?.dashboard?.subtitle ?? 'Environmental cases, requirements tracking, and compliance health'}
+          printRef={printRef}
+          excelSheets={excelSheets}
+          filename='environmental-statistics'
+        />
 
       <Grid container spacing={4} sx={{ mb: 6 }}>
         {[
@@ -437,6 +427,7 @@ const EnvironmentalDashboard = () => {
         </Grid>
       </Grid>
     </Box>
+    </DashboardPrintButton>
   )
 }
 

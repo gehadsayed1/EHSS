@@ -229,6 +229,9 @@ export async function buildWorkbook(
   }
 
   for (const sheet of sheets) {
+    if (sheet.rtl === undefined && locale) {
+      sheet.rtl = locale === 'ar'
+    }
     const ws = wb.addWorksheet(sheet.name.slice(0, 31))
     const colCount = sheet.headers.length
     let rowIdx = 1
@@ -283,7 +286,7 @@ export async function buildWorkbook(
       metaCell.value = metaText
       applyCellStyle(metaCell, {
         fontSize: 9,
-        align: 'left',
+        align: sheet.rtl ? 'right' : 'left',
         color: 'FF666666'
       })
       rowIdx++
@@ -324,7 +327,7 @@ export async function buildWorkbook(
           color: HEADER_FONT_COLOR,
           bgColor: argbFromHex(sectionColor),
           fontSize: 11,
-          align: 'left',
+          align: sheet.rtl ? 'right' : 'left',
           border: true
         })
       } else {

@@ -36,7 +36,7 @@ const correctiveActionExportColumns: ListExportColumn<any>[] = [
   { key: 'priority', label: 'Priority', width: 12 },
   { key: 'status', label: 'Status', width: 15 },
   { key: 'assignedToName', label: 'Assigned To', width: 20 },
-  { key: 'dueDate', label: 'Due Date', width: 15, format: 'date' },
+  { key: 'dueDate', label: 'Due Date', width: 15, format: 'date' }
 ]
 
 const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
@@ -173,7 +173,7 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
         assignedToUserId: action.assignedToUserId || undefined,
         assignedToUserName: action.assignedToUserName || undefined,
         assignedToDepartmentId: action.assignedToDepartmentId || undefined,
-        dueDate: action.dueDate ? new Date(action.dueDate) : null as any,
+        dueDate: action.dueDate ? new Date(action.dueDate) : (null as any),
         investigationTaskId: action.investigationTaskId || ''
       })
     } else {
@@ -350,7 +350,9 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
       await updateCorrectiveAction(action.id, { ...action, status: 2 } as any)
       toast.success(shared.TaskStarted || 'Task started')
       fetchActions()
-    } catch { toast.error('Failed to start task') }
+    } catch {
+      toast.error('Failed to start task')
+    }
   }
 
   const handleCompleteClick = (action: CorrectiveAction) => {
@@ -384,10 +386,24 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
 
   if (loading && items.length === 0 && !searchTerm) {
     return (
-      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
-        <CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 12, gap: 1.5 }}>
+      <Card
+        elevation={0}
+        sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}
+      >
+        <CardContent
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            py: 12,
+            gap: 1.5
+          }}
+        >
           <CircularProgress size={36} />
-          <Typography variant='body2' color='text.secondary'>{shared.Loading || 'Loading...'}</Typography>
+          <Typography variant='body2' color='text.secondary'>
+            {shared.Loading || 'Loading...'}
+          </Typography>
         </CardContent>
       </Card>
     )
@@ -396,11 +412,36 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
   return (
     <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: '14px' }}>
       {/* Page Header */}
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, px: 2.5, pt: 2.5, pb: 2 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 2,
+          px: 2.5,
+          pt: 2.5,
+          pb: 2
+        }}
+      >
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
-            <Box sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: 'primary.lighter', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <i className='ri-checkbox-circle-line' style={{ fontSize: 18, color: 'var(--mui-palette-primary-main)' }} />
+            <Box
+              sx={{
+                width: 36,
+                height: 36,
+                borderRadius: '10px',
+                bgcolor: 'primary.lighter',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <i
+                className='ri-checkbox-circle-line'
+                style={{ fontSize: 18, color: 'var(--mui-palette-primary-main)' }}
+              />
             </Box>
             <Typography variant='h5' fontWeight={700}>
               {shared.CorrectiveActions || 'Corrective Actions (CAPA)'}
@@ -422,7 +463,14 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
           <Tooltip title={shared.AddAction || 'Add Action'}>
             <IconButton
               onClick={() => handleOpen()}
-              sx={{ bgcolor: 'primary.main', color: 'white', borderRadius: '10px', width: 40, height: 40, '&:hover': { bgcolor: 'primary.dark' } }}
+              sx={{
+                bgcolor: 'primary.main',
+                color: 'white',
+                borderRadius: '10px',
+                width: 40,
+                height: 40,
+                '&:hover': { bgcolor: 'primary.dark' }
+              }}
             >
               <i className='ri-add-line' style={{ fontSize: 20 }} />
             </IconButton>
@@ -435,7 +483,10 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
         searchValue={searchValue}
         onSearchChange={v => setSearchValue(v)}
         statusFilter={statusFilter}
-        onStatusFilterChange={v => { setStatusFilter(v); setPage(0) }}
+        onStatusFilterChange={v => {
+          setStatusFilter(v)
+          setPage(0)
+        }}
         onRefresh={handleRefresh}
         totalCount={totalCount}
         loading={loading}
@@ -450,7 +501,10 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
         page={page}
         pageSize={pageSize}
         onPageChange={p => setPage(p)}
-        onPageSizeChange={s => { setPageSize(s); setPage(0) }}
+        onPageSizeChange={s => {
+          setPageSize(s)
+          setPage(0)
+        }}
         loading={loading}
         searchTerm={searchTerm}
         statusFilter={statusFilter}

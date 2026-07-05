@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 
 import {
   Grid,
@@ -42,6 +42,10 @@ import type {
 } from '@/services/operations-safety-services/audits/types'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { PieChart, Pie, Cell, ResponsiveContainer } from '@/libs/Recharts'
+import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
+import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildAuditStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
 const DONUT_COLORS = ['#1E88E5', '#FEB019', '#00E396', '#FF4560', '#775DD0', '#00B8A9', '#FF6B35', '#8C57FF', '#2CD9C5', '#F06292']
 
@@ -52,6 +56,7 @@ type Props = {
 const AuditStatisticsView = ({ initialData }: Props) => {
   const theme = useTheme()
   const t = useAuditTranslations()
+  const printRef = useRef<DashboardPrintButtonHandle>(null)
 
   const [params, setParams] = useState<AuditStatisticsParams>({
     from: '',
@@ -88,32 +93,24 @@ const AuditStatisticsView = ({ initialData }: Props) => {
     )
   }
 
+  const excelSheets = buildAuditStatisticsExcelSheets(data)
+
   return (
+    <DashboardPrintButton ref={printRef}>
     <Box sx={{ px: 4, py: 1 }}>
-      <div className='text-center px-6 py-3 mb-6 bg-[var(--mui-palette-primary-lighterOpacity)]'>
-        <div className='flex justify-start items-center gap-[8px]'>
-          <div className='flex items-center justify-center aspect-square w-12 p-2 bg-[var(--mui-palette-primary-main)] rounded-full'>
-            <BarChart3 className='w-6 h-6 text-[var(--mui-palette-primary-contrastText)]' />
-          </div>
-          <div>
-            <h1 className='text-2xl font-bold text-[var(--mui-palette-text-primary)]'>
-              {t?.statistics?.title || 'Audit Statistics'}
-            </h1>
-          </div>
-        </div>
-      </div>
+      <DashboardToolbar
+        title={t?.statistics?.title || 'Audit Statistics'}
+        subtitle={t?.statistics?.subtitle || 'Monitor and analyze audit performance metrics'}
+        printRef={printRef}
+        excelSheets={excelSheets}
+        filename='audit-statistics'
+        loading={loading}
+        primaryColor={theme.palette.primary.main}
+      />
 
       <Card sx={{ mb: 8, boxShadow: theme.shadows[2], border: `1px solid ${theme.palette.divider}` }}>
         <CardContent sx={{ p: '1.25rem !important' }}>
           <Grid container spacing={4} sx={{ display: 'flex', alignItems: 'center' }}>
-            <Grid>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, color: 'text.secondary' }}>
-                <Search size={20} />
-                <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>
-                  {t?.statistics?.subtitle || 'Monitor and analyze audit performance metrics'}
-                </Typography>
-              </Box>
-            </Grid>
             <Grid size={{ xs: 12, sm: 3 }}>
               <TextField
                 fullWidth
@@ -695,6 +692,7 @@ const AuditStatisticsView = ({ initialData }: Props) => {
         </Grid>
       )}
     </Box>
+    </DashboardPrintButton>
   )
 }
 
