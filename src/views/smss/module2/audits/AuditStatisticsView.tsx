@@ -92,12 +92,10 @@ const AuditStatisticsView = ({ initialData }: Props) => {
   const excelSheets = buildAuditStatisticsExcelSheets(data)
 
   return (
-    <DashboardPrintButton ref={printRef}>
     <Box sx={{ px: 4, py: 1 }}>
       <DashboardToolbar
         title={t?.statistics?.title || 'Audit Statistics'}
         subtitle={t?.statistics?.subtitle || 'Monitor and analyze audit performance metrics'}
-        printRef={printRef}
         excelSheets={excelSheets}
         filename='audit-statistics'
         loading={loading}
@@ -688,7 +686,6 @@ const AuditStatisticsView = ({ initialData }: Props) => {
         </Grid>
       )}
     </Box>
-    </DashboardPrintButton>
   )
 }
 

@@ -15,7 +15,6 @@ import type { TaskListItemDTO } from '@/server/queries/taskQueries'
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 import { TaskSummaryCard } from '@/components/dashboard/TaskSummaryCard'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
 import DashboardExcelButton from '@/components/dashboard/DashboardExcelButton'
 import { buildExecutiveExcelSheets } from './executiveExcelData'
 import { RouteGuard } from '@/features/permissions/components/RouteGuard'
@@ -219,8 +218,7 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks, tas
       requiredRoles={['Admin', 'CEO', 'SafetyManager']}
       redirectTo='/dashboards/business'
     >
-      <DashboardPrintButton>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, pb: 6 }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, pb: 6 }}>
           <Box className='no-print' sx={{ display: 'flex', justifyContent: 'flex-end' }}>
             <DashboardExcelButton
               sheets={excelSheets}
@@ -285,7 +283,6 @@ const ExecutiveDashboardView = ({ stats, company, governance, lang, myTasks, tas
             </Typography>
           </Box>
         </Box>
-      </DashboardPrintButton>
     </RouteGuard>
   )
 }

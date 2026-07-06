@@ -21,7 +21,6 @@ import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 import type { CompanyInfo } from '@/server/queries/companyQueries'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
 import type { UnifiedTaskSummary } from '@/types/unified-task.types'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
 import DashboardExcelButton from '@/components/dashboard/DashboardExcelButton'
 import TaskSummaryWidget from '@/components/dashboard/TaskSummaryWidget'
 import CompanyInfoModal from '@/components/ssmsComponents/CompanyInfoModal'
@@ -165,7 +164,7 @@ export default function BusinessDashboardView({ company, lang, latestPolicy, tas
   })
 
   return (
-    <DashboardPrintButton headerless>
+    <>
     <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 96px)', '@media print': { minHeight: 'auto' } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4 }}>
         <Box
@@ -366,6 +365,6 @@ export default function BusinessDashboardView({ company, lang, latestPolicy, tas
       </Card>
     </Box>
       <CompanyInfoModal open={openCompanyModal} setOpen={setOpenCompanyModal} data={company} lang={lang} />
-    </DashboardPrintButton>
+    </>
   )
 }

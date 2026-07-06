@@ -140,6 +140,7 @@ const LibraryDashboard = () => {
   }
 
   return (
+    <>
       <DashboardToolbar
         title='Document Library'
         excelSheets={excelSheets}
@@ -311,6 +312,7 @@ const LibraryDashboard = () => {
         </Card>
       </Grid>
     </Grid>
+    </>
   )
 }
 
