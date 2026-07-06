@@ -71,6 +71,7 @@ export default function InspectionChecklistsSettings() {
             filename="Inspection_Checklists"
             sheetName="Checklists"
             title="Inspection Checklists"
+            langValue={lang}
           />
         </Box>
       </Box>

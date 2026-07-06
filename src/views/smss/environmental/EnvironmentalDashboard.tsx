@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
@@ -14,8 +14,6 @@ import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslatio
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { EnvironmentalStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import { PieChart, Pie, Cell, ResponsiveContainer } from '@/libs/Recharts'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildEnvironmentalStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
@@ -24,7 +22,6 @@ const EnvironmentalDashboard = () => {
   const t = useEnvironmentalTranslations()
   const [data, setData] = useState<EnvironmentalStatistics | null>(null)
   const [loading, setLoading] = useState(true)
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
   const excelSheets = useMemo(() => buildEnvironmentalStatisticsExcelSheets(data), [data])
 
   useEffect(() => {
@@ -42,12 +39,10 @@ const EnvironmentalDashboard = () => {
   const complianceRate = data?.completionPercentage ?? 0
 
   return (
-    <DashboardPrintButton ref={printRef}>
       <Box sx={{ pb: 6 }}>
         <DashboardToolbar
           title={t?.dashboard?.title ?? 'Environmental Monitoring'}
           subtitle={t?.dashboard?.subtitle ?? 'Environmental cases, requirements tracking, and compliance health'}
-          printRef={printRef}
           excelSheets={excelSheets}
           filename='environmental-statistics'
         />
@@ -427,7 +422,6 @@ const EnvironmentalDashboard = () => {
         </Grid>
       </Grid>
     </Box>
-    </DashboardPrintButton>
   )
 }
 

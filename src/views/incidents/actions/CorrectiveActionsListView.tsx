@@ -462,6 +462,7 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
             sheetName='Corrective Actions'
             title='Corrective Actions Report'
             iconOnly
+            langValue={locale}
           />
           <Tooltip title={shared.AddAction || 'Add Action'}>
             <IconButton

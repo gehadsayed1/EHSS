@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -12,8 +12,6 @@ import Typography from '@mui/material/Typography'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { EvacuationStatisticsDto } from '../module2/evacuations/types/evacuation-contracts'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildEvacuationStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
@@ -60,7 +58,6 @@ const EvacuationDashboard = () => {
   const db = t.dashboard
   const [data, setData] = useState<EvacuationStatisticsDto | null>(null)
   const [loading, setLoading] = useState(true)
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
   const excelSheets = useMemo(() => buildEvacuationStatisticsExcelSheets(data), [data])
 
   useEffect(() => {
@@ -77,12 +74,10 @@ const EvacuationDashboard = () => {
   const avgTime = data?.averageEvacuationTimeMinutes ?? 0
 
   return (
-    <DashboardPrintButton ref={printRef}>
       <Box sx={{ pb: 6 }}>
         <DashboardToolbar
           title={db.title}
           subtitle={db.subtitle}
-          printRef={printRef}
           excelSheets={excelSheets}
           filename='evacuation-statistics'
         />
@@ -199,7 +194,6 @@ const EvacuationDashboard = () => {
         </Grid>
       </Grid>
     </Box>
-    </DashboardPrintButton>
   )
 }
 

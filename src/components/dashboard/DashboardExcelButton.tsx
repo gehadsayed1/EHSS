@@ -7,6 +7,7 @@ import { toast } from 'react-toastify'
 import * as ExcelJS from 'exceljs'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 export interface SectionGroup {
   title: string
@@ -41,6 +42,7 @@ interface Props {
   userInfo?: UserInfo
   locale?: string
   companyName?: string
+  requiredRoles?: string[]
 }
 
 const DEFAULT_PRIMARY = '#1E88E5'
@@ -357,15 +359,26 @@ export async function buildWorkbook(
   return wb
 }
 
-export default function DashboardExcelButton({ sheets, filename, className, logoBase64, loading, primaryColor, userInfo, locale, companyName }: Props) {
+export default function DashboardExcelButton({ sheets, filename, className, logoBase64, loading, primaryColor, userInfo, locale, companyName, requiredRoles }: Props) {
   const dictionary = useDictionary()
   const label = dictionary?.shared?.ExportExcel ?? 'Export Excel'
   const [exporting, setExporting] = useState(false)
+  const { hasAnyRole } = useAppPermission()
+
+  const effectiveRoles = requiredRoles ?? ['Admin', 'SafetyManager', 'CEO']
+  if (!hasAnyRole(...effectiveRoles)) return null
 
   const isBusy = loading || exporting
 
   const handleExport = useCallback(async () => {
     if (isBusy) return
+
+    const isRtl = locale === 'ar' || document.documentElement.dir === 'rtl'
+
+    if (!sheets.length || !sheets.some(s => s.rows.length > 0)) {
+      toast.error(isRtl ? 'لا توجد بيانات للتصدير' : 'No data to export')
+      return
+    }
 
     setExporting(true)
 

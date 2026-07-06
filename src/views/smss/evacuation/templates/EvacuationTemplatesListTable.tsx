@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useParams } from 'next/navigation'
 
 import {
   Box,
@@ -43,6 +44,7 @@ type Props = {
 const DEFAULT_PAGE_SIZE = 10
 
 const EvacuationTemplatesListTable = ({ initialData }: Props) => {
+  const { lang } = useParams()
   const t = useEvacuationTranslations()
   const tl = t.templates.list
   const tc = t.common
@@ -275,6 +277,7 @@ return
             filename="Evacuation_Templates"
             sheetName="Templates"
             title="Evacuation Templates"
+            langValue={lang as string}
           />
         </Box>
       </Box>

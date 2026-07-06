@@ -297,6 +297,7 @@ return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
                   filename={`Equipment_${equipment.equipmentNumber || equipment.id}`}
                   sheetName='Equipment'
                   title='Equipment Detail Report'
+                  langValue={langValue}
                 />
               </Stack>
             }

@@ -1,6 +1,7 @@
 import type { ExcelSheet } from '@/components/dashboard/DashboardExcelButton'
 
 import type { RiskStatisticsResponse } from '@/services/riskService'
+import type { SPIRecord, SPIType } from '@/types/spi'
 
 // ─── Risk Management ─────────────────────────────────────────────────────────
 
@@ -376,7 +377,6 @@ export function buildConfinedSpaceStatisticsExcelSheets(
 
 // ─── Environmental ────────────────────────────────────────────────────────────
 
-// TODO: Add buildEnvironmentalStatisticsExcelSheets
 
 // ─── Equipment ────────────────────────────────────────────────────────────────
 
@@ -844,7 +844,39 @@ export function buildAuditLogsStatisticsExcelSheets(
 // ─── SPI ──────────────────────────────────────────────────────────────────────
 
 export function buildSPIStatisticsExcelSheets(
-  _data: unknown
+  records: SPIRecord[]
 ): ExcelSheet[] {
-  return []
+  if (!records || records.length === 0) return []
+
+  const sheets: ExcelSheet[] = []
+
+  const grouped = new Map<SPIType, SPIRecord[]>()
+  for (const record of records) {
+    const existing = grouped.get(record.type) || []
+    existing.push(record)
+    grouped.set(record.type, existing)
+  }
+
+  const headers = ['Name', 'Date', 'Value', 'Level', 'Period', 'Department', 'Currency']
+
+  for (const [type, typeRecords] of grouped) {
+    const rows = typeRecords.map(r => [
+      r.name || '-',
+      r.date || '-',
+      String(r.value ?? '-'),
+      r.level || '-',
+      r.period || '-',
+      r.department || '-',
+      r.currency || '-'
+    ])
+
+    sheets.push({
+      name: type,
+      headers,
+      rows,
+      columnWidths: [25, 15, 12, 12, 12, 15, 12]
+    })
+  }
+
+  return sheets
 }

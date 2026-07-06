@@ -381,9 +381,10 @@ const SafetyStructureListTable = () => {
                       return res.data
                     }}
                     columns={safetyRoleExportColumns}
-                    filename="Safety_Roles"
+                    filename="safety-roles"
                     sheetName="Roles"
                     title="Safety Roles"
+                    langValue={locale}
                   />
                 </PermissionGate>
               </div>

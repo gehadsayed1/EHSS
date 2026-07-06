@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 
 import {
   Grid,
@@ -42,8 +42,6 @@ import type {
 } from '@/services/operations-safety-services/audits/types'
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { PieChart, Pie, Cell, ResponsiveContainer } from '@/libs/Recharts'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildAuditStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
@@ -56,8 +54,6 @@ type Props = {
 const AuditStatisticsView = ({ initialData }: Props) => {
   const theme = useTheme()
   const t = useAuditTranslations()
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
-
   const [params, setParams] = useState<AuditStatisticsParams>({
     from: '',
     to: ''

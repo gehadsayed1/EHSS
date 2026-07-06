@@ -266,6 +266,7 @@ export default function InspectionTemplatesPage() {
             filename="Inspection_Templates"
             sheetName="Templates"
             title="Inspection Templates"
+            langValue={lang}
           />
         </Box>
       </Box>

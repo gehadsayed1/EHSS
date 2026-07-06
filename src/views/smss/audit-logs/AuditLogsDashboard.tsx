@@ -11,7 +11,7 @@
  *   - Period range display
  */
 
-import { useCallback, useEffect, useRef, useState, useMemo } from 'react'
+import { useCallback, useEffect, useState, useMemo } from 'react'
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -25,8 +25,6 @@ import Tooltip from '@mui/material/Tooltip'
 import LinearProgress from '@mui/material/LinearProgress'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildAuditLogsStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
@@ -66,7 +64,6 @@ const REFRESH_INTERVAL = 30_000 // 30 seconds
 
 const AuditLogsDashboard = () => {
   const dictionary = useDictionary()
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
   const d = (dictionary as any)?.auditLogs?.dashboard ?? {}
 
   // Translation helper with fallback
@@ -130,12 +127,10 @@ const AuditLogsDashboard = () => {
   const maxCount = sortedStats[0]?.count ?? 1
 
   return (
-    <DashboardPrintButton ref={printRef}>
       <Box sx={{ pb: 6 }}>
         <DashboardToolbar
           title={t.title}
           subtitle={t.subtitle}
-          printRef={printRef}
           excelSheets={excelSheets}
           filename='audit-logs-statistics'
           primaryColor='#775DD0'
@@ -455,7 +450,6 @@ const AuditLogsDashboard = () => {
       {/* Spin animation for refresh icon */}
       <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
     </Box>
-    </DashboardPrintButton>
   )
 }
 

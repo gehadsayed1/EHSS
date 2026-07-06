@@ -259,6 +259,7 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
                 filename={`Audit_${audit.auditNumber || audit.id}`}
                 sheetName="Audit"
                 title="Audit Detail Report"
+                langValue={lang}
               />
               {renderActions()}
             </Stack>

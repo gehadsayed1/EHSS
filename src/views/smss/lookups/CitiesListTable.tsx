@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useRef, useState, useMemo } from 'react'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useParams, useSearchParams, useRouter } from 'next/navigation'
 import {
   Box,
   Typography,
@@ -48,6 +48,7 @@ type Props = {
 }
 
 const CitiesListTable = ({ initialData, allRegions: ssrRegions = [], allActivities: ssrActivities = [] }: Props) => {
+  const { lang } = useParams()
   const t = useLookupsTranslations()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -238,6 +239,7 @@ const CitiesListTable = ({ initialData, allRegions: ssrRegions = [], allActiviti
             columns={cityExportColumns}
             filename='cities'
             sheetName='Cities'
+            langValue={lang as string}
           />
           <Button
             variant='contained'

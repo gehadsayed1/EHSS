@@ -1707,7 +1707,8 @@
         "department": "القسم",
         "status": "الحالة",
         "effectiveDate": "تاريخ السريان",
-        "updatedAt": "آخر تحديث"
+        "updatedAt": "آخر تحديث",
+        "createdAt": "تاريخ الإنشاء"
       }
     },
     "safetyStructure": {
@@ -2709,7 +2710,8 @@
           "date": "التاريخ",
           "status": "الحالة",
           "department": "القسم",
-          "actions": "الإجراءات"
+          "actions": "الإجراءات",
+          "createdAt": "تاريخ الإنشاء"
         },
         "actions": {
           "view": "عرض",
@@ -3128,6 +3130,20 @@
           "name": "الاسم",
           "status": "الحالة",
           "frequency": "التكرار",
+          "createdAt": "تاريخ الإنشاء"
+        }
+      },
+      "inspection-templates": {
+        "inspection-templates-title": "إدارة قوالب التفتيش",
+        "inspection-templates-list": "قائمة قوالب التفتيش",
+        "add-new-inspection-template": "إضافة قالب تفتيش جديد",
+        "edit-inspection-template": "تعديل قالب تفتيش",
+        "inspection-templates-search": "ابحث عن قوالب التفتيش",
+        "columns": {
+          "name": "الاسم",
+          "type": "النوع",
+          "checklist": "قائمة الفحص",
+          "status": "نشط",
           "createdAt": "تاريخ الإنشاء"
         }
       },
@@ -4266,6 +4282,7 @@
         "noReviewsHint": "ستظهر المراجعات هنا بمجرد إنشائها من سجلات المخاطر الفردية.",
         "columns": {
           "risk": "الخطر",
+          "riskTitle": "عنوان الخطر",
           "reviewDate": "تاريخ المراجعة",
           "reviewedBy": "راجع بواسطة",
           "effectiveness": "الفعالية",
@@ -4292,6 +4309,7 @@
         "steps": "الخطوات",
         "expiry": "تاريخ الانتهاء",
         "created": "أنشئ في",
+        "createdAt": "تاريخ الإنشاء",
         "actions": "الإجراءات"
       },
       "empty": {
@@ -5461,7 +5479,8 @@
         "entityId": "معرّف الكيان",
         "ipAddress": "عنوان IP",
         "status": "الحالة",
-        "detail": "التفاصيل"
+        "detail": "التفاصيل",
+        "changes": "التغييرات"
       },
       "empty": "لا توجد سجلات تدقيق",
       "tooltips": {
@@ -5973,7 +5992,8 @@
         "liftingIndex": "مؤشر الرفع",
         "rwl": "الحد الموصى به (كجم)",
         "date": "التاريخ",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "createdAt": "تاريخ الإنشاء"
       },
       "actions": {
         "view": "عرض",
@@ -6188,7 +6208,8 @@
         "reporter": "المبلغ",
         "assignedTo": "مسند إلى",
         "status": "الحالة",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "createdAt": "تاريخ الإنشاء"
       },
       "empty": "لا توجد بلاغات"
     },
@@ -7542,11 +7563,13 @@
       "columns": {
         "caseNumber": "رقم الحالة",
         "type": "النوع",
+        "caseType": "نوع الحالة",
         "location": "الموقع",
         "createdBy": "تم الإنشاء بواسطة",
         "requirements": "المتطلبات",
         "status": "الحالة",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "createdAt": "تاريخ الإنشاء"
       },
       "empty": "لا توجد حالات بيئية"
     },
@@ -8032,7 +8055,8 @@
         "warranty": "الضمان",
         "nextPpm": "الصيانة القادمة",
         "nextCalibration": "المعايرة القادمة",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "createdAt": "تاريخ الإنشاء"
       },
       "empty": "لا توجد معدات"
     },
@@ -8242,7 +8266,8 @@
           "inspector": "المفتش",
           "date": "التاريخ",
           "result": "النتيجة",
-          "actions": "الإجراءات"
+          "actions": "الإجراءات",
+          "failCount": "راسب"
         }
       },
       "form": {
@@ -8478,7 +8503,8 @@
         "date": "تاريخ المراجعة",
         "status": "الحالة",
         "createdBy": "أنشئ بواسطة",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "createdAt": "تاريخ الإنشاء"
       },
       "filter": {
         "label": "تصفيات",
@@ -8822,7 +8848,8 @@
         "location": "الموقع",
         "startTime": "وقت البدء",
         "endTime": "وقت الانتهاء",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "createdAt": "تاريخ الإنشاء"
       },
       "empty": "لا توجد عمليات إخلاء",
       "deleteDialog": {
@@ -10066,7 +10093,8 @@
         "assignedTo": "مسندة إلى",
         "status": "الحالة",
         "rating": "التقييم",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "createdAt": "تاريخ الإنشاء"
       },
       "empty": "لا توجد مهام"
     },
@@ -10301,6 +10329,15 @@
     "list": {
       "title": "تتبع المهام",
       "subtitle": "مراقبة وتتبع المهام عبر جميع الوحدات"
+    },
+    "columns": {
+      "taskNumber": "رقم المهمة",
+      "title": "العنوان",
+      "source": "المصدر",
+      "assignedTo": "مسند إلى",
+      "status": "الحالة",
+      "dueDate": "تاريخ الاستحقاق",
+      "createdAt": "تاريخ الإنشاء"
     },
     "summary": {
       "total": "الإجمالي",

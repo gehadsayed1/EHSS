@@ -267,6 +267,7 @@ return
             filename="Environmental_Templates"
             sheetName="Templates"
             title="Environmental Templates"
+            langValue={langValue}
           />
         </Box>
       </Box>

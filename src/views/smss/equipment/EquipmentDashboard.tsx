@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
@@ -22,8 +22,6 @@ import {
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { EquipmentStatisticsDTO } from '@/types/equipment'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildEquipmentStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
@@ -74,7 +72,6 @@ const EquipmentDashboard = () => {
   const d = t.dashboard
   const [data, setData] = useState<EquipmentStatisticsDTO | null>(null)
   const [loading, setLoading] = useState(true)
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
   const excelSheets = useMemo(() => buildEquipmentStatisticsExcelSheets(data), [data])
 
   useEffect(() => {
@@ -123,12 +120,10 @@ const EquipmentDashboard = () => {
   }
 
   return (
-    <DashboardPrintButton ref={printRef}>
       <Box sx={{ pb: 6 }}>
         <DashboardToolbar
           title={d.title}
           subtitle={d.subtitle}
-          printRef={printRef}
           excelSheets={excelSheets}
           filename='equipment-statistics'
         />
@@ -296,7 +291,6 @@ const EquipmentDashboard = () => {
         </Grid>
       </Grid>
     </Box>
-    </DashboardPrintButton>
   )
 }
 

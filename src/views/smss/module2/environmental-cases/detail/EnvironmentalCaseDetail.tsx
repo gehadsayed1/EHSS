@@ -518,6 +518,7 @@ return
                   filename={`EnvCase_${caseData.caseNumber || caseData.id}`}
                   sheetName='Environmental Case'
                   title='Environmental Case Detail Report'
+                  langValue={langValue}
                 />
                 {caseData.status === 0 && (
                   <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CLOSE}>

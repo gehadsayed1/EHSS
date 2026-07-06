@@ -142,6 +142,7 @@ return }
             filename="Confined_Space_Templates"
             sheetName="Templates"
             title="Confined Space Templates"
+            langValue={langValue}
           />
         </Box>
       </Box>

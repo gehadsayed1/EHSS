@@ -542,6 +542,7 @@ return
                   filename={`Evacuation_${evacuation.evacuationNumber || evacuation.id}`}
                   sheetName="Evacuation"
                   title="Evacuation Detail Report"
+                  langValue={langValue}
                 />
                 {isPlanned && (
                   <PermissionGate permission={PERMISSIONS.EVACUATION.EDIT}>

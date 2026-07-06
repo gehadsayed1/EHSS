@@ -71,6 +71,7 @@ export default function InspectionTypesSettings() {
             filename="Inspection_Types"
             sheetName="Types"
             title="Inspection Types"
+            langValue={lang}
           />
         </Box>
       </Box>

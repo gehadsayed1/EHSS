@@ -18,7 +18,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useParams, useSearchParams, useRouter } from 'next/navigation'
 
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -136,6 +136,7 @@ const NioshListTable = ({
   users: ssrUsers = [],
   sites: ssrSites = []
 }: NioshListTableProps = {}) => {
+  const { lang } = useParams()
   const dict = useDictionary()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const t = (dict as any)?.niosh as NioshDict | undefined
@@ -344,6 +345,7 @@ return
             columns={nioshExportColumns}
             filename='niosh-analyses'
             sheetName='NIOSH'
+            langValue={lang as string}
           />
           <Button
             variant='contained'

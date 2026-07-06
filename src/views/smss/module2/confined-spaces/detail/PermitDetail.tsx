@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react'
 
-import { useSearchParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 
 import { useSession } from 'next-auth/react'
 
@@ -48,6 +48,7 @@ interface Props {
 type WorkflowDialogMode = 'signSafetySupervisor' | 'startWork' | 'completeWork' | 'closePermit' | null
 
 const PermitDetail = ({ initialPermit }: Props) => {
+  const { lang } = useParams()
   const t = useConfinedSpaceTranslations()
 
   const permitStatusColorMap: Record<number, ThemeColor> = {
@@ -410,9 +411,10 @@ return {
               fetcher={fetchConfinedSpaceExport}
               columns={confinedSpaceExportDetailColumns}
               filename={`ConfinedSpace_${permit.permitNumber || permit.id}`}
-              sheetName='Confined Space Permit'
-              title='Confined Space Permit Detail Report'
-            />
+                  sheetName='Confined Space Permit'
+                  title='Confined Space Permit Detail Report'
+                  langValue={lang as string}
+                />
           }
         />
 

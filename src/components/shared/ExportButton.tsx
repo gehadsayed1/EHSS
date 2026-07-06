@@ -72,6 +72,12 @@ export default function ExportButton<T = any>({
     setExporting(true)
     try {
       const data = await fetcher()
+
+      if (!data || data.length === 0) {
+        const isRtl = document.documentElement.lang === 'ar'
+        toast.error(isRtl ? 'لا توجد بيانات للتصدير' : 'No data to export')
+        return
+      }
       const locale = document.documentElement.lang || 'en'
       const userName =
         locale === 'ar'

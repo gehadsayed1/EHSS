@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
@@ -14,8 +14,6 @@ import Typography from '@mui/material/Typography'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { ConfinedSpaceStatistics } from '@/services/operations-safety-services/confinedSpace'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildConfinedSpaceStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
@@ -61,7 +59,6 @@ const ConfinedSpaceDashboard = () => {
   const t = useConfinedSpaceTranslations()
   const [data, setData] = useState<ConfinedSpaceStatistics | null>(null)
   const [loading, setLoading] = useState(true)
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
   const excelSheets = useMemo(() => buildConfinedSpaceStatisticsExcelSheets(data), [data])
 
   useEffect(() => {
@@ -77,12 +74,10 @@ const ConfinedSpaceDashboard = () => {
   const total = data?.totalPermits || 1
 
   return (
-    <DashboardPrintButton ref={printRef}>
       <Box sx={{ pb: 6 }}>
         <DashboardToolbar
           title={t.dashboard.title}
           subtitle={t.dashboard.subtitle}
-          printRef={printRef}
           excelSheets={excelSheets}
           filename='confined-space-statistics'
         />
@@ -143,7 +138,6 @@ const ConfinedSpaceDashboard = () => {
         </Grid>
       </Grid>
     </Box>
-    </DashboardPrintButton>
   )
 }
 

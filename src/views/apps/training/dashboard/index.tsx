@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useMemo } from 'react'
+import { useMemo } from 'react'
 
 import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid'
@@ -15,8 +15,6 @@ import AttendanceChart from './components/AttendanceChart'
 import RatingsSection from './components/RatingsSection'
 
 import type { TrainingStatisticsUI } from '@/services/trainingService'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildTrainingStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
@@ -66,15 +64,12 @@ const SectionHeader = ({
 
 const TrainingDashboard = ({ statistics, dictionary }: Props) => {
   const t = dictionary.training ?? {}
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
   const excelSheets = useMemo(() => buildTrainingStatisticsExcelSheets(statistics), [statistics])
 
   return (
-    <DashboardPrintButton ref={printRef}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5, pb: 6 }}>
         <DashboardToolbar
           title={t.sections?.dashboardTitle ?? 'Training Dashboard'}
-          printRef={printRef}
           excelSheets={excelSheets}
           filename='training-statistics'
         />
@@ -130,7 +125,6 @@ const TrainingDashboard = ({ statistics, dictionary }: Props) => {
         <RatingsSection statistics={statistics} dictionary={dictionary} />
       </Box>
     </Box>
-    </DashboardPrintButton>
   )
 }
 

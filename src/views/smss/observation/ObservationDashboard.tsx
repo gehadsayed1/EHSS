@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
@@ -14,8 +14,6 @@ import { useObservationTranslations } from '@/hooks/useObservationTranslations'
 import ModuleStatCard from '@/views/smss/shared/ModuleStatCard'
 import type { ObservationStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import { PieChart, Pie, Cell, ResponsiveContainer } from '@/libs/Recharts'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildObservationStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
@@ -24,7 +22,6 @@ const ObservationDashboard = () => {
   const t = useObservationTranslations()
   const [data, setData] = useState<ObservationStatistics | null>(null)
   const [loading, setLoading] = useState(true)
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
   const excelSheets = useMemo(() => buildObservationStatisticsExcelSheets(data), [data])
 
   useEffect(() => {
@@ -44,12 +41,10 @@ const ObservationDashboard = () => {
   const total = data?.totalObservations || 1
 
   return (
-    <DashboardPrintButton ref={printRef}>
       <Box sx={{ pb: 6 }}>
         <DashboardToolbar
           title={t?.dashboard?.title ?? 'Observation Management'}
           subtitle={t?.dashboard?.subtitle ?? 'Safety observations, unsafe conditions, and resolution tracking'}
-          printRef={printRef}
           excelSheets={excelSheets}
           filename='observation-statistics'
         />
@@ -267,7 +262,6 @@ const ObservationDashboard = () => {
         </Grid>
       </Grid>
     </Box>
-    </DashboardPrintButton>
   )
 }
 

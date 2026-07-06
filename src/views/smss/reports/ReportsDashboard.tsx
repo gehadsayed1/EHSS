@@ -7,7 +7,7 @@
  * Falls back to a client-side fetch if SSR data is unavailable.
  */
 
-import { useEffect, useState, useRef, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 
 import { useRouter } from 'next/navigation'
 
@@ -35,8 +35,6 @@ import { mapApiTypeToReportCode } from '@/utils/reportTypeMapper'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { ResponsiveContainer, PieChart, Pie, Cell } from '@/libs/Recharts'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildReportsStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
@@ -55,7 +53,6 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
   const t = useReportsTranslations()
   const [data, setData] = useState<ReportStatistics | null>(initialStatistics ?? null)
   const [loading, setLoading] = useState(!initialStatistics)
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
   const excelSheets = useMemo(() => buildReportsStatisticsExcelSheets(data), [data])
 
   // CSR fallback — only fires when SSR did not provide data
@@ -71,12 +68,10 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
   const nav = (path: string) => router.push(getLocalizedUrl(path, locale as Locale))
 
   return (
-    <DashboardPrintButton ref={printRef}>
       <Box sx={{ pb: 6 }}>
         <DashboardToolbar
           title={t?.dashboard?.title ?? 'Reports Management'}
           subtitle={t?.dashboard?.subtitle ?? 'Generated reports, scheduled reports, and reporting activity'}
-          printRef={printRef}
           excelSheets={excelSheets}
           filename='reports-statistics'
         />
@@ -376,7 +371,6 @@ const ReportsDashboard = ({ initialStatistics }: Props) => {
         </Grid>
       </Grid>
     </Box>
-    </DashboardPrintButton>
   )
 }
 

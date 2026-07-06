@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 
 import dynamic from 'next/dynamic'
 
@@ -23,8 +23,6 @@ import {
 } from '@/libs/Recharts'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildIncidentStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
@@ -178,7 +176,6 @@ const IncidentDashboardView = () => {
   const [causes, setCauses] = useState<IncidentCause[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
   const [openReportDialog, setOpenReportDialog] = useState(false)
 
   const locale = theme.direction === 'rtl' ? 'ar' : 'en'
@@ -507,14 +504,12 @@ const IncidentDashboardView = () => {
   const excelSheets = buildIncidentStatisticsExcelSheets(data)
 
   return (
-    <DashboardPrintButton ref={printRef}>
     <Box sx={{ pb: 6 }}>
       <DashboardToolbar
         title={locale === 'ar' ? 'إحصائيات الحوادث والتحقيق' : 'Incident & Investigation Statistics'}
         subtitle={locale === 'ar'
           ? 'نظرة عامة على مؤشرات الأداء وتوزيع الحوادث'
           : 'Real-time overview of safety metrics and incident distributions'}
-        printRef={printRef}
         excelSheets={excelSheets}
         filename='incident-statistics'
         loading={loading}
@@ -989,7 +984,6 @@ const IncidentDashboardView = () => {
       )}
 
     </Box>
-    </DashboardPrintButton>
   )
 }
 

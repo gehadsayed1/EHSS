@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useParams, useSearchParams, useRouter } from 'next/navigation'
 import {
   Box,
   Typography,
@@ -37,6 +37,7 @@ type Props = {
 }
 
 const ActivitiesListTable = ({ initialData }: Props) => {
+  const { lang } = useParams()
   const t = useLookupsTranslations()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -215,6 +216,7 @@ const ActivitiesListTable = ({ initialData }: Props) => {
             columns={activityExportColumns}
             filename='activities'
             sheetName='Activities'
+            langValue={lang as string}
           />
           <Button
             variant='contained'

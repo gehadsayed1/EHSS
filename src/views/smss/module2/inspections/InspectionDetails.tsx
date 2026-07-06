@@ -87,6 +87,8 @@ import {
   fetchInspectionTemplateData
 } from './services/inspection-details.service'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import ExportButton from '@/components/shared/ExportButton'
+import { inspectionExportColumns } from '@/utils/exportColumns'
 import type { ThemeColor } from '@/@core/types'
 import Inspector from './inspection-corrective-actions/Inspector'
 import Corrector from './inspection-corrective-actions/Corrector'
@@ -381,15 +383,25 @@ const InspectionDetails = ({
           data={data}
           resolveTemplateName={resolveTemplateName}
           actions={
-            <Button
-              variant='outlined'
-              startIcon={isExporting ? <CircularProgress size={16} /> : <DownloadCloud size={16} />}
-              onClick={handleExportPDF}
-              disabled={isExporting}
-              sx={{ borderRadius: 1, fontWeight: 600, textTransform: 'none' }}
-            >
-              {isExporting ? 'Exporting...' : 'Export PDF'}
-            </Button>
+            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+              <ExportButton
+                fetcher={() => Promise.resolve([data])}
+                columns={inspectionExportColumns}
+                filename={`Inspection_${data.inspectionNumber || data.id}`}
+                sheetName='Inspection'
+                title='Inspection Detail Report'
+                langValue={langValue}
+              />
+              <Button
+                variant='outlined'
+                startIcon={isExporting ? <CircularProgress size={16} /> : <DownloadCloud size={16} />}
+                onClick={handleExportPDF}
+                disabled={isExporting}
+                sx={{ borderRadius: 1, fontWeight: 600, textTransform: 'none' }}
+              >
+                {isExporting ? 'Exporting...' : 'Export PDF'}
+              </Button>
+            </Box>
           }
         />
 

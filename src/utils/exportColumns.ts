@@ -15,7 +15,7 @@ export const incidentExportColumns: ListExportColumn<IncidentListItem>[] = [
   { key: 'typeName', label: 'Type', width: 20, labelKey: 'module_3.incidents.table.columns.typeName' },
   { key: 'statusName', label: 'Status', width: 16, labelKey: 'module_3.incidents.table.columns.statusName' },
   { key: 'incidentDateTime', label: 'Date/Time', width: 22, format: 'date', labelKey: 'module_3.incidents.table.columns.incidentDateTime' },
-  { key: (row) => row.location || row.locationAr || '-', label: 'Location', width: 25, labelKey: 'module_3.incidents.table.columns.location' },
+  { key: (row) => row.locationAr || row.location || '-', label: 'Location', width: 25, labelKey: 'module_3.incidents.table.columns.location' },
   { key: 'reportedByName', label: 'Reported By', width: 20, labelKey: 'module_3.incidents.table.columns.reportedByName' },
   { key: 'reportedAt', label: 'Reported At', width: 22, format: 'date', labelKey: 'module_3.incidents.table.columns.reportedAt' },
   { key: 'directOfficerName', label: 'Direct Officer', width: 20, labelKey: 'module_3.incidents.table.columns.directOfficerName' },
@@ -38,8 +38,8 @@ export const incidentDetailOverviewColumns: ListExportColumn<any>[] = [
   { key: 'typeName', label: 'Type', width: 20, labelKey: 'module_3.incidents.table.columns.typeName' },
   { key: 'statusName', label: 'Status', width: 16, labelKey: 'module_3.incidents.table.columns.statusName' },
   { key: 'incidentDateTime', label: 'Date/Time', width: 22, format: 'date', labelKey: 'module_3.incidents.table.columns.incidentDateTime' },
-  { key: (row) => row.location || row.locationAr || '-', label: 'Location', width: 25, labelKey: 'module_3.incidents.detail.columns.overview.location' },
-  { key: (row) => row.description || row.descriptionAr || '-', label: 'Description', width: 30, labelKey: 'module_3.incidents.detail.columns.overview.description' },
+  { key: (row) => row.locationAr || row.location || '-', label: 'Location', width: 25, labelKey: 'module_3.incidents.detail.columns.overview.location' },
+  { key: (row) => row.descriptionAr || row.description || '-', label: 'Description', width: 30, labelKey: 'module_3.incidents.detail.columns.overview.description' },
   { key: 'reportedByName', label: 'Reported By', width: 20, labelKey: 'module_3.incidents.table.columns.reportedByName' },
   { key: 'directOfficerName', label: 'Direct Officer', width: 20, labelKey: 'module_3.incidents.table.columns.directOfficerName' },
   { key: 'financialLoss', label: 'Financial Loss', width: 16, labelKey: 'module_3.incidents.detail.columns.overview.financialLoss' },
@@ -127,7 +127,7 @@ export const jsaExportColumns: ListExportColumn<any>[] = [
   { key: 'statusName', label: 'Status', width: 15, labelKey: 'risk.jsa.columns.status' },
   { key: 'locationName', label: 'Location', width: 20, labelKey: 'risk.jsa.columns.location' },
   { key: 'createdByName', label: 'Created By', width: 20, labelKey: 'risk.jsa.columns.created' },
-  { key: 'createdAt', label: 'Created Date', width: 15, format: 'date', labelKey: 'risk.jsa.columns.created' }
+  { key: 'createdAt', label: 'Created Date', width: 15, format: 'date', labelKey: 'risk.jsa.columns.createdAt' }
 ]
 
 export const hazardDetailOverviewColumns: ListExportColumn<any>[] = [
@@ -178,7 +178,7 @@ export const jsaStepExportColumns: ListExportColumn<any>[] = [
 
 export const reviewExportColumns: ListExportColumn<any>[] = [
   { key: 'riskNumber', label: 'Risk #', width: 15, labelKey: 'risk.review.monitoring.columns.risk' },
-  { key: 'riskTitle', label: 'Risk Title', width: 25, labelKey: 'risk.review.monitoring.columns.risk' },
+  { key: 'riskTitle', label: 'Risk Title', width: 25, labelKey: 'risk.review.monitoring.columns.riskTitle' },
   { key: 'reviewDate', label: 'Review Date', width: 15, format: 'date', labelKey: 'risk.review.monitoring.columns.reviewDate' },
   { key: 'reviewedByName', label: 'Reviewed By', width: 20, labelKey: 'risk.review.monitoring.columns.reviewedBy' },
   { key: 'effectivenessResultName', label: 'Effectiveness', width: 15, labelKey: 'risk.review.monitoring.columns.effectiveness' },
@@ -198,7 +198,7 @@ export const inspectionExportColumns: ListExportColumn<InspectionListItemDTO>[] 
   { key: 'inspectorName', label: 'Inspector', width: 20, labelKey: 'module_2.inspections.table.columns.inspector' },
   { key: 'scheduledDate', label: 'Scheduled Date', width: 18, format: 'date', labelKey: 'module_2.inspections.table.columns.date' },
   { key: 'statusName', label: 'Status', width: 16, labelKey: 'module_2.inspections.table.columns.status' },
-  { key: 'createdAt', label: 'Created At', width: 18, format: 'date' }
+  { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'module_2.inspections.table.columns.createdAt' }
 ]
 
 export const correctorExportColumns: ListExportColumn<FindingType>[] = [
@@ -247,12 +247,12 @@ import type { CaseListItemDTO } from '@/services/operations-safety-services/envi
 export const caseExportColumns: ListExportColumn<CaseListItemDTO>[] = [
   { key: 'caseNumber', label: 'Case #', width: 16, labelKey: 'environmentalModule.table.columns.caseNumber' },
   { key: 'templateName', label: 'Template', width: 22, labelKey: 'environmentalModule.table.columns.type' },
-  { key: 'caseTypeName', label: 'Case Type', width: 20, labelKey: 'environmentalModule.table.columns.type' },
+  { key: 'caseTypeName', label: 'Case Type', width: 20, labelKey: 'environmentalModule.table.columns.caseType' },
   { key: n('location', 'locationAr'), label: 'Location', width: 22, labelKey: 'environmentalModule.table.columns.location' },
   { key: 'createdByName', label: 'Created By', width: 20, labelKey: 'environmentalModule.table.columns.createdBy' },
   { key: 'statusName', label: 'Status', width: 16, labelKey: 'environmentalModule.table.columns.status' },
   { key: 'completedRequirements', label: 'Completed', width: 14, labelKey: 'environmentalModule.table.columns.requirements' },
-  { key: 'createdAt', label: 'Created At', width: 18, format: 'date' }
+  { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'environmentalModule.table.columns.createdAt' }
 ]
 
 // ─── Module 2: Operations Safety — Evacuations ────────────────────────────
@@ -266,7 +266,7 @@ export const evacuationExportColumns: ListExportColumn<EvacuationListItemDto>[] 
   { key: 'triggeredBy', label: 'Triggered By', width: 20, labelKey: 'evacuationModule.table.columns.triggeredBy' },
   { key: 'triggeredAt', label: 'Triggered At', width: 18, format: 'date', labelKey: 'evacuationModule.table.columns.startTime' },
   { key: 'statusName', label: 'Status', width: 16, labelKey: 'evacuationModule.table.columns.status' },
-  { key: 'createdAt', label: 'Created At', width: 18, format: 'date' }
+  { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'evacuationModule.table.columns.createdAt' }
 ]
 
 // ─── Audits ──────────────────────────────────────────────────────────────────
@@ -285,7 +285,7 @@ export const auditExportColumns: ListExportColumn<AuditListItemDTO>[] = [
   { key: 'departmentName', label: 'Department', width: 20, labelKey: 'auditModule.table.columns.department' },
   { key: 'auditDate', label: 'Audit Date', width: 18, format: 'date', labelKey: 'auditModule.table.columns.date' },
   { key: 'statusName', label: 'Status', width: 16, labelKey: 'auditModule.table.columns.status' },
-  { key: 'createdAt', label: 'Created At', width: 18, format: 'date' }
+  { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'auditModule.table.columns.createdAt' }
 ]
 
 export const findingExportColumns: ListExportColumn<AuditFinding>[] = [
@@ -318,7 +318,7 @@ export const auditTypeExportColumns: ListExportColumn<AuditType>[] = [
   { key: n('name', 'nameAr'), label: 'Name', width: 25, labelKey: 'auditModule.settings.columns.name' },
   { key: n('description', 'descriptionAr'), label: 'Description', width: 40, labelKey: 'auditModule.settings.columns.description' },
   { key: 'displayOrder', label: 'Order', width: 10, labelKey: 'auditModule.settings.columns.displayOrder' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 // ─── Equipment ────────────────────────────────────────────────────────────────
@@ -340,7 +340,7 @@ export const equipmentExportColumns: ListExportColumn<EquipmentDTO>[] = [
   { key: n('location', 'locationAr'), label: 'Location', width: 22, labelKey: 'equipmentModule.table.columns.location' },
   { key: 'statusName', label: 'Status', width: 16, labelKey: 'equipmentModule.table.columns.status' },
   { key: 'inServiceDate', label: 'In Service', width: 16, format: 'date', labelKey: 'equipmentModule.table.columns.inServiceDate' },
-  { key: 'createdAt', label: 'Created At', width: 18, format: 'date' }
+  { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'equipmentModule.table.columns.createdAt' }
 ]
 
 export const eqInspExportColumns: ListExportColumn<InspectionDTO>[] = [
@@ -350,7 +350,7 @@ export const eqInspExportColumns: ListExportColumn<InspectionDTO>[] = [
   { key: 'inspectorName', label: 'Inspector', width: 20, labelKey: 'equipmentModule.inspections.list.columns.inspector' },
   { key: 'inspectionDate', label: 'Date', width: 18, format: 'date', labelKey: 'equipmentModule.inspections.list.columns.date' },
   { key: 'passCount', label: 'Pass', width: 10, labelKey: 'equipmentModule.inspections.list.columns.result' },
-  { key: 'failCount', label: 'Fail', width: 10 }
+  { key: 'failCount', label: 'Fail', width: 10, labelKey: 'equipmentModule.inspections.list.columns.failCount' }
 ]
 
 export const ppmExportColumns: ListExportColumn<PPMDTO>[] = [
@@ -360,7 +360,7 @@ export const ppmExportColumns: ListExportColumn<PPMDTO>[] = [
   { key: 'scheduledDate', label: 'Scheduled', width: 16, format: 'date', labelKey: 'equipmentModule.ppms.list.columns.scheduledDate' },
   { key: 'completedDate', label: 'Completed', width: 16, format: 'date', labelKey: 'equipmentModule.ppms.list.columns.completedDate' },
   { key: 'performedByName', label: 'Performed By', width: 20, labelKey: 'equipmentModule.ppms.list.columns.performedBy' },
-  { key: (row) => row.isCompleted ? 'Completed' : 'Pending', label: 'Status', width: 12, labelKey: 'equipmentModule.ppms.list.columns.status' }
+  { key: (row) => row.completionStatus || (row.isCompleted ? 'Completed' : 'Pending'), label: 'Status', width: 12, labelKey: 'equipmentModule.ppms.list.columns.status' }
 ]
 
 export const calibrationExportColumns: ListExportColumn<CalibrationDTO>[] = [
@@ -376,7 +376,7 @@ export const checklistExportColumns: ListExportColumn<ChecklistDTO>[] = [
   { key: n('name', 'nameAr'), label: 'Name', width: 25, labelKey: 'equipmentModule.checklists.list.columns.name' },
   { key: 'equipmentTypeName', label: 'Equipment Type', width: 20, labelKey: 'equipmentModule.checklists.list.columns.equipmentType' },
   { key: n('description', 'descriptionAr'), label: 'Description', width: 35 },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 export const eqTypeExportColumns: ListExportColumn<EquipmentTypeDTO>[] = [
@@ -385,7 +385,7 @@ export const eqTypeExportColumns: ListExportColumn<EquipmentTypeDTO>[] = [
   { key: 'ppmCycleDays', label: 'PPM Cycle (days)', width: 18, labelKey: 'equipmentModule.types.list.columns.ppmCycle' },
   { key: 'calibrationCycleDays', label: 'Cal. Cycle (days)', width: 18, labelKey: 'equipmentModule.types.list.columns.calibrationCycle' },
   { key: 'inspectionCycleDays', label: 'Insp. Cycle (days)', width: 18, labelKey: 'equipmentModule.types.list.columns.inspectionCycleDays' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 // ─── Phase 3: Training — Programs ───────────────────────────────────────────
@@ -410,7 +410,7 @@ export const sessionExportColumns: ListExportColumn<TrainingSession>[] = [
   { key: n('location', 'locationAr'), label: 'Location', width: 20, labelKey: 'training.sessions.columns.location' },
   { key: 'startDate', label: 'Start Date', width: 16, format: 'date', labelKey: 'training.sessions.columns.startDate' },
   { key: 'endDate', label: 'End Date', width: 16, format: 'date', labelKey: 'training.sessions.columns.endDate' },
-  { key: 'status', label: 'Status', width: 14, labelKey: 'training.sessions.columns.status' }
+  { key: (row: any) => row.statusName || row.status, label: 'Status', width: 14, labelKey: 'training.sessions.columns.status' }
 ]
 
 import type { TrainingPlan } from '@/types/training'
@@ -444,7 +444,7 @@ export const boxExportColumns: ListExportColumn<FirstAidBox>[] = [
   { key: (row) => row.locationNameAr || row.locationName || '-', label: 'Location', width: 22, labelKey: 'first_aid.boxes.columns.location' },
   { key: 'responsibleUserName', label: 'Responsible', width: 20, labelKey: 'first_aid.boxes.columns.responsibleUserName' },
   { key: 'lastInspectionDate', label: 'Last Inspection', width: 18, format: 'date', labelKey: 'first_aid.boxes.columns.lastInspectionDate' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 export const itemCatalogExportColumns: ListExportColumn<ItemCatalog>[] = [
@@ -469,7 +469,7 @@ export const observationExportColumns: ListExportColumn<any>[] = [
   { key: 'statusName', label: 'Status', width: 14, labelKey: 'observationModule.table.columns.status' },
   { key: 'assignedToUserName', label: 'Assigned To', width: 20, labelKey: 'observationModule.table.columns.assignedTo' },
   { key: 'dueDate', label: 'Due Date', width: 16, format: 'date' },
-  { key: 'createdAt', label: 'Created At', width: 18, format: 'date' }
+  { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'observationModule.table.columns.createdAt' }
 ]
 
 export const taskExportColumns: ListExportColumn<any>[] = [
@@ -480,7 +480,7 @@ export const taskExportColumns: ListExportColumn<any>[] = [
   { key: 'assignedToUserName', label: 'Assigned To', width: 20, labelKey: 'taskModule.table.columns.assignedTo' },
   { key: 'statusName', label: 'Status', width: 14, labelKey: 'taskModule.table.columns.status' },
   { key: 'dueDate', label: 'Due Date', width: 16, format: 'date' },
-  { key: 'createdAt', label: 'Created At', width: 18, format: 'date' }
+  { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'taskModule.table.columns.createdAt' }
 ]
 
 // ─── Phase 4: Admin & Compliance — Contracts ──────────────────────────────
@@ -492,7 +492,7 @@ export const contractExportColumns: ListExportColumn<Contract>[] = [
   { key: (row: any) => (row as any).contractorNameAr || (row as any).contractorName || '-', label: 'Contractor', width: 22, labelKey: 'module_1.contracts.columns.contractingParty' },
   { key: 'endDate', label: 'End Date', width: 16, format: 'date', labelKey: 'module_1.contracts.columns.endDate' },
   { key: 'value', label: 'Value', width: 14, labelKey: 'module_1.contracts.columns.value' },
-  { key: 'status', label: 'Status', width: 14, labelKey: 'module_1.contracts.columns.status' }
+  { key: (row: any) => (row as any).statusName || (row as any).status, label: 'Status', width: 14, labelKey: 'module_1.contracts.columns.status' }
 ]
 
 import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
@@ -501,7 +501,7 @@ export const employeeExportColumns: ListExportColumn<Employee>[] = [
   { key: 'employeeNumber', label: 'Employee #', width: 16, labelKey: 'module_1.employees.table.columns.employeeNumber' },
   { key: (row) => row.fullNameAr || row.fullName || '-', label: 'Name', width: 22, labelKey: 'module_1.employees.table.columns.fullName' },
   { key: 'departmentName', label: 'Department', width: 20, labelKey: 'module_1.employees.table.columns.departmentName' },
-  { key: 'employmentStatus', label: 'Status', width: 14, labelKey: 'module_1.employees.table.columns.employmentStatus' },
+  { key: (row: any) => (row as any).employmentStatusName || (row as any).employmentStatus, label: 'Status', width: 14, labelKey: 'module_1.employees.table.columns.employmentStatus' },
   { key: 'certificationsCount', label: 'Certifications', width: 14, labelKey: 'module_1.employees.table.columns.certificationsCount' }
 ]
 
@@ -512,7 +512,7 @@ export const extEntityExportColumns: ListExportColumn<ExternalEntity>[] = [
   { key: 'entityType', label: 'Type', width: 16, labelKey: 'module_1.entities.columns.entityType' },
   { key: 'contactPerson', label: 'Contact Person', width: 20, labelKey: 'module_1.entities.columns.contactPerson' },
   { key: 'phoneNumber', label: 'Phone', width: 16, labelKey: 'module_1.entities.columns.phoneNumber' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 import type { LicenseDataType } from '@/types/smss/companyDataModule/licensesTypes'
@@ -522,7 +522,7 @@ export const licenseExportColumns: ListExportColumn<LicenseDataType>[] = [
   { key: 'licenseTypeName', label: 'Type', width: 20, labelKey: 'module_1.licenses.columns.licenseType' },
   { key: 'issuingAuthorityName', label: 'Authority', width: 22, labelKey: 'module_1.licenses.columns.issuingAuthority' },
   { key: 'expiryDate', label: 'Expiry Date', width: 16, format: 'date', labelKey: 'module_1.licenses.columns.expiryDate' },
-  { key: 'status', label: 'Status', width: 14, labelKey: 'module_1.licenses.columns.status' }
+  { key: (row: any) => (row as any).statusName || (row as any).status, label: 'Status', width: 14, labelKey: 'module_1.licenses.columns.status' }
 ]
 
 import type { User } from '@/types/smss/companyDataModule/userPermissionsTypes'
@@ -532,19 +532,19 @@ export const userExportColumns: ListExportColumn<User>[] = [
   { key: 'departmentName', label: 'Department', width: 20, labelKey: 'module_1.usersPermissions.columns.department' },
   { key: 'siteName', label: 'Site', width: 18, labelKey: 'module_1.usersPermissions.columns.site' },
   { key: 'jobTitle', label: 'Job Title', width: 20 },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 import type { UnifiedTaskItemDTO } from '@/types/unified-task.types'
 
 export const taskListExportColumns: ListExportColumn<UnifiedTaskItemDTO>[] = [
-  { key: 'taskNumber', label: 'Task #', width: 15 },
-  { key: n('title', 'titleAr'), label: 'Title', width: 22 },
-  { key: 'sourceTypeName', label: 'Source', width: 16 },
-  { key: 'assignedToUserName', label: 'Assigned To', width: 20 },
-  { key: 'statusName', label: 'Status', width: 14 },
-  { key: 'dueDate', label: 'Due Date', width: 16, format: 'date' },
-  { key: 'createdAt', label: 'Created At', width: 18, format: 'date' }
+  { key: 'taskNumber', label: 'Task #', width: 15, labelKey: 'adminTasks.list.columns.taskNumber' },
+  { key: n('title', 'titleAr'), label: 'Title', width: 22, labelKey: 'adminTasks.list.columns.title' },
+  { key: 'sourceTypeName', label: 'Source', width: 16, labelKey: 'adminTasks.list.columns.source' },
+  { key: 'assignedToUserName', label: 'Assigned To', width: 20, labelKey: 'adminTasks.list.columns.assignedTo' },
+  { key: 'statusName', label: 'Status', width: 14, labelKey: 'adminTasks.list.columns.status' },
+  { key: 'dueDate', label: 'Due Date', width: 16, format: 'date', labelKey: 'adminTasks.list.columns.dueDate' },
+  { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'adminTasks.list.columns.createdAt' }
 ]
 
 import type { NioshListItemDTO } from '@/services/nioshService'
@@ -556,7 +556,7 @@ export const nioshExportColumns: ListExportColumn<NioshListItemDTO>[] = [
   { key: 'li', label: 'Lifting Index', width: 14, labelKey: 'niosh.table.columns.liftingIndex' },
   { key: 'rwL_Kg', label: 'RWL (Kg)', width: 14, labelKey: 'niosh.table.columns.rwl' },
   { key: 'lRiskStatus', label: 'Risk', width: 14, labelKey: 'niosh.table.columns.riskLevel' },
-  { key: 'createdAt', label: 'Created At', width: 18, format: 'date' }
+  { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'niosh.table.columns.createdAt' }
 ]
 
 import type { ActivityListItemDTO, RegionListItemDTO, CityListItemDTO } from '@/services/lookupService'
@@ -564,19 +564,19 @@ import type { ActivityListItemDTO, RegionListItemDTO, CityListItemDTO } from '@/
 export const activityExportColumns: ListExportColumn<ActivityListItemDTO>[] = [
   { key: (row) => row.nameAr || row.name || '-', label: 'Name', width: 25, labelKey: 'lookups.activities.columns.name' },
   { key: 'displayOrder', label: 'Order', width: 10, labelKey: 'lookups.activities.columns.displayOrder' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 export const regionExportColumns: ListExportColumn<RegionListItemDTO>[] = [
   { key: (row) => row.nameAr || row.name || '-', label: 'Name', width: 25, labelKey: 'lookups.regions.columns.name' },
   { key: 'cityCount', label: 'Cities', width: 10, labelKey: 'lookups.regions.columns.cities' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 export const cityExportColumns: ListExportColumn<CityListItemDTO>[] = [
   { key: (row) => row.nameAr || row.name || '-', label: 'Name', width: 25, labelKey: 'lookups.cities.columns.name' },
   { key: 'regionName', label: 'Region', width: 20, labelKey: 'lookups.cities.columns.region' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 // ═══ Phase 5 — Settings & Secondary ═══════════════════════════════════════════
@@ -587,15 +587,15 @@ export const inspTypeExportColumns: ListExportColumn<InspectionTypesDataType>[] 
   { key: n('name', 'nameAr'), label: 'Name', width: 25, labelKey: 'module_2.settings.inspection-types.columns.name' },
   { key: 'frequencyDays', label: 'Frequency (Days)', width: 18, labelKey: 'module_2.settings.inspection-types.columns.frequency' },
   { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'module_2.settings.inspection-types.columns.createdAt' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 export const inspTemplateExportColumns: ListExportColumn<InspectionTemplateType>[] = [
-  { key: (row) => row.nameAr || row.name || '-', label: 'Name', width: 22 },
-  { key: n('inspectionTypeName', 'inspectionTypeNameAr'), label: 'Type', width: 18 },
-  { key: n('checklistName', 'checklistNameAr'), label: 'Checklist', width: 20 },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 },
-  { key: 'createdAt', label: 'Created At', width: 18, format: 'date' }
+  { key: (row) => row.nameAr || row.name || '-', label: 'Name', width: 22, labelKey: 'module_2.settings.inspection-templates.columns.name' },
+  { key: n('inspectionTypeName', 'inspectionTypeNameAr'), label: 'Type', width: 18, labelKey: 'module_2.settings.inspection-templates.columns.type' },
+  { key: n('checklistName', 'checklistNameAr'), label: 'Checklist', width: 20, labelKey: 'module_2.settings.inspection-templates.columns.checklist' },
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10, labelKey: 'module_2.settings.inspection-templates.columns.status' },
+  { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'module_2.settings.inspection-templates.columns.createdAt' }
 ]
 
 export const inspChecklistExportColumns: ListExportColumn<InspectionChecklistsDataType>[] = [
@@ -603,34 +603,34 @@ export const inspChecklistExportColumns: ListExportColumn<InspectionChecklistsDa
   { key: 'source', label: 'Source', width: 18, labelKey: 'module_2.settings.inspection-checklists.columns.source' },
   { key: 'itemsCount', label: 'Items', width: 10, labelKey: 'module_2.settings.inspection-checklists.columns.itemsCount' },
   { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'module_2.settings.inspection-checklists.columns.createdAt' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 import type { WorkPermitType, WorkPermitTemplate } from '@/services/operations-safety-services/workPermits'
 
 export const wpTypeExportColumns: ListExportColumn<WorkPermitType>[] = [
   { key: n('name', 'nameAr'), label: 'Name', width: 25, labelKey: 'workPermitModule.settings.types.columns.name' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Status', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Status', width: 10 }
 ]
 
 export const wpTemplateExportColumns: ListExportColumn<WorkPermitTemplate>[] = [
   { key: n('name', 'nameAr'), label: 'Name', width: 25, labelKey: 'workPermitModule.settings.templates.columns.name' },
   { key: n('description', 'descriptionAr'), label: 'Description', width: 30 },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 import type { CaseTypeDetailType, EnvironmentalTemplateListItemDTO } from '@/services/operations-safety-services/environmental'
 
 export const caseTypeExportColumns: ListExportColumn<CaseTypeDetailType>[] = [
   { key: (row) => row.nameAr || row.name || '-', label: 'Name', width: 25, labelKey: 'environmentalModule.caseTypes.list.columns.name' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 },
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 },
   { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'environmentalModule.caseTypes.list.columns.createdAt' }
 ]
 
 export const envTemplateExportColumns: ListExportColumn<EnvironmentalTemplateListItemDTO>[] = [
   { key: n('name', 'nameAr'), label: 'Name', width: 25, labelKey: 'environmentalModule.templates.list.columns.name' },
   { key: 'caseTypeName', label: 'Case Type', width: 20, labelKey: 'environmentalModule.templates.list.columns.caseType' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 },
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 },
   { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'environmentalModule.templates.list.columns.createdAt' }
 ]
 
@@ -639,7 +639,7 @@ import type { ConfinedSpaceTemplateListItemDTO } from '@/services/operations-saf
 export const confinedTemplateExportColumns: ListExportColumn<ConfinedSpaceTemplateListItemDTO>[] = [
   { key: n('name', 'nameAr'), label: 'Name', width: 25, labelKey: 'confinedSpaceModule.templates.list.columns.name' },
   { key: 'permitCount', label: 'Permits', width: 10, labelKey: 'confinedSpaceModule.templates.list.columns.permitCount' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 },
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 },
   { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'confinedSpaceModule.templates.list.columns.createdAt' }
 ]
 
@@ -648,7 +648,7 @@ import type { EvacuationTemplateDto } from '@/views/smss/module2/evacuations/typ
 export const evacTemplateExportColumns: ListExportColumn<EvacuationTemplateDto>[] = [
   { key: n('name', 'nameAr'), label: 'Name', width: 25, labelKey: 'evacuationModule.templates.list.columns.name' },
   { key: n('description', 'descriptionAr'), label: 'Description', width: 30 },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 },
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 },
   { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'evacuationModule.templates.list.columns.createdAt' }
 ]
 
@@ -665,7 +665,7 @@ export const reportTemplateExportColumns: ListExportColumn<ReportTemplate>[] = [
   { key: n('name', 'nameAr'), label: 'Name', width: 25, labelKey: 'reports.templates.columns.name' },
   { key: n('description', 'descriptionAr'), label: 'Description', width: 30, labelKey: 'reports.templates.columns.description' },
   { key: (row: any) => (row as any).reportTypeName, label: 'Type', width: 18, labelKey: 'reports.templates.columns.type' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 },
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 },
   { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'reports.templates.columns.createdAt' }
 ]
 
@@ -681,7 +681,7 @@ export const kpiExportColumns: ListExportColumn<KPI>[] = [
   { key: n('name', 'nameAr'), label: 'Name', width: 25, labelKey: 'reports.kpis.columns.name' },
   { key: (row: any) => (row as any).categoryName || (row as any).category, label: 'Category', width: 18, labelKey: 'reports.kpis.columns.category' },
   { key: (row: any) => (row as any).target, label: 'Target', width: 14, labelKey: 'reports.kpis.columns.target' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 import type { SafetyRole } from '@/types/smss/companyDataModule/safetyStructureTypes'
@@ -689,7 +689,7 @@ import type { SafetyRole } from '@/types/smss/companyDataModule/safetyStructureT
 export const safetyRoleExportColumns: ListExportColumn<SafetyRole>[] = [
   { key: (row) => row.nameAr || row.name || '-', label: 'Name', width: 22, labelKey: 'module_1.safetyRoles.columns.name' },
   { key: (row: any) => (row as any).employeeCount ?? (row as any).membersCount, label: 'Employees', width: 12, labelKey: 'module_1.safetyRoles.columns.employeeCount' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 import type { Department, Site } from '@/types/smss/companyDataModule/departmentsSitesTypes'
@@ -697,13 +697,13 @@ import type { Department, Site } from '@/types/smss/companyDataModule/department
 export const departmentExportColumns: ListExportColumn<Department>[] = [
   { key: (row) => row.nameAr || row.name || '-', label: 'Name', width: 22, labelKey: 'module_1.departments_sites.departments.columns.name' },
   { key: (row: any) => (row as any).siteName, label: 'Site', width: 20, labelKey: 'module_1.departments_sites.departments.columns.site' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 export const siteExportColumns: ListExportColumn<Site>[] = [
   { key: (row) => row.nameAr || row.name || '-', label: 'Name', width: 22, labelKey: 'module_1.departments_sites.sites.columns.name' },
   { key: (row: any) => (row as any).cityName, label: 'City', width: 20, labelKey: 'module_1.departments_sites.sites.columns.location' },
-  { key: (row) => row.isActive ? 'Active' : 'Inactive', label: 'Active', width: 10 }
+  { key: (row) => row.isActiveStatus || (row.isActive ? 'Active' : 'Inactive'), label: 'Active', width: 10 }
 ]
 
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
@@ -712,7 +712,7 @@ export const safetyPolicyExportColumns: ListExportColumn<SafetyPolicy>[] = [
   { key: (row: any) => (row as any).titleAr || (row as any).title || '-', label: 'Title', width: 22, labelKey: 'module_1.safetyPolicy.columns.title' },
   { key: (row: any) => (row as any).departmentName, label: 'Department', width: 20, labelKey: 'module_1.safetyPolicy.columns.department' },
   { key: (row: any) => (row as any).statusName || (row as any).status, label: 'Status', width: 14, labelKey: 'module_1.safetyPolicy.columns.status' },
-  { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'module_1.safetyPolicy.columns.updatedAt' }
+  { key: 'createdAt', label: 'Created At', width: 18, format: 'date', labelKey: 'module_1.safetyPolicy.columns.createdAt' }
 ]
 
 import type { AuditLog } from '@/views/audit-logs/types/auditLog.types'
@@ -722,5 +722,5 @@ export const auditLogExportColumns: ListExportColumn<AuditLog>[] = [
   { key: 'entityName', label: 'Entity', width: 20, labelKey: 'auditLogs.table.columns.entity' },
   { key: 'userName', label: 'User', width: 20, labelKey: 'auditLogs.table.columns.user' },
   { key: 'timestamp', label: 'Timestamp', width: 22, format: 'date', labelKey: 'auditLogs.table.columns.timestamp' },
-  { key: (row) => [row.oldValues, row.newValues].filter(Boolean).join(' → '), label: 'Changes', width: 35 }
+  { key: (row) => [row.oldValues, row.newValues].filter(Boolean).join(' → '), label: 'Changes', width: 35, labelKey: 'auditLogs.table.columns.changes' }
 ]

@@ -272,6 +272,7 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
             filename="Work_Permit_Templates"
             sheetName="Templates"
             title="Work Permit Templates"
+            langValue={langValue}
           />
         </Box>
       </Box>

@@ -459,6 +459,15 @@
       "title": "Task Tracking",
       "subtitle": "Monitor and track tasks across all modules"
     },
+    "columns": {
+      "taskNumber": "Task #",
+      "title": "Title",
+      "source": "Source",
+      "assignedTo": "Assigned To",
+      "status": "Status",
+      "dueDate": "Due Date",
+      "createdAt": "Created At"
+    },
     "summary": {
       "total": "Total",
       "open": "Open",
@@ -1675,7 +1684,8 @@
         "department": "Department",
         "status": "Status",
         "effectiveDate": "Effective Date",
-        "updatedAt": "Last Updated"
+        "updatedAt": "Last Updated",
+        "createdAt": "Created At"
       }
     },
     "safetyStructure": {
@@ -2655,9 +2665,10 @@
           "date": "Date",
           "status": "Status",
           "department": "Department",
-          "actions": "Actions"
-        },
-        "actions": {
+        "actions": "Actions",
+        "createdAt": "Created At"
+      },
+      "actions": {
           "view": "View",
           "edit": "Edit",
           "delete": "Delete",
@@ -3102,6 +3113,20 @@
           "name": "Name",
           "status": "Status",
           "frequency": "Frequency",
+          "createdAt": "Created At"
+        }
+      },
+      "inspection-templates": {
+        "inspection-templates-title": "Inspection Templates Management",
+        "inspection-templates-list": "Inspection Templates List",
+        "add-new-inspection-template": "Add new inspection template",
+        "edit-inspection-template": "Edit inspection template",
+        "inspection-templates-search": "Search for inspection templates",
+        "columns": {
+          "name": "Name",
+          "type": "Type",
+          "checklist": "Checklist",
+          "status": "Active",
           "createdAt": "Created At"
         }
       },
@@ -4178,6 +4203,7 @@
         "noReviewsHint": "Reviews will appear here once created from individual risk records.",
         "columns": {
           "risk": "Risk",
+          "riskTitle": "Risk Title",
           "reviewDate": "Review Date",
           "reviewedBy": "Reviewed By",
           "effectiveness": "Effectiveness",
@@ -4204,6 +4230,7 @@
         "steps": "Steps",
         "expiry": "Expiry",
         "created": "Created",
+        "createdAt": "Created Date",
         "actions": "Actions"
       },
       "empty": {
@@ -5347,7 +5374,8 @@
         "entityId": "Entity ID",
         "ipAddress": "IP Address",
         "status": "Status",
-        "detail": "Detail"
+        "detail": "Detail",
+        "changes": "Changes"
       },
       "empty": "No audit logs found",
       "tooltips": {
@@ -6116,7 +6144,8 @@
         "reporter": "Reporter",
         "status": "Status",
         "assignedTo": "Assigned To",
-        "actions": "Actions"
+        "actions": "Actions",
+        "createdAt": "Created At"
       },
       "empty": "No observations found"
     },
@@ -7532,11 +7561,13 @@
       "columns": {
         "caseNumber": "Case #",
         "type": "Type",
+        "caseType": "Case Type",
         "location": "Location",
         "createdBy": "Created by",
         "requirements": "Requirements",
         "status": "Status",
-        "actions": "Actions"
+        "actions": "Actions",
+        "createdAt": "Created At"
       },
       "empty": "No environmental cases found"
     },
@@ -8022,7 +8053,8 @@
         "warranty": "Warranty",
         "nextPpm": "Next PPM",
         "nextCalibration": "Next Calibration",
-        "actions": "Actions"
+        "actions": "Actions",
+        "createdAt": "Created At"
       },
       "empty": "No equipment found"
     },
@@ -8232,7 +8264,8 @@
           "inspector": "Inspector",
           "date": "Date",
           "result": "Result",
-          "actions": "Actions"
+          "actions": "Actions",
+          "failCount": "Fail"
         }
       },
       "form": {
@@ -8468,7 +8501,8 @@
         "date": "Audit date",
         "status": "Status",
         "createdBy": "Created by",
-        "actions": "Actions"
+        "actions": "Actions",
+        "createdAt": "Created At"
       },
       "filter": {
         "label": "Filters",
@@ -8827,7 +8861,8 @@
         "location": "Location",
         "startTime": "Start Time",
         "endTime": "End Time",
-        "actions": "Actions"
+        "actions": "Actions",
+        "createdAt": "Created At"
       },
       "empty": "No evacuations found",
       "deleteDialog": {
@@ -10070,7 +10105,8 @@
         "assignedTo": "Assigned To",
         "status": "Status",
         "rating": "Rating",
-        "actions": "Actions"
+        "actions": "Actions",
+        "createdAt": "Created At"
       },
       "empty": "No tasks found"
     },

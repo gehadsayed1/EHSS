@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react'
 
-import { useSearchParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 
 import {
   Box, Typography, Paper, Dialog, DialogTitle, DialogContent, DialogActions,
@@ -59,6 +59,7 @@ const ACTION_MAP: Record<WorkflowAction, (id: string, sig?: string) => Promise<{
 }
 
 const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }: Props) => {
+  const { lang } = useParams()
   const searchParams = useSearchParams()
   const t = useWorkPermitTranslations()
 
@@ -392,9 +393,10 @@ return {
               fetcher={fetchWorkPermitExport}
               columns={workPermitExportDetailColumns}
               filename={`WorkPermit_${permit.permitNumber || permit.id}`}
-              sheetName='Work Permit'
-              title='Work Permit Detail Report'
-            />
+                  sheetName='Work Permit'
+                  title='Work Permit Detail Report'
+                  langValue={lang as string}
+                />
           }
         />
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useParams, useSearchParams, useRouter } from 'next/navigation'
 
 import { useSession } from 'next-auth/react'
 
@@ -28,6 +28,7 @@ interface Props {
 }
 
 const AdminTaskList = ({ initialData, sessionUserId, isAdminUser: isAdminUserProp }: Props) => {
+  const { lang } = useParams()
   const dict = useDictionary()
   const t = (dict as any)?.adminTasks?.list ?? {}
   const router = useRouter()
@@ -182,6 +183,7 @@ const AdminTaskList = ({ initialData, sessionUserId, isAdminUser: isAdminUserPro
             columns={taskListExportColumns}
             filename='admin-tasks'
             sheetName='Tasks'
+            langValue={lang as string}
           />
         </Box>
       </Box>

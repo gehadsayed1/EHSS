@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Grid from '@mui/material/Grid'
 import Card from '@mui/material/Card'
@@ -13,8 +13,6 @@ import { getColorForLevel } from '@/utils/spi'
 import SPIHistoryTable from '@/components/spi/SPIHistoryTable'
 import SPIStatusBadge from '@/components/spi/SPIStatusBadge'
 import type { SPIRecord, KPILevel, SPIType } from '@/types/spi'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildSPIStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
@@ -41,8 +39,7 @@ const SPIDashboard = () => {
   const { lang: locale } = useParams()
   const [history, setHistory] = useState<SPIRecord[]>([])
   const [loading, setLoading] = useState(true)
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
-  const excelSheets = useMemo(() => buildSPIStatisticsExcelSheets(null), [])
+  const excelSheets = useMemo(() => buildSPIStatisticsExcelSheets(history), [history])
 
   useEffect(() => {
     setHistory(getStoredHistory())
@@ -56,12 +53,10 @@ const SPIDashboard = () => {
   const t = (dictionary as any)?.spi || {}
 
   return (
-    <DashboardPrintButton ref={printRef}>
       <Box>
         <DashboardToolbar
           title={t.title || 'Service Performance Indicators'}
           subtitle={t.dashboard || 'SPI Dashboard'}
-          printRef={printRef}
           excelSheets={excelSheets}
           filename='spi-statistics'
         />
@@ -123,7 +118,6 @@ const SPIDashboard = () => {
         </Grid>
       </Grid>
     </Box>
-    </DashboardPrintButton>
   )
 }
 

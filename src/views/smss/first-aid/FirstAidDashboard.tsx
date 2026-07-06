@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 
 import { useRouter, useParams } from 'next/navigation'
 
@@ -25,8 +25,6 @@ import type { FirstAidStatistics } from '@/services/firstAidService'
 import { getStatistics } from '@/services/firstAidService'
 import { getSites, type Site } from '@/services/sitesService'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildFirstAidStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
@@ -70,7 +68,6 @@ const FirstAidDashboard = () => {
 
   const [stats, setStats] = useState<FirstAidStatistics | null>(null)
   const [sites, setSites] = useState<Site[]>([])
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
   const excelSheets = useMemo(() => buildFirstAidStatisticsExcelSheets(stats), [stats])
 
   useEffect(() => {
@@ -112,7 +109,6 @@ const FirstAidDashboard = () => {
   }
 
   return (
-    <DashboardPrintButton ref={printRef}>
       <div className='flex bs-full justify-center'>
         <div
           className={classNames(
@@ -124,7 +120,6 @@ const FirstAidDashboard = () => {
             {/* Toolbar */}
             <DashboardToolbar
               title={t.dashboard.title}
-              printRef={printRef}
               excelSheets={excelSheets}
               filename='first-aid-statistics'
               primaryColor='#8C57FF'
@@ -335,7 +330,6 @@ const FirstAidDashboard = () => {
         </div>
       </div>
     </div>
-    </DashboardPrintButton>
   )
 }
 

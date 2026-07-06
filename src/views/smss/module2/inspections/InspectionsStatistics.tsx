@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect } from 'react'
 
 // MUI Imports
 import {
@@ -54,15 +54,12 @@ import type {
 import { getInspectionsStatistics } from '@/services/operations-safety-services/inspections'
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { PieChart, Pie, Cell, ResponsiveContainer } from '@/libs/Recharts'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildInspectionStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
 const InspectionStatistics = () => {
   const theme = useTheme()
   const t = useInspectionTranslations()
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
 
   // State for filters
   const [params, setParams] = useState<InspectionsStatisticsParams>({
@@ -108,12 +105,10 @@ const InspectionStatistics = () => {
   const excelSheets = buildInspectionStatisticsExcelSheets(data)
 
   return (
-    <DashboardPrintButton ref={printRef}>
     <Box sx={{ px: 4, py: 1 }}>
       <DashboardToolbar
         title={t?.statistics?.title || 'Inspections Statistics'}
         subtitle={t?.statistics?.subtitle || 'Monitor and analyze inspection performance metrics'}
-        printRef={printRef}
         excelSheets={excelSheets}
         filename='inspection-statistics'
         loading={loading}
@@ -133,7 +128,7 @@ const InspectionStatistics = () => {
                 variant='outlined' // التأكد من نوع الـ Outlined
                 value={params.from}
                 onChange={e => setParams({ ...params, from: e.target.value })}
-                id="inspections-stats-from-date"
+                id='inspections-stats-from-date'
                 slotProps={{
                   inputLabel: {
                     shrink: true,
@@ -155,7 +150,7 @@ const InspectionStatistics = () => {
                 variant='outlined' // التأكد من نوع الـ Outlined
                 value={params.to}
                 onChange={e => setParams({ ...params, to: e.target.value })}
-                id="inspections-stats-to-date"
+                id='inspections-stats-to-date'
                 slotProps={{
                   inputLabel: {
                     shrink: true,
@@ -249,7 +244,10 @@ const InspectionStatistics = () => {
                           <Pie
                             data={[
                               { name: t?.statistics?.cards?.openFindings || 'Open', value: data?.openInspections ?? 0 },
-                              { name: t?.statistics?.status?.inProgress || 'In Progress', value: data?.inProgressInspections ?? 0 },
+                              {
+                                name: t?.statistics?.status?.inProgress || 'In Progress',
+                                value: data?.inProgressInspections ?? 0
+                              },
                               { name: t?.statistics?.cards?.closed || 'Closed', value: data?.closedInspections ?? 0 }
                             ]}
                             innerRadius={55}
@@ -267,16 +265,37 @@ const InspectionStatistics = () => {
                     </Box>
                     <Stack spacing={2} sx={{ flex: 1 }}>
                       {[
-                        { label: t?.statistics?.cards?.openFindings || 'Open', value: data?.openInspections ?? 0, color: '#FF9F43' },
-                        { label: t?.statistics?.status?.inProgress || 'In Progress', value: data?.inProgressInspections ?? 0, color: '#00CFE8' },
-                        { label: t?.statistics?.cards?.closed || 'Closed', value: data?.closedInspections ?? 0, color: '#28C76F' }
+                        {
+                          label: t?.statistics?.cards?.openFindings || 'Open',
+                          value: data?.openInspections ?? 0,
+                          color: '#FF9F43'
+                        },
+                        {
+                          label: t?.statistics?.status?.inProgress || 'In Progress',
+                          value: data?.inProgressInspections ?? 0,
+                          color: '#00CFE8'
+                        },
+                        {
+                          label: t?.statistics?.cards?.closed || 'Closed',
+                          value: data?.closedInspections ?? 0,
+                          color: '#28C76F'
+                        }
                       ].map(item => (
-                        <Box key={item.label} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <Box
+                          key={item.label}
+                          sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+                        >
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                            <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: item.color, flexShrink: 0 }} />
-                            <Typography variant='body2' fontWeight={500}>{item.label}</Typography>
+                            <Box
+                              sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: item.color, flexShrink: 0 }}
+                            />
+                            <Typography variant='body2' fontWeight={500}>
+                              {item.label}
+                            </Typography>
                           </Box>
-                          <Typography variant='subtitle2' fontWeight={700}>{item.value}</Typography>
+                          <Typography variant='subtitle2' fontWeight={700}>
+                            {item.value}
+                          </Typography>
                         </Box>
                       ))}
                     </Stack>
@@ -301,8 +320,9 @@ const InspectionStatistics = () => {
                         {t?.statistics?.findings?.approved || 'Approved'}
                       </Typography>
                       <Typography variant='caption' color='text.secondary' sx={{ lineHeight: 1.5, display: 'block' }}>
-                        {t?.statistics?.findings?.approvedText || 'Approved findings'} <strong>{data?.approvedFindings ?? 0}</strong>{' '}
-                        {t?.statistics?.findings?.totalText || 'out of'} <strong>{data?.totalFindings ?? 0}</strong>{' '}
+                        {t?.statistics?.findings?.approvedText || 'Approved findings'}{' '}
+                        <strong>{data?.approvedFindings ?? 0}</strong> {t?.statistics?.findings?.totalText || 'out of'}{' '}
+                        <strong>{data?.totalFindings ?? 0}</strong>{' '}
                         {t?.statistics?.findings?.totalFindings || 'total findings'}
                       </Typography>
                     </Box>
@@ -486,7 +506,12 @@ const InspectionStatistics = () => {
           {/* 4. Departments & Severity */}
           <Grid size={{ xs: 12, md: 8 }}>
             <Card sx={{ height: '100%', border: `1px solid ${theme.palette.divider}` }}>
-              <CardHeader title={t?.statistics?.findingsTable?.title || 'Findings by Department'} subheader={t?.statistics?.findingsTable?.subtitle || 'Detailed breakdown of findings across departments'} />
+              <CardHeader
+                title={t?.statistics?.findingsTable?.title || 'Findings by Department'}
+                subheader={
+                  t?.statistics?.findingsTable?.subtitle || 'Detailed breakdown of findings across departments'
+                }
+              />
               <Divider />
               <TableContainer>
                 <Table size='small'>
@@ -575,7 +600,11 @@ const InspectionStatistics = () => {
                 <Stack spacing={3}>
                   {[
                     { key: 'عالي', label: t?.statistics?.severityDistribution?.high || 'High', color: 'error.main' },
-                    { key: 'متوسط', label: t?.statistics?.severityDistribution?.medium || 'Medium', color: 'warning.main' },
+                    {
+                      key: 'متوسط',
+                      label: t?.statistics?.severityDistribution?.medium || 'Medium',
+                      color: 'warning.main'
+                    },
                     { key: 'منخفض', label: t?.statistics?.severityDistribution?.low || 'Low', color: 'info.main' }
                   ].map(sev => (
                     <Box key={sev.key} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -669,7 +698,8 @@ const InspectionStatistics = () => {
                             {inspector.averageComplianceRate}%
                           </Typography>
                           <Typography variant='caption' color='text.secondary'>
-                            {t?.statistics?.topInspectors?.complianceRate || 'Compliance Rate'}{' '}                         </Typography>
+                            {t?.statistics?.topInspectors?.complianceRate || 'Compliance Rate'}{' '}
+                          </Typography>
                         </Box>
                       </Box>
                     </Box>
@@ -681,7 +711,6 @@ const InspectionStatistics = () => {
         </Grid>
       )}
     </Box>
-    </DashboardPrintButton>
   )
 }
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -12,8 +12,6 @@ import { useAppPermission } from '@/hooks/usePermissions'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { getLibraryStatistics, getCategoriesTree } from '@/services/documentLibraryService'
 import type { LibraryStatistics, DocumentCategory } from '@/types/smss/documentLibraryTypes'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildDocumentLibraryStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
@@ -93,7 +91,6 @@ const LibraryDashboard = () => {
   const [stats, setStats] = useState<LibraryStatistics | null>(null)
   const [categoryArMap, setCategoryArMap] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
   const excelSheets = useMemo(() => buildDocumentLibraryStatisticsExcelSheets(stats), [stats])
 
   const loadStats = useCallback(async () => {
@@ -143,10 +140,8 @@ const LibraryDashboard = () => {
   }
 
   return (
-    <DashboardPrintButton ref={printRef}>
       <DashboardToolbar
         title='Document Library'
-        printRef={printRef}
         excelSheets={excelSheets}
         filename='document-library-statistics'
       />
@@ -316,7 +311,6 @@ const LibraryDashboard = () => {
         </Card>
       </Grid>
     </Grid>
-    </DashboardPrintButton>
   )
 }
 

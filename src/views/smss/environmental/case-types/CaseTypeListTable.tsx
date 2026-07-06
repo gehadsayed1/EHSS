@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
+import { useParams } from 'next/navigation'
 
 import {
   Box,
@@ -82,6 +83,7 @@ const makeSelectSx = (active: boolean) => ({
 
 // ── Component ─────────────────────────────────────────────────────────────────
 const CaseTypeListTable = ({ initialData }: Props) => {
+  const { lang } = useParams()
   const t = useEnvironmentalTranslations()
   const tct = t?.caseTypes
   const tl = tct?.list
@@ -252,6 +254,7 @@ return
             filename="Case_Types"
             sheetName="Case Types"
             title="Case Types"
+            langValue={lang as string}
           />
         </Box>
       </Box>

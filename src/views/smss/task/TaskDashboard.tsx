@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -23,8 +23,6 @@ import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 import type { TaskStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import { fetchMyTasksClient, fetchMyRatingsClient } from '@/services/taskService'
 import type { MyTaskListItem, MyMonthlyRatingDTO } from '@/services/taskService'
-import DashboardPrintButton from '@/components/dashboard/DashboardPrintButton'
-import type { DashboardPrintButtonHandle } from '@/components/dashboard/DashboardPrintButton'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildTaskStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
@@ -78,7 +76,6 @@ const TaskDashboard = () => {
   const [myTasksLoading, setMyTasksLoading] = useState(true)
   const [myRating, setMyRating] = useState<MyMonthlyRatingDTO | null>(null)
   const [myRatingLoading, setMyRatingLoading] = useState(true)
-  const printRef = useRef<DashboardPrintButtonHandle>(null)
   const excelSheets = useMemo(() => buildTaskStatisticsExcelSheets(data), [data])
 
   useEffect(() => {
@@ -116,12 +113,10 @@ const TaskDashboard = () => {
   const overdueRate = Math.round((overdueTasks / total) * 100)
 
   return (
-    <DashboardPrintButton ref={printRef}>
       <Box sx={{ pb: 6 }}>
         <DashboardToolbar
           title={d?.pageTitle ?? 'Task Management'}
           subtitle={d?.pageSubtitle ?? 'Task backlog, completion rates, and overdue tracking'}
-          printRef={printRef}
           excelSheets={excelSheets}
           filename='task-statistics'
         />
@@ -342,7 +337,6 @@ const TaskDashboard = () => {
         </Grid>
       </Grid>
     </Box>
-    </DashboardPrintButton>
   )
 }
 
