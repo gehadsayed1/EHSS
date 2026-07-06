@@ -11,6 +11,7 @@ import {
   Typography,
   Grid,
   Tab,
+  Stack,
   CircularProgress,
   Button,
   Dialog,
@@ -49,6 +50,8 @@ import { PermissionGate } from '@/features/permissions/components/PermissionGate
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { User } from '@/services/usersService'
 import type { Department } from '@/server/queries/lookupQueries'
+import ExportButton from '@/components/shared/ExportButton'
+import type { ListExportColumn } from '@/utils/listExcelColumns'
 
 // ─── Timeline ─────────────────────────────────────────────────────────────────
 
@@ -439,6 +442,64 @@ return
   const totalCount = caseData.requirements.length
   const stats = t.detail.requirementsStats
 
+  const fetchEnvCaseExport = async () => {
+    const detail = await getCaseById(caseData.id)
+    const rows: any[] = []
+
+    if (detail) {
+      rows.push({
+        _section: 'Overview',
+        caseNumber: detail.caseNumber,
+        templateName: detail.templateName,
+        caseTypeName: detail.caseTypeName,
+        location: detail.location || detail.locationAr,
+        createdByName: detail.createdByName,
+        statusName: detail.statusName
+      })
+    }
+
+    const requirements = (detail as any)?.requirements ?? []
+    requirements.forEach((req: any) => {
+      rows.push({
+        _section: 'Requirements',
+        requirementName: req.requirementName,
+        statusName: req.statusName ?? req.status,
+        completedBy: req.completedBy,
+        completedDate: req.completedDate
+      })
+    })
+
+    const timeline = (detail as any)?.timeline ?? []
+    timeline.forEach((t: any) => {
+      rows.push({
+        _section: 'Timeline',
+        eventType: t.eventType,
+        eventDate: t.eventDate,
+        userName: t.userName,
+        notes: t.notes
+      })
+    })
+
+    return rows
+  }
+
+  const envCaseExportDetailColumns: ListExportColumn<any>[] = [
+    { key: '_section', label: 'Section', width: 16 },
+    { key: 'caseNumber', label: 'Case #', width: 16 },
+    { key: 'templateName', label: 'Template', width: 20 },
+    { key: 'caseTypeName', label: 'Case Type', width: 18 },
+    { key: 'location', label: 'Location', width: 20 },
+    { key: 'createdByName', label: 'Created By', width: 20 },
+    { key: 'statusName', label: 'Status', width: 14 },
+    { key: 'requirementName', label: 'Requirement', width: 22 },
+    { key: 'completedBy', label: 'Completed By', width: 20 },
+    { key: 'completedDate', label: 'Completed Date', width: 18, format: 'date' as const },
+    { key: 'eventType', label: 'Event', width: 18 },
+    { key: 'eventDate', label: 'Date', width: 18, format: 'date' as const },
+    { key: 'userName', label: 'User', width: 20 },
+    { key: 'notes', label: 'Notes', width: 25 }
+  ]
+
   return (
     <CaseDetailProvider caseData={caseData} refreshCase={refreshCase}>
       <Grid container spacing={3}>
@@ -450,23 +511,32 @@ return
             subtitle={isAr ? caseData.caseTypeNameAr : caseData.caseTypeName}
             icon={<Leaf size={24} style={{ color: 'white' }} />}
             actions={
-              caseData.status === 0 && (
-                <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CLOSE}>
-                  <Button
-                    variant='contained'
-                    color='error'
-                    startIcon={<Lock size={16} />}
-                    onClick={() => {
-                      setCloseSignature(null)
-                      setCloseError('')
-                      setCloseDialogOpen(true)
-                    }}
-                    sx={{ borderRadius: '10px', fontWeight: 600 }}
-                  >
-                    {t.closeCase.button}
-                  </Button>
-                </PermissionGate>
-              )
+              <Stack direction='row' spacing={2} alignItems='center'>
+                <ExportButton
+                  fetcher={fetchEnvCaseExport}
+                  columns={envCaseExportDetailColumns}
+                  filename={`EnvCase_${caseData.caseNumber || caseData.id}`}
+                  sheetName='Environmental Case'
+                  title='Environmental Case Detail Report'
+                />
+                {caseData.status === 0 && (
+                  <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CLOSE}>
+                    <Button
+                      variant='contained'
+                      color='error'
+                      startIcon={<Lock size={16} />}
+                      onClick={() => {
+                        setCloseSignature(null)
+                        setCloseError('')
+                        setCloseDialogOpen(true)
+                      }}
+                      sx={{ borderRadius: '10px', fontWeight: 600 }}
+                    >
+                      {t.closeCase.button}
+                    </Button>
+                  </PermissionGate>
+                )}
+              </Stack>
             }
           />
         </Grid>

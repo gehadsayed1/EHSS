@@ -32,6 +32,7 @@ import Autocomplete from '@mui/material/Autocomplete'
 import type { FilterOptionsState } from '@mui/material'
 
 import { useSettings } from '@/@core/hooks/useSettings'
+import ExportButton from '@/components/shared/ExportButton'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
@@ -885,6 +886,68 @@ const BoxDetails = ({ id }: Props) => {
 
   const activeTabId = availableTabs[activeTab]?.id
 
+  const boxExportColumns = [
+    { key: '_section', label: 'Section', width: 15 },
+    { key: 'boxNumber', label: 'Box #', width: 18 },
+    { key: 'locationName', label: 'Location', width: 22 },
+    { key: 'responsibleUserName', label: 'Responsible', width: 20 },
+    { key: 'lastInspectionDate', label: 'Last Inspection', width: 18, format: 'date' as const },
+    { key: (row: any) => row.isActive ? 'Active' : 'Inactive', label: 'Status', width: 12 }
+  ]
+
+  const boxItemExportColumns = [
+    { key: '_section', label: 'Section', width: 15 },
+    { key: 'itemName', label: 'Item Name', width: 25 },
+    { key: 'itemNameAr', label: 'Item Name (AR)', width: 25 },
+    { key: 'requiredQuantity', label: 'Required', width: 10 },
+    { key: 'availableQuantity', label: 'Available', width: 10 },
+    { key: 'expiryDate', label: 'Expiry Date', width: 16, format: 'date' as const }
+  ]
+
+  const boxUsageExportColumns = [
+    { key: '_section', label: 'Section', width: 15 },
+    { key: 'itemName', label: 'Item', width: 22 },
+    { key: 'quantity', label: 'Qty', width: 8 },
+    { key: 'usedByName', label: 'Used By', width: 20 },
+    { key: 'usedAt', label: 'Used At', width: 18, format: 'date' as const }
+  ]
+
+  const boxAlertExportColumns = [
+    { key: '_section', label: 'Section', width: 15 },
+    { key: 'itemName', label: 'Item', width: 22 },
+    { key: 'alertType', label: 'Type', width: 16 },
+    { key: 'message', label: 'Message', width: 30 },
+    { key: 'createdAt', label: 'Created', width: 18, format: 'date' as const }
+  ]
+
+  const fetchBoxExport = async () => {
+    if (!box) return []
+    const rows: any[] = []
+
+    rows.push({ _section: 'Overview', ...box })
+
+    ;(box.items ?? []).forEach((item: any) => {
+      rows.push({ _section: 'Items', ...item })
+    })
+
+    ;(usages ?? []).forEach((u: any) => {
+      rows.push({ _section: 'Usages', ...u })
+    })
+
+    ;(alerts ?? []).forEach((a: any) => {
+      rows.push({ _section: 'Alerts', ...a })
+    })
+
+    return rows
+  }
+
+  const boxDetailMergedColumns = [
+    ...boxExportColumns,
+    ...boxItemExportColumns,
+    ...boxUsageExportColumns,
+    ...boxAlertExportColumns
+  ]
+
   return (
     <div className='flex bs-full justify-center'>
       <div
@@ -905,6 +968,15 @@ const BoxDetails = ({ id }: Props) => {
               backHref={`/${locale}/first-aid/boxes`}
               actions={
                 <Box sx={{ display: 'flex', gap: 2 }}>
+                  <ExportButton
+                    fetcher={fetchBoxExport}
+                    columns={boxDetailMergedColumns}
+                    filename={`first-aid-box-${box?.boxNumber ?? id}-details`}
+                    sheetName='Box Details'
+                    title={`First Aid Box ${box?.boxNumber ?? id} - Full Details`}
+                    langValue={locale as string}
+                    buttonLabel='Excel'
+                  />
                   <Button
                     variant='outlined'
                     color='secondary'

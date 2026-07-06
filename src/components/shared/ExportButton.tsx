@@ -7,6 +7,7 @@ import { toast } from 'react-hot-toast'
 import { useSession } from 'next-auth/react'
 
 import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import { useAppPermission } from '@/hooks/usePermissions'
 import { buildListExcelSheet } from '@/utils/buildListExcelSheet'
 import { buildWorkbook } from '@/components/dashboard/DashboardExcelButton'
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -26,6 +27,7 @@ interface ExportButtonProps<T = any> {
   onError?: (err: unknown) => void
   iconOnly?: boolean
   loading?: boolean
+  requiredRoles?: string[]
 }
 
 export default function ExportButton<T = any>({
@@ -41,8 +43,13 @@ export default function ExportButton<T = any>({
   onSuccess,
   onError,
   iconOnly,
-  loading
+  loading,
+  requiredRoles
 }: ExportButtonProps<T>) {
+  const { hasAnyRole } = useAppPermission()
+  const effectiveRoles = requiredRoles ?? ['Admin', 'SafetyManager', 'CEO']
+  if (!hasAnyRole(...effectiveRoles)) return null
+
   const resolvedRtl = rtl ?? (langValue ? langValue === 'ar' : undefined)
   const [exporting, setExporting] = useState(false)
   const { data: session } = useSession()

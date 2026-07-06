@@ -30,11 +30,19 @@ import { createPortal } from 'react-dom'
 import Link from '@/components/Link'
 import { DetailPageHeader } from '@/components/detail'
 
-import { getIncidentById, exportIncidentReport, type ExportFormat } from '@/services/incident'
-import { getIncidentReportData } from '@/services/incident/core'
+import { getIncidentById, exportIncidentReport, type ExportFormat, getWitnesses, getIncidentCorrectiveActions } from '@/services/incident'
+import { getIncidentReportData, getIncidentAttachmentsPaged } from '@/services/incident/core'
 import type { IncidentDetails } from '@/types/incidents'
 import type { IncidentReportData } from '@/types/incidents/report'
 import { exportToPdf } from '@/utils/exportToPdf'
+import {
+  incidentDetailOverviewColumns,
+  incidentInjuryExportColumns,
+  incidentWitnessExportColumns,
+  incidentInvestigationExportColumns,
+  incidentAttachmentExportColumns,
+  correctiveActionExportColumns
+} from '@/utils/exportColumns'
 import IncidentReportTemplate from '@/components/reports/IncidentReportTemplate'
 
 import OverviewSection from './components/OverviewSection'
@@ -46,6 +54,7 @@ import GeneralAttachmentsSection from './components/GeneralAttachmentsSection'
 
 // Force TS refresh
 
+import ExportButton from '@/components/shared/ExportButton'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
 
@@ -138,6 +147,73 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
 
   const handleExportPdf = useCallback(() => handleExport('pdf'), [incident, dictionary])
   const handleSectionExport = useCallback((section: string) => handleExport('pdf', section), [incident, dictionary])
+
+  const fetchIncidentExport = async () => {
+    if (!incident) return []
+    const rows: any[] = []
+
+    // Overview
+    rows.push({
+      _section: 'Overview',
+      incidentNumber: incident.incidentNumber,
+      typeName: incident.typeName,
+      statusName: incident.statusName,
+      incidentDateTime: incident.incidentDateTime,
+      location: incident.location,
+      locationAr: incident.locationAr,
+      description: incident.description,
+      descriptionAr: incident.descriptionAr,
+      reportedByName: incident.reportedByName,
+      directOfficerName: incident.directOfficerName,
+      financialLoss: incident.financialLoss,
+      requiresInvestigation: incident.requiresInvestigation
+    })
+
+    // Injuries
+    ;(incident.injuries ?? []).forEach((i: any) => {
+      rows.push({ _section: 'Injuries', ...i })
+    })
+
+    // Investigations
+    ;(incident.investigations ?? []).forEach((inv: any) => {
+      rows.push({ _section: 'Investigations', ...inv })
+    })
+
+    // Witnesses
+    try {
+      const witnessResult = await getWitnesses(incident.id, 1, 1000)
+      ;(witnessResult.items ?? []).forEach((w: any) => {
+        rows.push({ _section: 'Witnesses', ...w })
+      })
+    } catch { /* ignore */ }
+
+    // Corrective Actions
+    try {
+      const correctiveActions = await getIncidentCorrectiveActions(incident.id)
+      ;(correctiveActions ?? []).forEach((ca: any) => {
+        rows.push({ _section: 'Corrective Actions', ...ca })
+      })
+    } catch { /* ignore */ }
+
+    // Attachments
+    try {
+      const attachmentResult = await getIncidentAttachmentsPaged({ incidentId: incident.id, page: 1, pageSize: 100 })
+      ;((attachmentResult as any)?.items ?? []).forEach((att: any) => {
+        rows.push({ _section: 'Attachments', ...att })
+      })
+    } catch { /* ignore */ }
+
+    return rows
+  }
+
+  const incidentDetailExportColumns = [
+    ...incidentDetailOverviewColumns,
+    ...incidentInjuryExportColumns,
+    ...incidentWitnessExportColumns,
+    ...incidentInvestigationExportColumns,
+    ...correctiveActionExportColumns,
+    ...incidentAttachmentExportColumns
+  ]
 
   const availableTabs = useMemo(() => {
     if (!incident) return []
@@ -343,6 +419,15 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
         onBack={inModal ? onClose : undefined}
         actions={
           <Box sx={{ display: 'flex', gap: 2 }}>
+            <ExportButton
+              fetcher={fetchIncidentExport}
+              columns={incidentDetailExportColumns}
+              filename={`incident-${incident.incidentNumber}-details`}
+              sheetName='Incident Details'
+              title={`Incident ${incident.incidentNumber} - Full Details`}
+              langValue={locale as string}
+              buttonLabel={shared.ExportExcel || 'Export Excel'}
+            />
             <Button
               variant='contained'
               id='export-button-main'

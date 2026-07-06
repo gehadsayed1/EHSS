@@ -1058,6 +1058,57 @@
           "assignedToUserName": "مسند إلى",
           "dueDate": "تاريخ الاستحقاق"
         }
+      },
+      "detail": {
+        "columns": {
+          "overview": {
+            "incidentNumber": "رقم الحادثة",
+            "typeName": "النوع",
+            "statusName": "الحالة",
+            "incidentDateTime": "التاريخ/الوقت",
+            "location": "الموقع",
+            "description": "الوصف",
+            "reportedByName": "المُبلغ",
+            "directOfficerName": "المسؤول المباشر",
+            "financialLoss": "الخسارة المالية",
+            "requiresInvestigation": "يتطلب تحقيقاً"
+          },
+          "injuries": {
+            "personName": "اسم الشخص",
+            "jobTitle": "المسمى الوظيفي",
+            "injuryTypeName": "نوع الإصابة",
+            "bodyArea": "منطقة الجسم",
+            "firstAidTypeName": "نوع الإسعاف",
+            "healthStatusName": "الحالة الصحية",
+            "medicalFacility": "المنشأة الطبية",
+            "isEmployee": "موظف"
+          },
+          "witnesses": {
+            "name": "الاسم",
+            "jobTitle": "المسمى الوظيفي",
+            "contactNumber": "جهة الاتصال",
+            "email": "البريد الإلكتروني",
+            "statement": "الإفادة",
+            "witnessDate": "التاريخ",
+            "isEmployee": "موظف"
+          },
+          "investigations": {
+            "taskNumber": "رقم المهمة",
+            "title": "العنوان",
+            "investigatorName": "المحقق",
+            "stageName": "المرحلة",
+            "startDate": "تاريخ البداية",
+            "dueDate": "تاريخ الاستحقاق",
+            "statusName": "الحالة"
+          },
+          "attachments": {
+            "fileName": "اسم الملف",
+            "fileType": "النوع",
+            "fileSize": "الحجم",
+            "uploadedByName": "تم الرفع بواسطة",
+            "uploadedAt": "تاريخ الرفع"
+          }
+        }
       }
     }
   },
@@ -4370,6 +4421,31 @@
         "confirm": "حذف",
         "deleting": "جارٍ الحذف…",
         "cancel": "إلغاء"
+      },
+      "detail": {
+        "columns": {
+          "overview": {
+            "jsaNumber": "رقم التحليل",
+            "taskName": "اسم المهمة",
+            "locationName": "الموقع",
+            "departmentName": "القسم",
+            "statusName": "الحالة",
+            "createdByName": "تم الإنشاء بواسطة",
+            "createdAt": "تاريخ الإنشاء",
+            "approvedByName": "تم الاعتماد بواسطة",
+            "approvedAt": "تاريخ الاعتماد",
+            "expiryDate": "تاريخ الانتهاء"
+          },
+          "steps": {
+            "stepNumber": "رقم الخطوة",
+            "description": "الوصف",
+            "hazardType": "نوع الخطر",
+            "hazardDescription": "وصف الخطر",
+            "controlTypeName": "نوع التحكم",
+            "controlDescription": "وصف التحكم",
+            "requiredPPE": "معدات الحماية المطلوبة"
+          }
+        }
       }
     },
     "hazard": {
@@ -4464,6 +4540,25 @@
           "reportedAt": "تاريخ الإبلاغ",
           "createdAt": "تاريخ الإنشاء",
           "lastUpdated": "آخر تحديث"
+        },
+        "columns": {
+          "overview": {
+            "hazardNumber": "رقم الخطر",
+            "hazardType": "النوع",
+            "description": "الوصف",
+            "taskOrProcess": "المهمة / العملية",
+            "potentialConsequence": "العواقب المحتملة",
+            "location": "الموقع",
+            "source": "المصدر",
+            "reportedByName": "المُبلغ",
+            "reportedAt": "تاريخ الإبلاغ",
+            "statusName": "الحالة"
+          },
+          "controls": {
+            "controlTypeName": "نوع التحكم",
+            "description": "الوصف",
+            "requiredPPE": "معدات الحماية المطلوبة"
+          }
         },
         "controls": {
           "noControls": "لا توجد إجراءات تحكم. عدّل هذا الخطر لإضافة ضوابط.",

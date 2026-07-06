@@ -1014,6 +1014,57 @@
           "assignedToUserName": "Assigned To",
           "dueDate": "Due Date"
         }
+      },
+      "detail": {
+        "columns": {
+          "overview": {
+            "incidentNumber": "Incident Number",
+            "typeName": "Type",
+            "statusName": "Status",
+            "incidentDateTime": "Date/Time",
+            "location": "Location",
+            "description": "Description",
+            "reportedByName": "Reported By",
+            "directOfficerName": "Direct Officer",
+            "financialLoss": "Financial Loss",
+            "requiresInvestigation": "Requires Investigation"
+          },
+          "injuries": {
+            "personName": "Person Name",
+            "jobTitle": "Job Title",
+            "injuryTypeName": "Injury Type",
+            "bodyArea": "Body Area",
+            "firstAidTypeName": "First Aid Type",
+            "healthStatusName": "Health Status",
+            "medicalFacility": "Medical Facility",
+            "isEmployee": "Is Employee"
+          },
+          "witnesses": {
+            "name": "Name",
+            "jobTitle": "Job Title",
+            "contactNumber": "Contact",
+            "email": "Email",
+            "statement": "Statement",
+            "witnessDate": "Date",
+            "isEmployee": "Is Employee"
+          },
+          "investigations": {
+            "taskNumber": "Task #",
+            "title": "Title",
+            "investigatorName": "Investigator",
+            "stageName": "Stage",
+            "startDate": "Start Date",
+            "dueDate": "Due Date",
+            "statusName": "Status"
+          },
+          "attachments": {
+            "fileName": "File Name",
+            "fileType": "Type",
+            "fileSize": "Size",
+            "uploadedByName": "Uploaded By",
+            "uploadedAt": "Uploaded At"
+          }
+        }
       }
     }
   },
@@ -4282,6 +4333,31 @@
         "confirm": "Delete",
         "deleting": "Deleting…",
         "cancel": "Cancel"
+      },
+      "detail": {
+        "columns": {
+          "overview": {
+            "jsaNumber": "JSA #",
+            "taskName": "Task Name",
+            "locationName": "Location",
+            "departmentName": "Department",
+            "statusName": "Status",
+            "createdByName": "Created By",
+            "createdAt": "Created At",
+            "approvedByName": "Approved By",
+            "approvedAt": "Approved At",
+            "expiryDate": "Expiry Date"
+          },
+          "steps": {
+            "stepNumber": "Step #",
+            "description": "Description",
+            "hazardType": "Hazard Type",
+            "hazardDescription": "Hazard Description",
+            "controlTypeName": "Control Type",
+            "controlDescription": "Control Description",
+            "requiredPPE": "Required PPE"
+          }
+        }
       }
     },
     "hazard": {
@@ -4376,6 +4452,25 @@
           "reportedAt": "Reported At",
           "createdAt": "Created At",
           "lastUpdated": "Last Updated"
+        },
+        "columns": {
+          "overview": {
+            "hazardNumber": "Hazard #",
+            "hazardType": "Type",
+            "description": "Description",
+            "taskOrProcess": "Task / Process",
+            "potentialConsequence": "Potential Consequence",
+            "location": "Location",
+            "source": "Source",
+            "reportedByName": "Reported By",
+            "reportedAt": "Reported At",
+            "statusName": "Status"
+          },
+          "controls": {
+            "controlTypeName": "Control Type",
+            "description": "Description",
+            "requiredPPE": "Required PPE"
+          }
         },
         "controls": {
           "noControls": "No control measures defined. Edit this hazard to add controls.",

@@ -36,7 +36,7 @@ const correctiveActionExportColumns: ListExportColumn<any>[] = [
   { key: 'priority', label: 'Priority', width: 12 },
   { key: 'status', label: 'Status', width: 15 },
   { key: 'assignedToName', label: 'Assigned To', width: 20 },
-  { key: 'dueDate', label: 'Due Date', width: 15, format: 'date' }
+  { key: 'dueDate', label: 'Due Date', width: 15, format: 'date' as const }
 ]
 
 const CorrectiveActionsListView = ({ locale }: { locale: string }) => {

@@ -43,6 +43,8 @@ import {
 import { getApiErrorMessage } from '../utils/getApiErrorMessage'
 import { DetailPageHeader } from '@/components/detail'
 import type { ThemeColor } from '@/@core/types'
+import ExportButton from '@/components/shared/ExportButton'
+import type { ListExportColumn } from '@/utils/listExcelColumns'
 
 interface AuditDetailsHeaderProps {
   audit: AuditDataType
@@ -143,6 +145,79 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
     return null
   }
 
+  const fetchAuditExport = async () => {
+    const detail = audit
+    const rows: any[] = []
+
+    if (detail) {
+      rows.push({
+        _section: 'Overview',
+        auditNumber: detail.auditNumber,
+        auditTypeName: detail.auditTypeName,
+        templateName: detail.templateName,
+        departmentName: detail.departmentName,
+        auditDate: detail.auditDate,
+        statusName: detail.statusName
+      })
+    }
+
+    ;((detail as any)?.findings ?? []).forEach((f: any) => {
+      rows.push({
+        _section: 'Findings',
+        finding: f.finding,
+        recommendation: f.recommendation,
+        assignedToUserName: f.assignedToUserName,
+        departmentName: f.departmentName ?? f.assignedToDepartmentName,
+        statusName: f.statusName ?? f.correctiveStatusName,
+        dueDate: f.dueDate
+      })
+    })
+
+    ;((detail as any)?.attachments ?? []).forEach((a: any) => {
+      rows.push({
+        _section: 'Attachments',
+        fileName: a.fileName,
+        fileType: a.fileType,
+        uploadedBy: a.uploadedBy,
+        uploadedAt: a.uploadedAt
+      })
+    })
+
+    ;((detail as any)?.timeline ?? []).forEach((t: any) => {
+      rows.push({
+        _section: 'Timeline',
+        eventType: t.eventType,
+        eventDate: t.eventDate,
+        userName: t.userName,
+        notes: t.notes
+      })
+    })
+
+    return rows
+  }
+
+  const auditExportDetailColumns: ListExportColumn<any>[] = [
+    { key: '_section', label: 'Section', width: 16 },
+    { key: 'auditNumber', label: 'Audit #', width: 16 },
+    { key: 'auditTypeName', label: 'Type', width: 18 },
+    { key: 'templateName', label: 'Template', width: 20 },
+    { key: 'departmentName', label: 'Department', width: 20 },
+    { key: 'auditDate', label: 'Audit Date', width: 18, format: 'date' as const },
+    { key: 'statusName', label: 'Status', width: 14 },
+    { key: 'finding', label: 'Finding', width: 25 },
+    { key: 'recommendation', label: 'Recommendation', width: 22 },
+    { key: 'assignedToUserName', label: 'Assigned To', width: 20 },
+    { key: 'dueDate', label: 'Due Date', width: 16, format: 'date' as const },
+    { key: 'fileName', label: 'File', width: 22 },
+    { key: 'fileType', label: 'Type', width: 14 },
+    { key: 'uploadedBy', label: 'Uploaded By', width: 20 },
+    { key: 'uploadedAt', label: 'Uploaded At', width: 18, format: 'date' as const },
+    { key: 'eventType', label: 'Event', width: 18 },
+    { key: 'eventDate', label: 'Date', width: 18, format: 'date' as const },
+    { key: 'userName', label: 'User', width: 20 },
+    { key: 'notes', label: 'Notes', width: 25 }
+  ]
+
   return (
     <>
       <Box sx={{ mb: 6 }}>
@@ -177,7 +252,14 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
             </Stack>
           }
           actions={
-            <Stack direction='row' spacing={2}>
+            <Stack direction='row' spacing={2} alignItems='center'>
+              <ExportButton
+                fetcher={fetchAuditExport}
+                columns={auditExportDetailColumns}
+                filename={`Audit_${audit.auditNumber || audit.id}`}
+                sheetName="Audit"
+                title="Audit Detail Report"
+              />
               {renderActions()}
             </Stack>
           }

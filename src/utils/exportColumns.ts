@@ -7,7 +7,7 @@ const n = (field: string, arField?: string) => (row: any) => {
 
 // ─── Module 3: Incidents ─────────────────────────────────────────────────────
 
-import type { IncidentListItem, CorrectiveAction } from '@/types/incidents'
+import type { IncidentListItem, CorrectiveAction, InjuryDetails, Witness, InvestigationDetails, IncidentAttachment } from '@/types/incidents'
 
 export const incidentExportColumns: ListExportColumn<IncidentListItem>[] = [
   { key: (_, idx) => (idx ?? 0) + 1, label: '#', width: 5, align: 'center' },
@@ -30,6 +30,63 @@ export const correctiveActionExportColumns: ListExportColumn<any>[] = [
   { key: 'statusName', label: 'Status', width: 15, labelKey: 'module_3.incidents.correctiveActions.columns.statusName' },
   { key: 'assignedToUserName', label: 'Assigned To', width: 20, labelKey: 'module_3.incidents.correctiveActions.columns.assignedToUserName' },
   { key: 'dueDate', label: 'Due Date', width: 15, format: 'date', labelKey: 'module_3.incidents.correctiveActions.columns.dueDate' }
+]
+
+export const incidentDetailOverviewColumns: ListExportColumn<any>[] = [
+  { key: '_section', label: 'Section', width: 15 },
+  { key: 'incidentNumber', label: 'Incident Number', width: 18, labelKey: 'module_3.incidents.table.columns.incidentNumber' },
+  { key: 'typeName', label: 'Type', width: 20, labelKey: 'module_3.incidents.table.columns.typeName' },
+  { key: 'statusName', label: 'Status', width: 16, labelKey: 'module_3.incidents.table.columns.statusName' },
+  { key: 'incidentDateTime', label: 'Date/Time', width: 22, format: 'date', labelKey: 'module_3.incidents.table.columns.incidentDateTime' },
+  { key: (row) => row.location || row.locationAr || '-', label: 'Location', width: 25, labelKey: 'module_3.incidents.detail.columns.overview.location' },
+  { key: (row) => row.description || row.descriptionAr || '-', label: 'Description', width: 30, labelKey: 'module_3.incidents.detail.columns.overview.description' },
+  { key: 'reportedByName', label: 'Reported By', width: 20, labelKey: 'module_3.incidents.table.columns.reportedByName' },
+  { key: 'directOfficerName', label: 'Direct Officer', width: 20, labelKey: 'module_3.incidents.table.columns.directOfficerName' },
+  { key: 'financialLoss', label: 'Financial Loss', width: 16, labelKey: 'module_3.incidents.detail.columns.overview.financialLoss' },
+  { key: (row) => (row.requiresInvestigation ? 'Yes' : 'No'), label: 'Requires Investigation', width: 20, labelKey: 'module_3.incidents.detail.columns.overview.requiresInvestigation' }
+]
+
+export const incidentInjuryExportColumns: ListExportColumn<any>[] = [
+  { key: '_section', label: 'Section', width: 15 },
+  { key: n('personName', 'personNameAr'), label: 'Person Name', width: 25, labelKey: 'module_3.incidents.detail.columns.injuries.personName' },
+  { key: 'jobTitle', label: 'Job Title', width: 20, labelKey: 'module_3.incidents.detail.columns.injuries.jobTitle' },
+  { key: 'injuryTypeName', label: 'Injury Type', width: 18, labelKey: 'module_3.incidents.detail.columns.injuries.injuryTypeName' },
+  { key: n('bodyArea', 'bodyAreaAr'), label: 'Body Area', width: 18, labelKey: 'module_3.incidents.detail.columns.injuries.bodyArea' },
+  { key: 'firstAidTypeName', label: 'First Aid Type', width: 20, labelKey: 'module_3.incidents.detail.columns.injuries.firstAidTypeName' },
+  { key: 'healthStatusName', label: 'Health Status', width: 18, labelKey: 'module_3.incidents.detail.columns.injuries.healthStatusName' },
+  { key: 'medicalFacility', label: 'Medical Facility', width: 22, labelKey: 'module_3.incidents.detail.columns.injuries.medicalFacility' },
+  { key: (row) => (row.isEmployee ? 'Yes' : 'No'), label: 'Employee', width: 12, labelKey: 'module_3.incidents.detail.columns.injuries.isEmployee' }
+]
+
+export const incidentWitnessExportColumns: ListExportColumn<any>[] = [
+  { key: '_section', label: 'Section', width: 15 },
+  { key: 'name', label: 'Name', width: 25, labelKey: 'module_3.incidents.detail.columns.witnesses.name' },
+  { key: 'jobTitle', label: 'Job Title', width: 20, labelKey: 'module_3.incidents.detail.columns.witnesses.jobTitle' },
+  { key: 'contactNumber', label: 'Contact', width: 18, labelKey: 'module_3.incidents.detail.columns.witnesses.contactNumber' },
+  { key: 'email', label: 'Email', width: 25, labelKey: 'module_3.incidents.detail.columns.witnesses.email' },
+  { key: 'statement', label: 'Statement', width: 30, labelKey: 'module_3.incidents.detail.columns.witnesses.statement' },
+  { key: 'witnessDate', label: 'Date', width: 16, format: 'date', labelKey: 'module_3.incidents.detail.columns.witnesses.witnessDate' },
+  { key: (row) => (row.isEmployee ? 'Yes' : 'No'), label: 'Employee', width: 12, labelKey: 'module_3.incidents.detail.columns.witnesses.isEmployee' }
+]
+
+export const incidentInvestigationExportColumns: ListExportColumn<any>[] = [
+  { key: '_section', label: 'Section', width: 15 },
+  { key: 'taskNumber', label: 'Task #', width: 18, labelKey: 'module_3.incidents.detail.columns.investigations.taskNumber' },
+  { key: n('title', 'titleAr'), label: 'Title', width: 25, labelKey: 'module_3.incidents.detail.columns.investigations.title' },
+  { key: 'investigatorName', label: 'Investigator', width: 20, labelKey: 'module_3.incidents.detail.columns.investigations.investigatorName' },
+  { key: 'stageName', label: 'Stage', width: 16, labelKey: 'module_3.incidents.detail.columns.investigations.stageName' },
+  { key: 'startDate', label: 'Start Date', width: 18, format: 'date', labelKey: 'module_3.incidents.detail.columns.investigations.startDate' },
+  { key: 'dueDate', label: 'Due Date', width: 18, format: 'date', labelKey: 'module_3.incidents.detail.columns.investigations.dueDate' },
+  { key: 'statusName', label: 'Status', width: 16, labelKey: 'module_3.incidents.detail.columns.investigations.statusName' }
+]
+
+export const incidentAttachmentExportColumns: ListExportColumn<any>[] = [
+  { key: '_section', label: 'Section', width: 15 },
+  { key: 'fileName', label: 'File Name', width: 30, labelKey: 'module_3.incidents.detail.columns.attachments.fileName' },
+  { key: 'fileType', label: 'Type', width: 15, labelKey: 'module_3.incidents.detail.columns.attachments.fileType' },
+  { key: 'fileSize', label: 'Size', width: 12, labelKey: 'module_3.incidents.detail.columns.attachments.fileSize' },
+  { key: 'uploadedByName', label: 'Uploaded By', width: 20, labelKey: 'module_3.incidents.detail.columns.attachments.uploadedByName' },
+  { key: 'uploadedAt', label: 'Uploaded At', width: 20, format: 'date', labelKey: 'module_3.incidents.detail.columns.attachments.uploadedAt' }
 ]
 
 // ─── Module 6: Risk Management ───────────────────────────────────────────────
@@ -71,6 +128,52 @@ export const jsaExportColumns: ListExportColumn<any>[] = [
   { key: 'locationName', label: 'Location', width: 20, labelKey: 'risk.jsa.columns.location' },
   { key: 'createdByName', label: 'Created By', width: 20, labelKey: 'risk.jsa.columns.created' },
   { key: 'createdAt', label: 'Created Date', width: 15, format: 'date', labelKey: 'risk.jsa.columns.created' }
+]
+
+export const hazardDetailOverviewColumns: ListExportColumn<any>[] = [
+  { key: '_section', label: 'Section', width: 15 },
+  { key: 'hazardNumber', label: 'Hazard #', width: 15, labelKey: 'risk.hazard.columns.hazardNumber' },
+  { key: 'hazardType', label: 'Type', width: 18, labelKey: 'risk.hazard.columns.hazard' },
+  { key: n('description', 'descriptionAr'), label: 'Description', width: 25, labelKey: 'risk.hazard.detail.columns.overview.description' },
+  { key: n('taskOrProcess', 'taskOrProcessAr'), label: 'Task / Process', width: 25, labelKey: 'risk.hazard.detail.columns.overview.taskOrProcess' },
+  { key: n('potentialConsequence', 'potentialConsequenceAr'), label: 'Potential Consequence', width: 25, labelKey: 'risk.hazard.detail.columns.overview.potentialConsequence' },
+  { key: 'locationName', label: 'Location', width: 20, labelKey: 'risk.hazard.detail.columns.overview.location' },
+  { key: 'source', label: 'Source', width: 15, labelKey: 'risk.hazard.detail.columns.overview.source' },
+  { key: 'reportedByName', label: 'Reported By', width: 20, labelKey: 'risk.hazard.detail.columns.overview.reportedByName' },
+  { key: 'reportedAt', label: 'Reported At', width: 18, format: 'date', labelKey: 'risk.hazard.detail.columns.overview.reportedAt' },
+  { key: 'statusName', label: 'Status', width: 15, labelKey: 'risk.hazard.detail.columns.overview.statusName' }
+]
+
+export const hazardControlExportColumns: ListExportColumn<any>[] = [
+  { key: '_section', label: 'Section', width: 15 },
+  { key: 'controlTypeName', label: 'Control Type', width: 18, labelKey: 'risk.hazard.detail.columns.controls.controlTypeName' },
+  { key: n('description', 'descriptionAr'), label: 'Description', width: 30, labelKey: 'risk.hazard.detail.columns.controls.description' },
+  { key: (row) => (Array.isArray(row.requiredPPE) ? row.requiredPPE.join(', ') : row.requiredPPE || '-'), label: 'Required PPE', width: 25, labelKey: 'risk.hazard.detail.columns.controls.requiredPPE' }
+]
+
+export const jsaDetailOverviewColumns: ListExportColumn<any>[] = [
+  { key: '_section', label: 'Section', width: 15 },
+  { key: 'jsaNumber', label: 'JSA #', width: 15, labelKey: 'risk.jsa.columns.jsaNumber' },
+  { key: n('taskName', 'taskNameAr'), label: 'Task Name', width: 25, labelKey: 'risk.jsa.detail.columns.overview.taskName' },
+  { key: 'locationName', label: 'Location', width: 20, labelKey: 'risk.jsa.detail.columns.overview.locationName' },
+  { key: 'departmentName', label: 'Department', width: 20, labelKey: 'risk.jsa.detail.columns.overview.departmentName' },
+  { key: 'statusName', label: 'Status', width: 15, labelKey: 'risk.jsa.detail.columns.overview.statusName' },
+  { key: 'createdByName', label: 'Created By', width: 20, labelKey: 'risk.jsa.detail.columns.overview.createdByName' },
+  { key: 'createdAt', label: 'Created Date', width: 18, format: 'date', labelKey: 'risk.jsa.detail.columns.overview.createdAt' },
+  { key: 'approvedByName', label: 'Approved By', width: 20, labelKey: 'risk.jsa.detail.columns.overview.approvedByName' },
+  { key: 'approvedAt', label: 'Approved At', width: 18, format: 'date', labelKey: 'risk.jsa.detail.columns.overview.approvedAt' },
+  { key: 'expiryDate', label: 'Expiry Date', width: 15, format: 'date', labelKey: 'risk.jsa.detail.columns.overview.expiryDate' }
+]
+
+export const jsaStepExportColumns: ListExportColumn<any>[] = [
+  { key: '_section', label: 'Section', width: 15 },
+  { key: 'stepNumber', label: 'Step #', width: 10, labelKey: 'risk.jsa.detail.columns.steps.stepNumber' },
+  { key: n('stepDescription', 'stepDescriptionAr'), label: 'Step Description', width: 25, labelKey: 'risk.jsa.detail.columns.steps.description' },
+  { key: n('hazardType', 'hazardTypeAr'), label: 'Hazard Type', width: 18, labelKey: 'risk.jsa.detail.columns.steps.hazardType' },
+  { key: n('hazardDescription', 'hazardDescriptionAr'), label: 'Hazard Description', width: 25, labelKey: 'risk.jsa.detail.columns.steps.hazardDescription' },
+  { key: 'controlTypeName', label: 'Control Type', width: 18, labelKey: 'risk.jsa.detail.columns.steps.controlTypeName' },
+  { key: n('controlDescription', 'controlDescriptionAr'), label: 'Control Description', width: 25, labelKey: 'risk.jsa.detail.columns.steps.controlDescription' },
+  { key: (row) => (Array.isArray(row.requiredPPE) ? row.requiredPPE.join(', ') : row.requiredPPE || '-'), label: 'Required PPE', width: 25, labelKey: 'risk.jsa.detail.columns.steps.requiredPPE' }
 ]
 
 export const reviewExportColumns: ListExportColumn<any>[] = [

@@ -19,6 +19,7 @@ import {
 import { toast } from 'react-hot-toast'
 
 import Link from '@/components/Link'
+import ExportButton from '@/components/shared/ExportButton'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import {
@@ -152,6 +153,21 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined, {
     </Grid>
   )
 
+  const certificateExportColumns = [
+    { key: '_section', label: 'Section', width: 15 },
+    { key: 'certificateNumber', label: 'Certificate #', width: 18 },
+    { key: 'employeeName', label: 'Employee', width: 22 },
+    { key: 'programName', label: 'Program', width: 22 },
+    { key: 'issueDate', label: 'Issue Date', width: 16, format: 'date' as const },
+    { key: 'expiryDate', label: 'Expiry Date', width: 16, format: 'date' as const },
+    { key: (row: any) => row.isExpired ? 'Expired' : 'Valid', label: 'Status', width: 12 }
+  ]
+
+  const fetchCertificateExport = async () => {
+    if (!cert) return []
+    return [{ _section: 'Overview', ...cert }]
+  }
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* Back + Header */}
@@ -182,6 +198,16 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined, {
 
       {/* Actions */}
       <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+        <ExportButton
+          fetcher={fetchCertificateExport}
+          columns={certificateExportColumns}
+          filename={`training-certificate-${cert?.certificateNumber ?? id}-details`}
+          sheetName='Certificate Details'
+          title={`Training Certificate ${cert?.certificateNumber ?? ''} - Details`}
+          langValue={locale as string}
+          iconOnly
+          buttonLabel='Excel'
+        />
         <PermissionGate permission={PERMISSIONS.TRAINING_CERTIFICATES.VIEW}>
           <Button
             variant='contained'

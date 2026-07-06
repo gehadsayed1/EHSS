@@ -13,6 +13,7 @@ import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 
+import ExportButton from '@/components/shared/ExportButton'
 import type { UnifiedTaskItemDTO } from '@/types/unified-task.types'
 import { getSourceTypeColor, getSourceTypeIcon, getSourceTypeLabel, getSourceTypeLabelAr, getStatusColor, getStatusLabel } from '@/views/smss/admin-tasks/constants/unifiedTaskConstants'
 import { resolveTaskUrl } from '@/views/smss/admin-tasks/utils/resolveTaskUrl'
@@ -50,6 +51,24 @@ const TaskPreviewDialog = ({ open, onClose, row, isAr }: Props) => {
       onClose()
       router.push(url)
     }
+  }
+
+  const unifiedTaskExportColumns = [
+    { key: 'title', label: 'Title', width: 25 },
+    { key: 'taskNumber', label: 'Task #', width: 15 },
+    { key: 'sourceNumber', label: 'Source #', width: 18 },
+    { key: 'sourceTypeNameAr', label: 'Source Type', width: 16 },
+    { key: 'assignedToUserName', label: 'Assigned To', width: 20 },
+    { key: 'assignedToDepartmentName', label: 'Department', width: 18 },
+    { key: 'statusAr', label: 'Status', width: 14 },
+    { key: 'myRole', label: 'My Role', width: 14 },
+    { key: 'createdAt', label: 'Created At', width: 18, format: 'date' as const },
+    { key: 'dueDate', label: 'Due Date', width: 16, format: 'date' as const },
+    { key: 'location', label: 'Location', width: 20 }
+  ]
+
+  const fetchUnifiedTaskExport = async () => {
+    return [{ ...row }]
   }
 
   const FieldRow = ({ label, value }: { label: string; value: React.ReactNode }) => (
@@ -91,6 +110,14 @@ const TaskPreviewDialog = ({ open, onClose, row, isAr }: Props) => {
             {row.sourceNumber}
           </Typography>
         </Box>
+        <ExportButton
+          columns={unifiedTaskExportColumns}
+          fetcher={fetchUnifiedTaskExport}
+          filename={`AdminTask_${row.taskNumber || row.taskId}`}
+          iconOnly
+          buttonLabel='Excel'
+          langValue={isAr ? 'ar' : 'en'}
+        />
         <IconButton onClick={onClose} size='small' sx={{ color: 'text.secondary' }}>
           <i className='ri-close-line' style={{ fontSize: 18 }} />
         </IconButton>

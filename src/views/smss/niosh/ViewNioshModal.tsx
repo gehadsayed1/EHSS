@@ -19,6 +19,7 @@ import Alert from '@mui/material/Alert'
 import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
 
+import ExportButton from '@/components/shared/ExportButton'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { getNioshById } from '@/services/nioshService'
 import type { NioshAnalysisDTO } from '@/services/nioshService'
@@ -198,6 +199,27 @@ const ViewNioshModal = ({ open, analysisId, onClose, users = [] }: ViewNioshModa
   const multipliersPresent = analysis?.hm != null || analysis?.vm != null || analysis?.dm != null ||
     analysis?.am != null || analysis?.fm != null || analysis?.cm != null
 
+  const nioshExportColumns = [
+    { key: 'taskName', label: 'Task Name', width: 25 },
+    { key: 'analystName', label: 'Analyst', width: 20 },
+    { key: 'departmentName', label: 'Department', width: 20 },
+    { key: 'analysisDate', label: 'Analysis Date', width: 16, format: 'date' as const },
+    { key: 'loadWeightKg', label: 'Load (kg)', width: 12 },
+    { key: 'h_cm', label: 'H (cm)', width: 10 },
+    { key: 'v_cm', label: 'V (cm)', width: 10 },
+    { key: 'd_cm', label: 'D (cm)', width: 10 },
+    { key: 'a_deg', label: 'A (deg)', width: 10 },
+    { key: 'f_perMin', label: 'F (lifts/min)', width: 14 },
+    { key: 'rwL_Kg', label: 'RWL (kg)', width: 12 },
+    { key: 'li', label: 'LI', width: 8 },
+    { key: 'riskStatusName', label: 'Risk Level', width: 16 }
+  ]
+
+  const fetchNioshExport = async () => {
+    if (!analysis) return []
+    return [{ ...analysis }]
+  }
+
   return (
     <Dialog
       open={open}
@@ -234,9 +256,21 @@ const ViewNioshModal = ({ open, analysisId, onClose, users = [] }: ViewNioshModa
               )}
             </Box>
           </Box>
-          <IconButton onClick={handleClose} size='small' sx={{ flexShrink: 0, mt: 0.5 }}>
-            <i className='ri-close-line' style={{ fontSize: 20 }} />
-          </IconButton>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <ExportButton
+              fetcher={fetchNioshExport}
+              columns={nioshExportColumns}
+              filename={`niosh-analysis-${analysis?.id ?? 'details'}`}
+              sheetName='NIOSH Analysis'
+              title={`NIOSH Analysis - ${analysis?.taskName ?? ''}`}
+              langValue={lang as string}
+              iconOnly
+              buttonLabel='Excel'
+            />
+            <IconButton onClick={handleClose} size='small' sx={{ flexShrink: 0, mt: 0.5 }}>
+              <i className='ri-close-line' style={{ fontSize: 20 }} />
+            </IconButton>
+          </Box>
         </Box>
       </DialogTitle>
 

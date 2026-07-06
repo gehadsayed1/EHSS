@@ -176,3 +176,39 @@ Apply locale-aware (fieldAr || field) fallback to all export column definitions 
 - `src/utils/exportColumns.ts` — all 21 locale-aware column conversions + 2 `any` casts
 - `src/utils/buildListExcelSheet.ts` — passes `options.rtl` to sheet
 - `src/components/dashboard/DashboardExcelButton.tsx` — `ExcelSheet.rtl` field + `buildWorkbook` RTL alignment
+
+## Session Summary — i18n Column Keys + Dictionary Entries + Role Gate + Phase 3 Detail Export
+
+### Goal
+Add translation-key-based column header localization (`labelKey`), fill all missing dictionary entries, add role-based gating to ExportButton, and implement detail page export for all 6 Phase 3 Operations Safety pages.
+
+### Done
+- **Phase 1 infrastructure**: Added `labelKey?: string` to `ListExportColumn`, wired `resolveLabel()` in `ExportButton.tsx` using `useDictionary()`
+- **Phase 0 dictionary entries**: Added `columns` sections with Arabic translations to both `en.json` and `ar.json` for all missing modules — module_1 (employees, users, contracts, licenses, safetyPolicy, safetyRoles, departments, sites, entities), module_2 inspection settings, landing KPI, main training (programs, sessions, plans, certificates), lookups training
+- **Phase 2 `labelKey` coverage**: Added 277 `labelKey` entries across all 54 column sets in `exportColumns.ts` — every column maps to its dictionary path
+- **Dictionary path validation**: Fixed 27 invalid labelKey paths — corrected 12 paths (review riskTitle→risk, corrector module_2→auditModule, contractor→contractingParty, templates type→category) and added 15 missing dict keys to both en/ar.json
+- **Role gate**: Added `requiredRoles` prop to `ExportButton` with default `['Admin', 'SafetyManager', 'CEO']` — all export buttons globally gated via `useAppPermission().hasAnyRole()`
+- **Phase 3 detail export**: Added `ExportButton` with multi-section fetchers to all 6 Operations Safety detail pages:
+  1. `WorkPermitDetail.tsx` — 4 sections (Overview, Requirements, Workers, Timeline)
+  2. `PermitDetail.tsx` (Confined Space) — 4 sections (Overview, Workers, Gas Readings, Timeline)
+  3. `EnvironmentalCaseDetail.tsx` — 3 sections (Overview, Requirements, Timeline)
+  4. `EquipmentDetail.tsx` — 5 sections (Overview, Inspections, PPMs, Calibrations, Attachments)
+  5. `EvacuationDetail.tsx` — 3 sections (Overview, Team Members, Timeline)
+  6. `AuditDetails.tsx` (via AuditDetailsHeader.tsx) — 4 sections (Overview, Findings, Attachments, Timeline)
+
+### Verification
+- `npx tsc --noEmit`: timeout (project size), syntax verified by Node.js parser (0 bracket imbalances, 277 labelKeys across 61 column sets)
+- `en.json` and `ar.json`: both parse as valid JSON
+
+### Relevant Files
+- `src/components/shared/ExportButton.tsx` — added `requiredRoles` prop, `useAppPermission` role gate
+- `src/utils/exportColumns.ts` — 277 labelKey additions + 12 path corrections
+- `src/data/dictionaries/en.json` — 20+ new `columns` sections
+- `src/data/dictionaries/ar.json` — parallel Arabic entries
+- `src/views/smss/module2/work-permits/detail/WorkPermitDetail.tsx` — ExportButton with 4-section fetcher
+- `src/views/smss/module2/confined-spaces/detail/PermitDetail.tsx` — ExportButton with 4-section fetcher
+- `src/views/smss/module2/environmental-cases/detail/EnvironmentalCaseDetail.tsx` — ExportButton with 3-section fetcher
+- `src/views/smss/module2/equipment/detail/EquipmentDetail.tsx` — ExportButton with 5-section fetcher
+- `src/views/smss/module2/evacuations/detail/EvacuationDetail.tsx` — ExportButton with 3-section fetcher
+- `src/views/smss/module2/audits/AuditDetailsHeader.tsx` — ExportButton with 4-section fetcher
+- `docs/detailPrintExportTracker.md` — updated Phase 3 status, role gate notes

@@ -27,6 +27,8 @@ import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
 import type { ThemeColor } from '@/@core/types'
 
 import { DetailPageHeader } from '@/components/detail'
+import ExportButton from '@/components/shared/ExportButton'
+import type { ListExportColumn } from '@/utils/listExcelColumns'
 import { ACTION_CONFIGS } from '../types/event-contracts'
 import { WorkPermitDetailProvider } from './WorkPermitDetailContext'
 import WorkPermitOverviewContent from './WorkPermitOverviewContent'
@@ -276,6 +278,92 @@ return {
 
   const dialogTitle = dialogMode ? (t?.workflow?.[dialogMode] ?? dialogMode) : ''
 
+  const workPermitExportDetailColumns: ListExportColumn<any>[] = [
+    { key: '_section', label: 'Section', width: 16 },
+    { key: 'permitNumber', label: 'Permit #', width: 16 },
+    { key: 'templateName', label: 'Template', width: 20 },
+    { key: 'location', label: 'Location', width: 20 },
+    { key: 'executorName', label: 'Executor', width: 20 },
+    { key: 'startTime', label: 'Start Time', width: 18 },
+    { key: 'endTime', label: 'End Time', width: 18 },
+    { key: 'issueDate', label: 'Issue Date', width: 18 },
+    { key: 'statusName', label: 'Status', width: 14 },
+    { key: 'itemName', label: 'Item', width: 20 },
+    { key: 'isCompleted', label: 'Completed', width: 12 },
+    { key: 'notes', label: 'Notes', width: 25 },
+    { key: 'workerName', label: 'Worker', width: 20 },
+    { key: 'task', label: 'Task', width: 20 },
+    { key: 'eventType', label: 'Event', width: 18 },
+    { key: 'eventDate', label: 'Date', width: 18 },
+    { key: 'userName', label: 'User', width: 20 }
+  ]
+
+  const fetchWorkPermitExport = async () => {
+    if (!permitIdRef.current) return []
+    const d: any = await getPermitById(permitIdRef.current)
+    const rows: any[] = []
+
+    if (d) {
+      rows.push({
+        _section: 'Overview',
+        permitNumber: d.permitNumber,
+        templateName: d.templateName,
+        location: d.location || d.locationAr,
+        executorName: d.executorName,
+        startTime: d.startTime,
+        endTime: d.endTime,
+        issueDate: d.issueDate,
+        statusName: d.statusName
+      })
+    }
+
+    ;(d?.requirements ?? []).forEach((req: any) => {
+      rows.push({
+        _section: 'Requirements',
+        itemName: req.itemName,
+        isCompleted: req.isCompleted ? 'Yes' : 'No',
+        notes: req.notes
+      })
+    })
+
+    ;(d?.workers ?? []).forEach((w: any) => {
+      rows.push({
+        _section: 'Workers',
+        workerName: w.workerName,
+        task: w.task,
+        statusName: w.status ?? w.statusName
+      })
+    })
+
+    const timelineEvents: Array<{ eventType: string; eventDate: string | null; userName: string; notes: string }> = []
+    if (d.createdAt) {
+      timelineEvents.push({ eventType: 'Permit Created', eventDate: d.createdAt, userName: d.createdByName ?? '-', notes: '' })
+    }
+    if (d.isDeptHeadSigned && d.deptHeadSignedAt) {
+      timelineEvents.push({ eventType: 'Dept. Head Signed', eventDate: d.deptHeadSignedAt, userName: '', notes: '' })
+    }
+    if (d.isGroupSupervisorSigned && d.groupSupervisorSignedAt) {
+      timelineEvents.push({ eventType: 'Group Supervisor Signed', eventDate: d.groupSupervisorSignedAt, userName: '', notes: '' })
+    }
+    if (d.isSafetySupervisorSigned && d.safetySupervisorSignedAt) {
+      timelineEvents.push({ eventType: 'Safety Supervisor Signed', eventDate: d.safetySupervisorSignedAt, userName: '', notes: '' })
+    }
+    if (d.workStartedAt) {
+      timelineEvents.push({ eventType: 'Work Started', eventDate: d.workStartedAt, userName: '', notes: '' })
+    }
+    if (d.isExecutorCompleted && d.executorCompletedAt) {
+      timelineEvents.push({ eventType: 'Work Completed', eventDate: d.executorCompletedAt, userName: '', notes: '' })
+    }
+    if (d.isSafetyManagerClosed && d.safetyManagerClosedAt) {
+      timelineEvents.push({ eventType: 'Permit Closed', eventDate: d.safetyManagerClosedAt, userName: '', notes: '' })
+    }
+    timelineEvents.forEach((ev) => {
+      rows.push({ _section: 'Timeline', ...ev })
+    })
+
+    return rows
+  }
+
   if (!permit) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 12, gap: 2 }}>
@@ -299,6 +387,15 @@ return {
             </Typography>
           }
           icon={<FileKey size={26} style={{ color: 'white' }} />}
+          actions={
+            <ExportButton
+              fetcher={fetchWorkPermitExport}
+              columns={workPermitExportDetailColumns}
+              filename={`WorkPermit_${permit.permitNumber || permit.id}`}
+              sheetName='Work Permit'
+              title='Work Permit Detail Report'
+            />
+          }
         />
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
