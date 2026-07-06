@@ -53,7 +53,8 @@ interface AuditDetailsHeaderProps {
 const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
   audit
 }) => {
-  const { lang } = useParams()
+  const params = useParams()
+  const lang = (params?.lang as string) ?? 'en'
   const theme = useTheme()
   const isAr = lang === 'ar'
   const { refreshAudit } = useAuditDetail()

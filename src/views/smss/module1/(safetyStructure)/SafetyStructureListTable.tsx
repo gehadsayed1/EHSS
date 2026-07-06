@@ -87,7 +87,7 @@ const SafetyStructureListTable = () => {
   const [EmployeesList, setEmployeesList] = useState<Employee[]>([])
   const [isStructureViewOpen, setIsStructureViewOpen] = useState(false)
   const params = useParams()
-  const { lang: locale } = params
+  const locale = (params?.lang as string) ?? 'en'
   const router = useRouter()
 
   const fetchEmployees = async () => {

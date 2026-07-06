@@ -152,7 +152,7 @@ const SafetyPolicyListTable = () => {
     entities: ExternalEntitiesType[]
   }>()
 
-  const { lang: locale } = params
+  const locale = (params?.lang as string) ?? 'en'
 
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
     children,
@@ -662,7 +662,7 @@ const SafetyPolicyListTable = () => {
                   }}
                 />
                 <ExportButton
-                  fetcher={() => safetyPolicyService.getPagedPolicies({ PageSize: 10000 }).then(r => r.items || [])}
+                  fetcher={() => safetyPolicyService.getPagedPolicies({ PageSize: 10000 }).then(r => r.data?.data ?? [])}
                   columns={safetyPolicyExportColumns}
                   filename='safety-policies'
                   sheetName='Safety Policies'
