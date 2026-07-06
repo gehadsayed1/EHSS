@@ -3,6 +3,7 @@ export type ListExportKey<T> = keyof T | (keyof T)[] | string | ((item: T, index
 export interface ListExportColumn<T = any> {
   key: ListExportKey<T>
   label: string
+  labelKey?: string
   width?: number
   format?: 'date' | 'number' | 'text'
   align?: 'left' | 'center' | 'right'

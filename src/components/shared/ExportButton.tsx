@@ -9,6 +9,7 @@ import { useSession } from 'next-auth/react'
 import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 import { buildListExcelSheet } from '@/utils/buildListExcelSheet'
 import { buildWorkbook } from '@/components/dashboard/DashboardExcelButton'
+import { useDictionary } from '@/contexts/DictionaryContext'
 import type { ListExportColumn } from '@/utils/listExcelColumns'
 
 interface ExportButtonProps<T = any> {
@@ -46,6 +47,18 @@ export default function ExportButton<T = any>({
   const [exporting, setExporting] = useState(false)
   const { data: session } = useSession()
   const { base64: logoBase64, isLoading: logoLoading } = useBase64Img()
+  const dictionary = useDictionary()
+
+  const resolveLabel = (col: ListExportColumn): string => {
+    if (!col.labelKey) return col.label
+    const parts = col.labelKey.split('.')
+    let val: any = dictionary
+    for (const part of parts) {
+      val = val?.[part]
+      if (val === undefined) return col.label
+    }
+    return typeof val === 'string' ? val : col.label
+  }
 
   const handleClick = async () => {
     if (exporting) return
@@ -58,7 +71,11 @@ export default function ExportButton<T = any>({
           ? session?.user?.fullNameAr || session?.user?.fullName
           : session?.user?.fullName || session?.user?.fullNameAr
 
-      const sheets = buildListExcelSheet(data, columns, {
+      const resolvedColumns = columns.map((col) => ({
+        ...col,
+        label: resolveLabel(col)
+      }))
+      const sheets = buildListExcelSheet(data, resolvedColumns, {
         filename,
         sheetName: sheetName ?? filename,
         title,
