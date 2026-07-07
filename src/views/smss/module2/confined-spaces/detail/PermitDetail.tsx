@@ -96,6 +96,7 @@ return n >= 0 && n <= 3 ? n : 0
   })
 
   const [permit, setPermit] = useState(initialPermit)
+  const [printReady, setPrintReady] = useState(false)
   const permitIdRef = useRef(permit?.id)
   const { data: session } = useSession()
   const currentUserRef = useRef<string | null>(null)
@@ -121,6 +122,7 @@ return n >= 0 && n <= 3 ? n : 0
     if (initialPermit) {
       setPermit(initialPermit)
       permitIdRef.current = initialPermit.id
+      setPrintReady(true)
     }
   }, [initialPermit])
 
@@ -324,7 +326,7 @@ return {
           }
           icon={<DoorOpen size={26} style={{ color: 'white' }} />}
           actions={
-            <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!permit} label={'Print'} />
+            <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !permit} label={'Print'} />
           }
         />
 

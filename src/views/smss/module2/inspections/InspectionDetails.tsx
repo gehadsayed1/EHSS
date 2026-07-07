@@ -178,6 +178,7 @@ const InspectionDetails = ({
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') ?? 'overview')
   const [data, setData] = useState<InspectionDataType | null>(null)
   const [loading, setLoading] = useState(true)
+  const [printReady, setPrintReady] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
   const [questions, setQuestions] = useState<InspectionChecklistItem[] | null>(null)
   const [isPerformDialogOpen, setIsPerformDialogOpen] = useState(false)
@@ -234,6 +235,7 @@ const InspectionDetails = ({
       const res = await fetchInspectionDetails(id) // Use details service
 
       setData(res)
+      setPrintReady(true)
     } catch (error) {
       console.error(error)
 
@@ -406,7 +408,7 @@ const InspectionDetails = ({
           resolveTemplateName={resolveTemplateName}
           actions={
             <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-              <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!data} label={'Print'} />
+              <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !data} label={'Print'} />
               <Button
                 variant='outlined'
                 startIcon={isExporting ? <CircularProgress size={16} /> : <DownloadCloud size={16} />}

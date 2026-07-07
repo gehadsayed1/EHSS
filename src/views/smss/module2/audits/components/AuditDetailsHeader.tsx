@@ -71,13 +71,14 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
   const [dialogOpen, setDialogOpen] = useState(false)
   const [actionType, setActionType] = useState<'start' | 'sign' | 'close' | null>(null)
   const [signature, setSignature] = useState('')
+  const [printReady, setPrintReady] = useState(false)
 
   const [mounted, setMounted] = useState(false)
   const { base64: base64Logo } = useBase64Img()
   const { printRef, isPrinting, handlePrint } = useDetailPrint({
     fileName: () => `audit-${audit?.auditNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
   })
-  useEffect(() => { setMounted(true) }, [])
+  useEffect(() => { setMounted(true); setPrintReady(true) }, [])
 
   const handleOpenDialog = (type: 'start' | 'sign' | 'close') => {
     setActionType(type)
@@ -204,7 +205,7 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
           }
           actions={
             <Stack direction='row' spacing={2} alignItems='center'>
-              <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!audit} label={isAr ? 'طباعة' : 'Print'} />
+              <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !audit} label={isAr ? 'طباعة' : 'Print'} />
               {renderActions()}
             </Stack>
           }

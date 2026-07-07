@@ -95,6 +95,7 @@ const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }:
   })
 
   const [permit, setPermit] = useState(initialPermit)
+  const [printReady, setPrintReady] = useState(false)
 
   const signaturesRef = useRef<Record<string, string | null>>({
     deptHeadSignature: null,
@@ -118,6 +119,7 @@ const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }:
     if (initialPermit) {
       setPermit(initialPermit)
       permitIdRef.current = initialPermit.id
+      setPrintReady(true)
     }
   }, [initialPermit])
 
@@ -327,7 +329,7 @@ return {
           }
           icon={<FileKey size={26} style={{ color: 'white' }} />}
           actions={
-            <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!permit} label={'Print'} />
+            <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !permit} label={'Print'} />
           }
         />
 

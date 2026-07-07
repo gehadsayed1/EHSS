@@ -87,6 +87,7 @@ const EquipmentDetail = ({
   }
 
   const [equipment] = useState<EquipmentDTO>(initialEquipment)
+  const [printReady, setPrintReady] = useState(false)
   const [inspections, setInspections] = useState<InspectionDTO[]>(initialInspections)
   const [ppms, setPpms] = useState<PPMDTO[]>(initialPpms)
   const [calibrations, setCalibrations] = useState<CalibrationDTO[]>(initialCalibrations)
@@ -112,7 +113,7 @@ const EquipmentDetail = ({
   const { printRef, isPrinting, handlePrint } = useDetailPrint({
     fileName: () => `equipment-${equipment?.equipmentNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
   })
-  useEffect(() => { setMounted(true) }, [])
+  useEffect(() => { setMounted(true); setPrintReady(true) }, [])
 
   // Derive nextPpmDate — prefer API value, fall back to PPM data if null
   const derivedNextPpmDate = useMemo(() => {
@@ -223,7 +224,7 @@ return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
             icon={<Wrench size={24} style={{ color: 'white' }} />}
             actions={
               <Stack direction='row' spacing={2} alignItems='center'>
-                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!equipment} label={'Print'} />
+                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !equipment} label={'Print'} />
               </Stack>
             }
           />

@@ -58,6 +58,7 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
   const [risk, setRisk] = useState<RiskDataType | null>(initialRisk ?? null)
   const [loading, setLoading] = useState(!initialRisk)
   const [error, setError] = useState<string | null>(null)
+  const [printReady, setPrintReady] = useState(false)
   const [departments, setDepartments] = useState<Department[]>([])
   const [users, setUsers] = useState<User[]>([])
   const [sites, setSites] = useState<Site[]>([])
@@ -95,6 +96,7 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
           setError(t?.detail?.notFound ?? 'Risk not found.')
         } else {
           setRisk(data)
+          setPrintReady(true)
         }
       })
       .catch(err => {
@@ -193,7 +195,7 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
               <DetailPrintButton
                 onClick={handlePrint}
                 loading={isPrinting}
-                disabled={!risk || loading}
+                disabled={!printReady || !risk || loading}
                 label={t?.detail?.print ?? 'Print'}
               />
             </PermissionGate>

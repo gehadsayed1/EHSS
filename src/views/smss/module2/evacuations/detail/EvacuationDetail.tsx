@@ -280,6 +280,7 @@ const EvacuationDetail = ({
   }
 
   const [evacuation, setEvacuation] = useState<EvacuationDetailDto>(initialEvacuation)
+  const [printReady, setPrintReady] = useState(false)
   const searchParams = useSearchParams()
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') ?? 'overview')
 
@@ -318,7 +319,7 @@ const EvacuationDetail = ({
   const { printRef, isPrinting, handlePrint } = useDetailPrint({
     fileName: () => `evacuation-${evacuation?.evacuationNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
   })
-  useEffect(() => { setMounted(true) }, [])
+  useEffect(() => { setMounted(true); setPrintReady(true) }, [])
 
   const showSnackbar = (message: string, severity: 'success' | 'error') =>
     setSnackbar({ open: true, message, severity })
@@ -502,7 +503,7 @@ return
             icon={<i className='ri-run-line' style={{ fontSize: 24, color: 'white' }} />}
             actions={
               <Stack direction='row' spacing={2} alignItems='center' flexWrap='wrap'>
-                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!evacuation} label={'Print'} />
+                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !evacuation} label={'Print'} />
                 {isPlanned && (
                   <PermissionGate permission={PERMISSIONS.EVACUATION.EDIT}>
                     <Button
