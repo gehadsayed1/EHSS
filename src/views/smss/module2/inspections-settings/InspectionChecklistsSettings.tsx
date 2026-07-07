@@ -10,6 +10,9 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 
 import InspectionChecklistsListTable from './InspectionChecklistsListTable'
 import type { InspectionChecklistsTableHandle } from './InspectionChecklistsListTable'
+import ExportButton from '@/components/shared/ExportButton'
+import { inspChecklistExportColumns } from '@/utils/exportColumns'
+import { getInspectionChecklists } from '@/services/operations-safety-services/inspections'
 
 export default function InspectionChecklistsSettings() {
   const router = useRouter()
@@ -62,6 +65,14 @@ export default function InspectionChecklistsSettings() {
           >
             {dictionary['module_2'].settings['inspection-checklists']['add-new-inspection-checklist']}
           </Button>
+          <ExportButton
+            fetcher={() => getInspectionChecklists({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+            columns={inspChecklistExportColumns}
+            filename="Inspection_Checklists"
+            sheetName="Checklists"
+            title="Inspection Checklists"
+            langValue={lang}
+          />
         </Box>
       </Box>
       <InspectionChecklistsListTable ref={tableRef} />

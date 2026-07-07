@@ -24,6 +24,8 @@ import type { TaskFilters } from './TaskFilters'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useTaskTranslations } from '@/hooks/useTaskTranslations'
+import ExportButton from '@/components/shared/ExportButton'
+import { taskExportColumns } from '@/utils/exportColumns'
 
 const EmptyState = ({
   hasFilters, ssrDepartments, ssrSites, t, onCreateSuccess
@@ -198,6 +200,17 @@ return
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+          <ExportButton
+            fetcher={async () => {
+              const { fetchTasksPagedClient } = await import('@/services/taskService')
+              const result = await fetchTasksPagedClient({ PageSize: 10000 })
+              return result.items || []
+            }}
+            columns={taskExportColumns}
+            filename='safety-tasks'
+            sheetName='Tasks'
+            rtl={isAr}
+          />
           <PermissionGate permission={PERMISSIONS.TASKS.CREATE}>
             <OpenDialogOnElementClick
               element={Button}

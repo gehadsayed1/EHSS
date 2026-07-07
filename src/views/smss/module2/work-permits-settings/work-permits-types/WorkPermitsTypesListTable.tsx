@@ -40,6 +40,8 @@ import type { WorkPermitType } from '@/services/operations-safety-services/workP
 import { deleteWorkPermitTypeAction } from '@/server/actions/workPermitTemplateActions'
 import WorkPermitsTypesForm from './WorkPermitsTypesForm'
 import type { ShowToastFn } from './WorkPermitsTypesForm'
+import ExportButton from '@/components/shared/ExportButton'
+import { wpTypeExportColumns } from '@/utils/exportColumns'
 
 const DEFAULT_PAGE_SIZE = 10
 
@@ -254,6 +256,14 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
           >
             {t?.settings?.types?.addButton ?? 'Add Type'}
           </Button>
+          <ExportButton
+            fetcher={() => getWorkPermitsTypes({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+            columns={wpTypeExportColumns}
+            filename="Work_Permit_Types"
+            sheetName="Types"
+            title="Work Permit Types"
+            langValue={langValue}
+          />
         </Box>
       </Box>
 

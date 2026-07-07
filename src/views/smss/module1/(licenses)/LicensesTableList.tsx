@@ -60,6 +60,8 @@ import type { FilterField } from '../SearchFilterBar'
 import SearchFilterBar from '../SearchFilterBar'
 import { licenseService } from '@/services/(companyDataModule)/licenseService'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
+import ExportButton from '@/components/shared/ExportButton'
+import { licenseExportColumns } from '@/utils/exportColumns'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
@@ -450,6 +452,16 @@ const LicensesTableList = () => {
                           dialogProps={{ refetch: refetch }}
                         />
                       </PermissionGate>
+                      <ExportButton
+                        fetcher={async () => {
+                          const result = await licenseService.getPagedLicenses({ PageSize: 10000 })
+                          return result.items || []
+                        }}
+                        columns={licenseExportColumns}
+                        filename='licenses'
+                        sheetName='Licenses'
+                        rtl={locale === 'ar'}
+                      />
                       <PermissionGate permission={PERMISSIONS.LICENSES.VIEW}>
                         <OpenDialogOnElementClick
                           element={Button}

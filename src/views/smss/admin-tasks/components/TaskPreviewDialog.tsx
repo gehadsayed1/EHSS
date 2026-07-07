@@ -1,5 +1,8 @@
 'use client'
 
+import { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
+
 import { useRouter } from 'next/navigation'
 
 import Box from '@mui/material/Box'
@@ -14,9 +17,12 @@ import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 
 import type { UnifiedTaskItemDTO } from '@/types/unified-task.types'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import { getSourceTypeColor, getSourceTypeIcon, getSourceTypeLabel, getSourceTypeLabelAr, getStatusColor, getStatusLabel } from '@/views/smss/admin-tasks/constants/unifiedTaskConstants'
 import { resolveTaskUrl } from '@/views/smss/admin-tasks/utils/resolveTaskUrl'
 import { useSSRSafeDate } from '@/utils/dateFormat'
+import TaskPreviewPrintContent from './TaskPreviewPrintContent'
 
 interface Props {
   open: boolean
@@ -28,6 +34,13 @@ interface Props {
 const TaskPreviewDialog = ({ open, onClose, row, isAr }: Props) => {
   const router = useRouter()
   const { formatDate } = useSSRSafeDate()
+
+  const { printRef, isPrinting, isReady, handlePrint } = useDetailPrint({ fileName: `AdminTask_${row.taskNumber || row.taskId}` })
+  const [printReady, setPrintReady] = useState(false)
+
+  useEffect(() => {
+    if (row) setPrintReady(true)
+  }, [row])
 
   const sourceLabel = isAr ? getSourceTypeLabelAr(row.sourceType) : getSourceTypeLabel(row.sourceType)
   const sourceIcon = getSourceTypeIcon(row.sourceType)
@@ -91,6 +104,11 @@ const TaskPreviewDialog = ({ open, onClose, row, isAr }: Props) => {
             {row.sourceNumber}
           </Typography>
         </Box>
+        <DetailPrintButton
+          loading={isPrinting}
+          disabled={!printReady || !isReady}
+          onClick={handlePrint}
+        />
         <IconButton onClick={onClose} size='small' sx={{ color: 'text.secondary' }}>
           <i className='ri-close-line' style={{ fontSize: 18 }} />
         </IconButton>
@@ -200,6 +218,13 @@ const TaskPreviewDialog = ({ open, onClose, row, isAr }: Props) => {
           {isAr ? 'عرض في التطبيق' : 'View in App'}
         </Button>
       </DialogActions>
+
+      {createPortal(
+        <div style={{ display: 'none' }}>
+          <TaskPreviewPrintContent ref={printRef} row={row} isAr={isAr} />
+        </div>,
+        document.body
+      )}
     </Dialog>
   )
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 
 import { useRouter, useParams } from 'next/navigation'
 
@@ -29,7 +29,8 @@ import { ThemeProvider, createTheme } from '@mui/material/styles'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServices'
 import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
-import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTableModal'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import { ShowAttachmentDialog } from '../ShowAttachmentsDialog'
 import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTypes'
@@ -58,7 +59,12 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
   const [sections, setSections] = useState<any[]>([])
   const [approvals, setApprovals] = useState<any[]>([])
   const [distributions, setDistributions] = useState<any[]>([])
-  const printRef = useRef<HTMLDivElement | null>(null)
+  const { printRef, isPrinting, setIsReady: setPrintReady, handlePrint } = useDetailPrint({
+    fileName: () =>
+      `${(policy?.policyNumber || dict.title || 'safety-policy')
+        .replace(/\s+/g, '-')
+        .toLowerCase()}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
 
   const distributedDepartments = distributions.filter(d => d.departmentId && d.departmentName)
   const distributedEmployees = distributions.filter(d => d.employeeId && d.employeeName)
@@ -97,6 +103,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
         console.error('Failed to fetch full policy data for view', error)
       } finally {
         setLoading(false)
+        setPrintReady(true)
       }
     }
 
@@ -114,14 +121,6 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
       document.title = 'SSMS'
     }
   }, [policy, dict.title])
-
-  const handlePrint = async () => {
-    const fileName = `${(policy?.policyNumber || dict.title || 'safety-policy')
-      .replace(/\s+/g, '-')
-      .toLowerCase()}-${new Date().toISOString().split('T')[0]}.pdf`
-
-    await exportToPdfWithFileName(printRef.current, fileName)
-  }
 
   const lightPrintTheme = useMemo(
     () =>
@@ -501,14 +500,12 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                 </Box>
                 <Box className='flex gap-4'>
                   <PermissionGate permission={PERMISSIONS.SAFETY_POLICY.VIEW}>
-                    <Button
+                    <DetailPrintButton
                       onClick={handlePrint}
-                      variant='contained'
-                      color='secondary'
-                      startIcon={<i className='ri-printer-line' />}
-                    >
-                      {dictionary.shared?.Print || 'Print'}
-                    </Button>
+                      loading={isPrinting}
+                      disabled={!policy || loading}
+                      label={dictionary.shared?.Print || 'Print'}
+                    />
                   </PermissionGate>
                 </Box>
               </Box>

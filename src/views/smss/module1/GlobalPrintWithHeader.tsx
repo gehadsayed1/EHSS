@@ -65,7 +65,7 @@ const GlobalPrintWithHeader = forwardRef<HTMLDivElement, GlobalPrintWithHeaderPr
             {/* الجزء الأيسر: شعار الشركة وتفاصيل المستند */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <img src={logoToUse} alt='Logo' style={{ height: 50, width: 'auto', objectFit: 'contain' }} />
+                <img src={logoToUse} alt='Logo' style={{ height: 125, width: 'auto', objectFit: 'contain' }} />
                 <Box
                   sx={{
                     height: 45,

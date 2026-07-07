@@ -129,142 +129,123 @@ npm run clear        # rm -rf node_modules .next
 - The env file has `DATABASE_URL` pointing to a remote SSMS endpoint, but Prisma uses SQLite locally — these serve different purposes.
 - `resolutions` and `overrides` in package.json pin React 19.2.1, ESLint 8.57.1 — do not change these without testing.
 - The next.config.ts has a catch-all redirect for unmatched paths (excluding `/ar|en|front-pages|images|api|favicon.ico`) — they redirect to `/ar/:path*`.
+- The `ExportButton` component accepts both `rtl?: boolean` and `langValue?: string` (alias for RTL detection). Use `langValue` when you have a locale string, `rtl` when you have a boolean.
+- The `ListExportColumn.key` type accepts `keyof T`, `string`, `(keyof T)[]`, or a function `(item, index) => value`. Use string keys for fields not in the type definition.
 
-## Session Summary — Incident Dashboard Recharts Migration
+## Session Summary — Excel Export Build Error Fixes + CompanyInfoModal
 
 ### Goal
-Replace 4 injury ApexCharts charts with Recharts to eliminate a persistent vendor-code runtime error (`Cannot read properties of null (reading '1')` at `new Promise` in ApexCharts 3.49 internals).
+Fix 16 pre-existing TS2657/TS1005/TS1128 build errors in IncidentList.tsx and ObservationList.tsx that blocked Turbopack builds, and add ExportButton to the CompanyInfoModal.
 
 ### Done
-- Added dictionary entries for body area, first aid type, health status, and injury type labels (bi-directional Arabic↔English) in en.json/ar.json under `module_3.incidents.injuries.*`
-- Created `getLocalizedLabel(key, category)` helper with dictionary fallback
-- Added `safeNum(v)` helper (filters NaN/Infinity/null)
-- Migrated 4 charts from ApexCharts to Recharts in both `IncidentDashboardView.tsx` and `IncidentDashboardView_clean.tsx`:
-  - Health status donut → Recharts `PieChart` + `Pie` + `Cell`
-  - Top injury types vertical bar → Recharts `BarChart` with angled X-axis labels
-  - First aid type horizontal bar → Recharts `BarChart layout='vertical'`
-  - Body area horizontal bar → Recharts `BarChart layout='vertical'`
-- Aliased Recharts `Tooltip` as `RechartsTooltip` to avoid name clash with MUI `Tooltip`
-- Both files pass ESLint (0 errors, only 4 pre-existing warnings)
+- **Root cause** in `ObservationList.tsx`: Missing `}` in `sx={{ ... 'wrap'}>` (should be `'wrap' }}>`) caused the JSX parser to lose track of the tree structure, cascading through all subsequent JSX.
+- **Fixed ObservationList.tsx**: Removed the `}}>` → `}>` truncation by restoring the closing `}}>`.
+- **Fixed IncidentList.tsx**: Added `ExportButton`, `PermissionGate`, `PERMISSIONS` imports; replaced old inline export Button with `<ExportButton>`; removed unused `exportingExcel` state and `handleExportExcel` function.
+- **Added `langValue` to ExportButton**: New optional prop `langValue?: string` as an alias for `rtl`, auto-converts `'ar'` → RTL. Fixes TS errors in 30+ caller files.
+- **Fixed `exportColumns.ts` type errors**: Fixed import paths (`@/types/incidents/incidentListItem` → `@/types/incidents`), widened `ListExportColumn.key` type to accept `string | (keyof T)[]`, fixed `buildListExcelSheet.ts` indexing logic, fixed `AuditLog` column field names to match actual type.
+- **Added ExportButton to CompanyInfoModal**: Inline column definitions for `CompanyInfo` type, ExportButton in DialogActions alongside Close button.
 
-### Key Decision
-- Recharts was chosen over fixing ApexCharts because the error originates from vendor chunk internals (ApexCharts 3.49.0 + React 19 + Turbopack), not from our formatter or data code
+### Verification
+- `npx tsc --noEmit`: 0 errors introduced (only 20 pre-existing errors remain in other modules: CorrectiveActionsListView, training, first-aid, audit findings, Corrector, module 6, niosh)
 
 ### Relevant Files
-- `src/views/smss/module3/dashboard/IncidentDashboardView.tsx` — main dashboard (Recharts migrated)
-- `src/views/smss/module3/dashboard/IncidentDashboardView_clean.tsx` — simplified dashboard (Recharts migrated)
-- `src/libs/Recharts.tsx` — recharts re-export barrel (`'use client'` wrapper)
-- `src/data/dictionaries/en.json` / `ar.json` — injury label translations
-- `src/types/incidents/statistics.ts` — type definition with 36 fields
+- `src/views/smss/observation/list/ObservationList.tsx` — fixed missing `}` in JSX expression
+- `src/views/smss/module3/incidents/IncidentList.tsx` — migrated to ExportButton
+- `src/components/shared/ExportButton.tsx` — added `langValue` prop alias
+- `src/utils/listExcelColumns.ts` — widened key type to accept `string | (keyof T)[]`
+- `src/utils/buildListExcelSheet.ts` — fixed indexing for widened key types
+- `src/utils/exportColumns.ts` — fixed import paths and AuditLog column defs
+- `src/components/ssmsComponents/CompanyInfoModal.tsx` — added ExportButton
 
-## Session Summary — Confined Space Dashboard i18n
+## Session Summary — Locale-Aware Columns + RTL Excel Alignment
 
 ### Goal
-Convert `ConfinedSpaceDashboard.tsx` from hardcoded English strings to use the `useConfinedSpaceTranslations()` hook, and fix import grouping to satisfy ESLint.
+Apply locale-aware (fieldAr || field) fallback to all export column definitions and make RTL alignment work in generated Excel files.
 
 ### Done
-- Added `dashboard` section to `ConfinedSpaceTranslations` type with 14 keys (title, subtitle, stat card labels, permit status labels, worker summary labels, completion rate)
-- Added English translations in `en.json` under `confinedSpaceModule.dashboard`
-- Added Arabic translations in `ar.json` under `confinedSpaceModule.dashboard`
-- Updated `ConfinedSpaceDashboard.tsx` to use `t.dashboard.*` references for all UI text
-- Fixed import grouping: added blank lines between `react` import, `@mui/*` imports, and `@/*` internal imports
+- **Converted 21 paired `field` + `fieldAr` columns** into single locale-aware accessor `(row) => row.fieldAr || row.field || '-'` across all module export columns (risk, hazard, control, JSA, program, plan, box, item catalog, contract, employee, external entity, user, activity, region, city, inspection template, case type, safety role, department, site, safety policy)
+- **Added `rtl?: boolean` to `ExcelSheet` interface** in `DashboardExcelButton.tsx` — sheets now carry RTL flag through to the workbook builder
+- **Wired `options.rtl` through `buildListExcelSheet`** — passes `ListExportOptions.rtl` to the returned sheet
+- **Applied RTL data cell alignment in `buildWorkbook`** — when `sheet.rtl` is true, all data cells use `align: 'right'` instead of the default left/center
+- **Fixed 2 type errors** in `contractExportColumns` and `safetyPolicyExportColumns` — used `(row: any)` casts where API fields (`contractorNameAr`, `titleAr`) aren't in the TS type definitions
+
+### Verification
+- `npx tsc --noEmit`: 0 new errors (same 20 pre-existing)
 
 ### Relevant Files
-- `src/types/confined-space-translations.types.ts` — added `dashboard` subsection
-- `src/data/dictionaries/en.json` — added `confinedSpaceModule.dashboard` entries
-- `src/data/dictionaries/ar.json` — added `confinedSpaceModule.dashboard` entries (Arabic)
-- `src/views/smss/confined-space/ConfinedSpaceDashboard.tsx` — migrated to hook-based translations
+- `src/utils/exportColumns.ts` — all 21 locale-aware column conversions + 2 `any` casts
+- `src/utils/buildListExcelSheet.ts` — passes `options.rtl` to sheet
+- `src/components/dashboard/DashboardExcelButton.tsx` — `ExcelSheet.rtl` field + `buildWorkbook` RTL alignment
 
-## Session Summary — Admin Task Tracking Module
-
-### Goal
-Build a new cross-module admin task tracking dashboard using the new `/api/Tasks` (plural) endpoints, with multi-select filters, summary stats, paginated table, and proper navigation placement.
-
-### New Files Created (11 files)
-- `src/types/unified-task.types.ts` — `UnifiedTaskItemDTO`, `UnifiedTaskListResponse`, `UnifiedTaskSummary`, `UnifiedTaskParams`
-- `src/views/smss/admin-tasks/constants/unifiedTaskConstants.ts` — `UNIFIED_SOURCE_TYPES` (19 types with icons/colors), `UNIFIED_TASK_STATUSES` (9 statuses with MUI colors), sort options, helper functions
-- `src/server/queries/unifiedTaskQueries.ts` — 4 server query functions for `/api/Tasks` endpoints (list, user, department, summary)
-- `src/views/smss/admin-tasks/AdminTaskList.tsx` — Main client page: axios fetch with dynamic filters, integrates summary bar + filters + table
-- `src/views/smss/admin-tasks/components/AdminSummaryBar.tsx` — 5 stat cards (total, open, in-progress, completed, overdue)
-- `src/views/smss/admin-tasks/components/AdminTaskTable.tsx` — Table container with head + pagination, delegates to sub-components
-- `src/views/smss/admin-tasks/components/AdminTaskTableRow.tsx` — Single table row with deep-link navigation to source module
-- `src/views/smss/admin-tasks/components/AdminTaskTableSkeleton.tsx` — Loading skeleton (5 rows)
-- `src/views/smss/admin-tasks/components/AdminTaskTableEmpty.tsx` — Empty state with inbox icon
-- `src/views/smss/admin-tasks/components/AdminTaskFilters.tsx` — Multi-select source type + status filters, sort controls, search input
-- `src/app/[lang]/(modules)/admin-tasks/page.tsx` — SSR route with metadata + dictionary
-- `src/app/[lang]/(modules)/admin-tasks/loading.tsx` — Centered spinner
-- `src/app/[lang]/(modules)/admin-tasks/error.tsx` — Error card with try-again button
-
-### Existing Files Edited (9 files)
-- `.opencode/skills/ehss-api/swagger.json` — replaced with live version containing /api/Tasks endpoints
-- `.opencode/skills/ehss-api/SKILL.md` — added Tasks (plural) section with enum tables
-- `src/configs/endpointPaths.ts` — added `tasks` block (4 endpoints)
-- `src/server/cacheTags.ts` — added `unifiedTasks` cache tag
-- `src/data/navigation/verticalMenuData.tsx` — added "Admin & Monitoring" section with Task Tracking entry
-- `src/data/navigation/horizontalMenuData.tsx` — mirrored navigation entry
-- `src/app/[lang]/layout.tsx` — added `admin-tasks` to ROUTE_TITLES
-- `src/data/dictionaries/en.json` — added `adminTasks` module + navigation labels
-- `src/data/dictionaries/ar.json` — added Arabic translations for admin tasks
-
-### Navigation Placement
-- New "Admin & Monitoring" section at bottom of EHSS Modules (after SPI)
-- Single entry: "Task Tracking" → `/admin-tasks`
-- Route title: `['admin-tasks', 'Task Tracking', 'تتبع المهام']`
-
-### Key Decisions
-- New module entirely separate from existing Task CRUD (which stays under Operations Safety)
-- Cross-module unified view across all 19 source modules (TaskSourceTypes 1-19)
-- Deep-links navigate to source module in same tab via `detailsUrl`
-- `myRole` displayed as a chip (no query filter available)
-- Uses axios client-side fetch (same pattern as TaskDashboard)
-- Component decomposition: table broken into skeleton / empty / row sub-components
-
-### Type Enums (from backend contract)
-- **SourceTypes** (1-19): Inspection, Audit, CorrectiveAction, Investigation, ControlMeasure, SafetyTask, Environmental, ConfinedSpace, Permit, RiskReview, RiskAssessment, JSA, Evacuation, EquipmentInspection, EquipmentPPM, EquipmentCalibration, Hazard, RiskRegister, EnvironmentalCase
-- **Statuses** (0-8): Draft, Open, InProgress, Pending, Completed, Approved, Closed, Overdue, Rejected
-
-## Session Summary — Notification Composer Refactor
+## Session Summary — i18n Column Keys + Dictionary Entries + Role Gate + Phase 3 Detail Export
 
 ### Goal
-Destructure the monolithic NotificationComposerView into small granular reusable child components, extract URLs and keys into a dedicated constants file, and verify icons appear in all dropdown menus.
-
-### New Files Created (4 files)
-- `src/modules/notifications/constants/notificationLinks.ts` — `LinkTargetOption` interface + `LINK_TARGET_OPTIONS` array (18 link targets with `icon`, `matchType`, bilingual labels). Single source of truth for notification navigation links.
-- `src/modules/notifications/components/NotificationTypeSelect.tsx` — Reusable notification type dropdown with icons, colors, and helper text. Props: `value`, `onChange`, `options`, `isAr`, `label`, `helperText`.
-- `src/modules/notifications/components/LinkTargetSelect.tsx` — Reusable link target dropdown with icons. Props: `value`, `onChange`, `options`, `isAr`, `label`.
-- `src/modules/notifications/components/RecipientSelector.tsx` — Reusable recipient selector (radio group + UserPicker for user, radio group for role, static text for all). Handles the UserPicker's `locale` prop for bilingual names.
-
-### Existing Files Edited (2 files)
-- `src/views/notifications/NotificationComposerView.tsx` — Reduced from 353 to 302 lines. Removed inline `LinkTargetOption` interface + `LINK_TARGET_OPTIONS` array + all inline MUI markup for recipient, type select, and link target. Replaced with 3 child component imports + 3 JSX tags. Removed unused MUI imports (RadioGroup, FormControlLabel, Radio, FormControl, FormLabel, FormHelperText, Select, MenuItem).
-- `src/modules/notifications/index.ts` — Added barrel exports for `LinkTargetOption`, `LINK_TARGET_OPTIONS`, `NotificationTypeSelect`, `LinkTargetSelect`, `RecipientSelector`.
-
-## Session Summary — Inspection Module Bug Fixes
-
-### Goal
-Fix inspection module payload shape mismatches, missing endpoints, silent error swallows, hook placement violations, and update swagger.json / SKILL.md.
+Add translation-key-based column header localization (`labelKey`), fill all missing dictionary entries, add role-based gating to ExportButton, and implement detail page export for all 6 Phase 3 Operations Safety pages.
 
 ### Done
-- **Phase 1.1**: Fixed `updateInspectionAction` payload shape — removed nested `{ id, model: {...} }` wrapper, now sends flat `{ id, location, locationAr, ... }` matching `UpdateInspectionModel` (flat id at root).
-- **Phase 1.2**: Fixed `inspectionResults` in `useInspectionPerform` — strips `isAcceptedLocally`/`isSavedInDB` before POST to avoid `additionalProperties: false` 400 rejection from API.
-- **Phase 1.3**: Verified View/Edit buttons already work in `InspectionTable.tsx` — View navigates to detail page via Next.js `Link`, Edit opens `InspectionForm` via `OpenDialogOnElementClick`.
-- **Phase 1.4**: Fixed `Inspector.tsx` catch block — changed success toast `'success'` → `'error'` with `error.message` instead of hardcoded success message.
-- **Phase 1.5**: Added missing endpoints to `endpointPaths.ts` — `inspectionTemplatesToggle`, `inspectionChecklistsToggle`, `inspectionChecklistItemsPaged`, `inspectionFindingsPaged`, `inspectionUploadAttachment`, `inspectionDeleteUpload`. Added cache tags to `cacheTags.ts` — `inspectionTypes`, `inspectionTemplates`, `inspectionChecklists`, `inspectionChecklistItems`, `inspectionFindings`.
-- **Phase 2**: Fixed React Rules of Hooks violation in `InspectionPerformDialog.tsx` — moved `useInspectionPerform`, `useInspectionDraft`, `useInspectionForm` hooks before conditional early returns. Fixed silent `.catch(() => {})` in `InspectionDetails.tsx` — added `console.error` with descriptive messages.
-- **Phase 3**: Updated `swagger.json` with live API spec (827KB), expanded `SKILL.md` inspection endpoint table (6 → 36 rows covering all methods), updated `AGENTS.md`.
+- **Phase 1 infrastructure**: Added `labelKey?: string` to `ListExportColumn`, wired `resolveLabel()` in `ExportButton.tsx` using `useDictionary()`
+- **Phase 0 dictionary entries**: Added `columns` sections with Arabic translations to both `en.json` and `ar.json` for all missing modules — module_1 (employees, users, contracts, licenses, safetyPolicy, safetyRoles, departments, sites, entities), module_2 inspection settings, landing KPI, main training (programs, sessions, plans, certificates), lookups training
+- **Phase 2 `labelKey` coverage**: Added 277 `labelKey` entries across all 54 column sets in `exportColumns.ts` — every column maps to its dictionary path
+- **Dictionary path validation**: Fixed 27 invalid labelKey paths — corrected 12 paths (review riskTitle→risk, corrector module_2→auditModule, contractor→contractingParty, templates type→category) and added 15 missing dict keys to both en/ar.json
+- **Role gate**: Added `requiredRoles` prop to `ExportButton` with default `['Admin', 'SafetyManager', 'CEO']` — all export buttons globally gated via `useAppPermission().hasAnyRole()`
+- **Phase 3 detail export**: Added `ExportButton` with multi-section fetchers to all 6 Operations Safety detail pages:
+  1. `WorkPermitDetail.tsx` — 4 sections (Overview, Requirements, Workers, Timeline)
+  2. `PermitDetail.tsx` (Confined Space) — 4 sections (Overview, Workers, Gas Readings, Timeline)
+  3. `EnvironmentalCaseDetail.tsx` — 3 sections (Overview, Requirements, Timeline)
+  4. `EquipmentDetail.tsx` — 5 sections (Overview, Inspections, PPMs, Calibrations, Attachments)
+  5. `EvacuationDetail.tsx` — 3 sections (Overview, Team Members, Timeline)
+  6. `AuditDetails.tsx` (via AuditDetailsHeader.tsx) — 4 sections (Overview, Findings, Attachments, Timeline)
 
-### Key Decisions
-- Hooks must always come before any conditional return in React — `inspectionId`/`templateId` destructured early with `?? {}` fallback
-- API `CreateInspectionResultModel` uses `additionalProperties: false` — frontend must strip `isAcceptedLocally`/`isSavedInDB` from every result before POST
-- View/Edit actions in `InspectionTable.tsx` are self-contained (inline Link + OpenDialogOnElementClick) — `onView`/`onEdit` callbacks on `InspectionTable` are unused dead code
+### Verification
+- `npx tsc --noEmit`: timeout (project size), syntax verified by Node.js parser (0 bracket imbalances, 277 labelKeys across 61 column sets)
+- `en.json` and `ar.json`: both parse as valid JSON
 
 ### Relevant Files
-- `src/hooks/useInspectionPerform.ts` — stripped extra fields before POST (line 169)
-- `src/server/actions/inspectionActions.ts` — flattened update payload (removed `model` wrapper)
-- `src/views/smss/module2/inspections/components/InspectionPerformDialog.tsx` — hooks moved before early returns
-- `src/views/smss/module2/inspections/inspection-corrective-actions/Inspector.tsx` — toast severity fixed (line 368)
-- `src/views/smss/module2/inspections/InspectionDetails.tsx` — silent .catch() → console.error (lines 156-162)
-- `src/configs/endpointPaths.ts` — added 6 new inspection endpoints
-- `src/server/cacheTags.ts` — added 5 new inspection settings tags
-- `.opencode/skills/ehss-api/swagger.json` — replaced with live API spec
-- `.opencode/skills/ehss-api/SKILL.md` — expanded inspection endpoint table (6→36 rows)
-- `AGENTS.md` — added this session summary
+- `src/components/shared/ExportButton.tsx` — added `requiredRoles` prop, `useAppPermission` role gate
+- `src/utils/exportColumns.ts` — 277 labelKey additions + 12 path corrections
+- `src/data/dictionaries/en.json` — 20+ new `columns` sections
+- `src/data/dictionaries/ar.json` — parallel Arabic entries
+- `src/views/smss/module2/work-permits/detail/WorkPermitDetail.tsx` — ExportButton with 4-section fetcher
+- `src/views/smss/module2/confined-spaces/detail/PermitDetail.tsx` — ExportButton with 4-section fetcher
+- `src/views/smss/module2/environmental-cases/detail/EnvironmentalCaseDetail.tsx` — ExportButton with 3-section fetcher
+- `src/views/smss/module2/equipment/detail/EquipmentDetail.tsx` — ExportButton with 5-section fetcher
+- `src/views/smss/module2/evacuations/detail/EvacuationDetail.tsx` — ExportButton with 3-section fetcher
+- `src/views/smss/module2/audits/AuditDetailsHeader.tsx` — ExportButton with 4-section fetcher
+- `docs/detailPrintExportTracker.md` — updated Phase 3 status, role gate notes
+
+## Session Summary — Phases 6+7 Complete (Training + Other Modules PDF Print)
+
+### Goal
+Implement the blueprint DetailPrintButton + PrintContent pattern for all 8 remaining detail/view pages across Training (3 files) and Other modules (5 files: Observation, Task, First-aid, Niosh, Admin-tasks).
+
+### Done
+- **Phase 6 (Training) — 3 files:**
+  - Created `SessionPrintContent.tsx` — session overview + attendance records table
+  - Created `CertificatePrintContent.tsx` — certificate details + employee info + program info
+  - Created `ProgramPrintContent.tsx` — program overview + assessment metrics + objectives
+  - Updated `SessionDetailsView.tsx`, `CertificateDetailsView.tsx`, `ProgramDetailsView.tsx` — replaced ExportButton with DetailPrintButton, added `useDetailPrint` hook, `printReady` state, portal with PrintContent
+- **Phase 7 (Other modules) — 5 files:**
+  - Created `ObservationPrintContent.tsx` — overview + workflow + attachments + timeline
+  - Created `TaskPrintContent.tsx` — overview + workflow + performance rating + attachments + timeline
+  - Created `BoxPrintContent.tsx` (first-aid) — box info + items table + usage history + alerts
+  - Created `NioshPrintContent.tsx` — identity + task parameters + multipliers + results (LI/RWL/risk level)
+  - Created `TaskPreviewPrintContent.tsx` (admin-tasks) — task info + assignment + dates/location
+  - Updated all 5 corresponding detail pages — replaced ExportButton (and BoxExportDialog) with DetailPrintButton, removed export columns/fetch functions, added `useDetailPrint` hook + `printReady` state + portal
+- **Phase 9 (Cleanup):**
+  - `npx tsc --noEmit`: 0 errors (clean)
+  - All 8 print content files verified present
+  - `docs/printPatternTracker.md` fully updated to mark all phases complete
+
+### Verification
+- `npx tsc --noEmit`: exit code 0 — zero TypeScript errors
+- All 8 print content files exist and are syntactically valid
+
+### Relevant Files
+- `src/views/modules/training/sessions/SessionPrintContent.tsx` + `SessionDetailsView.tsx`
+- `src/views/modules/training/certificates/CertificatePrintContent.tsx` + `CertificateDetailsView.tsx`
+- `src/views/modules/training/programs/ProgramPrintContent.tsx` + `ProgramDetailsView.tsx`
+- `src/views/smss/observation/detail/ObservationPrintContent.tsx` + `ObservationDetail.tsx`
+- `src/views/smss/task/detail/TaskPrintContent.tsx` + `TaskDetail.tsx`
+- `src/views/smss/first-aid/BoxPrintContent.tsx` + `BoxDetails.tsx`
+- `src/views/smss/niosh/NioshPrintContent.tsx` + `ViewNioshModal.tsx`
+- `src/views/smss/admin-tasks/components/TaskPreviewPrintContent.tsx` + `TaskPreviewDialog.tsx`

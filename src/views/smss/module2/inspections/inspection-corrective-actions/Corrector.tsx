@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState, useCallback } from 'react'
+import { useParams } from 'next/navigation'
 
 // MUI Imports
 import {
@@ -33,6 +34,8 @@ import {
 } from '@/services/operations-safety-services/inspections'
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useToast } from '../../useToast'
+import ExportButton from '@/components/shared/ExportButton'
+import { correctiveActionExportColumns } from '@/utils/exportColumns'
 
 // Severity value → translation key mapping (backend stores Arabic strings)
 const SEVERITY_KEY_MAP: Record<string, 'high' | 'medium' | 'low'> = {
@@ -42,6 +45,8 @@ const SEVERITY_KEY_MAP: Record<string, 'high' | 'medium' | 'low'> = {
 }
 
 const Corrector = () => {
+  const { lang } = useParams()
+  const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
   const t = useInspectionTranslations()
   const theme = useTheme()
   const [findings, setFindings] = useState<FindingType[]>([])
@@ -184,13 +189,27 @@ const Corrector = () => {
       </div>
 
       <Box sx={{ p: 2, px: 4 }}>
-        <Box sx={{ mb: 6 }}>
-          <Typography variant='h5' color='primary' sx={{ fontWeight: 700 }}>
-            {t?.corrector?.subtitle ?? 'Findings Requiring Correction'}
-          </Typography>
-          <Typography variant='body2' color='text.secondary'>
-            {t?.corrector?.description ?? 'Review and complete corrective actions for assigned findings'}
-          </Typography>
+        <Box sx={{ mb: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <Box>
+            <Typography variant='h5' color='primary' sx={{ fontWeight: 700 }}>
+              {t?.corrector?.subtitle ?? 'Findings Requiring Correction'}
+            </Typography>
+            <Typography variant='body2' color='text.secondary'>
+              {t?.corrector?.description ?? 'Review and complete corrective actions for assigned findings'}
+            </Typography>
+          </Box>
+          <ExportButton
+            fetcher={async () => {
+              const { default: axiosInstance } = await import('@/libs/axios')
+              const { ENDPOINT_PATHS: EP } = await import('@/configs/endpointPaths')
+              const resp = await axiosInstance.get(EP.operationsSafety.inspectionCorrectorFindings)
+              return resp.data || []
+            }}
+            columns={correctiveActionExportColumns}
+            filename='corrective-actions'
+            sheetName='Corrective Actions'
+            langValue={langValue}
+          />
         </Box>
 
         {findings.length === 0 ? (

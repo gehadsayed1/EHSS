@@ -1,4 +1,4 @@
-import React from 'react'
+import type { ReactNode } from 'react'
 
 import { Typography, Box } from '@mui/material'
 import { Form, InspectionPanel } from 'lucide-react'
@@ -10,6 +10,7 @@ import { DetailPageHeader } from '@/components/detail'
 interface InspectionHeaderProps {
   data: any
   resolveTemplateName: (templateId: string, templateName: string) => string
+  actions?: ReactNode
 }
 
 const getInspectionStatusBadge = (data: any): StatusBadge => {
@@ -30,7 +31,8 @@ const getInspectionStatusBadge = (data: any): StatusBadge => {
 
 const InspectionHeader: React.FC<InspectionHeaderProps> = ({
   data,
-  resolveTemplateName
+  resolveTemplateName,
+  actions
 }) => {
   return (
     <DetailPageHeader
@@ -45,6 +47,7 @@ const InspectionHeader: React.FC<InspectionHeaderProps> = ({
       }
       status={getInspectionStatusBadge(data)}
       icon={<InspectionPanel size={24} style={{ color: 'white' }} />}
+      actions={actions}
     />
   )
 }

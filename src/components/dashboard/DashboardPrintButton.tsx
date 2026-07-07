@@ -1,11 +1,15 @@
 'use client'
 
-import { useRef, useCallback } from 'react'
+import { useRef, useCallback, forwardRef, useImperativeHandle } from 'react'
 
 import { Box, Button } from '@mui/material'
 import { toast } from 'react-toastify'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+
+export interface DashboardPrintButtonHandle {
+  print: () => Promise<void>
+}
 
 interface Props {
   children: React.ReactNode
@@ -27,7 +31,7 @@ function extractCSSVars(prefix: string): Record<string, string> {
   return vars
 }
 
-export default function DashboardPrintButton({ children, headerless }: Props) {
+const DashboardPrintButton = forwardRef<DashboardPrintButtonHandle, Props>(function DashboardPrintButton({ children, headerless }, ref) {
   const dictionary = useDictionary()
   const printLabel = dictionary?.shared?.Print || 'Print Dashboard'
   const contentRef = useRef<HTMLDivElement>(null)
@@ -299,6 +303,10 @@ export default function DashboardPrintButton({ children, headerless }: Props) {
     }
   }, [headerless])
 
+  useImperativeHandle(ref, () => ({
+    print: handlePrint
+  }), [handlePrint])
+
   return (
     <Box>
       <Box className='no-print' sx={{ display: 'none' }}>
@@ -311,4 +319,7 @@ export default function DashboardPrintButton({ children, headerless }: Props) {
       </Box>
     </Box>
   )
-}
+})
+
+export default DashboardPrintButton
+export { DashboardPrintButton as DashboardPrintButtonComponent }

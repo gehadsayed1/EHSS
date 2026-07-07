@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 
 import { useRouter, useParams } from 'next/navigation'
 
@@ -25,6 +25,8 @@ import type { FirstAidStatistics } from '@/services/firstAidService'
 import { getStatistics } from '@/services/firstAidService'
 import { getSites, type Site } from '@/services/sitesService'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildFirstAidStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
 const StatCard = ({
   label,
@@ -66,6 +68,7 @@ const FirstAidDashboard = () => {
 
   const [stats, setStats] = useState<FirstAidStatistics | null>(null)
   const [sites, setSites] = useState<Site[]>([])
+  const excelSheets = useMemo(() => buildFirstAidStatisticsExcelSheets(stats), [stats])
 
   useEffect(() => {
     getStatistics().then(setStats).catch(() => setStats(null))
@@ -106,23 +109,24 @@ const FirstAidDashboard = () => {
   }
 
   return (
-    <div className='flex bs-full justify-center'>
-      <div
-        className={classNames(
-          'flex bs-full items-start justify-center flex-1 relative md:!min-is-[unset] [background:var(--c1-bg-linear)]',
-          { 'border-ie': settings.skin === 'bordered' }
-        )}
-      >
-        <div className='flex flex-1 flex-col'>
-          <div className='px-8 py-4 mb-6 bg-[var(--mui-palette-primary-lighterOpacity)]'>
-            <div className='flex justify-between items-center'>
-              <div className='flex items-center gap-3'>
-                <div className='flex items-start justify-center aspect-square w-14 p-3 bg-[var(--mui-palette-primary-main)] rounded-full'>
-                  <HeartPulse className='w-8 h-8 text-[var(--mui-palette-primary-contrastText)]' />
-                </div>
-                <h1 className='text-3xl font-bold text-[var(--mui-palette-text-primary)]'>{t.dashboard.title}</h1>
-              </div>
-              <div className='flex gap-2'>
+      <div className='flex bs-full justify-center'>
+        <div
+          className={classNames(
+            'flex bs-full items-start justify-center flex-1 relative md:!min-is-[unset] [background:var(--c1-bg-linear)]',
+            { 'border-ie': settings.skin === 'bordered' }
+          )}
+        >
+          <div className='flex flex-1 flex-col'>
+            {/* Toolbar */}
+            <DashboardToolbar
+              title={t.dashboard.title}
+              excelSheets={excelSheets}
+              filename='first-aid-statistics'
+              primaryColor='#8C57FF'
+            />
+  
+            <div className='px-8 py-4 mb-6 bg-[var(--mui-palette-primary-lighterOpacity)] no-print'>
+              <div className='flex justify-end items-center gap-2'>
                 <Button
                   variant='contained'
                   onClick={() => router.push(`/${locale}/first-aid/boxes`)}
@@ -140,7 +144,6 @@ const FirstAidDashboard = () => {
                 </Button>
               </div>
             </div>
-          </div>
 
           <div className='p-6 pt-0 flex flex-col gap-6'>
             {/* Boxes Section */}

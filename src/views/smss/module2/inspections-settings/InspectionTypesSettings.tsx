@@ -10,6 +10,9 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 
 import InspectionTypesListTable from './InspectionTypesListTable'
 import type { InspectionTypesTableHandle } from './InspectionTypesListTable'
+import ExportButton from '@/components/shared/ExportButton'
+import { inspTypeExportColumns } from '@/utils/exportColumns'
+import { getInspectionTypes } from '@/services/operations-safety-services/inspections'
 
 export default function InspectionTypesSettings() {
   const router = useRouter()
@@ -62,6 +65,14 @@ export default function InspectionTypesSettings() {
           >
             {dictionary['module_2'].settings['inspection-types']['add-new-inspection-type']}
           </Button>
+          <ExportButton
+            fetcher={() => getInspectionTypes({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+            columns={inspTypeExportColumns}
+            filename="Inspection_Types"
+            sheetName="Types"
+            title="Inspection Types"
+            langValue={lang}
+          />
         </Box>
       </Box>
       <InspectionTypesListTable ref={tableRef} />

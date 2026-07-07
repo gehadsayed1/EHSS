@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -24,7 +24,8 @@ import {
 } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTableModal'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
 
 import type { ExternalEntity } from '@/types/smss/companyDataModule/externalEntitiesTypes'
@@ -48,18 +49,13 @@ const ExternalEntityViewDialog = ({ open, setOpen, externalEntityData }: Externa
   const dictionary = useDictionary()
 
   const [mounted, setMounted] = useState(false)
-  const printRef = useRef<HTMLDivElement | null>(null)
-
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  const handlePrint = async () => {
-    if (!externalEntityData) return
-    const fileName = `entity-${externalEntityData.name}-${new Date().toISOString().split('T')[0]}.pdf`
-
-    await exportToPdfWithFileName(printRef.current, fileName)
-  }
+  const { handlePrint, isPrinting, printRef } = useDetailPrint({
+    fileName: () => 'entity-' + (externalEntityData?.name || 'details') + '-' + new Date().toISOString().split('T')[0] + '.pdf'
+  })
 
   const entityTypeMap: Record<string, string> = {
     government: dictionary['module_1'].entities.types.government,
@@ -271,15 +267,12 @@ const ExternalEntityViewDialog = ({ open, setOpen, externalEntityData }: Externa
           <span>{isRtl ? 'تفاصيل الجهة' : 'Entity Details'}</span>
           {externalEntityData && (
             <PermissionGate permission={PERMISSIONS.EXTERNAL.VIEW_ONLY}>
-              <Button
-                variant='contained'
-                color='primary'
-                size='small'
+              <DetailPrintButton
                 onClick={handlePrint}
-                startIcon={<i className='ri-printer-line' />}
-              >
-                {dictionary.shared?.Print || 'Print'}
-              </Button>
+                loading={isPrinting}
+                disabled={!externalEntityData}
+                label={dictionary.shared?.Print || 'Print'}
+              />
             </PermissionGate>
           )}
         </DialogTitle>

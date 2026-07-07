@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -23,6 +23,9 @@ import { useTaskTranslations } from '@/hooks/useTaskTranslations'
 import type { TaskStatistics } from '@/server/queries/dashboardStatisticsQueries'
 import { fetchMyTasksClient, fetchMyRatingsClient } from '@/services/taskService'
 import type { MyTaskListItem, MyMonthlyRatingDTO } from '@/services/taskService'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildTaskStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 const ProgressRow = ({
   label,
@@ -73,11 +76,12 @@ const TaskDashboard = () => {
   const [myTasksLoading, setMyTasksLoading] = useState(true)
   const [myRating, setMyRating] = useState<MyMonthlyRatingDTO | null>(null)
   const [myRatingLoading, setMyRatingLoading] = useState(true)
+  const excelSheets = useMemo(() => buildTaskStatisticsExcelSheets(data), [data])
 
   useEffect(() => {
     import('@/libs/axios').then(({ default: axiosInstance }) =>
       axiosInstance
-        .get('/Task/statistics')
+        .get(ENDPOINT_PATHS.task.statistics)
         .then(r => setData(r.data))
         .catch(() => setData(null))
         .finally(() => setLoading(false))
@@ -109,32 +113,13 @@ const TaskDashboard = () => {
   const overdueRate = Math.round((overdueTasks / total) * 100)
 
   return (
-    <Box sx={{ pb: 6 }}>
-      <Box sx={{ mb: 6 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-          <Box
-            sx={{
-              width: 48,
-              height: 48,
-              borderRadius: 2,
-              bgcolor: '#008FFB15',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <i className='ri-task-line' style={{ fontSize: 26, color: '#008FFB' }} />
-          </Box>
-          <Box>
-            <Typography variant='h4' fontWeight={800}>
-              {d?.pageTitle ?? 'Task Management'}
-            </Typography>
-            <Typography variant='body2' color='text.secondary'>
-              {d?.pageSubtitle ?? 'Task backlog, completion rates, and overdue tracking'}
-            </Typography>
-          </Box>
-        </Box>
-      </Box>
+      <Box sx={{ pb: 6 }}>
+        <DashboardToolbar
+          title={d?.pageTitle ?? 'Task Management'}
+          subtitle={d?.pageSubtitle ?? 'Task backlog, completion rates, and overdue tracking'}
+          excelSheets={excelSheets}
+          filename='task-statistics'
+        />
 
       <Grid container spacing={4} sx={{ mb: 6 }}>
         {[

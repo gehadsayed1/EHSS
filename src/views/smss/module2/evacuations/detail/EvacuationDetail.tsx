@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 
 import { useParams, useSearchParams } from 'next/navigation'
 
@@ -54,9 +54,14 @@ import type {
   TeamAssignmentDto
 } from '../types/evacuation-contracts'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
+import { createPortal } from 'react-dom'
 import { DetailPageHeader } from '@/components/detail'
 
 import type { ThemeColor } from '@/@core/types'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import EvacuationPrintContent from './EvacuationPrintContent'
 
 // --- Timeline -----------------------------------------------------------------
 
@@ -275,6 +280,7 @@ const EvacuationDetail = ({
   }
 
   const [evacuation, setEvacuation] = useState<EvacuationDetailDto>(initialEvacuation)
+  const [printReady, setPrintReady] = useState(false)
   const searchParams = useSearchParams()
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') ?? 'overview')
 
@@ -307,6 +313,13 @@ const EvacuationDetail = ({
     message: '',
     severity: 'success'
   })
+
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `evacuation-${evacuation?.evacuationNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+  useEffect(() => { setMounted(true); setPrintReady(true) }, [])
 
   const showSnackbar = (message: string, severity: 'success' | 'error') =>
     setSnackbar({ open: true, message, severity })
@@ -465,7 +478,20 @@ return
   const completedMembers = evacuation.teamMembers?.filter(m => m.proceduresCompleted).length ?? 0
   const totalMembers = evacuation.teamMembers?.length ?? 0
 
+  const renderPrintableContent = () => {
+    return (
+      <EvacuationPrintContent
+        ref={printRef}
+        data={evacuation}
+        isAr={langValue === 'ar'}
+        base64Logo={base64Logo}
+        evacuationStatusLabelMap={evacuationStatusLabelMap}
+      />
+    )
+  }
+
   return (
+    <>
     <EvacuationDetailProvider evacuation={evacuation} refreshEvacuation={refreshEvacuation}>
       <Grid container spacing={3}>
         {/* Header */}
@@ -476,7 +502,8 @@ return
             subtitle={evacuation.type === 0 ? t.type.drill : t.type.actual}
             icon={<i className='ri-run-line' style={{ fontSize: 24, color: 'white' }} />}
             actions={
-              <Stack direction='row' spacing={1} flexWrap='wrap'>
+              <Stack direction='row' spacing={2} alignItems='center' flexWrap='wrap'>
+                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !evacuation} label={'Print'} />
                 {isPlanned && (
                   <PermissionGate permission={PERMISSIONS.EVACUATION.EDIT}>
                     <Button
@@ -816,6 +843,8 @@ return
         </Alert>
       </Snackbar>
     </EvacuationDetailProvider>
+      {mounted && createPortal(renderPrintableContent(), document.body)}
+    </>
   )
 }
 

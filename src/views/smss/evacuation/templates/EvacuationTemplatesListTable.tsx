@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useParams } from 'next/navigation'
 
 import {
   Box,
@@ -21,6 +22,8 @@ import {
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import EvacuationTemplateOverview from './EvacuationTemplateOverview'
+import ExportButton from '@/components/shared/ExportButton'
+import { evacTemplateExportColumns } from '@/utils/exportColumns'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 import type {
   EvacuationTemplateDto,
@@ -41,6 +44,7 @@ type Props = {
 const DEFAULT_PAGE_SIZE = 10
 
 const EvacuationTemplatesListTable = ({ initialData }: Props) => {
+  const { lang } = useParams()
   const t = useEvacuationTranslations()
   const tl = t.templates.list
   const tc = t.common
@@ -247,20 +251,35 @@ return
             {tl.subtitle}
           </Typography>
         </Box>
-        <PermissionGate permission={PERMISSIONS.EVACUATION.TEMPLATES_MANAGE}>
-          <Button
-            variant='contained'
-            color='warning'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setSelectedItem(null)
-              setCreateOpen(true)
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+          <PermissionGate permission={PERMISSIONS.EVACUATION.TEMPLATES_MANAGE}>
+            <Button
+              variant='contained'
+              color='warning'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setSelectedItem(null)
+                setCreateOpen(true)
+              }}
+              sx={{ borderRadius: '12px', fontWeight: 700, height: 40, px: 2.5 }}
+            >
+              {tl.addNew}
+            </Button>
+          </PermissionGate>
+          <ExportButton
+            fetcher={async () => {
+              const { default: axiosInstance } = await import('@/libs/axios')
+              const { ENDPOINT_PATHS } = await import('@/configs/endpointPaths')
+              const res = await axiosInstance.get(`${ENDPOINT_PATHS.evacuation.templates.list}/paged?Page=1&PageSize=10000`)
+              return (res.data?.items ?? res.data ?? [])
             }}
-            sx={{ borderRadius: '12px', fontWeight: 700, height: 40, px: 2.5 }}
-          >
-            {tl.addNew}
-          </Button>
-        </PermissionGate>
+            columns={evacTemplateExportColumns}
+            filename="Evacuation_Templates"
+            sheetName="Templates"
+            title="Evacuation Templates"
+            langValue={lang as string}
+          />
+        </Box>
       </Box>
 
       {/* Filters + Table — only render after mount to avoid TablePagination ID mismatch */}

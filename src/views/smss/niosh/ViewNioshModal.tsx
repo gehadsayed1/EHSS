@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 
 import { useParams } from 'next/navigation'
 
@@ -20,9 +21,12 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import { getNioshById } from '@/services/nioshService'
 import type { NioshAnalysisDTO } from '@/services/nioshService'
 import type { User } from '@/services/usersService'
+import NioshPrintContent from './NioshPrintContent'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -155,6 +159,13 @@ const ViewNioshModal = ({ open, analysisId, onClose, users = [] }: ViewNioshModa
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const { printRef, isPrinting, isReady, handlePrint } = useDetailPrint({ fileName: `niosh-analysis-${analysis?.id ?? 'details'}` })
+  const [printReady, setPrintReady] = useState(false)
+
+  useEffect(() => {
+    if (analysis) setPrintReady(true)
+  }, [analysis])
+
   const fetchDetail = useCallback(async (id: string) => {
     setLoading(true)
     setError(null)
@@ -234,9 +245,16 @@ const ViewNioshModal = ({ open, analysisId, onClose, users = [] }: ViewNioshModa
               )}
             </Box>
           </Box>
-          <IconButton onClick={handleClose} size='small' sx={{ flexShrink: 0, mt: 0.5 }}>
-            <i className='ri-close-line' style={{ fontSize: 20 }} />
-          </IconButton>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <DetailPrintButton
+              loading={isPrinting}
+              disabled={!printReady || !isReady}
+              onClick={handlePrint}
+            />
+            <IconButton onClick={handleClose} size='small' sx={{ flexShrink: 0, mt: 0.5 }}>
+              <i className='ri-close-line' style={{ fontSize: 20 }} />
+            </IconButton>
+          </Box>
         </Box>
       </DialogTitle>
 
@@ -539,6 +557,13 @@ const ViewNioshModal = ({ open, analysisId, onClose, users = [] }: ViewNioshModa
           </Stack>
         )}
       </DialogContent>
+
+      {createPortal(
+        <div style={{ display: 'none' }}>
+          <NioshPrintContent ref={printRef} analysis={analysis} isAr={isAr} />
+        </div>,
+        document.body
+      )}
     </Dialog>
   )
 }

@@ -70,6 +70,8 @@ import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { controlExportColumns } from '@/utils/exportColumns'
 
 // ─── Shared field height helper ───────────────────────────────────────────────
 const INPUT_HEIGHT = 40
@@ -150,6 +152,8 @@ const LoadingState = ({ l }: { l: Record<string, string> }) => (
     </Typography>
   </Box>
 )
+
+// ─── Export column definitions ────────────────────────────────────────────────
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -592,17 +596,27 @@ return
           </Typography>
         </Box>
         <PermissionGate permission={PERMISSIONS.CONTROLS.CREATE}>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setEditTarget(null)
-              setModalOpen(true)
-            }}
-            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-          >
-            {c?.createControl}
-          </Button>
+          <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+            <ExportButton
+              fetcher={() => getControls({ Page: 1, PageSize: 10000 }).then(r => r.items || [])}
+              columns={controlExportColumns}
+              filename='controls'
+              sheetName='Controls'
+              title='Controls Management Report'
+              rtl={locale === 'ar'}
+            />
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setEditTarget(null)
+                setModalOpen(true)
+              }}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+            >
+              {c?.createControl}
+            </Button>
+          </Box>
         </PermissionGate>
       </Box>
 

@@ -35,6 +35,8 @@ import Snackbar from '@mui/material/Snackbar'
 import { getSchedules } from '@/services/reportService'
 import { deleteScheduleAction, toggleScheduleAction, runScheduleNowAction } from '@/server/actions/reportActions'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { scheduleExportColumns } from '@/utils/exportColumns'
 import type { ReportScheduleListResponse, ReportSchedule } from '@/types/reports'
 import { ScheduleStatus } from '@/types/reports'
 import AddScheduleModal from './AddScheduleModal'
@@ -211,19 +213,29 @@ return
             </Typography>
           </Box>
         </Box>
-        <PermissionGate permission={PERMISSIONS.REPORTS.SCHEDULE}>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setEditSchedule(null)
-              setModalOpen(true)
-            }}
-            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-          >
-            {t?.schedules?.addButton ?? 'New Schedule'}
-          </Button>
-        </PermissionGate>
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+          <PermissionGate permission={PERMISSIONS.REPORTS.SCHEDULE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setEditSchedule(null)
+                setModalOpen(true)
+              }}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+            >
+              {t?.schedules?.addButton ?? 'New Schedule'}
+            </Button>
+          </PermissionGate>
+          <ExportButton
+            fetcher={() => getSchedules({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+            columns={scheduleExportColumns}
+            filename="Report_Schedules"
+            sheetName="Schedules"
+            title="Report Schedules"
+            langValue={document.documentElement.lang}
+          />
+        </Box>
       </Box>
 
       {/* Search */}

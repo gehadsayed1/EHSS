@@ -310,7 +310,7 @@ const ExporTableModal = ({
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <img src={base64Logo} alt='Logo' style={{ height: 50, width: 'auto' }} />
+                    <img src={base64Logo} alt='Logo' style={{ height: 125, width: 'auto' }} />
                     <Box
                       sx={{
                         height: 45,

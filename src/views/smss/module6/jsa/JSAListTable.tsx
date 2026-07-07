@@ -49,6 +49,8 @@ import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { jsaExportColumns } from '@/utils/exportColumns'
 
 // ─── Shared field height helper ───────────────────────────────────────────────
 const INPUT_HEIGHT = 40
@@ -339,16 +341,26 @@ return
             {j?.subtitle}
           </Typography>
         </Box>
-        <PermissionGate permission={PERMISSIONS.JSA.CREATE}>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => setCreateOpen(true)}
-            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-          >
-            {j?.createJsa}
-          </Button>
-        </PermissionGate>
+        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+          <ExportButton
+            fetcher={() => getJSAPaged({ Page: 1, PageSize: 10000 }).then(r => r.items || [])}
+            columns={jsaExportColumns}
+            filename='jsa'
+            sheetName='JSA'
+            title='Job Safety Analysis Report'
+            rtl={isAr}
+          />
+          <PermissionGate permission={PERMISSIONS.JSA.CREATE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => setCreateOpen(true)}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+            >
+              {j?.createJsa}
+            </Button>
+          </PermissionGate>
+        </Box>
       </Box>
 
       {/* ── Filter Panel ── */}

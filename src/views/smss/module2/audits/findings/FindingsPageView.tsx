@@ -6,11 +6,14 @@ import { Box, Typography, Card, alpha, useTheme } from '@mui/material'
 import { ListChecks } from 'lucide-react'
 
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
+import ExportButton from '@/components/shared/ExportButton'
+import { findingExportColumns } from '@/utils/exportColumns'
+import { getRuntimeAuditFindingsPaged } from '@/services/operations-safety-services/audits'
 import { useAuditFindings } from '@/hooks/useAuditFindings'
+import type { AuditFinding } from '@/services/operations-safety-services/audits/types'
 import FindingsFilters from './FindingsFilters'
 import FindingsTable from './FindingsTable'
 import FindingWorkflowDialog from '../components/FindingWorkflowDialog'
-import type { AuditFinding } from '@/services/operations-safety-services/audits/types'
 
 const FindingsPageView = () => {
   const theme = useTheme()
@@ -114,6 +117,17 @@ const FindingsPageView = () => {
             </Box>
           </Box>
         </Box>
+        <ExportButton
+          fetcher={async () => {
+            const resp = await getRuntimeAuditFindingsPaged({ Page: 1, PageSize: 10000 })
+            return resp.items || []
+          }}
+          columns={findingExportColumns}
+          filename='audit-findings'
+          sheetName='Audit Findings'
+          langValue={isAr ? 'ar' : 'en'}
+          iconOnly
+        />
       </Box>
 
       {/* Filters */}

@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react'
 
-import { useSearchParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 
 import { useSession } from 'next-auth/react'
 
@@ -22,7 +22,7 @@ import GasReadingsTable from '../components/GasReadingsTable'
 import PermitTimeline from '../components/PermitTimeline'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import type { ConfinedSpacePermitDetailType } from '@/services/operations-safety-services/confinedSpace'
-import { PermitStatus, getPermitById } from '@/services/operations-safety-services/confinedSpace'
+import { PermitStatus, getPermitById, getGasReadings } from '@/services/operations-safety-services/confinedSpace'
 import {
   signSafetySupervisorAction,
   startWorkAction,
@@ -34,7 +34,12 @@ import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 import type { ThemeColor } from '@/@core/types'
 
+import { createPortal } from 'react-dom'
 import { DetailPageHeader } from '@/components/detail'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import PermitPrintContent from './PermitPrintContent'
 import { useGasReadings } from '@/hooks/useGasReadings'
 
 interface Props {
@@ -46,6 +51,7 @@ interface Props {
 type WorkflowDialogMode = 'signSafetySupervisor' | 'startWork' | 'completeWork' | 'closePermit' | null
 
 const PermitDetail = ({ initialPermit }: Props) => {
+  const { lang } = useParams()
   const t = useConfinedSpaceTranslations()
 
   const permitStatusColorMap: Record<number, ThemeColor> = {
@@ -90,6 +96,7 @@ return n >= 0 && n <= 3 ? n : 0
   })
 
   const [permit, setPermit] = useState(initialPermit)
+  const [printReady, setPrintReady] = useState(false)
   const permitIdRef = useRef(permit?.id)
   const { data: session } = useSession()
   const currentUserRef = useRef<string | null>(null)
@@ -104,10 +111,18 @@ return n >= 0 && n <= 3 ? n : 0
     closeSignature: null
   })
 
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `confinedspace-${permit?.permitNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+  useEffect(() => { setMounted(true) }, [])
+
   useEffect(() => {
     if (initialPermit) {
       setPermit(initialPermit)
       permitIdRef.current = initialPermit.id
+      setPrintReady(true)
     }
   }, [initialPermit])
 
@@ -273,6 +288,19 @@ return {
         }[dialogMode])
     : ''
 
+  const renderPrintableContent = () => {
+    return (
+      <PermitPrintContent
+        ref={printRef}
+        data={permit ?? null}
+        gasReadings={gasReadings}
+        isAr={lang === 'ar'}
+        base64Logo={base64Logo}
+        permitStatusLabelMap={permitStatusLabelMap}
+      />
+    )
+  }
+
   if (!permit) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 12, gap: 2 }}>
@@ -285,6 +313,7 @@ return {
   }
 
   return (
+    <>
     <PermitDetailProvider permit={permit} refreshPermit={refreshPermit}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
         <DetailPageHeader
@@ -296,6 +325,9 @@ return {
             </Typography>
           }
           icon={<DoorOpen size={26} style={{ color: 'white' }} />}
+          actions={
+            <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !permit} label={'Print'} />
+          }
         />
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -424,6 +456,8 @@ return {
         </Alert>
       </Snackbar>
     </PermitDetailProvider>
+      {mounted && createPortal(renderPrintableContent(), document.body)}
+    </>
   )
 }
 

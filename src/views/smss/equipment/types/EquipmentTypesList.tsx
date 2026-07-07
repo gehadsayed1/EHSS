@@ -38,6 +38,10 @@ import { deleteEquipmentTypeAction, toggleEquipmentTypeAction } from '@/server/a
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 import EquipmentTypeModal from './EquipmentTypeModal'
 import { DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { eqTypeExportColumns } from '@/utils/exportColumns'
+import axiosInstance from '@/libs/axios'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 type Props = {
   initialTypes: PagedResult<EquipmentTypeDTO> | undefined
@@ -128,6 +132,16 @@ const EquipmentTypesList = ({ initialTypes }: Props) => {
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+          <ExportButton
+            fetcher={async () => {
+              const resp = await axiosInstance.get(ENDPOINT_PATHS.equipment.types.listPaged, { params: { Page: 1, PageSize: 10000 } })
+              return (resp.data as PagedResult<EquipmentTypeDTO>).items || []
+            }}
+            columns={eqTypeExportColumns}
+            filename='equipment-types'
+            sheetName='Equipment Types'
+            langValue={langValue}
+          />
           {/* Admin shortcut: Equipment */}
           <Tooltip title={t?.list?.title ?? 'Equipment'}>
             <Button

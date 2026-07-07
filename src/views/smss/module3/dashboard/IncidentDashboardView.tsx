@@ -6,11 +6,9 @@ import dynamic from 'next/dynamic'
 
 import { useParams } from 'next/navigation'
 
-import { Box, Card, CardContent, CardHeader, Grid, Skeleton, Typography, useTheme, Button, Dialog, DialogContent, IconButton, CircularProgress, Tooltip, ButtonBase } from '@mui/material'
+import { Box, Card, CardContent, CardHeader, Grid, Skeleton, Typography, useTheme, Button, Dialog, DialogContent, IconButton, ButtonBase } from '@mui/material'
 
 import type { ApexOptions } from 'apexcharts'
-
-import { createPortal } from 'react-dom'
 
 import Link from '@/components/Link'
 import IncidentForm from '@/views/incidents/IncidentForm'
@@ -19,14 +17,14 @@ import { getIncidentStatistics } from '@/services/incident/core'
 import { getIncidentCauses, type IncidentCause } from '@/services/incident/lookupService'
 import type { IncidentStatistics } from '@/types/incidents'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { exportToPdf } from '@/utils/exportToPdf'
-import DashboardReportTemplate from '@/components/reports/DashboardReportTemplate'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer, Cell,
   PieChart, Pie, Legend
 } from '@/libs/Recharts'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildIncidentStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
 const AppReactApexCharts = dynamic(() => import('@/libs/styles/AppReactApexCharts'), { ssr: false })
 
@@ -179,36 +177,10 @@ const IncidentDashboardView = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [openReportDialog, setOpenReportDialog] = useState(false)
-  const [exporting, setExporting] = useState(false)
 
   const locale = theme.direction === 'rtl' ? 'ar' : 'en'
   const params = useParams()
   const lang = params.lang as string
-
-  const handleExportPdf = async () => {
-    if (!data) return
-
-    setExporting(true)
-
-    try {
-      // Small delay to ensure template is rendered in portal if needed,
-      // though here we trigger it immediately
-      setTimeout(async () => {
-        const element = document.getElementById('dashboard-report-root')
-
-        if (element) {
-          await exportToPdf(element, {
-            fileName: `incident-dashboard-${new Date().toISOString().split('T')[0]}.pdf`
-          })
-        }
-
-        setExporting(false)
-      }, 500)
-    } catch (error) {
-      console.error('Dashboard export failed:', error)
-      setExporting(false)
-    }
-  }
 
   const fetchData = () => {
     setLoading(true)
@@ -529,63 +501,45 @@ const IncidentDashboardView = () => {
     )
   }
 
+  const excelSheets = buildIncidentStatisticsExcelSheets(data)
+
   return (
     <Box sx={{ pb: 6 }}>
-      {/* Header */}
-      <Box
-        sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 4, flexWrap: 'wrap', mb: 6 }}
-      >
-        <Box>
-          <Typography variant='h4' fontWeight={800} sx={{ color: 'text.primary', mb: 1 }}>
-            {locale === 'ar' ? 'إحصائيات الحوادث والتحقيق' : 'Incident & Investigation Statistics'}
-          </Typography>
-          <Typography variant='body1' color='text.secondary'>
-            {locale === 'ar'
-              ? 'نظرة عامة على مؤشرات الأداء وتوزيع الحوادث'
-              : 'Real-time overview of safety metrics and incident distributions'}
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 3, alignItems: 'center' }}>
-          <Tooltip title={locale === 'ar' ? 'تصدير الإحصائيات' : 'Export Reports'}>
-            <IconButton
-              color='primary'
-              onClick={handleExportPdf}
-              disabled={exporting}
-              sx={{
-                bgcolor: 'primary.main',
-                color: 'white',
-                '&:hover': { bgcolor: 'primary.dark' },
-                '&.Mui-disabled': { bgcolor: 'action.disabledBackground' }
-              }}
-            >
-              {exporting ? <CircularProgress size={20} color='inherit' /> : <i className='ri-file-pdf-line' />}
-            </IconButton>
-          </Tooltip>
+      <DashboardToolbar
+        title={locale === 'ar' ? 'إحصائيات الحوادث والتحقيق' : 'Incident & Investigation Statistics'}
+        subtitle={locale === 'ar'
+          ? 'نظرة عامة على مؤشرات الأداء وتوزيع الحوادث'
+          : 'Real-time overview of safety metrics and incident distributions'}
+        excelSheets={excelSheets}
+        filename='incident-statistics'
+        loading={loading}
+        primaryColor={theme.palette.primary.main}
+      />
 
-          <PermissionGate permission={PERMISSIONS.INCIDENTS.CREATE}>
-            <Button
-              variant='contained'
-              startIcon={<i className='ri-add-circle-line' style={{ fontSize: 22 }} />}
-              onClick={() => setOpenReportDialog(true)}
-              sx={{
-                fontWeight: 800,
-                borderRadius: '12px',
-                px: 6,
-                py: 3,
-                fontSize: '1rem',
-                boxShadow: '0 8px 25px -5px rgba(var(--mui-palette-primary-mainChannel) / 0.4)',
-                '&:hover': {
-                  transform: 'translateY(-2px)',
-                  boxShadow: '0 12px 30px -5px rgba(var(--mui-palette-primary-mainChannel) / 0.5)'
-                },
-                transition: 'all 0.3s ease'
-              }}
-            >
-              {dictionary?.['navigation']?.reportIncident || (locale === 'ar' ? 'تسجيل حادث' : 'Report Incident')}
-            </Button>
-          </PermissionGate>
+      <PermissionGate permission={PERMISSIONS.INCIDENTS.CREATE}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 3 }} className='no-print'>
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-circle-line' style={{ fontSize: 22 }} />}
+            onClick={() => setOpenReportDialog(true)}
+            sx={{
+              fontWeight: 800,
+              borderRadius: '12px',
+              px: 6,
+              py: 3,
+              fontSize: '1rem',
+              boxShadow: '0 8px 25px -5px rgba(var(--mui-palette-primary-mainChannel) / 0.4)',
+              '&:hover': {
+                transform: 'translateY(-2px)',
+                boxShadow: '0 12px 30px -5px rgba(var(--mui-palette-primary-mainChannel) / 0.5)'
+              },
+              transition: 'all 0.3s ease'
+            }}
+          >
+            {dictionary?.['navigation']?.reportIncident || (locale === 'ar' ? 'تسجيل حادث' : 'Report Incident')}
+          </Button>
         </Box>
-      </Box>
+      </PermissionGate>
 
       <Dialog
         open={openReportDialog}
@@ -1029,31 +983,6 @@ const IncidentDashboardView = () => {
         </Box>
       )}
 
-      {/* Hidden Container for PDF Capture */}
-      {data &&
-        createPortal(
-          <Box
-            id='export-portal-container'
-            sx={{
-              position: 'absolute',
-              top: 0,
-              left: '-10000px',
-              width: '210mm',
-              zIndex: -1,
-              bgcolor: '#ffffff',
-              pointerEvents: 'none'
-            }}
-          >
-            <DashboardReportTemplate
-              data={data}
-              locale={lang}
-              getStatusLabel={getStatusLabel}
-              getTypeLabel={getTypeLabel}
-              getCauseLabel={getCauseLabel}
-            />
-          </Box>,
-          document.body
-        )}
     </Box>
   )
 }

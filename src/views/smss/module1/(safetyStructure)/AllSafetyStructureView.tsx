@@ -1,7 +1,7 @@
 'use client'
 
 // Next
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -28,7 +28,8 @@ import {
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { safetyRolesService, employeeSafetyService } from '@/services/(companyDataModule)/safetyStructureService'
-import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTableModal'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
 
@@ -53,8 +54,6 @@ const AllSafetyStructureView = ({ open, onClose }: { open: boolean; onClose: () 
   const [rolesWithEmployees, setRolesWithEmployees] = useState<RoleWithEmployees[]>([])
   const [loading, setLoading] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const printRef = useRef<HTMLDivElement | null>(null)
-
   useEffect(() => {
     if (open) {
       fetchRolesWithEmployees()
@@ -64,6 +63,10 @@ const AllSafetyStructureView = ({ open, onClose }: { open: boolean; onClose: () 
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  const { handlePrint, isPrinting, printRef } = useDetailPrint({
+    fileName: () => 'safety-structure-' + new Date().toISOString().split('T')[0] + '.pdf'
+  })
 
   const fetchRolesWithEmployees = async () => {
     setLoading(true)
@@ -93,12 +96,6 @@ const AllSafetyStructureView = ({ open, onClose }: { open: boolean; onClose: () 
     } finally {
       setLoading(false)
     }
-  }
-
-  const handlePrint = async () => {
-    const fileName = `safety-structure-${new Date().toISOString().split('T')[0]}.pdf`
-
-    await exportToPdfWithFileName(printRef.current, fileName)
   }
 
   const TreeStructure = ({ isPrint = false }) => (
@@ -331,16 +328,12 @@ const AllSafetyStructureView = ({ open, onClose }: { open: boolean; onClose: () 
         >
           <span>{isRtl ? 'هيكل السلامة ' : 'Safety Structure '}</span>
           <PermissionGate permission={PERMISSIONS.SAFETY_ROLES.VIEW}>
-            <Button
-              variant='contained'
-              color='primary'
-              size='small'
+            <DetailPrintButton
               onClick={handlePrint}
-              startIcon={<i className='ri-printer-line' />}
+              loading={isPrinting}
               disabled={loading}
-            >
-              {dictionary.shared?.Print || 'Print'}
-            </Button>
+              label={dictionary.shared?.Print || 'Print'}
+            />
           </PermissionGate>
         </DialogTitle>
 

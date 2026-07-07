@@ -48,8 +48,10 @@ import AuditLogTable from '../components/AuditLogTable'
 import AuditLogFilters from '../components/AuditLogFilters'
 import AuditLogStats from '../components/AuditLogStats'
 import AuditLogDetailsModal from '../components/AuditLogDetailsModal'
-import AuditLogExportButton from '../components/AuditLogExportButton'
-import type { AuditLogPagedResponse } from '../types/auditLog.types'
+import type { AuditLogPagedResponse, AuditLog } from '../types/auditLog.types'
+import { getAuditLogs } from '../services/auditLog.api'
+import ExportButton from '@/components/shared/ExportButton'
+import { auditLogExportColumns } from '@/utils/exportColumns'
 
 // ─── Connection status badge ──────────────────────────────────────────────────
 
@@ -276,7 +278,17 @@ return () => clearInterval(id)
             {showStats ? t.header.hideStats : t.header.showStats}
           </Button>
           <PermissionGate permission={PERMISSIONS.AUDIT_LOG.EXPORT}>
-            <AuditLogExportButton filters={filters} />
+            <ExportButton
+              fetcher={async () => {
+                const result = await getAuditLogs({ Page: 1, PageSize: 10000 })
+                return result.items ?? []
+              }}
+              columns={auditLogExportColumns}
+              filename="Audit_Logs"
+              sheetName="Audit Logs"
+              title="Audit Logs"
+              langValue={document.documentElement.lang}
+            />
           </PermissionGate>
         </Box>
       </Box>

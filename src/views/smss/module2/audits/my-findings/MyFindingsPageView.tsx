@@ -3,16 +3,22 @@
 import { useState } from 'react'
 
 import { Box, Typography, Card, alpha, useTheme, Button } from '@mui/material'
+import { useParams } from 'next/navigation'
 import { ListChecks } from 'lucide-react'
 
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useMyFindings } from '@/hooks/useMyFindings'
+import type { AuditFinding } from '@/services/operations-safety-services/audits/types'
+import ExportButton from '@/components/shared/ExportButton'
+import { myFindingExportColumns } from '@/utils/exportColumns'
+import { getMyAuditFindingsPaged } from '@/services/operations-safety-services/audits'
 import MyFindingsFilters from './MyFindingsFilters'
 import MyFindingsTable from './MyFindingsTable'
 import MyFindingActionDrawer from './MyFindingActionDrawer'
-import type { AuditFinding } from '@/services/operations-safety-services/audits/types'
 
 const MyFindingsPageView = () => {
+  const { lang } = useParams()
+  const langValue = (Array.isArray(lang) ? lang[0] : lang) || 'en'
   const theme = useTheme()
   const t = useAuditTranslations()
   const { data, loading, meta, updateParams, refetch } = useMyFindings()
@@ -86,6 +92,17 @@ const MyFindingsPageView = () => {
           </Box>
         </Box>
 
+        <ExportButton
+          fetcher={async () => {
+            const resp = await getMyAuditFindingsPaged({ Page: 1, PageSize: 10000 })
+            return resp.items || []
+          }}
+          columns={myFindingExportColumns}
+          filename='my-audit-findings'
+          sheetName='My Findings'
+          langValue={langValue}
+          iconOnly
+        />
         <Button
           variant='outlined'
           color='primary'

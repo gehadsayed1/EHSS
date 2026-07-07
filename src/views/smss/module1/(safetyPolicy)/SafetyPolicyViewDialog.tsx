@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -33,7 +33,8 @@ import type { SafetyPolicy } from '@/types/smss/companyDataModule/safetyPolicyTy
 import { useDictionary } from '@/contexts/DictionaryContext'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
-import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTableModal'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import { ShowAttachmentDialog } from '../ShowAttachmentsDialog'
 
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
@@ -96,7 +97,12 @@ const SafetyPolicyViewDialog = ({ open, setOpen, policyId }: SafetyPolicyViewDia
   const [sections, setSections] = useState<any[]>([])
   const [approvals, setApprovals] = useState<any[]>([])
   const [distributions, setDistributions] = useState<any[]>([])
-  const printRef = useRef<HTMLDivElement | null>(null)
+  const { printRef, isPrinting, setIsReady: setPrintReady, handlePrint } = useDetailPrint({
+    fileName: () =>
+      `${(policy?.policyNumber || dict.title || 'safety-policy')
+        .replace(/\s+/g, '-')
+        .toLowerCase()}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
 
   useEffect(() => {
     setMounted(true)
@@ -499,6 +505,7 @@ const SafetyPolicyViewDialog = ({ open, setOpen, policyId }: SafetyPolicyViewDia
         console.error('Failed to fetch full policy data for view', error)
       } finally {
         setLoading(false)
+        setPrintReady(true)
       }
     }
 
@@ -506,14 +513,6 @@ const SafetyPolicyViewDialog = ({ open, setOpen, policyId }: SafetyPolicyViewDia
       fetchFullPolicyData(policyId)
     }
   }, [open, policyId])
-
-  const handlePrint = async () => {
-    const fileName = `${(policy?.policyNumber || dict.title || 'safety-policy')
-      .replace(/\s+/g, '-')
-      .toLowerCase()}-${new Date().toISOString().split('T')[0]}.pdf`
-
-    await exportToPdfWithFileName(printRef.current, fileName)
-  }
 
   const distributedDepartments = distributions.filter(d => d.departmentId && d.departmentName)
   const distributedEmployees = distributions.filter(d => d.employeeId && d.employeeName)
@@ -838,14 +837,12 @@ const SafetyPolicyViewDialog = ({ open, setOpen, policyId }: SafetyPolicyViewDia
 
         <DialogActions sx={{ px: 3, mt: '16px' }}>
           <PermissionGate permission={PERMISSIONS.SAFETY_POLICY.VIEW}>
-            <Button
+            <DetailPrintButton
               onClick={handlePrint}
-              variant='contained'
-              color='secondary'
-              startIcon={<i className='ri-printer-line' />}
-            >
-              {dictionary.shared.Print}
-            </Button>
+              loading={isPrinting}
+              disabled={!policy || loading}
+              label={dictionary.shared.Print}
+            />
           </PermissionGate>
 
           <Button onClick={handleClose} variant='outlined'>

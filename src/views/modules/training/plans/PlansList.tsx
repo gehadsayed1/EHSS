@@ -36,6 +36,8 @@ import SharedTable from '@/components/table/SharedTable'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { planExportColumns } from '@/utils/exportColumns'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -405,6 +407,18 @@ return (
           )}
         </Box>
 
+        <ExportButton
+          fetcher={async () => {
+            const { getPlansPaged } = await import('@/services/training/plans')
+            const result = await getPlansPaged({ pageSize: 10000 })
+            return result.items || []
+          }}
+          columns={planExportColumns}
+          filename='training-plans'
+          sheetName='Plans'
+          rtl={locale === 'ar'}
+          buttonLabel={dictionary['shared']?.ExportExcel || (locale === 'ar' ? 'تصدير Excel' : 'Export Excel')}
+        />
         <PermissionGate permission={PERMISSIONS.TRAINING_PLANS.CREATE}>
           <Button
             variant='contained'

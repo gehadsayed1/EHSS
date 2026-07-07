@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useEffect, useMemo } from 'react'
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 
@@ -15,6 +15,7 @@ import {
   Chip,
   Snackbar,
   Alert,
+  Stack,
   Table,
   TableBody,
   TableCell,
@@ -47,7 +48,12 @@ import { InspectionResult } from '@/types/equipment'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 import type { ThemeColor } from '@/@core/types'
 
+import { createPortal } from 'react-dom'
 import { DetailPageHeader } from '@/components/detail'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import EquipmentPrintContent from './EquipmentPrintContent'
 
 type Props = {
   initialEquipment: EquipmentDTO
@@ -81,6 +87,7 @@ const EquipmentDetail = ({
   }
 
   const [equipment] = useState<EquipmentDTO>(initialEquipment)
+  const [printReady, setPrintReady] = useState(false)
   const [inspections, setInspections] = useState<InspectionDTO[]>(initialInspections)
   const [ppms, setPpms] = useState<PPMDTO[]>(initialPpms)
   const [calibrations, setCalibrations] = useState<CalibrationDTO[]>(initialCalibrations)
@@ -100,6 +107,13 @@ const EquipmentDetail = ({
     message: '',
     severity: 'success'
   })
+
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `equipment-${equipment?.equipmentNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+  useEffect(() => { setMounted(true); setPrintReady(true) }, [])
 
   // Derive nextPpmDate — prefer API value, fall back to PPM data if null
   const derivedNextPpmDate = useMemo(() => {
@@ -175,7 +189,23 @@ return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
     }
   }
 
+  const renderPrintableContent = () => {
+    return (
+      <EquipmentPrintContent
+        ref={printRef}
+        data={equipment}
+        inspections={inspections}
+        ppms={ppms}
+        calibrations={calibrations}
+        attachments={attachments}
+        isAr={langValue === 'ar'}
+        base64Logo={base64Logo}
+      />
+    )
+  }
+
   return (
+    <>
     <EquipmentDetailProvider
       equipment={equipment}
       inspections={inspections}
@@ -192,6 +222,11 @@ return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
             status={{ label: equipment.statusName ?? '', color: equipmentStatusColorMap[equipment.status] ?? 'primary' }}
             subtitle={isAr ? equipment.nameAr : equipment.name}
             icon={<Wrench size={24} style={{ color: 'white' }} />}
+            actions={
+              <Stack direction='row' spacing={2} alignItems='center'>
+                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !equipment} label={'Print'} />
+              </Stack>
+            }
           />
         </Grid>
 
@@ -799,6 +834,8 @@ return (
         </Alert>
       </Snackbar>
     </EquipmentDetailProvider>
+      {mounted && createPortal(renderPrintableContent(), document.body)}
+    </>
   )
 }
 

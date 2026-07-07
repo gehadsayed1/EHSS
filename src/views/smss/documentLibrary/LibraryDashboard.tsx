@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -12,6 +12,8 @@ import { useAppPermission } from '@/hooks/usePermissions'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { getLibraryStatistics, getCategoriesTree } from '@/services/documentLibraryService'
 import type { LibraryStatistics, DocumentCategory } from '@/types/smss/documentLibraryTypes'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildDocumentLibraryStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
 interface StatCardProps {
   icon: string
@@ -89,6 +91,7 @@ const LibraryDashboard = () => {
   const [stats, setStats] = useState<LibraryStatistics | null>(null)
   const [categoryArMap, setCategoryArMap] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
+  const excelSheets = useMemo(() => buildDocumentLibraryStatisticsExcelSheets(stats), [stats])
 
   const loadStats = useCallback(async () => {
     setLoading(true)
@@ -137,7 +140,13 @@ const LibraryDashboard = () => {
   }
 
   return (
-    <Grid container spacing={4}>
+    <>
+      <DashboardToolbar
+        title='Document Library'
+        excelSheets={excelSheets}
+        filename='document-library-statistics'
+      />
+      <Grid container spacing={4}>
       {/* Top Stats */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <StatCard
@@ -303,6 +312,7 @@ const LibraryDashboard = () => {
         </Card>
       </Grid>
     </Grid>
+    </>
   )
 }
 

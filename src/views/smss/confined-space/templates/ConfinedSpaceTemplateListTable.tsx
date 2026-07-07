@@ -29,6 +29,8 @@ import ConfinedSpaceTemplateTable from './ConfinedSpaceTemplateTable'
 import ConfinedSpaceTemplateFilters from './ConfinedSpaceTemplateFilters'
 import ConfinedSpaceAddTemplateModal from './ConfinedSpaceAddTemplateModal'
 import ViewTemplateDialog from './ViewTemplateDialog'
+import ExportButton from '@/components/shared/ExportButton'
+import { confinedTemplateExportColumns } from '@/utils/exportColumns'
 
 type Props = {
   initialData?: {
@@ -134,6 +136,14 @@ return }
               {tl?.addNew ?? 'Add Template'}
             </Button>
           </PermissionGate>
+          <ExportButton
+            fetcher={() => getTemplatesPaged({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+            columns={confinedTemplateExportColumns}
+            filename="Confined_Space_Templates"
+            sheetName="Templates"
+            title="Confined Space Templates"
+            langValue={langValue}
+          />
         </Box>
       </Box>
 

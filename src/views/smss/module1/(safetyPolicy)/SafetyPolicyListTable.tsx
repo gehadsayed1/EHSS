@@ -64,9 +64,10 @@ import { getExternalEntities } from '@/services/externalEntitesServices'
 import type { Employee } from '@/types/smss/companyDataModule/employeeTypes'
 import type { ExternalEntitiesType } from '@/types/smss/companyDataModule/externalEntitiesTypes'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
-
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { safetyPolicyExportColumns } from '@/utils/exportColumns'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -151,7 +152,7 @@ const SafetyPolicyListTable = () => {
     entities: ExternalEntitiesType[]
   }>()
 
-  const { lang: locale } = params
+  const locale = (params?.lang as string) ?? 'en'
 
   const buttonProps = (children: string, color: ThemeColor, variant: ButtonProps['variant']): ButtonProps => ({
     children,
@@ -659,6 +660,14 @@ const SafetyPolicyListTable = () => {
                     title: locale == 'ar' ? 'تقرير سياسات السلامة' : 'Safety Policies Report',
                     isRtl: locale == 'ar' ? true : false
                   }}
+                />
+                <ExportButton
+                  fetcher={() => safetyPolicyService.getPagedPolicies({ PageSize: 10000 }).then(r => r.data?.data ?? [])}
+                  columns={safetyPolicyExportColumns}
+                  filename='safety-policies'
+                  sheetName='Safety Policies'
+                  title='Safety Policies Report'
+                  langValue={locale}
                 />
               </PermissionGate>
             </div>

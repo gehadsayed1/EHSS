@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 
 import { useParams, useRouter } from 'next/navigation'
 
@@ -12,6 +13,10 @@ import {
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { ArrowLeft, ArrowRight, Eye } from 'lucide-react'
 
+import ExportButton from '@/components/shared/ExportButton'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import ObservationPrintContent from './ObservationPrintContent'
 import ObservationOverviewContent from './ObservationOverviewContent'
 import ObservationTimeline from './ObservationTimeline'
 import ObservationAttachments from './ObservationAttachments'
@@ -48,6 +53,15 @@ const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUse
 
   const [activeTab, setActiveTab] = useState('0')
 
+  const { printRef, isPrinting, isReady, handlePrint } = useDetailPrint({
+    fileName: `observation-${initialObservation?.observationNumber || 'details'}`
+  })
+  const [printReady, setPrintReady] = useState(false)
+
+  useEffect(() => {
+    if (initialObservation) setPrintReady(true)
+  }, [initialObservation])
+
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false, message: '', severity: 'success'
   })
@@ -68,6 +82,65 @@ const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUse
     showSnackbar(msg, 'success')
     refresh()
   }, [showSnackbar, refresh])
+
+  const observationDetailExportColumns = [
+    { key: '_section', label: 'Section', width: 15 },
+    { key: 'observationNumber', label: 'Observation #', width: 18 },
+    { key: 'typeName', label: 'Type', width: 18 },
+    { key: 'statusName', label: 'Status', width: 15 },
+    { key: (row: any) => row.location || row.locationAr || '-', label: 'Location', width: 22 },
+    { key: (row: any) => row.description || row.descriptionAr || '-', label: 'Description', width: 28 },
+    { key: 'reporterName', label: 'Reporter', width: 20 },
+    { key: 'assignedToUserName', label: 'Assigned To', width: 20 },
+    { key: (row: any) => row.correctiveAction || row.correctiveActionAr || '-', label: 'Corrective Action', width: 25 },
+    { key: 'dueDate', label: 'Due Date', width: 15, format: 'date' as const },
+    { key: 'createdAt', label: 'Created At', width: 18, format: 'date' as const }
+  ]
+
+  const observationTimelineExportColumns = [
+    { key: '_section', label: 'Section', width: 15 },
+    { key: 'eventType', label: 'Event', width: 22 },
+    { key: 'eventDate', label: 'Date', width: 18, format: 'date' as const },
+    { key: 'userName', label: 'User', width: 20 }
+  ]
+
+  const observationAttachmentExportColumns = [
+    { key: '_section', label: 'Section', width: 15 },
+    { key: 'fileName', label: 'File Name', width: 30 },
+    { key: 'contentType', label: 'Type', width: 15 },
+    { key: 'fileSize', label: 'Size', width: 12 },
+    { key: 'uploadedByName', label: 'Uploaded By', width: 20 },
+    { key: 'createdAt', label: 'Uploaded At', width: 18, format: 'date' as const }
+  ]
+
+  const fetchObservationExport = async () => {
+    const rows: any[] = []
+    const obs = initialObservation
+    if (!obs) return rows
+
+    rows.push({ _section: 'Overview', ...obs })
+
+    // Timeline derived from date fields
+    const timelineEvents: Array<{ eventType: string; eventDate: string | null; userName: string }> = []
+    if (obs.createdAt) timelineEvents.push({ eventType: 'Created', eventDate: obs.createdAt, userName: obs.createdByName ?? '-' })
+    if (obs.reviewedByName) timelineEvents.push({ eventType: 'Reviewed', eventDate: obs.updatedAt, userName: obs.reviewedByName })
+    if (obs.completedByName) timelineEvents.push({ eventType: 'Completed', eventDate: obs.completedAt, userName: obs.completedByName })
+    if (obs.closedByName) timelineEvents.push({ eventType: 'Closed', eventDate: obs.closedAt, userName: obs.closedByName })
+    timelineEvents.forEach((ev) => rows.push({ _section: 'Timeline', ...ev }))
+
+    // Attachments
+    ;(initialAttachments ?? []).forEach((att: any) => {
+      rows.push({ _section: 'Attachments', ...att })
+    })
+
+    return rows
+  }
+
+  const observationDetailMergedColumns = [
+    ...observationDetailExportColumns,
+    ...observationTimelineExportColumns,
+    ...observationAttachmentExportColumns
+  ]
 
   if (!initialObservation) {
     return (
@@ -107,6 +180,21 @@ const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUse
           </Box>
 
           <Box sx={{ display: 'flex', gap: 1 }}>
+            <DetailPrintButton
+              loading={isPrinting}
+              disabled={!printReady || !isReady}
+              onClick={handlePrint}
+            />
+            <ExportButton
+              fetcher={fetchObservationExport}
+              columns={observationDetailMergedColumns}
+              filename={`observation-${initialObservation.observationNumber}-details`}
+              sheetName='Observation Details'
+              title={`Observation ${initialObservation.observationNumber} - Full Details`}
+              langValue={lang as string}
+              iconOnly
+              buttonLabel='Excel'
+            />
             {canReview && (
               <PermissionGate permission={PERMISSIONS.OBSERVATIONS.REVIEW}>
                 <Tooltip title={t?.workflow?.review ?? 'Review'} arrow>
@@ -205,6 +293,18 @@ const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUse
           {snackbar.message}
         </Alert>
       </Snackbar>
+
+      {typeof document !== 'undefined' && createPortal(
+        <div style={{ display: 'none' }}>
+          <ObservationPrintContent
+            ref={printRef}
+            observation={initialObservation}
+            attachments={initialAttachments}
+            isAr={isAr}
+          />
+        </div>,
+        document.body
+      )}
     </Box>
   )
 }

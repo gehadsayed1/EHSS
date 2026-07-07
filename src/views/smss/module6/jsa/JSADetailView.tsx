@@ -24,9 +24,14 @@ import {
 } from '@mui/material'
 
 import Link from '@/components/Link'
+import ExportButton from '@/components/shared/ExportButton'
 import { DetailPageHeader } from '@/components/detail'
 import { getJSAById } from '@/services/jsaService'
 import type { JSAResponse } from '@/services/jsaService'
+import {
+  jsaDetailOverviewColumns,
+  jsaStepExportColumns
+} from '@/utils/exportColumns'
 import { expireJSAAction } from '@/server/actions/jsaActions'
 import { JSATaskStatus } from '@/types/risk/enums'
 import { mapJSAResponseToDomain, computeJSARiskSummary } from '@/services/jsaMapper'
@@ -82,6 +87,82 @@ const JSADetailView = ({ id }: Props) => {
       setLoading(false)
     }
   }, [id])
+
+  const fetchJSAExport = async () => {
+    if (!jsa) return []
+    const rows: any[] = []
+
+    // Overview
+    rows.push({
+      _section: 'Overview',
+      ...jsa
+    })
+
+    // Flatten steps → hazards → controls
+    ;(jsa.steps ?? []).forEach((step: any) => {
+      const hazards = step.hazards ?? []
+      if (hazards.length === 0) {
+        rows.push({
+          _section: 'Steps',
+          stepNumber: step.stepNumber,
+          stepDescription: step.description,
+          stepDescriptionAr: step.descriptionAr,
+          hazardType: '',
+          hazardTypeAr: '',
+          hazardDescription: '',
+          hazardDescriptionAr: '',
+          controlTypeName: '',
+          controlDescription: '',
+          controlDescriptionAr: '',
+          requiredPPE: ''
+        })
+      } else {
+        hazards.forEach((hazard: any) => {
+          const controls = hazard.controls ?? []
+          if (controls.length === 0) {
+            rows.push({
+              _section: 'Steps',
+              stepNumber: step.stepNumber,
+              stepDescription: step.description,
+              stepDescriptionAr: step.descriptionAr,
+              hazardType: hazard.hazardType,
+              hazardTypeAr: hazard.hazardTypeAr,
+              hazardDescription: hazard.description,
+              hazardDescriptionAr: hazard.descriptionAr,
+              controlTypeName: '',
+              controlDescription: '',
+              controlDescriptionAr: '',
+              requiredPPE: ''
+            })
+          } else {
+            controls.forEach((control: any) => {
+              rows.push({
+                _section: 'Steps',
+                stepNumber: step.stepNumber,
+                stepDescription: step.description,
+                stepDescriptionAr: step.descriptionAr,
+                hazardType: hazard.hazardType,
+                hazardTypeAr: hazard.hazardTypeAr,
+                hazardDescription: hazard.description,
+                hazardDescriptionAr: hazard.descriptionAr,
+                controlTypeName: control.controlTypeName,
+                controlDescription: control.description,
+                controlDescriptionAr: control.descriptionAr,
+                requiredPPE: Array.isArray(control.requiredPPE) ? control.requiredPPE.join(', ') : (control.requiredPPE ?? '')
+              })
+            })
+          }
+        })
+      }
+    })
+
+    return rows
+  }
+
+  const jsaDetailExportColumns = [
+    ...jsaDetailOverviewColumns,
+    ...jsaStepExportColumns
+  ]
 
   useEffect(() => {
     fetchJSA()
@@ -159,6 +240,16 @@ const JSADetailView = ({ id }: Props) => {
         }
         actions={
           <Stack direction='row' spacing={1} flexWrap='wrap'>
+            <ExportButton
+              fetcher={fetchJSAExport}
+              columns={jsaDetailExportColumns}
+              filename={`jsa-${jsa.jsaNumber}-details`}
+              sheetName='JSA Details'
+              title={`JSA ${jsa.jsaNumber} - Full Details`}
+              langValue={locale as string}
+              buttonLabel='Excel'
+              iconOnly
+            />
             <Button
               variant='outlined'
               size='small'

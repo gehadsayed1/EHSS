@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 
@@ -10,6 +11,10 @@ import {
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { ArrowLeft, ArrowRight, ListTodo } from 'lucide-react'
 
+import ExportButton from '@/components/shared/ExportButton'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import TaskPrintContent from './TaskPrintContent'
 import TaskOverviewContent from './TaskOverviewContent'
 import TaskTimeline from './TaskTimeline'
 import TaskAttachments from './TaskAttachments'
@@ -42,6 +47,15 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
 
   const [task, setTask] = useState<TaskListItemDTO | undefined>(initialTask)
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') ?? '0')
+
+  const { printRef, isPrinting, isReady, handlePrint } = useDetailPrint({
+    fileName: `task-${task?.taskNumber || 'details'}`
+  })
+  const [printReady, setPrintReady] = useState(false)
+
+  useEffect(() => {
+    if (task) setPrintReady(true)
+  }, [task])
 
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false, message: '', severity: 'success'
@@ -76,6 +90,67 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
     }
   }, [])
 
+  const taskDetailExportColumns = [
+    { key: '_section', label: 'Section', width: 15 },
+    { key: 'taskNumber', label: 'Task #', width: 18 },
+    { key: (row: any) => row.title || row.titleAr || '-', label: 'Title', width: 25 },
+    { key: (row: any) => row.description || row.descriptionAr || '-', label: 'Description', width: 28 },
+    { key: 'statusName', label: 'Status', width: 15 },
+    { key: 'sourceName', label: 'Source', width: 15 },
+    { key: 'assignedToUserName', label: 'Assigned To', width: 20 },
+    { key: 'assignedToDepartmentName', label: 'Department', width: 18 },
+    { key: 'priority', label: 'Priority', width: 10 },
+    { key: 'dueDate', label: 'Due Date', width: 15, format: 'date' as const },
+    { key: 'createdByName', label: 'Created By', width: 20 },
+    { key: 'createdAt', label: 'Created At', width: 18, format: 'date' as const }
+  ]
+
+  const taskTimelineExportColumns = [
+    { key: '_section', label: 'Section', width: 15 },
+    { key: 'eventType', label: 'Event', width: 22 },
+    { key: 'eventDate', label: 'Date', width: 18, format: 'date' as const },
+    { key: 'userName', label: 'User', width: 20 }
+  ]
+
+  const taskAttachmentExportColumns = [
+    { key: '_section', label: 'Section', width: 15 },
+    { key: 'fileName', label: 'File Name', width: 30 },
+    { key: 'contentType', label: 'Type', width: 15 },
+    { key: 'fileSize', label: 'Size', width: 12 },
+    { key: 'uploadedByName', label: 'Uploaded By', width: 20 },
+    { key: 'createdAt', label: 'Uploaded At', width: 18, format: 'date' as const }
+  ]
+
+  const fetchTaskExport = async () => {
+    if (!task) return []
+    const rows: any[] = []
+    const tsk = task
+
+    rows.push({ _section: 'Overview', ...tsk })
+
+    // Timeline derived from date/signature fields
+    const timelineEvents: Array<{ eventType: string; eventDate: string | null; userName: string }> = []
+    if (tsk.createdAt) timelineEvents.push({ eventType: 'Created', eventDate: tsk.createdAt, userName: tsk.createdByName ?? '-' })
+    if (tsk.assignedToUserName) timelineEvents.push({ eventType: 'Assigned', eventDate: tsk.startDate, userName: tsk.assignedToUserName })
+    if (tsk.reviewedByName) timelineEvents.push({ eventType: 'Reviewed', eventDate: tsk.updatedAt, userName: tsk.reviewedByName })
+    if (tsk.completedByName) timelineEvents.push({ eventType: 'Completed', eventDate: tsk.completedAt, userName: tsk.completedByName })
+    if (tsk.approvedByName) timelineEvents.push({ eventType: 'Approved', eventDate: tsk.approvedAt, userName: tsk.approvedByName })
+    timelineEvents.forEach((ev) => rows.push({ _section: 'Timeline', ...ev }))
+
+    // Attachments
+    ;(initialAttachments ?? []).forEach((att: any) => {
+      rows.push({ _section: 'Attachments', ...att })
+    })
+
+    return rows
+  }
+
+  const taskDetailMergedColumns = [
+    ...taskDetailExportColumns,
+    ...taskTimelineExportColumns,
+    ...taskAttachmentExportColumns
+  ]
+
   if (!task) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 12, gap: 2 }}>
@@ -108,11 +183,28 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
             </Box>
           </Box>
 
-          <WorkflowActions
-            task={task}
-            onReassign={() => setReassignOpen(true)}
-            onAction={handleAction}
-          />
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <DetailPrintButton
+              loading={isPrinting}
+              disabled={!printReady || !isReady}
+              onClick={handlePrint}
+            />
+            <ExportButton
+              fetcher={fetchTaskExport}
+              columns={taskDetailMergedColumns}
+              filename={`task-${task.taskNumber}-details`}
+              sheetName='Task Details'
+              title={`Task ${task.taskNumber} - Full Details`}
+              langValue={lang as string}
+              iconOnly
+              buttonLabel='Excel'
+            />
+            <WorkflowActions
+              task={task}
+              onReassign={() => setReassignOpen(true)}
+              onAction={handleAction}
+            />
+          </Box>
         </Box>
       </Paper>
 
@@ -183,6 +275,18 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
           {snackbar.message}
         </Alert>
       </Snackbar>
+
+      {typeof document !== 'undefined' && createPortal(
+        <div style={{ display: 'none' }}>
+          <TaskPrintContent
+            ref={printRef}
+            task={task}
+            attachments={initialAttachments}
+            isAr={isAr}
+          />
+        </div>,
+        document.body
+      )}
     </Box>
   )
 }

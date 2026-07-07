@@ -29,6 +29,10 @@ import type { PPMDTO, PagedResult, EquipmentTypeDTO } from '@/types/equipment'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 import CompletePPMDialog from '@/views/smss/module2/equipment/detail/CompletePPMDialog'
 import { DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { ppmExportColumns } from '@/utils/exportColumns'
+import axiosInstance from '@/libs/axios'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 type Props = {
   initialPpms: PagedResult<PPMDTO> | undefined
@@ -76,13 +80,25 @@ return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      <Box>
-        <Typography variant='h5' fontWeight={700}>
-          {t?.ppms?.page?.title ?? 'Preventive Maintenance (PPMs)'}
-        </Typography>
-        <Typography variant='body2' color='text.secondary'>
-          {t?.ppms?.page?.subtitle ?? 'Track and manage all maintenance schedules'}
-        </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Box>
+          <Typography variant='h5' fontWeight={700}>
+            {t?.ppms?.page?.title ?? 'Preventive Maintenance (PPMs)'}
+          </Typography>
+          <Typography variant='body2' color='text.secondary'>
+            {t?.ppms?.page?.subtitle ?? 'Track and manage all maintenance schedules'}
+          </Typography>
+        </Box>
+        <ExportButton
+          fetcher={async () => {
+            const resp = await axiosInstance.get(ENDPOINT_PATHS.equipment.ppms.listPaged, { params: { Page: 1, PageSize: 10000 } })
+            return (resp.data as PagedResult<PPMDTO>).items || []
+          }}
+          columns={ppmExportColumns}
+          filename='ppm'
+          sheetName='PPMs'
+          langValue={isAr ? 'ar' : 'en'}
+        />
       </Box>
 
       <Card

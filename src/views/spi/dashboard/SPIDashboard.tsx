@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Grid from '@mui/material/Grid'
 import Card from '@mui/material/Card'
@@ -13,6 +13,8 @@ import { getColorForLevel } from '@/utils/spi'
 import SPIHistoryTable from '@/components/spi/SPIHistoryTable'
 import SPIStatusBadge from '@/components/spi/SPIStatusBadge'
 import type { SPIRecord, KPILevel, SPIType } from '@/types/spi'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildSPIStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
 const SPI_MODULES: { type: SPIType; icon: string; route: string }[] = [
   { type: 'accident-rate', icon: 'ri-bar-chart-line', route: '/spi/accident-rate' },
@@ -37,6 +39,7 @@ const SPIDashboard = () => {
   const { lang: locale } = useParams()
   const [history, setHistory] = useState<SPIRecord[]>([])
   const [loading, setLoading] = useState(true)
+  const excelSheets = useMemo(() => buildSPIStatisticsExcelSheets(history), [history])
 
   useEffect(() => {
     setHistory(getStoredHistory())
@@ -50,17 +53,13 @@ const SPIDashboard = () => {
   const t = (dictionary as any)?.spi || {}
 
   return (
-    <Box>
-      <Box className='flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6'>
-        <Box>
-          <Typography variant='h4' className='font-bold'>
-            {t.title || 'Service Performance Indicators'}
-          </Typography>
-          <Typography variant='body2' className='text-textSecondary'>
-            {t.dashboard || 'SPI Dashboard'}
-          </Typography>
-        </Box>
-      </Box>
+      <Box>
+        <DashboardToolbar
+          title={t.title || 'Service Performance Indicators'}
+          subtitle={t.dashboard || 'SPI Dashboard'}
+          excelSheets={excelSheets}
+          filename='spi-statistics'
+        />
 
       <Grid container spacing={4}>
         {SPI_MODULES.map(mod => {

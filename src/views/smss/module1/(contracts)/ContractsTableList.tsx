@@ -63,6 +63,8 @@ import { contractsService } from '@/services/(companyDataModule)/contractService
 import { useGlobalSearch } from '@/hooks/companyDataModule/useGlobalSearch'
 import type { Contract, ContractDataType, ContractParams } from '@/types/smss/companyDataModule/contractsTypes'
 import ExporTableModal from '@/components/ssmsComponents/ExportTableModal'
+import ExportButton from '@/components/shared/ExportButton'
+import { contractExportColumns } from '@/utils/exportColumns'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
@@ -451,6 +453,16 @@ const ContractssTableList = () => {
                           dialogProps={{ refetch: refetch }}
                         />
                       </PermissionGate>
+                      <ExportButton
+                        fetcher={async () => {
+                          const result = await contractsService.getPagedContracts({ PageSize: 10000 })
+                          return result.items || []
+                        }}
+                        columns={contractExportColumns}
+                        filename='contracts'
+                        sheetName='Contracts'
+                        rtl={locale === 'ar'}
+                      />
                       <PermissionGate permission={PERMISSIONS.CONTRACTS.VIEW}>
                         <OpenDialogOnElementClick
                           element={Button}

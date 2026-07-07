@@ -48,7 +48,7 @@ import { InspectionPanel } from 'lucide-react'
 import type { ThemeColor } from '@core/types'
 import type { InspectionListItemDTO, InspectionListResponse, InspectionDataType, UserType, InspectionTemplateType, DepartmentType } from '@/services/operations-safety-services/inspections'
 import type { Department } from '@/server/queries/lookupQueries'
-import { getInspectionById, getInspectionTemplates, getDepartments } from '@/services/operations-safety-services/inspections'
+import { getInspectionById, getInspectionTemplates, getInspections, getDepartments } from '@/services/operations-safety-services/inspections'
 
 // Component Imports
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
@@ -72,6 +72,8 @@ import { getLocalizedUrl } from '@/utils/i18n'
 
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { inspectionExportColumns } from '@/utils/exportColumns'
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
@@ -570,6 +572,16 @@ return
               dialogProps={{ onSuccess: handleAddSuccess }}
             />
           </PermissionGate>
+          <ExportButton
+            fetcher={async () => {
+              const response = await getInspections({ Page: 1, PageSize: 10000 })
+              return response.items || []
+            }}
+            columns={inspectionExportColumns}
+            filename='inspections'
+            sheetName='Inspections'
+            langValue={langValue}
+          />
       </Box>
     </Box>
 

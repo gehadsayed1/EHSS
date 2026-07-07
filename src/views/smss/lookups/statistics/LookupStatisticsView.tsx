@@ -45,6 +45,8 @@ import AddCityModal from '../AddCityModal'
 import { deleteActivityAction } from '@/server/actions/activityActions'
 import { deleteRegionAction } from '@/server/actions/regionActions'
 import { deleteCityAction } from '@/server/actions/cityActions'
+import ExportButton from '@/components/shared/ExportButton'
+import { regionExportColumns } from '@/utils/exportColumns'
 
 // ─── KPI Card ─────────────────────────────────────────────────────────────────
 
@@ -235,29 +237,43 @@ const LookupStatisticsView = ({
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {/* Page Header */}
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
-        <Box
-          sx={{
-            width: 48,
-            height: 48,
-            borderRadius: '14px',
-            bgcolor: 'primary.lighter',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, justifyContent: 'space-between' }}>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
+          <Box
+            sx={{
+              width: 48,
+              height: 48,
+              borderRadius: '14px',
+              bgcolor: 'primary.lighter',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
+            }}
+          >
+            <i className='ri-bar-chart-2-line' style={{ fontSize: 24, color: 'var(--mui-palette-primary-main)' }} />
+          </Box>
+          <Box>
+            <Typography variant='h4' fontWeight={700}>
+              {s?.title ?? 'Lookup Statistics'}
+            </Typography>
+            <Typography variant='body2' color='text.secondary'>
+              {s?.subtitle ?? 'Overview of all lookup data'}
+            </Typography>
+          </Box>
+        </Box>
+        <ExportButton
+          fetcher={async () => {
+            const all = await getLookupAll()
+            return all.regions ?? []
           }}
-        >
-          <i className='ri-bar-chart-2-line' style={{ fontSize: 24, color: 'var(--mui-palette-primary-main)' }} />
-        </Box>
-        <Box>
-          <Typography variant='h4' fontWeight={700}>
-            {s?.title ?? 'Lookup Statistics'}
-          </Typography>
-          <Typography variant='body2' color='text.secondary'>
-            {s?.subtitle ?? 'Overview of all lookup data'}
-          </Typography>
-        </Box>
+          columns={regionExportColumns}
+          filename="Lookup_Regions"
+          sheetName="Regions"
+          title="Regions"
+          langValue={locale}
+          dataReady={regions.length > 0}
+        />
       </Box>
 
       {/* KPI Cards */}

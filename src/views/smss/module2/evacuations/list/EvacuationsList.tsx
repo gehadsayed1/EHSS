@@ -23,6 +23,10 @@ import type {
 import { parsePage, parsePageSize, DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pagination'
 import type { EvacuationFilters } from '../components/EvacuationFilters'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
+import ExportButton from '@/components/shared/ExportButton'
+import { evacuationExportColumns } from '@/utils/exportColumns'
+import axiosInstance from '@/libs/axios'
+import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 
 interface UserOption {
   id: string
@@ -319,6 +323,16 @@ const EvacuationsList = ({
             <TriggerEmergencyButton onSuccess={handleCreateSuccess} />
           </PermissionGate>
 
+          <ExportButton
+            fetcher={async () => {
+              const resp = await axiosInstance.get(ENDPOINT_PATHS.evacuation.list, { params: { Page: 1, PageSize: 10000 } })
+              return (resp.data as EvacuationListResponse).items || []
+            }}
+            columns={evacuationExportColumns}
+            filename='evacuations'
+            sheetName='Evacuations'
+            langValue={langValue}
+          />
           {/* Add Evacuation */}
           <PermissionGate permission={PERMISSIONS.EVACUATION.CREATE}>
             <OpenDialogOnElementClick

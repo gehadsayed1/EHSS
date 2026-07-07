@@ -685,26 +685,26 @@ const DepartmentsSitesTableList = () => {
                               dialogProps={{ refetch: refetchDepts }}
                             />
                           </PermissionGate>
-                          <PermissionGate permission={PERMISSIONS.DEPARTMENTS.VIEW}>
-                            <OpenDialogOnElementClick
-                              element={Button}
-                              elementProps={{
-                                ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                                startIcon: <i className='ri-upload-2-line' />,
-                                className: 'h-full min-w-[140px]'
-                              }}
-                              dialog={ExporTableModal}
-                              dialogProps={{
-                                data: null,
-                                dataFn: () => departmentsService.getPagedDepartments({ PageSize: 1000 }),
-                                columns: useMemo(() => {
-                                  return columns.filter(col => col.id !== 'actions')
-                                }, [columns]),
-                                title: locale == 'ar' ? 'تقرير الإدارات' : 'Departments Report',
-                                isRtl: locale == 'ar' ? true : false
-                              }}
-                            />
-                          </PermissionGate>
+                           <PermissionGate permission={PERMISSIONS.DEPARTMENTS.VIEW}>
+                             <OpenDialogOnElementClick
+                               element={Button}
+                               elementProps={{
+                                 ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                                 startIcon: <i className='ri-upload-2-line' />,
+                                 className: 'h-full min-w-[140px]'
+                               }}
+                               dialog={ExporTableModal}
+                               dialogProps={{
+                                 data: null,
+                                 dataFn: () => departmentsService.getPagedDepartments({ PageSize: 1000 }),
+                                 columns: useMemo(() => {
+                                   return columns.filter(col => col.id !== 'actions')
+                                 }, [columns]),
+                                 title: locale == 'ar' ? 'تقرير الإدارات' : 'Departments Report',
+                                 isRtl: locale == 'ar' ? true : false
+                               }}
+                             />
+                           </PermissionGate>
                         </div>
                       </div>
                     }
@@ -838,26 +838,26 @@ const DepartmentsSitesTableList = () => {
                               dialogProps={{ refetch: refetchSites }}
                             />
                           </PermissionGate>
-                          <PermissionGate permission={PERMISSIONS.SITES.VIEW}>
-                            <OpenDialogOnElementClick
-                              element={Button}
-                              elementProps={{
-                                ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
-                                startIcon: <i className='ri-upload-2-line' />,
-                                className: 'h-full min-w-[140px]'
-                              }}
-                              dialog={ExporTableModal}
-                              dialogProps={{
-                                data: null,
-                                dataFn: () => sitesService.getPagedSites({ PageSize: 1000 }),
-                                columns: useMemo(() => {
-                                  return columnsSites.filter(col => col.id !== 'actions')
-                                }, [columnsSites]),
-                                title: locale == 'ar' ? 'تقرير المواقع' : 'Sites Report',
-                                isRtl: locale == 'ar' ? true : false
-                              }}
-                            />
-                          </PermissionGate>
+                           <PermissionGate permission={PERMISSIONS.SITES.VIEW}>
+                             <OpenDialogOnElementClick
+                               element={Button}
+                               elementProps={{
+                                 ...buttonProps(dictionary['shared'].Export, 'secondary', 'outlined'),
+                                 startIcon: <i className='ri-upload-2-line' />,
+                                 className: 'h-full min-w-[140px]'
+                               }}
+                               dialog={ExporTableModal}
+                               dialogProps={{
+                                 data: null,
+                                 dataFn: () => sitesService.getPagedSites({ PageSize: 1000 }),
+                                 columns: useMemo(() => {
+                                   return columnsSites.filter(col => col.id !== 'actions')
+                                 }, [columnsSites]),
+                                 title: locale == 'ar' ? 'تقرير المواقع' : 'Sites Report',
+                                 isRtl: locale == 'ar' ? true : false
+                               }}
+                             />
+                           </PermissionGate>
                         </div>
                       </div>
                     }

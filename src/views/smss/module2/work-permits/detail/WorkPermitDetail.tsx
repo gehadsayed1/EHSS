@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react'
 
-import { useSearchParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 
 import {
   Box, Typography, Paper, Dialog, DialogTitle, DialogContent, DialogActions,
@@ -26,7 +26,12 @@ import { WorkPermitStatus, getPermitById } from '@/services/operations-safety-se
 import { useWorkPermitTranslations } from '@/hooks/useWorkPermitTranslations'
 import type { ThemeColor } from '@/@core/types'
 
+import { createPortal } from 'react-dom'
 import { DetailPageHeader } from '@/components/detail'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import WorkPermitPrintContent from './WorkPermitPrintContent'
 import { ACTION_CONFIGS } from '../types/event-contracts'
 import { WorkPermitDetailProvider } from './WorkPermitDetailContext'
 import WorkPermitOverviewContent from './WorkPermitOverviewContent'
@@ -57,6 +62,7 @@ const ACTION_MAP: Record<WorkflowAction, (id: string, sig?: string) => Promise<{
 }
 
 const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }: Props) => {
+  const { lang } = useParams()
   const searchParams = useSearchParams()
   const t = useWorkPermitTranslations()
 
@@ -89,6 +95,7 @@ const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }:
   })
 
   const [permit, setPermit] = useState(initialPermit)
+  const [printReady, setPrintReady] = useState(false)
 
   const signaturesRef = useRef<Record<string, string | null>>({
     deptHeadSignature: null,
@@ -98,6 +105,13 @@ const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }:
     safetyManagerSignature: null
   })
 
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `workpermit-${permit?.permitNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+  useEffect(() => { setMounted(true) }, [])
+
   const workerTotal = permit?.workers?.length ?? 0
   const workerAcked = permit?.workers?.filter(w => w.isAcknowledged).length ?? 0
 
@@ -105,6 +119,7 @@ const WorkPermitDetail = ({ initialPermit, ssrSites = [], ssrDepartments = [] }:
     if (initialPermit) {
       setPermit(initialPermit)
       permitIdRef.current = initialPermit.id
+      setPrintReady(true)
     }
   }, [initialPermit])
 
@@ -276,6 +291,19 @@ return {
 
   const dialogTitle = dialogMode ? (t?.workflow?.[dialogMode] ?? dialogMode) : ''
 
+  const renderPrintableContent = () => {
+    if (!permit) return null
+    return (
+      <WorkPermitPrintContent
+        ref={printRef}
+        permit={permit}
+        isAr={lang === 'ar'}
+        base64Logo={base64Logo}
+        permitStatusLabelMap={permitStatusLabelMap}
+      />
+    )
+  }
+
   if (!permit) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 12, gap: 2 }}>
@@ -288,6 +316,7 @@ return {
   }
 
   return (
+    <>
     <WorkPermitDetailProvider permit={permit} refreshPermit={refreshPermit}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
         <DetailPageHeader
@@ -299,6 +328,9 @@ return {
             </Typography>
           }
           icon={<FileKey size={26} style={{ color: 'white' }} />}
+          actions={
+            <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !permit} label={'Print'} />
+          }
         />
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -429,6 +461,8 @@ return {
         </Alert>
       </Snackbar>
     </WorkPermitDetailProvider>
+      {mounted && createPortal(renderPrintableContent(), document.body)}
+    </>
   )
 }
 

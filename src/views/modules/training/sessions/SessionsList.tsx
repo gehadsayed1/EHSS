@@ -41,6 +41,8 @@ import { getSessionTrainerDisplayName, type TrainingSession } from '@/types/trai
 import SharedTable from '@/components/table/SharedTable'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { sessionExportColumns } from '@/utils/exportColumns'
 
 declare module '@tanstack/table-core' {
   interface FilterFns {
@@ -572,6 +574,18 @@ return (
           </MenuItem>
         </TextField>
 
+        <ExportButton
+          fetcher={async () => {
+            const { getSessionsPaged } = await import('@/services/training/sessions')
+            const result = await getSessionsPaged({ pageSize: 10000 })
+            return result.items || []
+          }}
+          columns={sessionExportColumns}
+          filename='training-sessions'
+          sheetName='Sessions'
+          rtl={locale === 'ar'}
+          buttonLabel={dictionary['shared']?.ExportExcel || (locale === 'ar' ? 'تصدير Excel' : 'Export Excel')}
+        />
         <PermissionGate permission={PERMISSIONS.TRAINING_SESSIONS.CREATE}>
           <Button
             variant='contained'

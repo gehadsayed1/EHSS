@@ -21,10 +21,15 @@ import {
 } from '@mui/material'
 
 import Link from '@/components/Link'
+import ExportButton from '@/components/shared/ExportButton'
 import { DetailPageHeader } from '@/components/detail'
 import type { ThemeColor } from '@/@core/types'
 import { getHazardById } from '@/services/hazardService'
 import type { HazardListItem } from '@/services/hazardService'
+import {
+  hazardDetailOverviewColumns,
+  hazardControlExportColumns
+} from '@/utils/exportColumns'
 import type { Site } from '@/services/sitesService'
 import { getRiskById } from '@/services/riskService'
 import type { RiskDataType } from '@/services/riskService'
@@ -219,6 +224,29 @@ const HazardDetailView = ({ id }: Props) => {
       .finally(() => setLoading(false))
   }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const fetchHazardExport = async () => {
+    if (!hazard) return []
+    const rows: any[] = []
+
+    // Overview
+    rows.push({
+      _section: 'Overview',
+      ...hazard
+    })
+
+    // Controls
+    ;(hazard.controls ?? []).forEach((c: any) => {
+      rows.push({ _section: 'Controls', ...c })
+    })
+
+    return rows
+  }
+
+  const hazardDetailExportColumns = [
+    ...hazardDetailOverviewColumns,
+    ...hazardControlExportColumns
+  ]
+
   useEffect(() => {
     fetchHazard()
   }, [fetchHazard])
@@ -287,6 +315,16 @@ const HazardDetailView = ({ id }: Props) => {
         }
         actions={
           <Stack direction='row' spacing={1} flexShrink={0}>
+            <ExportButton
+              fetcher={fetchHazardExport}
+              columns={hazardDetailExportColumns}
+              filename={`hazard-${hazard.hazardNumber ?? id}-details`}
+              sheetName='Hazard Details'
+              title={`Hazard ${hazard.hazardNumber ?? id} - Full Details`}
+              langValue={locale as string}
+              buttonLabel='Excel'
+              iconOnly
+            />
             <Button
               variant='outlined'
               size='small'

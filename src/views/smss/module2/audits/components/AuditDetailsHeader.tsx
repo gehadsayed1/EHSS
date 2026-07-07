@@ -1,4 +1,6 @@
-import React, { useState } from 'react'
+'use client'
+
+import React, { useState, useEffect } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -41,8 +43,13 @@ import {
   normalizeAuditStatusKey
 } from '../utils/auditStatus'
 import { getApiErrorMessage } from '../utils/getApiErrorMessage'
+import { createPortal } from 'react-dom'
 import { DetailPageHeader } from '@/components/detail'
 import type { ThemeColor } from '@/@core/types'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import AuditPrintContent from './AuditPrintContent'
 
 interface AuditDetailsHeaderProps {
   audit: AuditDataType
@@ -51,7 +58,8 @@ interface AuditDetailsHeaderProps {
 const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
   audit
 }) => {
-  const { lang } = useParams()
+  const params = useParams()
+  const lang = (params?.lang as string) ?? 'en'
   const theme = useTheme()
   const isAr = lang === 'ar'
   const { refreshAudit } = useAuditDetail()
@@ -63,6 +71,14 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
   const [dialogOpen, setDialogOpen] = useState(false)
   const [actionType, setActionType] = useState<'start' | 'sign' | 'close' | null>(null)
   const [signature, setSignature] = useState('')
+  const [printReady, setPrintReady] = useState(false)
+
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `audit-${audit?.auditNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+  useEffect(() => { setMounted(true); setPrintReady(true) }, [])
 
   const handleOpenDialog = (type: 'start' | 'sign' | 'close') => {
     setActionType(type)
@@ -143,6 +159,17 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
     return null
   }
 
+  const renderPrintableContent = () => {
+    return (
+      <AuditPrintContent
+        ref={printRef}
+        data={audit}
+        isAr={lang === 'ar'}
+        base64Logo={base64Logo}
+      />
+    )
+  }
+
   return (
     <>
       <Box sx={{ mb: 6 }}>
@@ -177,7 +204,8 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
             </Stack>
           }
           actions={
-            <Stack direction='row' spacing={2}>
+            <Stack direction='row' spacing={2} alignItems='center'>
+              <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !audit} label={isAr ? 'طباعة' : 'Print'} />
               {renderActions()}
             </Stack>
           }
@@ -243,6 +271,7 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
           </Button>
         </DialogActions>
       </Dialog>
+      {mounted && createPortal(renderPrintableContent(), document.body)}
     </>
   )
 }

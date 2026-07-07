@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useParams, useSearchParams, useRouter } from 'next/navigation'
 import {
   Box,
   Typography,
@@ -26,6 +26,8 @@ import { getActivitiesPaged } from '@/services/lookupService'
 import type { ActivityListItemDTO, ActivityListResponse, ActivityParams } from '@/services/lookupService'
 import { deleteActivityAction, toggleActivityAction } from '@/server/actions/activityActions'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
+import ExportButton from '@/components/shared/ExportButton'
+import { activityExportColumns } from '@/utils/exportColumns'
 import ActivitiesTable from './ActivitiesTable'
 import ActivitiesFilters from './ActivitiesFilters'
 import AddActivityModal from './AddActivityModal'
@@ -35,6 +37,7 @@ type Props = {
 }
 
 const ActivitiesListTable = ({ initialData }: Props) => {
+  const { lang } = useParams()
   const t = useLookupsTranslations()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -204,23 +207,35 @@ const ActivitiesListTable = ({ initialData }: Props) => {
             {totalRows} {t?.common?.results ?? 'results'}
           </Typography>
         </Box>
-        <Button
-          variant='contained'
-          startIcon={<i className='ri-add-line' />}
-          onClick={() => {
-            setSelectedItem(null)
-            setCreateOpen(true)
-          }}
-          sx={{
-            textTransform: 'none',
-            fontWeight: 600,
-            borderRadius: '10px',
-            height: 40,
-            px: 2.5
-          }}
-        >
-          {t?.activities?.addNew ?? 'Add Activity'}
-        </Button>
+        <Box sx={{ display: 'flex', gap: 1.5 }}>
+          <ExportButton
+            fetcher={async () => {
+              const result = await getActivitiesPaged({ PageSize: 10000 })
+              return result.items || []
+            }}
+            columns={activityExportColumns}
+            filename='activities'
+            sheetName='Activities'
+            langValue={lang as string}
+          />
+          <Button
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+            onClick={() => {
+              setSelectedItem(null)
+              setCreateOpen(true)
+            }}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              borderRadius: '10px',
+              height: 40,
+              px: 2.5
+            }}
+          >
+            {t?.activities?.addNew ?? 'Add Activity'}
+          </Button>
+        </Box>
       </Box>
 
       {/* Filters */}

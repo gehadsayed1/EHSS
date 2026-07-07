@@ -444,6 +444,7 @@
     "ExportError": "Failed to export",
     "FullReport": "Full Incident Report",
     "Print": "Print",
+    "GeneratingPDF": "Generating PDF...",
     "Close": "Close",
     "BodyAreas": "Body Areas",
     "Title": "Title",
@@ -458,6 +459,15 @@
     "list": {
       "title": "Task Tracking",
       "subtitle": "Monitor and track tasks across all modules"
+    },
+    "columns": {
+      "taskNumber": "Task #",
+      "title": "Title",
+      "source": "Source",
+      "assignedTo": "Assigned To",
+      "status": "Status",
+      "dueDate": "Due Date",
+      "createdAt": "Created At"
     },
     "summary": {
       "total": "Total",
@@ -990,6 +1000,81 @@
           "line": "Line Injury",
           "cut": "Cut Injury"
         }
+      },
+      "table": {
+        "columns": {
+          "incidentNumber": "Incident Number",
+          "typeName": "Type",
+          "statusName": "Status",
+          "incidentDateTime": "Date/Time",
+          "location": "Location",
+          "reportedByName": "Reported By",
+          "reportedAt": "Reported At",
+          "directOfficerName": "Direct Officer",
+          "priorityName": "Priority"
+        }
+      },
+      "correctiveActions": {
+        "columns": {
+          "description": "Description",
+          "descriptionAr": "Description (AR)",
+          "actionTypeName": "Type",
+          "priorityName": "Priority",
+          "statusName": "Status",
+          "assignedToUserName": "Assigned To",
+          "dueDate": "Due Date"
+        }
+      },
+      "detail": {
+        "columns": {
+          "overview": {
+            "incidentNumber": "Incident Number",
+            "typeName": "Type",
+            "statusName": "Status",
+            "incidentDateTime": "Date/Time",
+            "location": "Location",
+            "description": "Description",
+            "reportedByName": "Reported By",
+            "directOfficerName": "Direct Officer",
+            "financialLoss": "Financial Loss",
+            "requiresInvestigation": "Requires Investigation"
+          },
+          "injuries": {
+            "personName": "Person Name",
+            "jobTitle": "Job Title",
+            "injuryTypeName": "Injury Type",
+            "bodyArea": "Body Area",
+            "firstAidTypeName": "First Aid Type",
+            "healthStatusName": "Health Status",
+            "medicalFacility": "Medical Facility",
+            "isEmployee": "Is Employee"
+          },
+          "witnesses": {
+            "name": "Name",
+            "jobTitle": "Job Title",
+            "contactNumber": "Contact",
+            "email": "Email",
+            "statement": "Statement",
+            "witnessDate": "Date",
+            "isEmployee": "Is Employee"
+          },
+          "investigations": {
+            "taskNumber": "Task #",
+            "title": "Title",
+            "investigatorName": "Investigator",
+            "stageName": "Stage",
+            "startDate": "Start Date",
+            "dueDate": "Due Date",
+            "statusName": "Status"
+          },
+          "attachments": {
+            "fileName": "File Name",
+            "fileType": "Type",
+            "fileSize": "Size",
+            "uploadedByName": "Uploaded By",
+            "uploadedAt": "Uploaded At"
+          }
+        }
       }
     }
   },
@@ -1056,7 +1141,14 @@
         "responsible_user": "Please select a responsible person",
         "last_inspection_date": "Inspection date is required"
       },
-      "filter_all": "All"
+      "filter_all": "All",
+      "columns": {
+        "boxNumber": "Box #",
+        "location": "Location",
+        "responsibleUserName": "Responsible",
+        "lastInspectionDate": "Last Inspection",
+        "isActive": "Active"
+      }
     },
     "items": {
       "title": "Items Management",
@@ -1073,6 +1165,12 @@
         "expiry_date": "Expiry Date",
         "quantity_to_add": "Quantity to Add",
         "signature": "Signature"
+      },
+      "columns": {
+        "itemName": "Item",
+        "quantity": "Quantity",
+        "expiryDate": "Expiry Date",
+        "status": "Status"
       },
       "status": {
         "ok": "OK",
@@ -1165,6 +1263,13 @@
         "save": "Confirm",
         "cancel": "Cancel",
         "resolveDescription": "Confirm that this issue has been resolved and the required supplies have been restocked."
+      },
+      "columns": {
+        "boxNumber": "Box #",
+        "firstAidItemName": "Item",
+        "alertTypeName": "Type",
+        "statusName": "Status",
+        "createdAt": "Created At"
       }
     },
     "item_catalog": {
@@ -1190,7 +1295,10 @@
         "name_ar": "Item name (Arabic) is required"
       },
       "select_from_catalog": "Select from catalog",
-      "or_type_new": "Or type a new name"
+      "or_type_new": "Or type a new name",
+      "columns": {
+        "name": "Name"
+      }
     },
     "access_denied": {
       "title": "Access Denied",
@@ -1350,6 +1458,11 @@
       "statusActive": "Active",
       "statusInactive": "Inactive",
       "actions": "Actions",
+      "columns": {
+        "name": "Name",
+        "employeeCount": "Employees",
+        "isActive": "Active"
+      },
       "addRole": "Add Safety Role",
       "editRole": "Edit Safety Role",
       "nameEn": "Name (EN)",
@@ -1565,6 +1678,15 @@
         "atLeastOneDepartment": "Select at least one department",
         "atLeastOneEmployee": "Select at least one employee",
         "atLeastOneEntity": "Select at least one external entity"
+      },
+      "columns": {
+        "title": "Title",
+        "version": "Version",
+        "department": "Department",
+        "status": "Status",
+        "effectiveDate": "Effective Date",
+        "updatedAt": "Last Updated",
+        "createdAt": "Created At"
       }
     },
     "safetyStructure": {
@@ -1699,6 +1821,15 @@
         "success": "License renewed successfully",
         "error": "An error occurred during renewal",
         "date_error": "يجب أن يكون تاريخ الانتهاء بعد تاريخ التجديد"
+      },
+      "columns": {
+        "licenseType": "License Type",
+        "licenseNumber": "License Number",
+        "issuingAuthority": "Authority",
+        "issueDate": "Issue Date",
+        "expiryDate": "Expiry Date",
+        "status": "Status",
+        "renewalDate": "Renewal Date"
       }
     },
     "contracts": {
@@ -1797,6 +1928,15 @@
         "success": "Contract renewed successfully",
         "error": "An error occurred during renewal",
         "date_error": "يجب أن يكون تاريخ الانتهاء بعد تاريخ التجديد"
+      },
+      "columns": {
+        "contractNumber": "Contract #",
+        "contractingParty": "Contracting Party",
+        "contractType": "Type",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "value": "Value",
+        "status": "Status"
       }
     },
     "entities": {
@@ -1936,6 +2076,14 @@
           "invalidPermission": "Invalid permission level",
           "invalidPosition": "Invalid position"
         }
+      },
+      "columns": {
+        "name": "Name",
+        "entityType": "Type",
+        "contactPerson": "Contact",
+        "phoneNumber": "Phone",
+        "email": "Email",
+        "status": "Status"
       }
     },
     "employees": {
@@ -2053,7 +2201,14 @@
         "records": "Records",
         "actions": "Actions",
         "active": " Active",
-        "Inactive": " Inactive"
+        "Inactive": " Inactive",
+        "columns": {
+          "employeeNumber": "Employee #",
+          "fullName": "Name",
+          "departmentName": "Department",
+          "employmentStatus": "Status",
+          "certificationsCount": "Certifications"
+        }
       },
       "performance": {
         "certification": "Add Certification",
@@ -2147,11 +2302,18 @@
           "nameAr": "Name (AR)",
           "parentDepartment": "Parent Department"
         },
-        "actions": {
-          "edit": "Edit Department",
-          "view": "View Details",
-          "deleteTitle": "Delete Department",
-          "deleteDescription": "Are you sure you want to delete this department? This action cannot be undone."
+        "columns": {
+          "name": "Department",
+          "manager": "Manager",
+          "usersCount": "Users",
+        "site": "Site",
+        "status": "Status"
+      },
+      "actions": {
+        "edit": "Edit Department",
+        "view": "View Details",
+        "deleteTitle": "Delete Department",
+        "deleteDescription": "Are you sure you want to delete this department? This action cannot be undone."
         }
       },
       "sites": {
@@ -2166,6 +2328,11 @@
           "status": "Status",
           "nameAr": "Name (AR)",
           "addressAr": "Address (AR)"
+        },
+        "columns": {
+          "name": "Site",
+          "location": "Location",
+          "status": "Status"
         },
         "actions": {
           "edit": "Edit Site",
@@ -2213,6 +2380,15 @@
         "resetError": "Failed to reset permissions",
         "saveSuccess": "Changes saved successfully",
         "idError": "User ID error"
+      },
+      "columns": {
+        "fullName": "Full Name",
+        "email": "Email",
+        "department": "Department",
+        "site": "Site",
+        "roles": "Roles",
+        "status": "Status",
+        "lastLogin": "Last Login"
       },
       "permissions": {
         "modules": {
@@ -2490,9 +2666,10 @@
           "date": "Date",
           "status": "Status",
           "department": "Department",
-          "actions": "Actions"
-        },
-        "actions": {
+        "actions": "Actions",
+        "createdAt": "Created At"
+      },
+      "actions": {
           "view": "View",
           "edit": "Edit",
           "delete": "Delete",
@@ -2932,7 +3109,27 @@
         "form-identity-section": "Basic Information",
         "form-identity-section-subtitle": "Enter the inspection type name and description",
         "form-settings-section": "Settings",
-        "form-settings-section-subtitle": "Configure frequency and display order"
+        "form-settings-section-subtitle": "Configure frequency and display order",
+        "columns": {
+          "name": "Name",
+          "status": "Status",
+          "frequency": "Frequency",
+          "createdAt": "Created At"
+        }
+      },
+      "inspection-templates": {
+        "inspection-templates-title": "Inspection Templates Management",
+        "inspection-templates-list": "Inspection Templates List",
+        "add-new-inspection-template": "Add new inspection template",
+        "edit-inspection-template": "Edit inspection template",
+        "inspection-templates-search": "Search for inspection templates",
+        "columns": {
+          "name": "Name",
+          "type": "Type",
+          "checklist": "Checklist",
+          "status": "Active",
+          "createdAt": "Created At"
+        }
       },
       "inspection-checklists": {
         "inspection-checklists-title": "Inspection Checklists Management",
@@ -2970,7 +3167,14 @@
         "form-identity-section": "Identity",
         "form-identity-section-subtitle": "Checklist name in English and Arabic",
         "form-description-section": "Description",
-        "form-description-section-subtitle": "Optional description in both languages"
+        "form-description-section-subtitle": "Optional description in both languages",
+        "columns": {
+          "name": "Name",
+          "source": "Source",
+          "itemsCount": "Items",
+          "status": "Status",
+          "createdAt": "Created At"
+        }
       }
     },
     "workPermits": {
@@ -3065,8 +3269,15 @@
         "objectiveEnglishOnly": "Use English text only",
         "objectiveArabicOnly": "Use Arabic text only",
         "passingScoreMin": "Passing score cannot be negative",
-        "passingScoreMax": "Max 100",
-        "targetDepartmentRequired": "Target department is required"
+        "passingScoreMax": "Max 100"
+      },
+      "columns": {
+        "programNumber": "Program #",
+        "name": "Name",
+        "categoryName": "Category",
+        "durationHours": "Duration (hrs)",
+        "statusName": "Status",
+        "createdAt": "Created At"
       }
     },
     "sessions": {
@@ -3188,7 +3399,16 @@
       "validationPlannedMin": "Must be greater than 0",
       "createSuccess": "Session created successfully",
       "updateSuccess": "Session updated successfully",
-      "saveFailed": "Failed to save session"
+      "saveFailed": "Failed to save session",
+      "columns": {
+        "sessionNumber": "Session #",
+        "programName": "Program",
+        "trainerName": "Trainer",
+        "location": "Location",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "status": "Status"
+      }
     },
     "attendance": {
       "present": "Present",
@@ -3984,6 +4204,7 @@
         "noReviewsHint": "Reviews will appear here once created from individual risk records.",
         "columns": {
           "risk": "Risk",
+          "riskTitle": "Risk Title",
           "reviewDate": "Review Date",
           "reviewedBy": "Reviewed By",
           "effectiveness": "Effectiveness",
@@ -4005,10 +4226,12 @@
         "jsaNumber": "JSA #",
         "task": "Task",
         "scope": "Scope",
+        "location": "Location",
         "status": "Status",
         "steps": "Steps",
         "expiry": "Expiry",
         "created": "Created",
+        "createdAt": "Created Date",
         "actions": "Actions"
       },
       "empty": {
@@ -4138,6 +4361,31 @@
         "confirm": "Delete",
         "deleting": "Deleting…",
         "cancel": "Cancel"
+      },
+      "detail": {
+        "columns": {
+          "overview": {
+            "jsaNumber": "JSA #",
+            "taskName": "Task Name",
+            "locationName": "Location",
+            "departmentName": "Department",
+            "statusName": "Status",
+            "createdByName": "Created By",
+            "createdAt": "Created At",
+            "approvedByName": "Approved By",
+            "approvedAt": "Approved At",
+            "expiryDate": "Expiry Date"
+          },
+          "steps": {
+            "stepNumber": "Step #",
+            "description": "Description",
+            "hazardType": "Hazard Type",
+            "hazardDescription": "Hazard Description",
+            "controlTypeName": "Control Type",
+            "controlDescription": "Control Description",
+            "requiredPPE": "Required PPE"
+          }
+        }
       }
     },
     "hazard": {
@@ -4148,8 +4396,10 @@
       "columns": {
         "hazardNumber": "Hazard #",
         "hazard": "Hazard",
+        "description": "Description",
         "taskScope": "Task / Scope",
         "source": "Source",
+        "location": "Location",
         "status": "Status",
         "consequence": "Consequence",
         "reported": "Reported",
@@ -4230,6 +4480,25 @@
           "reportedAt": "Reported At",
           "createdAt": "Created At",
           "lastUpdated": "Last Updated"
+        },
+        "columns": {
+          "overview": {
+            "hazardNumber": "Hazard #",
+            "hazardType": "Type",
+            "description": "Description",
+            "taskOrProcess": "Task / Process",
+            "potentialConsequence": "Potential Consequence",
+            "location": "Location",
+            "source": "Source",
+            "reportedByName": "Reported By",
+            "reportedAt": "Reported At",
+            "statusName": "Status"
+          },
+          "controls": {
+            "controlTypeName": "Control Type",
+            "description": "Description",
+            "requiredPPE": "Required PPE"
+          }
         },
         "controls": {
           "noControls": "No control measures defined. Edit this hazard to add controls.",
@@ -4546,9 +4815,17 @@
       "totalAudits": "Total Audits",
       "open": "{count} open",
       "overdue": "{count} overdue",
-      "active": "{count} active"
-    },
-    "sections": {
+        "active": "{count} active",
+        "columns": {
+          "name": "KPI Name",
+          "target": "Target",
+          "actual": "Actual",
+          "unit": "Unit",
+          "period": "Period",
+          "status": "Status"
+        }
+      },
+      "sections": {
       "safetyIntelligence": {
         "title": "Safety Intelligence Center",
         "subtitle": "Real-time safety metrics and performance insights"
@@ -5098,7 +5375,8 @@
         "entityId": "Entity ID",
         "ipAddress": "IP Address",
         "status": "Status",
-        "detail": "Detail"
+        "detail": "Detail",
+        "changes": "Changes"
       },
       "empty": "No audit logs found",
       "tooltips": {
@@ -5472,6 +5750,14 @@
         "statusActive": "Active",
         "statusInactive": "Inactive",
         "deleteCascadeWarning": "Deleting <strong>{itemName}</strong> will also delete all linked sessions and certificates. This action cannot be undone.",
+        "columns": {
+          "programNumber": "Program #",
+          "name": "Name",
+          "categoryName": "Category",
+          "durationHours": "Duration (hrs)",
+          "statusName": "Status",
+          "createdAt": "Created At"
+        },
         "validation": {
           "nameRequired": "Name is required",
           "nameArRequired": "Arabic Name is required",
@@ -5493,7 +5779,14 @@
         "addNew": "Add New Plan",
         "year": "Plan Year",
         "description": "Plan Description",
-        "status": "Plan Status"
+        "status": "Plan Status",
+        "columns": {
+          "title": "Title",
+          "year": "Year",
+          "sessionCount": "Sessions",
+          "createdByName": "Created By",
+          "createdAt": "Created At"
+        }
       },
       "sessions": {
         "title": "Training Sessions",
@@ -5510,7 +5803,16 @@
         "endSession": "End Session",
         "cancelSession": "Cancel Session",
         "maxParticipants": "Max Participants",
-        "enrolled": "Enrolled"
+        "enrolled": "Enrolled",
+        "columns": {
+          "sessionNumber": "Session #",
+          "programName": "Program",
+          "trainerName": "Trainer",
+          "location": "Location",
+          "startDate": "Start Date",
+          "endDate": "End Date",
+          "status": "Status"
+        }
       },
       "attendance": {
         "title": "Attendance Management",
@@ -5545,7 +5847,16 @@
         "filterEmployee": "Filter by employee",
         "filterProgram": "Filter by program",
         "all": "All",
-        "empty": "No certificates yet"
+        "empty": "No certificates yet",
+        "columns": {
+          "certificateNumber": "Certificate #",
+          "employeeName": "Employee",
+          "programName": "Program",
+          "issueDate": "Issue Date",
+          "expiryDate": "Expiry Date",
+          "issuedByName": "Issued By",
+          "createdAt": "Created At"
+        }
       },
       "employeeRecord": {
         "title": "Employee Training Record",
@@ -5833,7 +6144,9 @@
         "location": "Location",
         "reporter": "Reporter",
         "status": "Status",
-        "actions": "Actions"
+        "assignedTo": "Assigned To",
+        "actions": "Actions",
+        "createdAt": "Created At"
       },
       "empty": "No observations found"
     },
@@ -6163,6 +6476,7 @@
         "department": "Department",
         "created": "Created",
         "createdBy": "Created By",
+        "status": "Status",
         "actions": "Actions"
       },
       "actions": {
@@ -6239,6 +6553,8 @@
         "type": "Type",
         "parameters": "Parameters",
         "status": "Status",
+        "description": "Description",
+        "createdAt": "Created At",
         "actions": "Actions"
       },
       "form": {
@@ -6287,6 +6603,7 @@
         "nextRun": "Next Run",
         "status": "Status",
         "active": "Active",
+        "createdAt": "Created At",
         "actions": "Actions"
       },
       "form": {
@@ -7245,11 +7562,13 @@
       "columns": {
         "caseNumber": "Case #",
         "type": "Type",
+        "caseType": "Case Type",
         "location": "Location",
         "createdBy": "Created by",
         "requirements": "Requirements",
         "status": "Status",
-        "actions": "Actions"
+        "actions": "Actions",
+        "createdAt": "Created At"
       },
       "empty": "No environmental cases found"
     },
@@ -7731,10 +8050,12 @@
         "department": "Department",
         "location": "Location",
         "status": "Status",
+        "inServiceDate": "In Service",
         "warranty": "Warranty",
         "nextPpm": "Next PPM",
         "nextCalibration": "Next Calibration",
-        "actions": "Actions"
+        "actions": "Actions",
+        "createdAt": "Created At"
       },
       "empty": "No equipment found"
     },
@@ -7846,6 +8167,7 @@
           "name": "Name",
           "ppmCycle": "PPM Cycle (days)",
           "calibrationCycle": "Calibration Cycle (days)",
+          "inspectionCycleDays": "Inspection Cycle (days)",
           "requiresInspection": "Requires Inspection",
           "status": "Status",
           "actions": "Actions"
@@ -7943,7 +8265,8 @@
           "inspector": "Inspector",
           "date": "Date",
           "result": "Result",
-          "actions": "Actions"
+          "actions": "Actions",
+          "failCount": "Fail"
         }
       },
       "form": {
@@ -8179,7 +8502,8 @@
         "date": "Audit date",
         "status": "Status",
         "createdBy": "Created by",
-        "actions": "Actions"
+        "actions": "Actions",
+        "createdAt": "Created At"
       },
       "filter": {
         "label": "Filters",
@@ -8262,6 +8586,12 @@
         "loadFailed": "Failed to load audit types",
         "deleteSuccess": "Audit type deleted",
         "deleteFailed": "Failed to delete audit type"
+      },
+      "columns": {
+        "name": "Name",
+        "description": "Description",
+        "displayOrder": "Order",
+        "isActive": "Active"
       }
     },
     "templates": {
@@ -8377,6 +8707,15 @@
       "title": "Finding",
       "searchPlaceholder": "Search findings by description or recommendation...",
       "noFindings": "No findings assigned to you.",
+      "columns": {
+        "finding": "Finding",
+        "recommendation": "Recommendation",
+        "assignedToUserName": "Assigned To",
+        "assignedToDepartmentName": "Department",
+        "statusName": "Status",
+        "dueDate": "Due Date",
+        "createdAt": "Created At"
+      },
       "status": {
         "open": "Open",
         "inProgress": "In Progress",
@@ -8393,7 +8732,17 @@
       "notesAr": "Completion Notes (Arabic)",
       "notesPlaceholder": "Enter notes...",
       "signatureRequired": "Digital Signature",
-      "confirmCompletion": "Submit"
+      "confirmCompletion": "Submit",
+      "columns": {
+        "finding": "Finding",
+        "correctiveAction": "Corrective Action",
+        "severity": "Severity",
+        "assignedToUserName": "Assigned To",
+        "assignedToDepartmentName": "Department",
+        "dueDate": "Due Date",
+        "correctiveStatusName": "Status",
+        "createdAt": "Created At"
+      }
     },
     "statistics": {
       "title": "Audit Statistics",
@@ -8508,11 +8857,13 @@
       "columns": {
         "evacuationNumber": "Evacuation #",
         "type": "Type",
+        "triggeredBy": "Triggered By",
         "status": "Status",
         "location": "Location",
         "startTime": "Start Time",
         "endTime": "End Time",
-        "actions": "Actions"
+        "actions": "Actions",
+        "createdAt": "Created At"
       },
       "empty": "No evacuations found",
       "deleteDialog": {
@@ -8933,6 +9284,8 @@
         "template": "Template",
         "location": "Location",
         "supervisor": "Supervisor",
+        "startDate": "Start Date",
+        "endDate": "End Date",
         "status": "Status",
         "actions": "Actions"
       },
@@ -9197,6 +9550,7 @@
         "noItemsHint": "Create your first template to get started",
         "columns": {
           "name": "Name",
+          "permitCount": "Permits",
           "hazards": "Hazards",
           "conditions": "Conditions",
           "status": "Status",
@@ -9344,6 +9698,9 @@
         "template": "Template",
         "location": "Location",
         "executor": "Executor",
+        "startTime": "Start Time",
+        "endTime": "End Time",
+        "issueDate": "Issue Date",
         "status": "Status",
         "actions": "Actions"
       },
@@ -9749,7 +10106,8 @@
         "assignedTo": "Assigned To",
         "status": "Status",
         "rating": "Rating",
-        "actions": "Actions"
+        "actions": "Actions",
+        "createdAt": "Created At"
       },
       "empty": "No tasks found"
     },

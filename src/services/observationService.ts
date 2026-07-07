@@ -16,3 +16,8 @@ export async function getObservationById(id: string) {
   
 return response.data
 }
+
+export async function fetchObservationsPagedClient(params: Record<string, any> = {}): Promise<any> {
+  const response = await axiosInstance.get(EP.listPaged, { params })
+  return response.data
+}

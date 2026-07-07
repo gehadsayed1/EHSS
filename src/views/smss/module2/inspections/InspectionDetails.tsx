@@ -87,6 +87,11 @@ import {
   fetchInspectionTemplateData
 } from './services/inspection-details.service'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
+import { createPortal } from 'react-dom'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import InspectionPrintContent from './InspectionPrintContent'
 import type { ThemeColor } from '@/@core/types'
 import Inspector from './inspection-corrective-actions/Inspector'
 import Corrector from './inspection-corrective-actions/Corrector'
@@ -173,6 +178,7 @@ const InspectionDetails = ({
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') ?? 'overview')
   const [data, setData] = useState<InspectionDataType | null>(null)
   const [loading, setLoading] = useState(true)
+  const [printReady, setPrintReady] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
   const [questions, setQuestions] = useState<InspectionChecklistItem[] | null>(null)
   const [isPerformDialogOpen, setIsPerformDialogOpen] = useState(false)
@@ -193,6 +199,13 @@ const InspectionDetails = ({
 
     return []
   })
+
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `inspection-${data?.inspectionNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+  useEffect(() => { setMounted(true) }, [])
 
   // Debounced localStorage save to prevent excessive updates
   const debouncedSaveToLocalStorage = useCallback(
@@ -222,6 +235,7 @@ const InspectionDetails = ({
       const res = await fetchInspectionDetails(id) // Use details service
 
       setData(res)
+      setPrintReady(true)
     } catch (error) {
       console.error(error)
 
@@ -354,6 +368,17 @@ const InspectionDetails = ({
     }
   }
 
+  const renderPrintableContent = () => {
+    return (
+      <InspectionPrintContent
+        ref={printRef}
+        data={data}
+        isAr={langValue === 'ar'}
+        base64Logo={base64Logo}
+      />
+    )
+  }
+
   if (loading)
     return (
       <Box className='flex justify-center items-center min-h-[400px]'>
@@ -367,6 +392,7 @@ const InspectionDetails = ({
   }
 
   return (
+    <>
     <InspectionDetailProvider
       inspection={data}
       refreshInspection={handleRefreshInspection}
@@ -377,7 +403,24 @@ const InspectionDetails = ({
     >
       <Grid container spacing={6}>
         {/* ================= Header Section ================= */}
-        <InspectionHeader data={data} resolveTemplateName={resolveTemplateName} />
+        <InspectionHeader
+          data={data}
+          resolveTemplateName={resolveTemplateName}
+          actions={
+            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+              <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !data} label={'Print'} />
+              <Button
+                variant='outlined'
+                startIcon={isExporting ? <CircularProgress size={16} /> : <DownloadCloud size={16} />}
+                onClick={handleExportPDF}
+                disabled={isExporting}
+                sx={{ borderRadius: 1, fontWeight: 600, textTransform: 'none' }}
+              >
+                {isExporting ? 'Exporting...' : 'Export PDF'}
+              </Button>
+            </Box>
+          }
+        />
 
         {/* ================= Tabs Section ================= */}
         <Grid size={{ xs: 12 }}>
@@ -473,6 +516,8 @@ const InspectionDetails = ({
       </Grid>
       {ToastElement}
     </InspectionDetailProvider>
+      {mounted && createPortal(renderPrintableContent(), document.body)}
+    </>
   )
 }
 

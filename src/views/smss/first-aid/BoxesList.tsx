@@ -36,6 +36,9 @@ import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { boxExportColumns } from '@/utils/exportColumns'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 
 import type { FirstAidBox } from '@/services/firstAidService'
 import { getBoxesPaged, deleteBox, getBox } from '@/services/firstAidService'
@@ -90,6 +93,7 @@ const BoxesList = () => {
   const t = dictionary['first_aid']
   const tableRef = useRef<HTMLDivElement>(null)
   const printRef = useRef<HTMLDivElement>(null)
+  const { base64: companyLogo } = useBase64Img()
 
   const [data, setData] = useState<FirstAidBox[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -316,6 +320,17 @@ const BoxesList = () => {
                           {t.boxes.actions.create}
                         </Button>
                       </PermissionGate>
+                      <ExportButton
+                        fetcher={async () => {
+                          const result = await getBoxesPaged({ pageSize: 10000 })
+                          return result.items || []
+                        }}
+                        columns={boxExportColumns}
+                        filename='first-aid-boxes'
+                        sheetName='Boxes'
+                        rtl={locale === 'ar'}
+                        iconOnly
+                      />
                       <OpenDialogOnElementClick
                         element={Button}
                         elementProps={{
@@ -428,7 +443,7 @@ const BoxesList = () => {
           <div style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '2px solid #32475c', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             {/* Logo + brand */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <img src='/images/logos/SSMS_Logo.png' alt='Logo' style={{ height: '50px', width: 'auto' }} />
+              <img src={companyLogo || '/images/logos/SSMS_Logo.png'} alt='Logo' style={{ height: '125px', width: 'auto' }} />
               <div style={{ width: '2px', height: '48px', background: '#32475c', margin: '0 4px' }} />
               <div>
                 <p style={{ margin: 0, fontWeight: 900, color: '#32475c', fontSize: '18px', lineHeight: '1' }}>EHSS</p>

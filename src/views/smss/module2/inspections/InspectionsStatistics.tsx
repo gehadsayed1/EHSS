@@ -54,6 +54,8 @@ import type {
 import { getInspectionsStatistics } from '@/services/operations-safety-services/inspections'
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { PieChart, Pie, Cell, ResponsiveContainer } from '@/libs/Recharts'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildInspectionStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
 const InspectionStatistics = () => {
   const theme = useTheme()
@@ -100,36 +102,23 @@ const InspectionStatistics = () => {
       </Alert>
     )
 
+  const excelSheets = buildInspectionStatisticsExcelSheets(data)
+
   return (
     <Box sx={{ px: 4, py: 1 }}>
-      {/* 1. Page Header - بسيط وواضح */}
-      <div className='text-center px-6 py-3 mb-6 bg-[var(--mui-palette-primary-lighterOpacity)]'>
-        <div className='flex justify-start items-center gap-[8px]'>
-          {/* ✅ التعديل هنا: تم تغيير items-start إلى items-center لجعل الأيقونة في الوسط */}
-          <div className='flex items-center justify-center aspect-square w-12 p-2 bg-[var(--mui-palette-primary-main)] rounded-full'>
-            <BarChart3 className='w-6 h-6 text-[var(--mui-palette-primary-contrastText)]' />
-          </div>
-          <div>
-            <h1 className='text-2xl font-bold text-[var(--mui-palette-text-primary)]'>
-              {' '}
-              {t?.statistics?.title || 'Inspections Statistics'}
-            </h1>
-          </div>
-        </div>
-      </div>
+      <DashboardToolbar
+        title={t?.statistics?.title || 'Inspections Statistics'}
+        subtitle={t?.statistics?.subtitle || 'Monitor and analyze inspection performance metrics'}
+        excelSheets={excelSheets}
+        filename='inspection-statistics'
+        loading={loading}
+        primaryColor={theme.palette.primary.main}
+      />
 
       {/* 2. Filters Card - منفصل ومرتب */}
       <Card sx={{ mb: 8, boxShadow: theme.shadows[2], border: `1px solid ${theme.palette.divider}` }}>
         <CardContent sx={{ p: '1.25rem !important' }}>
           <Grid container spacing={4} sx={{ display: 'flex', alignItems: 'center' }}>
-            <Grid>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, color: 'text.secondary' }}>
-                <Search size={20} />
-                <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>
-                  {t?.statistics?.subtitle || 'Monitor and analyze inspection performance metrics'}
-                </Typography>
-              </Box>
-            </Grid>
             <Grid size={{ xs: 12, sm: 3 }}>
               <TextField
                 fullWidth
@@ -139,7 +128,7 @@ const InspectionStatistics = () => {
                 variant='outlined' // التأكد من نوع الـ Outlined
                 value={params.from}
                 onChange={e => setParams({ ...params, from: e.target.value })}
-                id="inspections-stats-from-date"
+                id='inspections-stats-from-date'
                 slotProps={{
                   inputLabel: {
                     shrink: true,
@@ -161,7 +150,7 @@ const InspectionStatistics = () => {
                 variant='outlined' // التأكد من نوع الـ Outlined
                 value={params.to}
                 onChange={e => setParams({ ...params, to: e.target.value })}
-                id="inspections-stats-to-date"
+                id='inspections-stats-to-date'
                 slotProps={{
                   inputLabel: {
                     shrink: true,
@@ -255,7 +244,10 @@ const InspectionStatistics = () => {
                           <Pie
                             data={[
                               { name: t?.statistics?.cards?.openFindings || 'Open', value: data?.openInspections ?? 0 },
-                              { name: t?.statistics?.status?.inProgress || 'In Progress', value: data?.inProgressInspections ?? 0 },
+                              {
+                                name: t?.statistics?.status?.inProgress || 'In Progress',
+                                value: data?.inProgressInspections ?? 0
+                              },
                               { name: t?.statistics?.cards?.closed || 'Closed', value: data?.closedInspections ?? 0 }
                             ]}
                             innerRadius={55}
@@ -273,16 +265,37 @@ const InspectionStatistics = () => {
                     </Box>
                     <Stack spacing={2} sx={{ flex: 1 }}>
                       {[
-                        { label: t?.statistics?.cards?.openFindings || 'Open', value: data?.openInspections ?? 0, color: '#FF9F43' },
-                        { label: t?.statistics?.status?.inProgress || 'In Progress', value: data?.inProgressInspections ?? 0, color: '#00CFE8' },
-                        { label: t?.statistics?.cards?.closed || 'Closed', value: data?.closedInspections ?? 0, color: '#28C76F' }
+                        {
+                          label: t?.statistics?.cards?.openFindings || 'Open',
+                          value: data?.openInspections ?? 0,
+                          color: '#FF9F43'
+                        },
+                        {
+                          label: t?.statistics?.status?.inProgress || 'In Progress',
+                          value: data?.inProgressInspections ?? 0,
+                          color: '#00CFE8'
+                        },
+                        {
+                          label: t?.statistics?.cards?.closed || 'Closed',
+                          value: data?.closedInspections ?? 0,
+                          color: '#28C76F'
+                        }
                       ].map(item => (
-                        <Box key={item.label} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <Box
+                          key={item.label}
+                          sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+                        >
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                            <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: item.color, flexShrink: 0 }} />
-                            <Typography variant='body2' fontWeight={500}>{item.label}</Typography>
+                            <Box
+                              sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: item.color, flexShrink: 0 }}
+                            />
+                            <Typography variant='body2' fontWeight={500}>
+                              {item.label}
+                            </Typography>
                           </Box>
-                          <Typography variant='subtitle2' fontWeight={700}>{item.value}</Typography>
+                          <Typography variant='subtitle2' fontWeight={700}>
+                            {item.value}
+                          </Typography>
                         </Box>
                       ))}
                     </Stack>
@@ -307,8 +320,9 @@ const InspectionStatistics = () => {
                         {t?.statistics?.findings?.approved || 'Approved'}
                       </Typography>
                       <Typography variant='caption' color='text.secondary' sx={{ lineHeight: 1.5, display: 'block' }}>
-                        {t?.statistics?.findings?.approvedText || 'Approved findings'} <strong>{data?.approvedFindings ?? 0}</strong>{' '}
-                        {t?.statistics?.findings?.totalText || 'out of'} <strong>{data?.totalFindings ?? 0}</strong>{' '}
+                        {t?.statistics?.findings?.approvedText || 'Approved findings'}{' '}
+                        <strong>{data?.approvedFindings ?? 0}</strong> {t?.statistics?.findings?.totalText || 'out of'}{' '}
+                        <strong>{data?.totalFindings ?? 0}</strong>{' '}
                         {t?.statistics?.findings?.totalFindings || 'total findings'}
                       </Typography>
                     </Box>
@@ -492,7 +506,12 @@ const InspectionStatistics = () => {
           {/* 4. Departments & Severity */}
           <Grid size={{ xs: 12, md: 8 }}>
             <Card sx={{ height: '100%', border: `1px solid ${theme.palette.divider}` }}>
-              <CardHeader title={t?.statistics?.findingsTable?.title || 'Findings by Department'} subheader={t?.statistics?.findingsTable?.subtitle || 'Detailed breakdown of findings across departments'} />
+              <CardHeader
+                title={t?.statistics?.findingsTable?.title || 'Findings by Department'}
+                subheader={
+                  t?.statistics?.findingsTable?.subtitle || 'Detailed breakdown of findings across departments'
+                }
+              />
               <Divider />
               <TableContainer>
                 <Table size='small'>
@@ -581,7 +600,11 @@ const InspectionStatistics = () => {
                 <Stack spacing={3}>
                   {[
                     { key: 'عالي', label: t?.statistics?.severityDistribution?.high || 'High', color: 'error.main' },
-                    { key: 'متوسط', label: t?.statistics?.severityDistribution?.medium || 'Medium', color: 'warning.main' },
+                    {
+                      key: 'متوسط',
+                      label: t?.statistics?.severityDistribution?.medium || 'Medium',
+                      color: 'warning.main'
+                    },
                     { key: 'منخفض', label: t?.statistics?.severityDistribution?.low || 'Low', color: 'info.main' }
                   ].map(sev => (
                     <Box key={sev.key} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -675,7 +698,8 @@ const InspectionStatistics = () => {
                             {inspector.averageComplianceRate}%
                           </Typography>
                           <Typography variant='caption' color='text.secondary'>
-                            {t?.statistics?.topInspectors?.complianceRate || 'Compliance Rate'}{' '}                         </Typography>
+                            {t?.statistics?.topInspectors?.complianceRate || 'Compliance Rate'}{' '}
+                          </Typography>
                         </Box>
                       </Box>
                     </Box>

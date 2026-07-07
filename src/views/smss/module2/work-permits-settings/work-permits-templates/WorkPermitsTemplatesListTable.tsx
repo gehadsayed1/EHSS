@@ -42,6 +42,8 @@ import { deleteWorkPermitTemplateAction } from '@/server/actions/workPermitTempl
 import ViewWorkPermitTemplateDialog from './ViewWorkPermitTemplateDialog'
 import WorkPermitsTemplatesForm from './WorkPermitsTemplatesForm'
 import type { ShowToastFn } from './WorkPermitsTemplatesForm'
+import ExportButton from '@/components/shared/ExportButton'
+import { wpTemplateExportColumns } from '@/utils/exportColumns'
 
 const DEFAULT_PAGE_SIZE = 10
 
@@ -264,6 +266,14 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
           >
             {t?.settings?.templates?.addButton ?? 'Add Template'}
           </Button>
+          <ExportButton
+            fetcher={() => getWorkPermitsTemplates({ Page: 1, PageSize: 10000 }).then(r => r.items)}
+            columns={wpTemplateExportColumns}
+            filename="Work_Permit_Templates"
+            sheetName="Templates"
+            title="Work Permit Templates"
+            langValue={langValue}
+          />
         </Box>
       </Box>
 

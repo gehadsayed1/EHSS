@@ -1,6 +1,9 @@
+'use client'
+
 import { Box, Typography, Divider } from '@mui/material'
 import { format } from 'date-fns'
 import type { AuditDataType } from '@/services/operations-safety-services/audits/types'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 
 interface AuditReportHeaderProps {
   audit: AuditDataType
@@ -9,13 +12,13 @@ interface AuditReportHeaderProps {
 
 const AuditReportHeader = ({ audit, locale = 'en' }: AuditReportHeaderProps) => {
   const isRtl = locale === 'ar'
-  const logoSrc = '/images/logos/joelight.svg'
+  const { base64: logoSrc } = useBase64Img()
 
   return (
     <Box sx={{ mb: 6 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <img src={logoSrc} alt='EHSS Logo' style={{ height: 60, width: 'auto' }} />
+          <img src={logoSrc} alt='EHSS Logo' style={{ height: 125, width: 'auto' }} />
           <Divider orientation='vertical' flexItem sx={{ mx: 2, height: 40, borderRightWidth: 2, borderColor: '#1976d2' }} />
           <Box>
             <Typography variant='h5' sx={{ fontWeight: 800, color: '#1976d2', mb: 0.5 }}>

@@ -193,7 +193,7 @@ export const exportIncidentReport = async (id: string, incidentNumber: string, f
   }
 }
 
-export const exportIncidentsToExcel = async (params: Partial<GetIncidentsParams>): Promise<void> => {
+export const exportIncidentsToExcel = async (params: Partial<GetIncidentsParams>): Promise<IncidentListItem[]> => {
   try {
     const fullParams: GetIncidentsParams = {
       page: 1,
@@ -209,7 +209,7 @@ export const exportIncidentsToExcel = async (params: Partial<GetIncidentsParams>
 
     const result = await getIncidentsPaged(fullParams)
 
-    await buildIncidentExcel(result.items)
+    return result.items
   } catch (error) {
     console.error('Error exporting incidents to excel:', error)
     throw error

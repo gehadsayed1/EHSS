@@ -18,7 +18,7 @@ import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementCl
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { deletePermitAction } from '@/server/actions/confinedSpaceActions'
-import { getPermitById } from '@/services/operations-safety-services/confinedSpace'
+import { getPermitById, getPermits } from '@/services/operations-safety-services/confinedSpace'
 
 import type {
   ConfinedSpacePermitListItemDTO,
@@ -30,6 +30,8 @@ import type { User } from '@/services/usersService'
 import { parsePage, parsePageSize, DEFAULT_PAGE_SIZE, toUrlPage } from '@/lib/pagination'
 import type { PermitFilters } from '../components/PermitFilters'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
+import ExportButton from '@/components/shared/ExportButton'
+import { confinedSpaceExportColumns } from '@/utils/exportColumns'
 
 const EmptyState = ({
   hasFilters,
@@ -295,6 +297,16 @@ return
             </Button>
           </Tooltip>
 
+          <ExportButton
+            fetcher={async () => {
+              const response = await getPermits({ Page: 1, PageSize: 10000 })
+              return response.items || []
+            }}
+            columns={confinedSpaceExportColumns}
+            filename='confined-spaces'
+            sheetName='Confined Spaces'
+            langValue={langValue}
+          />
           <PermissionGate permission={PERMISSIONS.CONFINED_SPACES.CREATE}>
             <OpenDialogOnElementClick
               element={Button}

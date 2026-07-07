@@ -30,12 +30,9 @@ import { createPortal } from 'react-dom'
 import Link from '@/components/Link'
 import { DetailPageHeader } from '@/components/detail'
 
-import { getIncidentById, exportIncidentReport, type ExportFormat } from '@/services/incident'
-import { getIncidentReportData } from '@/services/incident/core'
+import { getIncidentById, exportIncidentReport, type ExportFormat, getWitnesses, getIncidentCorrectiveActions } from '@/services/incident'
+import { getIncidentAttachmentsPaged } from '@/services/incident/core'
 import type { IncidentDetails } from '@/types/incidents'
-import type { IncidentReportData } from '@/types/incidents/report'
-import { exportToPdf } from '@/utils/exportToPdf'
-import IncidentReportTemplate from '@/components/reports/IncidentReportTemplate'
 
 import OverviewSection from './components/OverviewSection'
 import InjuriesSection from './components/InjuriesSection'
@@ -44,10 +41,11 @@ import SiteInfoSection from './components/SiteInfoSection'
 import WitnessesSection from './components/WitnessesSection'
 import GeneralAttachmentsSection from './components/GeneralAttachmentsSection'
 
-// Force TS refresh
-
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useAppPermission } from '@/hooks/usePermissions'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import InvestigationsSection from './components/InvestigationsSection'
@@ -56,6 +54,7 @@ import DecisionSection from './components/DecisionSection'
 import CorrectiveActionsSection from './components/CorrectiveActionsSection'
 import IncidentCorrectiveActionsTab from './components/IncidentCorrectiveActionsTab'
 import CloseIncidentModal from '@/components/ssmsComponents/incidents/CloseIncidentModal'
+import IncidentPrintContent from './IncidentPrintContent'
 
 type IncidentDetailsViewProps = {
   id: string
@@ -74,9 +73,11 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
 
   const shared = (dictionary['shared'] as any) || {}
 
-  const [exportingStates, setExportingStates] = useState<{ [key: string]: boolean }>({})
-  const [activeExportSection, setActiveExportSection] = useState<string | null>(null)
-  const [reportData, setReportData] = useState<IncidentReportData | null>(null)
+  const [witnesses, setWitnesses] = useState<any[]>([])
+  const [correctiveActions, setCorrectiveActions] = useState<any[]>([])
+  const [attachments, setAttachments] = useState<any[]>([])
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
 
   // Modal states
   const [assignModalOpen, setAssignModalOpen] = useState(false)
@@ -85,59 +86,89 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
   const searchParams = useSearchParams()
   const [activeTab, setActiveTab] = useState(0)
 
-  // Export handlers
+  useEffect(() => { setMounted(true) }, [])
+
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `incident-${incident?.incidentNumber || id}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+
+  const [extraDataLoading, setExtraDataLoading] = useState(true)
+  const [base64Images, setBase64Images] = useState<Record<string, string>>({})
+
+  const printReady = !!incident && !extraDataLoading
+
+  // Load extra data + preload images for print when incident is ready
+  useEffect(() => {
+    if (!incident) return
+    let cancelled = false
+    const loadExtra = async () => {
+      setExtraDataLoading(true)
+      try {
+        const [witnessResult, caResult, attResult] = await Promise.allSettled([
+          getWitnesses(incident.id, 1, 1000),
+          getIncidentCorrectiveActions(incident.id),
+          getIncidentAttachmentsPaged({ incidentId: incident.id, page: 1, pageSize: 100 })
+        ])
+        if (cancelled) return
+        const w = witnessResult.status === 'fulfilled' ? witnessResult.value.items ?? [] : []
+        const ca = caResult.status === 'fulfilled' ? caResult.value ?? [] : []
+        const att = attResult.status === 'fulfilled' ? (attResult.value as any)?.items ?? [] : []
+        setWitnesses(w)
+        setCorrectiveActions(ca)
+        setAttachments(att)
+
+        // Preload images: injury images + attachment images
+        const urlsToPreload: string[] = []
+        if (incident.injuries) incident.injuries.forEach(inj => { if (inj.injuryImageUrl) urlsToPreload.push(inj.injuryImageUrl) })
+        att.forEach((a: any) => { if (a.fileUrl) urlsToPreload.push(a.fileUrl) })
+
+        if (urlsToPreload.length > 0) {
+          const cache: Record<string, string> = {}
+          for (const url of urlsToPreload) {
+            if (cancelled) break
+            try {
+              const resp = await fetch(url, { credentials: 'include' })
+              const blob = await resp.blob()
+              cache[url] = await new Promise((resolve, reject) => {
+                const reader = new FileReader()
+                reader.onloadend = () => resolve(reader.result as string)
+                reader.onerror = reject
+                reader.readAsDataURL(blob)
+              })
+            } catch { cache[url] = url }
+          }
+          if (!cancelled) setBase64Images(cache)
+        }
+        if (!cancelled) setExtraDataLoading(false)
+      } catch {
+        if (!cancelled) setExtraDataLoading(false)
+      }
+    }
+    loadExtra()
+    return () => { cancelled = true }
+  }, [incident])
+
+  const [exportingStates, setExportingStates] = useState<{ [key: string]: boolean }>({})
+
   const handleExport = async (format: ExportFormat, section?: string) => {
     if (!incident) return
-
     const exportKey = section || 'global'
-
     setExportingStates(prev => ({ ...prev, [exportKey]: true }))
-    setActiveExportSection(section || 'all')
 
     try {
-      if (format === 'pdf' || format === 'report') {
-        const fullData = await getIncidentReportData(incident.id)
-
-        // Merge current incident details with report data to ensure UI data is captured
-        const mergedData: IncidentReportData = {
-          ...fullData,
-          incident: { ...incident, ...(fullData.incident || {}) },
-          witnesses: fullData.witnesses?.length > 0 ? fullData.witnesses : (incident as any).witnesses || [],
-          injuries: fullData.injuries?.length > 0 ? fullData.injuries : (incident as any).injuries || [],
-          correctiveActions: fullData.correctiveActions?.length > 0 ? fullData.correctiveActions : (incident as any).correctiveActions || []
-        }
-
-        setReportData(mergedData)
-
-        setTimeout(async () => {
-          const element = document.getElementById('incident-report-root')
-
-          if (element) {
-            await exportToPdf(element, {
-              fileName: `incident-${incident.incidentNumber}${section ? `-${section}` : ''}.pdf`
-            })
-            toast.success((dictionary['shared'] as any)?.ExportSuccess || 'Exported successfully')
-          }
-
-          setReportData(null)
-          setActiveExportSection(null) // Ensure this is null so the next one triggers a change
-          setExportingStates(prev => ({ ...prev, [exportKey]: false }))
-        }, 1500)
-      } else {
-        await exportIncidentReport(incident.id, incident.incidentNumber, format)
-        toast.success((dictionary['shared'] as any)?.ExportSuccess || 'Exported successfully')
-        setExportingStates(prev => ({ ...prev, [exportKey]: false }))
-      }
+      await exportIncidentReport(incident.id, incident.incidentNumber, format)
+      toast.success((dictionary['shared'] as any)?.ExportSuccess || 'Exported successfully')
+      setExportingStates(prev => ({ ...prev, [exportKey]: false }))
     } catch (error) {
       console.error('Export failed:', error)
       toast.error((dictionary['shared'] as any)?.ExportError || 'Export failed')
       setExportingStates(prev => ({ ...prev, [exportKey]: false }))
-      setActiveExportSection(null)
     }
   }
 
-  const handleExportPdf = useCallback(() => handleExport('pdf'), [incident, dictionary])
-  const handleSectionExport = useCallback((section: string) => handleExport('pdf', section), [incident, dictionary])
+  const handleSectionExport = useCallback((section: string) => handleExport('report', section), [incident, dictionary])
+
+
 
   const availableTabs = useMemo(() => {
     if (!incident) return []
@@ -240,7 +271,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
     }
 
     return tabs
-  }, [incident, dictionary, locale, hasPermission, userPermissionsArray, exportingStates, handleExportPdf, handleSectionExport])
+  }, [incident, dictionary, locale, hasPermission, userPermissionsArray, exportingStates, handleSectionExport])
 
   useEffect(() => {
     const tabFromUrl = searchParams.get('tab')
@@ -343,26 +374,12 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
         onBack={inModal ? onClose : undefined}
         actions={
           <Box sx={{ display: 'flex', gap: 2 }}>
-            <Button
-              variant='contained'
-              id='export-button-main'
-              startIcon={
-                exportingStates['global'] ? <CircularProgress size={16} color='inherit' /> : <i className='ri-download-2-line' />
-              }
-              onClick={() => handleExport('report')}
-              disabled={exportingStates['global']}
-              sx={{ 
-                borderRadius: 1, 
-                px: 6,
-                fontWeight: 700,
-                boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.3)' 
-              }}
-            >
-              {exportingStates['global']
-                ? (dictionary['shared'] as any)?.Exporting || 'Exporting...'
-                : shared.FullReport || 'Export Full Report (PDF)'}
-            </Button>
-
+            <DetailPrintButton
+              onClick={handlePrint}
+              loading={isPrinting}
+              disabled={!printReady}
+              label={shared.FullReport || 'Print Full Report'}
+            />
             {hasPermission(PERMISSIONS.INCIDENTS.CLOSE) && incident.statusName !== 'مغلق' && incident.statusName !== 'Closed' && (
               <Tooltip
                 title={
@@ -452,26 +469,20 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
         onSuccess={() => fetchIncident(true)}
       />
 
-      {/* Hidden Container for PDF Capture */}
-      {reportData &&
-        createPortal(
-          <Box id="export-portal-container" sx={{ 
-            position: 'absolute', 
-            top: 0, 
-            left: '-10000px', 
-            width: '210mm', 
-            zIndex: -1, 
-            bgcolor: '#ffffff',
-            pointerEvents: 'none'
-          }}>
-            <IncidentReportTemplate 
-              data={reportData} 
-              locale={locale as string} 
-              exportSection={activeExportSection || 'all'} 
-            />
-          </Box>,
-          document.body
-        )}
+      {/* Hidden Print Content */}
+      {mounted && createPortal(
+        <IncidentPrintContent
+          ref={printRef}
+          incident={incident}
+          witnesses={witnesses}
+          correctiveActions={correctiveActions}
+          attachments={attachments}
+          isAr={locale === 'ar'}
+          base64Logo={base64Logo}
+          base64Images={base64Images}
+        />,
+        document.body
+      )}
     </Box>
   )
 }

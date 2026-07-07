@@ -42,9 +42,12 @@ import tableStyles from '@core/styles/table.module.css'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import PrintTableModal from '@/components/ssmsComponents/PritableModal'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 
 import type { FirstAidAlert } from '@/services/firstAidService'
 import { getAlertsPaged, resolveAlert } from '@/services/firstAidService'
+import ExportButton from '@/components/shared/ExportButton'
+import { alertExportColumns } from '@/utils/exportColumns'
 
 const DebouncedInput = ({
   value: initialValue,
@@ -166,6 +169,7 @@ const Alerts = () => {
   const t = dictionary['first_aid']
   const tableRef = useRef<HTMLDivElement>(null)
   const printRef = useRef<HTMLDivElement>(null)
+  const { base64: companyLogo } = useBase64Img()
 
   const [data, setData] = useState<FirstAidAlert[]>([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -345,6 +349,17 @@ const Alerts = () => {
                       placeholder={t.alerts.search_placeholder}
                       className='min-w-[200px]'
                     />
+                    <ExportButton
+                      fetcher={async () => {
+                        const result = await getAlertsPaged({ pageSize: 10000 })
+                        return result.items || []
+                      }}
+                      columns={alertExportColumns}
+                      filename='first-aid-alerts'
+                      sheetName='Alerts'
+                      rtl={locale === 'ar'}
+                      iconOnly
+                    />
                     <OpenDialogOnElementClick
                       element={Button}
                       elementProps={{
@@ -444,7 +459,7 @@ const Alerts = () => {
           <div style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '2px solid #32475c', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             {/* Logo + brand */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <img src='/images/logos/SSMS_Logo.png' alt='Logo' style={{ height: '50px', width: 'auto' }} />
+              <img src={companyLogo || '/images/logos/SSMS_Logo.png'} alt='Logo' style={{ height: '125px', width: 'auto' }} />
               <div style={{ width: '2px', height: '48px', background: '#32475c', margin: '0 4px' }} />
               <div>
                 <p style={{ margin: 0, fontWeight: 900, color: '#32475c', fontSize: '18px', lineHeight: '1' }}>EHSS</p>

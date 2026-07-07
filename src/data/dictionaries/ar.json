@@ -444,6 +444,7 @@
     "ExportError": "فشل التصدير",
     "FullReport": "تقرير الحادث الكامل",
     "Print": "طباعة",
+    "GeneratingPDF": "جاري إنشاء PDF...",
     "BodyAreas": "اجزاء الجسم",
     "Title": "العنوان",
     "Attachments": "المرفقات",
@@ -1034,6 +1035,81 @@
           "Line Injury": "line",
           "Cut Injury": "cut"
         }
+      },
+      "table": {
+        "columns": {
+          "incidentNumber": "رقم الحادثة",
+          "typeName": "النوع",
+          "statusName": "الحالة",
+          "incidentDateTime": "التاريخ/الوقت",
+          "location": "الموقع",
+          "reportedByName": "المُبلغ",
+          "reportedAt": "تاريخ التبليغ",
+          "directOfficerName": "المسؤول المباشر",
+          "priorityName": "الأولوية"
+        }
+      },
+      "correctiveActions": {
+        "columns": {
+          "description": "الوصف",
+          "descriptionAr": "الوصف (عربي)",
+          "actionTypeName": "النوع",
+          "priorityName": "الأولوية",
+          "statusName": "الحالة",
+          "assignedToUserName": "مسند إلى",
+          "dueDate": "تاريخ الاستحقاق"
+        }
+      },
+      "detail": {
+        "columns": {
+          "overview": {
+            "incidentNumber": "رقم الحادثة",
+            "typeName": "النوع",
+            "statusName": "الحالة",
+            "incidentDateTime": "التاريخ/الوقت",
+            "location": "الموقع",
+            "description": "الوصف",
+            "reportedByName": "المُبلغ",
+            "directOfficerName": "المسؤول المباشر",
+            "financialLoss": "الخسارة المالية",
+            "requiresInvestigation": "يتطلب تحقيقاً"
+          },
+          "injuries": {
+            "personName": "اسم الشخص",
+            "jobTitle": "المسمى الوظيفي",
+            "injuryTypeName": "نوع الإصابة",
+            "bodyArea": "منطقة الجسم",
+            "firstAidTypeName": "نوع الإسعاف",
+            "healthStatusName": "الحالة الصحية",
+            "medicalFacility": "المنشأة الطبية",
+            "isEmployee": "موظف"
+          },
+          "witnesses": {
+            "name": "الاسم",
+            "jobTitle": "المسمى الوظيفي",
+            "contactNumber": "جهة الاتصال",
+            "email": "البريد الإلكتروني",
+            "statement": "الإفادة",
+            "witnessDate": "التاريخ",
+            "isEmployee": "موظف"
+          },
+          "investigations": {
+            "taskNumber": "رقم المهمة",
+            "title": "العنوان",
+            "investigatorName": "المحقق",
+            "stageName": "المرحلة",
+            "startDate": "تاريخ البداية",
+            "dueDate": "تاريخ الاستحقاق",
+            "statusName": "الحالة"
+          },
+          "attachments": {
+            "fileName": "اسم الملف",
+            "fileType": "النوع",
+            "fileSize": "الحجم",
+            "uploadedByName": "تم الرفع بواسطة",
+            "uploadedAt": "تاريخ الرفع"
+          }
+        }
       }
     }
   },
@@ -1100,7 +1176,14 @@
         "responsible_user": "يرجى اختيار المسؤول",
         "last_inspection_date": "تاريخ الفحص مطلوب"
       },
-      "filter_all": "الكل"
+      "filter_all": "الكل",
+      "columns": {
+        "boxNumber": "رقم الصندوق",
+        "location": "الموقع",
+        "responsibleUserName": "المسؤول",
+        "lastInspectionDate": "آخر فحص",
+        "isActive": "نشط"
+      }
     },
     "items": {
       "title": "إدارة المواد",
@@ -1142,6 +1225,12 @@
         "expiry_date": "تاريخ الانتهاء مطلوب",
         "quantity_to_add": "يرجى إدخال الكمية المضافة",
         "signature": "التوقيع مطلوب"
+      },
+      "columns": {
+        "itemName": "المادة",
+        "quantity": "الكمية",
+        "expiryDate": "تاريخ الانتهاء",
+        "status": "الحالة"
       }
     },
     "usage": {
@@ -1209,6 +1298,13 @@
         "save": "تأكيد",
         "cancel": "إلغاء",
         "resolveDescription": "تأكيد حل المشكلة وتوفير النقص المطلوب."
+      },
+      "columns": {
+        "boxNumber": "رقم الصندوق",
+        "firstAidItemName": "المادة",
+        "alertTypeName": "النوع",
+        "statusName": "الحالة",
+        "createdAt": "تاريخ الإنشاء"
       }
     },
     "item_catalog": {
@@ -1234,7 +1330,10 @@
         "name_ar": "اسم المادة بالعربية مطلوب"
       },
       "select_from_catalog": "اختر من الكتالوج",
-      "or_type_new": "أو اكتب اسماً جديداً"
+      "or_type_new": "أو اكتب اسماً جديداً",
+      "columns": {
+        "name": "الاسم"
+      }
     },
     "access_denied": {
       "title": "غير مصرح لك",
@@ -1602,6 +1701,15 @@
         "atLeastOneDepartment": "يجب اختيار قسم واحد على الأقل",
         "atLeastOneEmployee": "يجب اختيار موظف واحد على الأقل",
         "atLeastOneEntity": "يجب اختيار جهة خارجية واحدة على الأقل"
+      },
+      "columns": {
+        "title": "العنوان",
+        "version": "الإصدار",
+        "department": "القسم",
+        "status": "الحالة",
+        "effectiveDate": "تاريخ السريان",
+        "updatedAt": "آخر تحديث",
+        "createdAt": "تاريخ الإنشاء"
       }
     },
     "safetyStructure": {
@@ -1736,6 +1844,15 @@
         "success": "تم تجديد الرخصة بنجاح",
         "error": "حدث خطأ أثناء التجديد",
         "date_error": "يجب أن يكون تاريخ الانتهاء بعد تاريخ التجديد"
+      },
+      "columns": {
+        "licenseType": "نوع الترخيص",
+        "licenseNumber": "رقم الترخيص",
+        "issuingAuthority": "الجهة المصدرة",
+        "issueDate": "تاريخ الإصدار",
+        "expiryDate": "تاريخ الانتهاء",
+        "status": "الحالة",
+        "renewalDate": "تاريخ التجديد"
       }
     },
     "contracts": {
@@ -1834,6 +1951,15 @@
         "success": "تم تجديد العقد بنجاح",
         "error": "حدث خطأ أثناء التجديد",
         "date_error": "يجب أن يكون تاريخ الانتهاء بعد تاريخ التجديد"
+      },
+      "columns": {
+        "contractNumber": "رقم العقد",
+        "contractingParty": "الطرف المتعاقد",
+        "contractType": "نوع العقد",
+        "startDate": "تاريخ البداية",
+        "endDate": "تاريخ النهاية",
+        "value": "القيمة",
+        "status": "الحالة"
       }
     },
     "entities": {
@@ -1973,6 +2099,14 @@
           "invalidPermission": "مستوى صلاحية غير صالح",
           "invalidPosition": "منصب غير صالح"
         }
+      },
+      "columns": {
+        "name": "الاسم",
+        "entityType": "النوع",
+        "contactPerson": "جهة الاتصال",
+        "phoneNumber": "رقم الهاتف",
+        "email": "البريد الإلكتروني",
+        "status": "الحالة"
       }
     },
     "employees": {
@@ -2213,6 +2347,13 @@
           "nameAr": "الاسم (بالعربي)",
           "parentDepartment": "الإدارة الأم"
         },
+        "columns": {
+          "name": "القسم",
+          "manager": "المدير",
+          "usersCount": "عدد المستخدمين",
+          "site": "الموقع",
+          "status": "الحالة"
+        },
         "actions": {
           "edit": "تعديل القسم",
           "view": "عرض التفاصيل",
@@ -2232,6 +2373,11 @@
           "status": "الحالة",
           "nameAr": "الاسم (AR)",
           "addressAr": "العنوان (AR)"
+        },
+        "columns": {
+          "name": "الموقع",
+          "location": "الموقع",
+          "status": "الحالة"
         },
         "actions": {
           "edit": "تعديل الموقع",
@@ -2279,6 +2425,15 @@
         "resetError": "فشل في إعادة ضبط الصلاحيات",
         "saveSuccess": "تم حفظ التغييرات بنجاح",
         "idError": "خطأ في معرف المستخدم"
+      },
+      "columns": {
+        "fullName": "الاسم الكامل",
+        "email": "البريد الإلكتروني",
+        "department": "القسم",
+        "site": "الموقع",
+        "roles": "الأدوار",
+        "status": "الحالة",
+        "lastLogin": "آخر دخول"
       },
       "permissions": {
         "modules": {
@@ -2556,7 +2711,8 @@
           "date": "التاريخ",
           "status": "الحالة",
           "department": "القسم",
-          "actions": "الإجراءات"
+          "actions": "الإجراءات",
+          "createdAt": "تاريخ الإنشاء"
         },
         "actions": {
           "view": "عرض",
@@ -2970,7 +3126,27 @@
         "form-identity-section": "المعلومات الأساسية",
         "form-identity-section-subtitle": "أدخل اسم ووصف نوع التفتيش",
         "form-settings-section": "الإعدادات",
-        "form-settings-section-subtitle": "تكوين التكرار وترتيب العرض"
+        "form-settings-section-subtitle": "تكوين التكرار وترتيب العرض",
+        "columns": {
+          "name": "الاسم",
+          "status": "الحالة",
+          "frequency": "التكرار",
+          "createdAt": "تاريخ الإنشاء"
+        }
+      },
+      "inspection-templates": {
+        "inspection-templates-title": "إدارة قوالب التفتيش",
+        "inspection-templates-list": "قائمة قوالب التفتيش",
+        "add-new-inspection-template": "إضافة قالب تفتيش جديد",
+        "edit-inspection-template": "تعديل قالب تفتيش",
+        "inspection-templates-search": "ابحث عن قوالب التفتيش",
+        "columns": {
+          "name": "الاسم",
+          "type": "النوع",
+          "checklist": "قائمة الفحص",
+          "status": "نشط",
+          "createdAt": "تاريخ الإنشاء"
+        }
       },
       "inspection-checklists": {
         "inspection-checklists-title": "إدارة قوائم التفتيش",
@@ -3008,7 +3184,14 @@
         "form-identity-section": "الهوية",
         "form-identity-section-subtitle": "اسم قائمة التفتيش بالعربية والإنجليزية",
         "form-description-section": "الوصف",
-        "form-description-section-subtitle": "وصف اختياري باللغتين"
+        "form-description-section-subtitle": "وصف اختياري باللغتين",
+        "columns": {
+          "name": "الاسم",
+          "source": "المصدر",
+          "itemsCount": "العناصر",
+          "status": "الحالة",
+          "createdAt": "تاريخ الإنشاء"
+        }
       }
     },
     "workPermits": {
@@ -3105,6 +3288,14 @@
         "passingScoreMin": "درجة النجاح لا يمكن أن تكون سالبة",
         "passingScoreMax": "الحد الأقصى 100",
         "targetDepartmentRequired": "القسم المستهدف مطلوب"
+      },
+      "columns": {
+        "programNumber": "رقم البرنامج",
+        "name": "الاسم",
+        "categoryName": "الفئة",
+        "durationHours": "المدة (ساعات)",
+        "statusName": "الحالة",
+        "createdAt": "تاريخ الإنشاء"
       }
     },
     "sessions": {
@@ -3250,7 +3441,16 @@
       "notesArHint": "اكتب بالعربية؛ إن أضفت نصاً يجب أن يتضمن حرفاً عربياً واحداً على الأقل.",
       "validationNotesMaxLength": "الملاحظات يجب ألا تتجاوز {max} حرفاً",
       "validationNotesEnNoArabic": "ملاحظات الإنجليزية لا يمكن أن تحتوي على أحرف عربية",
-      "validationNotesArNeedsArabic": "ملاحظات العربية يجب أن تتضمن حرفاً عربياً واحداً على الأقل"
+      "validationNotesArNeedsArabic": "ملاحظات العربية يجب أن تتضمن حرفاً عربياً واحداً على الأقل",
+      "columns": {
+        "sessionNumber": "رقم الجلسة",
+        "programName": "البرنامج",
+        "trainerName": "المدرب",
+        "location": "الموقع",
+        "startDate": "تاريخ البداية",
+        "endDate": "تاريخ النهاية",
+        "status": "الحالة"
+      }
     },
     "traineeRating": {
       "sectionTitle": "تقييم المتدرب (5 نجوم)",
@@ -3277,7 +3477,14 @@
       "addNew": "إضافة خطة جديدة",
       "year": "سنة الخطة",
       "description": "وصف الخطة",
-      "status": "حالة الخطة"
+      "status": "حالة الخطة",
+      "columns": {
+        "title": "العنوان",
+        "year": "السنة",
+        "sessionCount": "الجلسات",
+        "createdByName": "أنشئ بواسطة",
+        "createdAt": "تاريخ الإنشاء"
+      }
     },
     "evaluation": {
       "title": "تقييم التدريب",
@@ -4076,6 +4283,7 @@
         "noReviewsHint": "ستظهر المراجعات هنا بمجرد إنشائها من سجلات المخاطر الفردية.",
         "columns": {
           "risk": "الخطر",
+          "riskTitle": "عنوان الخطر",
           "reviewDate": "تاريخ المراجعة",
           "reviewedBy": "راجع بواسطة",
           "effectiveness": "الفعالية",
@@ -4097,10 +4305,12 @@
         "jsaNumber": "رقم التحليل",
         "task": "المهمة",
         "scope": "النطاق",
+        "location": "الموقع",
         "status": "الحالة",
         "steps": "الخطوات",
         "expiry": "تاريخ الانتهاء",
         "created": "أنشئ في",
+        "createdAt": "تاريخ الإنشاء",
         "actions": "الإجراءات"
       },
       "empty": {
@@ -4230,6 +4440,31 @@
         "confirm": "حذف",
         "deleting": "جارٍ الحذف…",
         "cancel": "إلغاء"
+      },
+      "detail": {
+        "columns": {
+          "overview": {
+            "jsaNumber": "رقم التحليل",
+            "taskName": "اسم المهمة",
+            "locationName": "الموقع",
+            "departmentName": "القسم",
+            "statusName": "الحالة",
+            "createdByName": "تم الإنشاء بواسطة",
+            "createdAt": "تاريخ الإنشاء",
+            "approvedByName": "تم الاعتماد بواسطة",
+            "approvedAt": "تاريخ الاعتماد",
+            "expiryDate": "تاريخ الانتهاء"
+          },
+          "steps": {
+            "stepNumber": "رقم الخطوة",
+            "description": "الوصف",
+            "hazardType": "نوع الخطر",
+            "hazardDescription": "وصف الخطر",
+            "controlTypeName": "نوع التحكم",
+            "controlDescription": "وصف التحكم",
+            "requiredPPE": "معدات الحماية المطلوبة"
+          }
+        }
       }
     },
     "hazard": {
@@ -4240,8 +4475,10 @@
       "columns": {
         "hazardNumber": "رقم الخطر",
         "hazard": "الخطر",
+        "description": "الوصف",
         "taskScope": "المهمة / النطاق",
         "source": "المصدر",
+        "location": "الموقع",
         "status": "الحالة",
         "consequence": "العواقب المحتملة",
         "reported": "تاريخ الإبلاغ",
@@ -4322,6 +4559,25 @@
           "reportedAt": "تاريخ الإبلاغ",
           "createdAt": "تاريخ الإنشاء",
           "lastUpdated": "آخر تحديث"
+        },
+        "columns": {
+          "overview": {
+            "hazardNumber": "رقم الخطر",
+            "hazardType": "النوع",
+            "description": "الوصف",
+            "taskOrProcess": "المهمة / العملية",
+            "potentialConsequence": "العواقب المحتملة",
+            "location": "الموقع",
+            "source": "المصدر",
+            "reportedByName": "المُبلغ",
+            "reportedAt": "تاريخ الإبلاغ",
+            "statusName": "الحالة"
+          },
+          "controls": {
+            "controlTypeName": "نوع التحكم",
+            "description": "الوصف",
+            "requiredPPE": "معدات الحماية المطلوبة"
+          }
         },
         "controls": {
           "noControls": "لا توجد إجراءات تحكم. عدّل هذا الخطر لإضافة ضوابط.",
@@ -4638,9 +4894,17 @@
       "totalAudits": "إجمالي التدقيقات",
       "open": "{count} مفتوح",
       "overdue": "{count} متأخر",
-      "active": "{count} نشط"
-    },
-    "sections": {
+        "active": "{count} نشط",
+        "columns": {
+          "name": "اسم المؤشر",
+          "target": "الهدف",
+          "actual": "الفعلي",
+          "unit": "الوحدة",
+          "period": "الفترة",
+          "status": "الحالة"
+        }
+      },
+      "sections": {
       "safetyIntelligence": {
         "title": "مركز ذكاء السلامة",
         "subtitle": "مقاييس السلامة ورؤى الأداء في الوقت الفعلي"
@@ -5216,7 +5480,8 @@
         "entityId": "معرّف الكيان",
         "ipAddress": "عنوان IP",
         "status": "الحالة",
-        "detail": "التفاصيل"
+        "detail": "التفاصيل",
+        "changes": "التغييرات"
       },
       "empty": "لا توجد سجلات تدقيق",
       "tooltips": {
@@ -5580,16 +5845,31 @@
           "durationMin": "المدة يجب أن تكون ساعة واحدة على الأقل",
           "objectiveRequired": "الهدف مطلوب",
           "objectiveArRequired": "الهدف بالعربية مطلوب",
-          "passingScoreMin": "درجة النجاح لا يمكن أن تكون سالبة",
-          "passingScoreMax": "الحد الأقصى 100"
-        }
+        "passingScoreMin": "درجة النجاح لا يمكن أن تكون سالبة",
+        "passingScoreMax": "الحد الأقصى 100"
       },
+      "columns": {
+        "programNumber": "رقم البرنامج",
+        "name": "الاسم",
+        "categoryName": "الفئة",
+        "durationHours": "المدة (ساعات)",
+        "statusName": "الحالة",
+        "createdAt": "تاريخ الإنشاء"
+      }
+    },
       "plans": {
         "title": "خطط التدريب",
         "addNew": "إضافة خطة جديدة",
         "year": "سنة الخطة",
         "description": "وصف الخطة",
-        "status": "حالة الخطة"
+        "status": "حالة الخطة",
+        "columns": {
+          "title": "العنوان",
+          "year": "السنة",
+          "sessionCount": "الجلسات",
+          "createdByName": "أنشئ بواسطة",
+          "createdAt": "تاريخ الإنشاء"
+        }
       },
       "sessions": {
         "title": "دورات التدريب",
@@ -5606,7 +5886,16 @@
         "endSession": "إنهاء الدورة",
         "cancelSession": "إلغاء الدورة",
         "maxParticipants": "أقصى عدد للمشاركين",
-        "enrolled": "المسجلون"
+        "enrolled": "المسجلون",
+        "columns": {
+          "sessionNumber": "رقم الجلسة",
+          "programName": "البرنامج",
+          "trainerName": "المدرب",
+          "location": "الموقع",
+          "startDate": "تاريخ البدء",
+          "endDate": "تاريخ الانتهاء",
+          "status": "الحالة"
+        }
       },
       "attendance": {
         "title": "إدارة الحضور",
@@ -5637,7 +5926,16 @@
         "issueDate": "تاريخ الإصدار",
         "expiryDate": "تاريخ الانتهاء",
         "download": "تحميل الشهادة",
-        "upload": "رفع شهادة ممسوحة ضوئياً"
+        "upload": "رفع شهادة ممسوحة ضوئياً",
+        "columns": {
+          "certificateNumber": "رقم الشهادة",
+          "employeeName": "الموظف",
+          "programName": "البرنامج",
+          "issueDate": "تاريخ الإصدار",
+          "expiryDate": "تاريخ الانتهاء",
+          "issuedByName": "المُصدِر",
+          "createdAt": "تاريخ الإنشاء"
+        }
       },
       "employeeRecord": {
         "title": "سجل تدريب الموظف",
@@ -5695,7 +5993,8 @@
         "liftingIndex": "مؤشر الرفع",
         "rwl": "الحد الموصى به (كجم)",
         "date": "التاريخ",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "createdAt": "تاريخ الإنشاء"
       },
       "actions": {
         "view": "عرض",
@@ -5908,8 +6207,10 @@
         "type": "النوع",
         "location": "الموقع",
         "reporter": "المبلغ",
+        "assignedTo": "مسند إلى",
         "status": "الحالة",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "createdAt": "تاريخ الإنشاء"
       },
       "empty": "لا توجد بلاغات"
     },
@@ -6239,6 +6540,7 @@
         "department": "القسم",
         "created": "تاريخ الإنشاء",
         "createdBy": "أنشأه",
+        "status": "الحالة",
         "actions": "الإجراءات"
       },
       "actions": {
@@ -6315,6 +6617,8 @@
         "type": "النوع",
         "parameters": "المعاملات",
         "status": "الحالة",
+        "description": "الوصف",
+        "createdAt": "تاريخ الإنشاء",
         "actions": "الإجراءات"
       },
       "form": {
@@ -6363,6 +6667,7 @@
         "nextRun": "التشغيل التالي",
         "status": "الحالة",
         "active": "نشط",
+        "createdAt": "تاريخ الإنشاء",
         "actions": "الإجراءات"
       },
       "form": {
@@ -7259,11 +7564,13 @@
       "columns": {
         "caseNumber": "رقم الحالة",
         "type": "النوع",
+        "caseType": "نوع الحالة",
         "location": "الموقع",
         "createdBy": "تم الإنشاء بواسطة",
         "requirements": "المتطلبات",
         "status": "الحالة",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "createdAt": "تاريخ الإنشاء"
       },
       "empty": "لا توجد حالات بيئية"
     },
@@ -7745,10 +8052,12 @@
         "department": "القسم",
         "location": "الموقع",
         "status": "الحالة",
+        "inServiceDate": "تاريخ التشغيل",
         "warranty": "الضمان",
         "nextPpm": "الصيانة القادمة",
         "nextCalibration": "المعايرة القادمة",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "createdAt": "تاريخ الإنشاء"
       },
       "empty": "لا توجد معدات"
     },
@@ -7860,6 +8169,7 @@
           "name": "الاسم",
           "ppmCycle": "دورة الصيانة (أيام)",
           "calibrationCycle": "دورة المعايرة (أيام)",
+          "inspectionCycleDays": "دورة الفحص (أيام)",
           "requiresInspection": "يتطلب فحصاً",
           "status": "الحالة",
           "actions": "الإجراءات"
@@ -7957,7 +8267,8 @@
           "inspector": "المفتش",
           "date": "التاريخ",
           "result": "النتيجة",
-          "actions": "الإجراءات"
+          "actions": "الإجراءات",
+          "failCount": "راسب"
         }
       },
       "form": {
@@ -8193,7 +8504,8 @@
         "date": "تاريخ المراجعة",
         "status": "الحالة",
         "createdBy": "أنشئ بواسطة",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "createdAt": "تاريخ الإنشاء"
       },
       "filter": {
         "label": "تصفيات",
@@ -8276,6 +8588,12 @@
         "loadFailed": "فشل تحميل أنواع المراجعة",
         "deleteSuccess": "تم حذف نوع المراجعة",
         "deleteFailed": "فشل حذف نوع المراجعة"
+      },
+      "columns": {
+        "name": "الاسم",
+        "description": "الوصف",
+        "displayOrder": "الترتيب",
+        "isActive": "نشط"
       }
     },
     "templates": {
@@ -8376,6 +8694,15 @@
       "title": "الملاحظة",
       "searchPlaceholder": "ابحث في الملاحظات عن طريق الوصف أو التوصية...",
       "noFindings": "لا توجد ملاحظات مسندة إليك.",
+      "columns": {
+        "finding": "المخالفة",
+        "recommendation": "التوصية",
+        "assignedToUserName": "مسند إلى",
+        "assignedToDepartmentName": "القسم",
+        "statusName": "الحالة",
+        "dueDate": "تاريخ الاستحقاق",
+        "createdAt": "تاريخ الإنشاء"
+      },
       "status": {
         "open": "مفتوحة",
         "inProgress": "قيد التنفيذ",
@@ -8392,7 +8719,17 @@
       "notesAr": "ملاحظات الإكمال (عربي)",
       "notesPlaceholder": "أدخل الملاحظات...",
       "signatureRequired": "التوقيع الرقمي",
-      "confirmCompletion": "إرسال"
+      "confirmCompletion": "إرسال",
+      "columns": {
+        "finding": "المخالفة",
+        "correctiveAction": "الإجراء التصحيحي",
+        "severity": "الخطورة",
+        "assignedToUserName": "مسند إلى",
+        "assignedToDepartmentName": "القسم",
+        "dueDate": "تاريخ الاستحقاق",
+        "correctiveStatusName": "الحالة",
+        "createdAt": "تاريخ الإنشاء"
+      }
     },
     "statistics": {
       "title": "إحصائيات التدقيق",
@@ -8507,11 +8844,13 @@
       "columns": {
         "evacuationNumber": "رقم الإخلاء",
         "type": "النوع",
+        "triggeredBy": "تم التشغيل بواسطة",
         "status": "الحالة",
         "location": "الموقع",
         "startTime": "وقت البدء",
         "endTime": "وقت الانتهاء",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "createdAt": "تاريخ الإنشاء"
       },
       "empty": "لا توجد عمليات إخلاء",
       "deleteDialog": {
@@ -8932,6 +9271,8 @@
         "template": "القالب",
         "location": "الموقع",
         "supervisor": "المشرف",
+        "startDate": "تاريخ البداية",
+        "endDate": "تاريخ النهاية",
         "status": "الحالة",
         "actions": "الإجراءات"
       },
@@ -9196,6 +9537,7 @@
         "noItemsHint": "حاول تعديل البحث",
         "columns": {
           "name": "الاسم",
+          "permitCount": "التصاريح",
           "hazards": "المخاطر",
           "conditions": "الشروط",
           "status": "الحالة",
@@ -9344,6 +9686,9 @@
         "template": "القالب",
         "location": "الموقع",
         "executor": "المنفذ",
+        "startTime": "وقت البداية",
+        "endTime": "وقت النهاية",
+        "issueDate": "تاريخ الإصدار",
         "status": "الحالة",
         "actions": "الإجراءات"
       },
@@ -9749,7 +10094,8 @@
         "assignedTo": "مسندة إلى",
         "status": "الحالة",
         "rating": "التقييم",
-        "actions": "الإجراءات"
+        "actions": "الإجراءات",
+        "createdAt": "تاريخ الإنشاء"
       },
       "empty": "لا توجد مهام"
     },
@@ -9984,6 +10330,15 @@
     "list": {
       "title": "تتبع المهام",
       "subtitle": "مراقبة وتتبع المهام عبر جميع الوحدات"
+    },
+    "columns": {
+      "taskNumber": "رقم المهمة",
+      "title": "العنوان",
+      "source": "المصدر",
+      "assignedTo": "مسند إلى",
+      "status": "الحالة",
+      "dueDate": "تاريخ الاستحقاق",
+      "createdAt": "تاريخ الإنشاء"
     },
     "summary": {
       "total": "الإجمالي",

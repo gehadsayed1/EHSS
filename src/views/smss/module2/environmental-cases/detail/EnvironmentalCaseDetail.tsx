@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 
 import { useParams, useSearchParams } from 'next/navigation'
 
@@ -11,6 +11,7 @@ import {
   Typography,
   Grid,
   Tab,
+  Stack,
   CircularProgress,
   Button,
   Dialog,
@@ -49,6 +50,11 @@ import { PermissionGate } from '@/features/permissions/components/PermissionGate
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { User } from '@/services/usersService'
 import type { Department } from '@/server/queries/lookupQueries'
+import { createPortal } from 'react-dom'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import EnvironmentalCasePrintContent from './EnvironmentalCasePrintContent'
 
 // ─── Timeline ─────────────────────────────────────────────────────────────────
 
@@ -376,6 +382,7 @@ const EnvironmentalCaseDetail = ({ initialCase, ssrUsers = [], ssrDepartments = 
   const t = useEnvironmentalTranslations()
 
   const [caseData, setCaseData] = useState<CaseDetailType>(initialCase)
+  const [printReady, setPrintReady] = useState(false)
   const searchParams = useSearchParams()
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') ?? 'overview')
 
@@ -389,6 +396,13 @@ const EnvironmentalCaseDetail = ({ initialCase, ssrUsers = [], ssrDepartments = 
     message: '',
     severity: 'success'
   })
+
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `envcase-${caseData?.caseNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+  useEffect(() => { setMounted(true); setPrintReady(true) }, [])
 
   const showSnackbar = (message: string, severity: 'success' | 'error') =>
     setSnackbar({ open: true, message, severity })
@@ -439,7 +453,19 @@ return
   const totalCount = caseData.requirements.length
   const stats = t.detail.requirementsStats
 
+  const renderPrintableContent = () => {
+    return (
+      <EnvironmentalCasePrintContent
+        ref={printRef}
+        data={caseData}
+        isAr={langValue === 'ar'}
+        base64Logo={base64Logo}
+      />
+    )
+  }
+
   return (
+    <>
     <CaseDetailProvider caseData={caseData} refreshCase={refreshCase}>
       <Grid container spacing={3}>
         {/* Header */}
@@ -450,23 +476,26 @@ return
             subtitle={isAr ? caseData.caseTypeNameAr : caseData.caseTypeName}
             icon={<Leaf size={24} style={{ color: 'white' }} />}
             actions={
-              caseData.status === 0 && (
-                <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CLOSE}>
-                  <Button
-                    variant='contained'
-                    color='error'
-                    startIcon={<Lock size={16} />}
-                    onClick={() => {
-                      setCloseSignature(null)
-                      setCloseError('')
-                      setCloseDialogOpen(true)
-                    }}
-                    sx={{ borderRadius: '10px', fontWeight: 600 }}
-                  >
-                    {t.closeCase.button}
-                  </Button>
-                </PermissionGate>
-              )
+              <Stack direction='row' spacing={2} alignItems='center'>
+                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !caseData} label={'Print'} />
+                {caseData.status === 0 && (
+                  <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CLOSE}>
+                    <Button
+                      variant='contained'
+                      color='error'
+                      startIcon={<Lock size={16} />}
+                      onClick={() => {
+                        setCloseSignature(null)
+                        setCloseError('')
+                        setCloseDialogOpen(true)
+                      }}
+                      sx={{ borderRadius: '10px', fontWeight: 600 }}
+                    >
+                      {t.closeCase.button}
+                    </Button>
+                  </PermissionGate>
+                )}
+              </Stack>
             }
           />
         </Grid>
@@ -670,6 +699,8 @@ return
 
       {ToastElement}
     </CaseDetailProvider>
+      {mounted && createPortal(renderPrintableContent(), document.body)}
+    </>
   )
 }
 

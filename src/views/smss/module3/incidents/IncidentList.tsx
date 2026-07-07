@@ -44,9 +44,11 @@ import { createPortal } from 'react-dom'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useIncidents } from '@/hooks/useIncidents'
 import type { IncidentListItem, IncidentReportData } from '@/types/incidents'
+import ExportButton from '@/components/shared/ExportButton'
+import { incidentExportColumns } from '@/utils/exportColumns'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import IncidentForm from '@/views/incidents/IncidentForm'
-import { exportIncidentsToExcel, getIncidentReportData } from '@/services/incident/core'
+import { getIncidentReportData } from '@/services/incident/core'
 import { exportToPdf } from '@/utils/exportToPdf'
 import SharedTable from '@components/table/SharedTable'
 import IncidentReportTemplate from '@/components/reports/IncidentReportTemplate'
@@ -130,7 +132,6 @@ const IncidentList = () => {
   const dictionary = useDictionary()
   const [openReportDialog, setOpenReportDialog] = useState(false)
   const [isMounted, setIsMounted] = useState(false)
-  const [exportingExcel, setExportingExcel] = useState(false)
   const [exportingPdfId, setExportingPdfId] = useState<string | null>(null)
   const [reportData, setReportData] = useState<IncidentReportData | null>(null)
 
@@ -154,29 +155,6 @@ const IncidentList = () => {
     sortBy: 'incidentDateTime',
     sortOrder: 'desc'
   })
-
-  const handleExportExcel = async () => {
-    try {
-      setExportingExcel(true)
-
-      const exportParams = {
-        searchTerm: queryParams.searchTerm,
-        status: queryParams.status,
-        type: queryParams.type,
-        from: queryParams.from,
-        to: queryParams.to,
-        sortBy: queryParams.sortBy,
-        sortOrder: queryParams.sortOrder
-      }
-
-      await exportIncidentsToExcel(exportParams)
-      toast.success(dictionary['shared'].ExportSuccess || 'Exported successfully')
-    } catch (err) {
-      toast.error(dictionary['shared'].ExportError || 'Failed to export')
-    } finally {
-      setExportingExcel(false)
-    }
-  }
 
   const handleExportPdf = async (incident: IncidentListItem) => {
     try {
@@ -479,26 +457,18 @@ const IncidentList = () => {
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-          <Button
-            variant='outlined'
-            color='success'
-            startIcon={exportingExcel ? <Box sx={{ display: 'flex' }}><CircularProgress size={16} color='inherit' /></Box> : <i className='ri-file-excel-2-line' />}
-            onClick={handleExportExcel}
-            disabled={exportingExcel}
-            sx={{
-              borderRadius: 0.5,
-              fontWeight: 600,
-              textTransform: 'none',
-              borderColor: 'success.main',
-              color: 'success.main',
-              '&:hover': {
-                borderColor: 'success.dark',
-                bgcolor: 'success.lighter'
-              }
+          <ExportButton
+            fetcher={async () => {
+              const { exportIncidentsToExcel } = await import('@/services/incident/core')
+              return exportIncidentsToExcel(queryParams)
             }}
-          >
-            {dictionary['shared']?.ExportExcel || (locale === 'ar' ? 'تصدير Excel' : 'Export Excel')}
-          </Button>
+            columns={incidentExportColumns}
+            filename='incidents'
+            sheetName='Incidents Report'
+            title='Incidents Report'
+            rtl={localeValue === 'ar'}
+            buttonLabel={dictionary['shared']?.ExportExcel || (locale === 'ar' ? 'تصدير Excel' : 'Export Excel')}
+          />
 
           <PermissionGate permission={PERMISSIONS.INCIDENTS.CREATE}>
             <Button

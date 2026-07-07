@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -18,7 +18,8 @@ import {
 } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTableModal'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
 
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
@@ -44,18 +45,15 @@ const DepartmentViewDialog = ({ open, setOpen, departmentData }: DepartmentViewD
   const t = dictionary.module_1.departments_sites
 
   const [mounted, setMounted] = useState(false)
-  const printRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  const handlePrint = async () => {
-    if (!departmentData) return
-    const fileName = `department-${departmentData.id}-${new Date().toISOString().split('T')[0]}.pdf`
-
-    await exportToPdfWithFileName(printRef.current, fileName)
-  }
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () =>
+      `department-${departmentData?.id || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
 
   const InfoRow = ({ label, value, isPrint = false }: { label: string; value: React.ReactNode; isPrint?: boolean }) => (
     <Grid size={{ xs: 12, sm: 6, md: 4 }}>
@@ -174,19 +172,14 @@ const DepartmentViewDialog = ({ open, setOpen, departmentData }: DepartmentViewD
           }}
         >
           <span>{isRtl ? 'تفاصيل القسم' : 'Department Details'}</span>
-          {departmentData && (
-            <PermissionGate permission={PERMISSIONS.DEPARTMENTS.VIEW}>
-              <Button
-                variant='contained'
-                color='primary'
-                size='small'
-                onClick={handlePrint}
-                startIcon={<i className='ri-printer-line' />}
-              >
-                {dictionary.shared?.Print || 'Print'}
-              </Button>
-            </PermissionGate>
-          )}
+          <PermissionGate permission={PERMISSIONS.DEPARTMENTS.VIEW}>
+            <DetailPrintButton
+              onClick={handlePrint}
+              loading={isPrinting}
+              disabled={!departmentData}
+              label={dictionary.shared?.Print || 'Print'}
+            />
+          </PermissionGate>
         </DialogTitle>
 
         <DialogContent dividers sx={{ maxHeight: '500px', overflow: 'auto', p: 3 }}>

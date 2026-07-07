@@ -24,6 +24,8 @@ import type { ObservationFilters } from './ObservationFilters'
 import { useObservationTranslations } from '@/hooks/useObservationTranslations'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import ExportButton from '@/components/shared/ExportButton'
+import { observationExportColumns } from '@/utils/exportColumns'
 
 const EmptyState = ({
   hasFilters, ssrDepartments, ssrSites, t, onCreateSuccess
@@ -201,6 +203,17 @@ return
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+          <ExportButton
+            fetcher={async () => {
+              const { fetchObservationsPagedClient } = await import('@/services/observationService')
+              const result = await fetchObservationsPagedClient({ PageSize: 10000 })
+              return result.items || []
+            }}
+            columns={observationExportColumns}
+            filename='observations'
+            sheetName='Observations'
+            rtl={isAr}
+          />
           <PermissionGate permission={PERMISSIONS.OBSERVATIONS.CREATE}>
             <OpenDialogOnElementClick
               element={Button}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 import { useRouter, useParams } from 'next/navigation'
 
@@ -33,6 +34,8 @@ import type { FilterOptionsState } from '@mui/material'
 
 import { useSettings } from '@/@core/hooks/useSettings'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import { useAppPermission } from '@/hooks/usePermissions'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
@@ -55,8 +58,8 @@ import {
 
 import { getUsers, type User } from '@/services/usersService'
 import EditBoxDialog from './EditBoxDialog'
-import BoxExportDialog from './BoxExportDialog'
 import SearchableSelect from './SearchableSelect'
+import BoxPrintContent from './BoxPrintContent'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
@@ -777,8 +780,12 @@ const BoxDetails = ({ id }: Props) => {
   // Edit box dialog state
   const [editDialogOpen, setEditDialogOpen] = useState(false)
 
-  // Export dialog state
-  const [exportDialogOpen, setExportDialogOpen] = useState(false)
+  const { printRef, isPrinting, isReady, handlePrint } = useDetailPrint({ fileName: `first-aid-box-${box?.boxNumber ?? id}-details` })
+  const [printReady, setPrintReady] = useState(false)
+
+  useEffect(() => {
+    if (box) setPrintReady(true)
+  }, [box])
 
   const reloadBox = useCallback(() => {
     getBox(id)
@@ -905,14 +912,11 @@ const BoxDetails = ({ id }: Props) => {
               backHref={`/${locale}/first-aid/boxes`}
               actions={
                 <Box sx={{ display: 'flex', gap: 2 }}>
-                  <Button
-                    variant='outlined'
-                    color='secondary'
-                    startIcon={<i className='ri-printer-line' />}
-                    onClick={() => setExportDialogOpen(true)}
-                  >
-                    {(dictionary['shared'] as any).Export ?? 'Export'}
-                  </Button>
+                  <DetailPrintButton
+                    loading={isPrinting}
+                    disabled={!printReady || !isReady}
+                    onClick={handlePrint}
+                  />
                   <PermissionGate permission={PERMISSIONS.FIRST_AID.MANAGE}>
                     <Button
                       variant='outlined'
@@ -1251,12 +1255,6 @@ const BoxDetails = ({ id }: Props) => {
       </div>
 
       {/* Dialogs */}
-      <BoxExportDialog
-        open={exportDialogOpen}
-        box={box}
-        onClose={() => setExportDialogOpen(false)}
-      />
-
       <EditBoxDialog
         open={editDialogOpen}
         id={id}
@@ -1307,6 +1305,13 @@ const BoxDetails = ({ id }: Props) => {
         onConfirm={handleResolve}
         t={t}
       />
+
+      {createPortal(
+        <div style={{ display: 'none' }}>
+          <BoxPrintContent ref={printRef} box={box} usages={usages} alerts={alerts} isAr={String(locale) === 'ar'} />
+        </div>,
+        document.body
+      )}
     </div>
   )
 }

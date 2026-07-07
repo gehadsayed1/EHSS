@@ -1,5 +1,7 @@
 'use client'
 
+import { useMemo } from 'react'
+
 import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
@@ -13,6 +15,8 @@ import AttendanceChart from './components/AttendanceChart'
 import RatingsSection from './components/RatingsSection'
 
 import type { TrainingStatisticsUI } from '@/services/trainingService'
+import DashboardToolbar from '@/components/shared/DashboardToolbar'
+import { buildTrainingStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
 
 interface Props {
   statistics: TrainingStatisticsUI
@@ -60,9 +64,15 @@ const SectionHeader = ({
 
 const TrainingDashboard = ({ statistics, dictionary }: Props) => {
   const t = dictionary.training ?? {}
+  const excelSheets = useMemo(() => buildTrainingStatisticsExcelSheets(statistics), [statistics])
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5, pb: 6 }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5, pb: 6 }}>
+        <DashboardToolbar
+          title={t.sections?.dashboardTitle ?? 'Training Dashboard'}
+          excelSheets={excelSheets}
+          filename='training-statistics'
+        />
       {/* ── KPI Strip ── */}
       <StatsCards statistics={statistics} dictionary={dictionary} />
 

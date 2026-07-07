@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 
 import { useParams } from 'next/navigation'
 
+import { createPortal } from 'react-dom'
+
 import {
   Card,
   CardContent,
@@ -20,8 +22,11 @@ import {
 import { toast } from 'react-hot-toast'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import { getProgramById, toggleProgramStatus } from '@/services/training/programs'
 import type { TrainingProgram } from '@/types/training'
+import ProgramPrintContent from './ProgramPrintContent'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
@@ -41,6 +46,14 @@ const ProgramDetailsView = ({ programId, programData, onClose, onStatusChange }:
   const [program, setProgram] = useState<TrainingProgram | null>(programData || null)
   const [loading, setLoading] = useState(!programData && !!programId)
   const [toggling, setToggling] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [printReady, setPrintReady] = useState(false)
+
+  useEffect(() => { setMounted(true) }, [])
+
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `training-program-${program?.programNumber || programId || 'program'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
 
   const fetchProgram = async () => {
     if (!programId && !program?.id) return
@@ -50,6 +63,7 @@ const ProgramDetailsView = ({ programId, programData, onClose, onStatusChange }:
       const data = await getProgramById(programId || program!.id)
 
       setProgram(data)
+      setPrintReady(true)
     } catch (error) {
       console.error(error)
       toast.error(shared.loadFailed || 'Failed to load program details')
@@ -147,23 +161,31 @@ const ProgramDetailsView = ({ programId, programData, onClose, onStatusChange }:
           </Box>
         </Box>
 
-        <PermissionGate permission={PERMISSIONS.TRAINING_PROGRAMS.EDIT}>
-          <Button
-            variant='contained'
-            color={program.status === 0 ? 'error' : 'success'}
-            onClick={handleToggleStatus}
-            disabled={toggling}
-            startIcon={toggling ? <CircularProgress size={16} color='inherit' /> : <i className='ri-shut-down-line' />}
-            sx={{
-              borderRadius: '10px',
-              px: 4,
-              fontWeight: 700,
-              whiteSpace: 'nowrap'
-            }}
-          >
-            {program.status === 0 ? (locale === 'ar' ? 'تعطيل' : 'Deactivate') : (locale === 'ar' ? 'تفعيل' : 'Activate')}
-          </Button>
-        </PermissionGate>
+        <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+          <DetailPrintButton
+            onClick={handlePrint}
+            loading={isPrinting}
+            disabled={!printReady || !program}
+            label={locale === 'ar' ? 'طباعة' : 'Print'}
+          />
+          <PermissionGate permission={PERMISSIONS.TRAINING_PROGRAMS.EDIT}>
+            <Button
+              variant='contained'
+              color={program.status === 0 ? 'error' : 'success'}
+              onClick={handleToggleStatus}
+              disabled={toggling}
+              startIcon={toggling ? <CircularProgress size={16} color='inherit' /> : <i className='ri-shut-down-line' />}
+              sx={{
+                borderRadius: '10px',
+                px: 4,
+                fontWeight: 700,
+                whiteSpace: 'nowrap'
+              }}
+            >
+              {program.status === 0 ? (locale === 'ar' ? 'تعطيل' : 'Deactivate') : (locale === 'ar' ? 'تفعيل' : 'Activate')}
+            </Button>
+          </PermissionGate>
+        </Box>
       </Box>
 
       {/* Primary Info Cards */}
@@ -313,6 +335,16 @@ const ProgramDetailsView = ({ programId, programData, onClose, onStatusChange }:
             {locale === 'ar' ? 'إغلاق' : 'Close'}
           </Button>
         </Box>
+      )}
+
+      {/* Hidden Print Content */}
+      {mounted && createPortal(
+        <ProgramPrintContent
+          ref={printRef}
+          program={program}
+          isAr={locale === 'ar'}
+        />,
+        document.body
       )}
     </Box>
   )
