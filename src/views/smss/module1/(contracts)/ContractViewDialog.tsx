@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -24,7 +24,8 @@ import {
 } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTableModal'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
 
 import type { Contract } from '@/types/smss/companyDataModule/contractsTypes'
@@ -55,18 +56,13 @@ const ContractViewDialog = ({ open, setOpen, contractData }: ContractViewDialogP
   const dictionary = useDictionary()
 
   const [mounted, setMounted] = useState(false)
-  const printRef = useRef<HTMLDivElement | null>(null)
-
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  const handlePrint = async () => {
-    if (!contractData) return
-    const fileName = `contract-${contractData.contractNumber}-${new Date().toISOString().split('T')[0]}.pdf`
-
-    await exportToPdfWithFileName(printRef.current, fileName)
-  }
+  const { handlePrint, isPrinting, printRef } = useDetailPrint({
+    fileName: () => 'contract-' + (contractData?.contractNumber || 'details') + '-' + new Date().toISOString().split('T')[0] + '.pdf'
+  })
 
   const DetailContent = ({ isPrint = false }) => {
     if (!contractData) return null
@@ -293,15 +289,12 @@ const ContractViewDialog = ({ open, setOpen, contractData }: ContractViewDialogP
           <span>{isRtl ? 'تفاصيل العقد' : 'Contract Details'}</span>
           {contractData && (
             <PermissionGate permission={PERMISSIONS.CONTRACTS.VIEW}>
-              <Button
-                variant='contained'
-                color='primary'
-                size='small'
+              <DetailPrintButton
                 onClick={handlePrint}
-                startIcon={<i className='ri-printer-line' />}
-              >
-                {dictionary.shared?.Print || 'Print'}
-              </Button>
+                loading={isPrinting}
+                disabled={!contractData}
+                label={dictionary.shared?.Print || 'Print'}
+              />
             </PermissionGate>
           )}
         </DialogTitle>

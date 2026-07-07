@@ -1,4 +1,6 @@
-import React, { useState } from 'react'
+'use client'
+
+import React, { useState, useEffect } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -41,10 +43,13 @@ import {
   normalizeAuditStatusKey
 } from '../utils/auditStatus'
 import { getApiErrorMessage } from '../utils/getApiErrorMessage'
+import { createPortal } from 'react-dom'
 import { DetailPageHeader } from '@/components/detail'
 import type { ThemeColor } from '@/@core/types'
-import ExportButton from '@/components/shared/ExportButton'
-import type { ListExportColumn } from '@/utils/listExcelColumns'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import AuditPrintContent from './AuditPrintContent'
 
 interface AuditDetailsHeaderProps {
   audit: AuditDataType
@@ -66,6 +71,13 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
   const [dialogOpen, setDialogOpen] = useState(false)
   const [actionType, setActionType] = useState<'start' | 'sign' | 'close' | null>(null)
   const [signature, setSignature] = useState('')
+
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `audit-${audit?.auditNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+  useEffect(() => { setMounted(true) }, [])
 
   const handleOpenDialog = (type: 'start' | 'sign' | 'close') => {
     setActionType(type)
@@ -146,78 +158,16 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
     return null
   }
 
-  const fetchAuditExport = async () => {
-    const detail = audit
-    const rows: any[] = []
-
-    if (detail) {
-      rows.push({
-        _section: 'Overview',
-        auditNumber: detail.auditNumber,
-        auditTypeName: detail.auditTypeName,
-        templateName: detail.templateName,
-        departmentName: detail.departmentName,
-        auditDate: detail.auditDate,
-        statusName: detail.statusName
-      })
-    }
-
-    ;((detail as any)?.findings ?? []).forEach((f: any) => {
-      rows.push({
-        _section: 'Findings',
-        finding: f.finding,
-        recommendation: f.recommendation,
-        assignedToUserName: f.assignedToUserName,
-        departmentName: f.departmentName ?? f.assignedToDepartmentName,
-        statusName: f.statusName ?? f.correctiveStatusName,
-        dueDate: f.dueDate
-      })
-    })
-
-    ;((detail as any)?.attachments ?? []).forEach((a: any) => {
-      rows.push({
-        _section: 'Attachments',
-        fileName: a.fileName,
-        fileType: a.fileType,
-        uploadedBy: a.uploadedBy,
-        uploadedAt: a.uploadedAt
-      })
-    })
-
-    ;((detail as any)?.timeline ?? []).forEach((t: any) => {
-      rows.push({
-        _section: 'Timeline',
-        eventType: t.eventType,
-        eventDate: t.eventDate,
-        userName: t.userName,
-        notes: t.notes
-      })
-    })
-
-    return rows
+  const renderPrintableContent = () => {
+    return (
+      <AuditPrintContent
+        ref={printRef}
+        data={audit}
+        isAr={lang === 'ar'}
+        base64Logo={base64Logo}
+      />
+    )
   }
-
-  const auditExportDetailColumns: ListExportColumn<any>[] = [
-    { key: '_section', label: 'Section', width: 16 },
-    { key: 'auditNumber', label: 'Audit #', width: 16 },
-    { key: 'auditTypeName', label: 'Type', width: 18 },
-    { key: 'templateName', label: 'Template', width: 20 },
-    { key: 'departmentName', label: 'Department', width: 20 },
-    { key: 'auditDate', label: 'Audit Date', width: 18, format: 'date' as const },
-    { key: 'statusName', label: 'Status', width: 14 },
-    { key: 'finding', label: 'Finding', width: 25 },
-    { key: 'recommendation', label: 'Recommendation', width: 22 },
-    { key: 'assignedToUserName', label: 'Assigned To', width: 20 },
-    { key: 'dueDate', label: 'Due Date', width: 16, format: 'date' as const },
-    { key: 'fileName', label: 'File', width: 22 },
-    { key: 'fileType', label: 'Type', width: 14 },
-    { key: 'uploadedBy', label: 'Uploaded By', width: 20 },
-    { key: 'uploadedAt', label: 'Uploaded At', width: 18, format: 'date' as const },
-    { key: 'eventType', label: 'Event', width: 18 },
-    { key: 'eventDate', label: 'Date', width: 18, format: 'date' as const },
-    { key: 'userName', label: 'User', width: 20 },
-    { key: 'notes', label: 'Notes', width: 25 }
-  ]
 
   return (
     <>
@@ -254,14 +204,7 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
           }
           actions={
             <Stack direction='row' spacing={2} alignItems='center'>
-              <ExportButton
-                fetcher={fetchAuditExport}
-                columns={auditExportDetailColumns}
-                filename={`Audit_${audit.auditNumber || audit.id}`}
-                sheetName="Audit"
-                title="Audit Detail Report"
-                langValue={lang}
-              />
+              <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!audit} label={isAr ? 'طباعة' : 'Print'} />
               {renderActions()}
             </Stack>
           }
@@ -327,6 +270,7 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
           </Button>
         </DialogActions>
       </Dialog>
+      {mounted && createPortal(renderPrintableContent(), document.body)}
     </>
   )
 }

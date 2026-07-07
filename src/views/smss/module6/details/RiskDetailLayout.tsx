@@ -1,13 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+
+import { createPortal } from 'react-dom'
 
 import { useParams, usePathname, useRouter } from 'next/navigation'
 
-import { CircularProgress, Box, Typography, Tabs, Tab, Button, Breadcrumbs, Chip, Link as MuiLink } from '@mui/material'
-
-import jsPDF from 'jspdf'
-import html2canvas from 'html2canvas'
+import { Box, Typography, Tabs, Tab, CircularProgress, Breadcrumbs, Chip, Link as MuiLink } from '@mui/material'
 
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
@@ -24,6 +23,10 @@ import RiskDetailContext from './RiskDetailContext'
 import { getRiskLifecycleStatus } from '@/utils/riskLifecycle'
 import { useRiskTranslations } from '@/hooks/useRiskTranslations'
 import type { RiskStatus } from '@/types/risk/enums'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import RiskPrintContent from './RiskPrintContent'
 
 type Props = {
   id: string
@@ -55,12 +58,16 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
   const [risk, setRisk] = useState<RiskDataType | null>(initialRisk ?? null)
   const [loading, setLoading] = useState(!initialRisk)
   const [error, setError] = useState<string | null>(null)
-  const [exporting, setExporting] = useState(false)
   const [departments, setDepartments] = useState<Department[]>([])
   const [users, setUsers] = useState<User[]>([])
   const [sites, setSites] = useState<Site[]>([])
   const [activities, setActivities] = useState<Activity[]>([])
-  const printRef = useRef<HTMLDivElement>(null)
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `risk-${risk?.riskNumber || id}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+  useEffect(() => { setMounted(true) }, [])
 
   // Fetch lookups once on mount for name resolution in OverviewSection
   useEffect(() => {
@@ -113,50 +120,11 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
     router.push(`/${locale}/apps/risk/${id}/${slug}`)
   }
 
-  const handlePrint = () => {
-    window.print()
-  }
-
-  const handleExport = async () => {
-    const element = printRef.current
-
-    if (!element) return
-    setExporting(true)
-    try {
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#ffffff',
-        width: 794
-      })
-
-      const imgData = canvas.toDataURL('image/jpeg', 0.95)
-      const pdf = new jsPDF('p', 'mm', 'a4')
-      const pdfWidth = pdf.internal.pageSize.getWidth()
-      const pdfHeight = pdf.internal.pageSize.getHeight()
-      const renderImgWidth = pdfWidth
-      const renderImgHeight = (canvas.height * pdfWidth) / canvas.width
-
-      let heightLeft = renderImgHeight
-      let position = 0
-
-      pdf.addImage(imgData, 'JPEG', 0, position, renderImgWidth, renderImgHeight)
-      heightLeft -= pdfHeight
-
-      while (heightLeft > 0) {
-        position = heightLeft - renderImgHeight
-        pdf.addPage()
-        pdf.addImage(imgData, 'JPEG', 0, position, renderImgWidth, renderImgHeight)
-        heightLeft -= pdfHeight
-      }
-
-      pdf.save(`Risk-Report-${risk?.riskNumber || id}.pdf`)
-    } catch (error) {
-      console.error('Export error:', error)
-    } finally {
-      setExporting(false)
-    }
+  const renderPrintableContent = () => {
+    if (!risk) return null
+    return (
+      <RiskPrintContent ref={printRef} risk={risk} isAr={locale === 'ar'} base64Logo={base64Logo} />
+    )
   }
 
   if (loading) {
@@ -187,6 +155,7 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
   ]
 
   return (
+    <>
     <RiskDetailContext.Provider value={{ risk, refreshRisk: fetchRisk, departments, users, sites, activities }}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <DetailPageHeader
@@ -220,37 +189,19 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
             </Breadcrumbs>
           }
           actions={
-            <>
-              <PermissionGate permission={PERMISSIONS.RISKS.VIEW}>
-                <Button
-                  variant='outlined'
-                  color='secondary'
-                  startIcon={<i className='ri-printer-line' />}
-                  onClick={handlePrint}
-                  sx={{ borderRadius: 1 }}
-                >
-                  {t?.detail?.print}
-                </Button>
-              </PermissionGate>
-              <PermissionGate permission={PERMISSIONS.RISKS.VIEW}>
-                <Button
-                  variant='contained'
-                  startIcon={exporting ? <CircularProgress size={16} sx={{ color: 'inherit' }} /> : <i className='ri-share-forward-line' />}
-                  onClick={handleExport}
-                  disabled={exporting}
-                  sx={{ borderRadius: 1, boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.3)' }}
-                >
-                  {exporting ? 'Exporting...' : t?.detail?.export}
-                </Button>
-              </PermissionGate>
-            </>
+            <PermissionGate permission={PERMISSIONS.RISKS.VIEW}>
+              <DetailPrintButton
+                onClick={handlePrint}
+                loading={isPrinting}
+                disabled={!risk || loading}
+                label={t?.detail?.print ?? 'Print'}
+              />
+            </PermissionGate>
           }
         />
 
         {/* Tab Nav + Content */}
-        <Box
-          ref={printRef}
-          sx={{
+        <Box sx={{
             bgcolor: 'background.paper',
             borderRadius: 0.5,
             boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
@@ -288,6 +239,8 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
         </Box>
       </Box>
     </RiskDetailContext.Provider>
+      {mounted && createPortal(renderPrintableContent(), document.body)}
+    </>
   )
 }
 

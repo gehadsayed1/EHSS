@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
@@ -21,7 +21,8 @@ import {
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { contractsService } from '@/services/(companyDataModule)/contractService'
-import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTableModal'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
 
 import type { Contract } from '@/types/smss/companyDataModule/contractsTypes'
@@ -49,7 +50,10 @@ const ContractViewPage = ({ contractId }: ContractViewPageProps) => {
   const [mounted, setMounted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [contract, setContract] = useState<Contract | null>(null)
-  const printRef = useRef<HTMLDivElement | null>(null)
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () =>
+      `contract-${contract?.contractNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
 
   useEffect(() => {
     setMounted(true)
@@ -84,13 +88,6 @@ const ContractViewPage = ({ contractId }: ContractViewPageProps) => {
       document.title = 'SSMS'
     }
   }, [contract])
-
-  const handlePrint = async () => {
-    if (!contract) return
-    const fileName = `contract-${contract.contractNumber}-${new Date().toISOString().split('T')[0]}.pdf`
-
-    await exportToPdfWithFileName(printRef.current, fileName)
-  }
 
   const DetailContent = ({ isPrint = false }) => {
     if (!contract) return null
@@ -320,18 +317,14 @@ const ContractViewPage = ({ contractId }: ContractViewPageProps) => {
                   </Typography>
                 </Box>
                 <Box className='flex gap-4'>
-                  {contract && (
-                    <PermissionGate permission={PERMISSIONS.CONTRACTS.VIEW}>
-                      <Button
-                        onClick={handlePrint}
-                        variant='contained'
-                        color='secondary'
-                        startIcon={<i className='ri-printer-line' />}
-                      >
-                        {dictionary.shared?.Print || 'Print'}
-                      </Button>
-                    </PermissionGate>
-                  )}
+                  <PermissionGate permission={PERMISSIONS.CONTRACTS.VIEW}>
+                    <DetailPrintButton
+                      onClick={handlePrint}
+                      loading={isPrinting}
+                      disabled={!contract || loading}
+                      label={dictionary.shared?.Print || 'Print'}
+                    />
+                  </PermissionGate>
                 </Box>
               </Box>
             </Box>

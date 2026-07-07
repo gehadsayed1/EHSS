@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 
 import { useParams, useSearchParams } from 'next/navigation'
 
@@ -50,8 +50,11 @@ import { PermissionGate } from '@/features/permissions/components/PermissionGate
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { User } from '@/services/usersService'
 import type { Department } from '@/server/queries/lookupQueries'
-import ExportButton from '@/components/shared/ExportButton'
-import type { ListExportColumn } from '@/utils/listExcelColumns'
+import { createPortal } from 'react-dom'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import EnvironmentalCasePrintContent from './EnvironmentalCasePrintContent'
 
 // ─── Timeline ─────────────────────────────────────────────────────────────────
 
@@ -393,6 +396,13 @@ const EnvironmentalCaseDetail = ({ initialCase, ssrUsers = [], ssrDepartments = 
     severity: 'success'
   })
 
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `envcase-${caseData?.caseNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+  useEffect(() => { setMounted(true) }, [])
+
   const showSnackbar = (message: string, severity: 'success' | 'error') =>
     setSnackbar({ open: true, message, severity })
 
@@ -442,65 +452,19 @@ return
   const totalCount = caseData.requirements.length
   const stats = t.detail.requirementsStats
 
-  const fetchEnvCaseExport = async () => {
-    const detail = await getCaseById(caseData.id)
-    const rows: any[] = []
-
-    if (detail) {
-      rows.push({
-        _section: 'Overview',
-        caseNumber: detail.caseNumber,
-        templateName: detail.templateName,
-        caseTypeName: detail.caseTypeName,
-        location: detail.location || detail.locationAr,
-        createdByName: detail.createdByName,
-        statusName: detail.statusName
-      })
-    }
-
-    const requirements = (detail as any)?.requirements ?? []
-    requirements.forEach((req: any) => {
-      rows.push({
-        _section: 'Requirements',
-        requirementName: req.requirementName,
-        statusName: req.statusName ?? req.status,
-        completedBy: req.completedBy,
-        completedDate: req.completedDate
-      })
-    })
-
-    const timeline = (detail as any)?.timeline ?? []
-    timeline.forEach((t: any) => {
-      rows.push({
-        _section: 'Timeline',
-        eventType: t.eventType,
-        eventDate: t.eventDate,
-        userName: t.userName,
-        notes: t.notes
-      })
-    })
-
-    return rows
+  const renderPrintableContent = () => {
+    return (
+      <EnvironmentalCasePrintContent
+        ref={printRef}
+        data={caseData}
+        isAr={langValue === 'ar'}
+        base64Logo={base64Logo}
+      />
+    )
   }
 
-  const envCaseExportDetailColumns: ListExportColumn<any>[] = [
-    { key: '_section', label: 'Section', width: 16 },
-    { key: 'caseNumber', label: 'Case #', width: 16 },
-    { key: 'templateName', label: 'Template', width: 20 },
-    { key: 'caseTypeName', label: 'Case Type', width: 18 },
-    { key: 'location', label: 'Location', width: 20 },
-    { key: 'createdByName', label: 'Created By', width: 20 },
-    { key: 'statusName', label: 'Status', width: 14 },
-    { key: 'requirementName', label: 'Requirement', width: 22 },
-    { key: 'completedBy', label: 'Completed By', width: 20 },
-    { key: 'completedDate', label: 'Completed Date', width: 18, format: 'date' as const },
-    { key: 'eventType', label: 'Event', width: 18 },
-    { key: 'eventDate', label: 'Date', width: 18, format: 'date' as const },
-    { key: 'userName', label: 'User', width: 20 },
-    { key: 'notes', label: 'Notes', width: 25 }
-  ]
-
   return (
+    <>
     <CaseDetailProvider caseData={caseData} refreshCase={refreshCase}>
       <Grid container spacing={3}>
         {/* Header */}
@@ -512,14 +476,7 @@ return
             icon={<Leaf size={24} style={{ color: 'white' }} />}
             actions={
               <Stack direction='row' spacing={2} alignItems='center'>
-                <ExportButton
-                  fetcher={fetchEnvCaseExport}
-                  columns={envCaseExportDetailColumns}
-                  filename={`EnvCase_${caseData.caseNumber || caseData.id}`}
-                  sheetName='Environmental Case'
-                  title='Environmental Case Detail Report'
-                  langValue={langValue}
-                />
+                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!caseData} label={'Print'} />
                 {caseData.status === 0 && (
                   <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CLOSE}>
                     <Button
@@ -741,6 +698,8 @@ return
 
       {ToastElement}
     </CaseDetailProvider>
+      {mounted && createPortal(renderPrintableContent(), document.body)}
+    </>
   )
 }
 

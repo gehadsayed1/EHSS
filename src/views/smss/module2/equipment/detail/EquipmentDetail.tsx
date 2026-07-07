@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useEffect, useMemo } from 'react'
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 
@@ -48,9 +48,12 @@ import { InspectionResult } from '@/types/equipment'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 import type { ThemeColor } from '@/@core/types'
 
+import { createPortal } from 'react-dom'
 import { DetailPageHeader } from '@/components/detail'
-import ExportButton from '@/components/shared/ExportButton'
-import type { ListExportColumn } from '@/utils/listExcelColumns'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import EquipmentPrintContent from './EquipmentPrintContent'
 
 type Props = {
   initialEquipment: EquipmentDTO
@@ -103,6 +106,13 @@ const EquipmentDetail = ({
     message: '',
     severity: 'success'
   })
+
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `equipment-${equipment?.equipmentNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+  useEffect(() => { setMounted(true) }, [])
 
   // Derive nextPpmDate — prefer API value, fall back to PPM data if null
   const derivedNextPpmDate = useMemo(() => {
@@ -178,101 +188,23 @@ return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
     }
   }
 
-  const fetchEquipmentExport = async () => {
-    const rows: any[] = []
-
-    rows.push({
-      _section: 'Overview',
-      equipmentNumber: equipment.equipmentNumber,
-      name: isAr ? equipment.nameAr : equipment.name,
-      equipmentTypeName: isAr ? equipment.equipmentTypeNameAr || equipment.equipmentTypeName : equipment.equipmentTypeName,
-      departmentName: equipment.departmentName,
-      location: isAr ? equipment.locationAr || equipment.location : equipment.location,
-      statusName: equipment.statusName,
-      inServiceDate: equipment.inServiceDate
-    })
-
-    inspections.forEach((insp: any) => {
-      rows.push({
-        _section: 'Inspections',
-        inspectionNumber: insp.inspectionNumber,
-        checklistName: insp.checklistName,
-        inspectorName: insp.inspectorName,
-        inspectionDate: insp.inspectionDate,
-        passCount: insp.passCount,
-        failCount: insp.failCount
-      })
-    })
-
-    ppms.forEach((ppm: any) => {
-      rows.push({
-        _section: 'PPMs',
-        ppmNumber: ppm.ppmNumber,
-        typeName: ppm.typeName ?? String(ppm.type),
-        scheduledDate: ppm.scheduledDate,
-        completedDate: ppm.completedDate,
-        performedByName: ppm.performedByName,
-        status: ppm.isCompleted ? 'Completed' : 'Pending'
-      })
-    })
-
-    calibrations.forEach((cal: any) => {
-      rows.push({
-        _section: 'Calibrations',
-        calibrationNumber: cal.calibrationNumber,
-        calibrationDate: cal.calibrationDate,
-        nextCalibrationDate: cal.nextCalibrationDate,
-        performedBy: cal.performedBy,
-        certificateNumber: cal.certificateNumber
-      })
-    })
-
-    attachments.forEach((att: any) => {
-      rows.push({
-        _section: 'Attachments',
-        fileName: att.fileName,
-        fileType: att.fileType,
-        uploadedBy: att.uploadedByName,
-        uploadedAt: att.uploadedAt
-      })
-    })
-
-    return rows
+  const renderPrintableContent = () => {
+    return (
+      <EquipmentPrintContent
+        ref={printRef}
+        data={equipment}
+        inspections={inspections}
+        ppms={ppms}
+        calibrations={calibrations}
+        attachments={attachments}
+        isAr={langValue === 'ar'}
+        base64Logo={base64Logo}
+      />
+    )
   }
 
-  const equipmentExportDetailColumns: ListExportColumn<any>[] = [
-    { key: '_section', label: 'Section', width: 16 },
-    { key: 'equipmentNumber', label: 'Equipment #', width: 18 },
-    { key: 'name', label: 'Name', width: 22 },
-    { key: 'equipmentTypeName', label: 'Type', width: 18 },
-    { key: 'departmentName', label: 'Department', width: 18 },
-    { key: 'location', label: 'Location', width: 20 },
-    { key: 'statusName', label: 'Status', width: 14 },
-    { key: 'inServiceDate', label: 'In-Service Date', width: 18, format: 'date' as const },
-    { key: 'inspectionNumber', label: 'Insp. #', width: 16 },
-    { key: 'checklistName', label: 'Checklist', width: 20 },
-    { key: 'inspectorName', label: 'Inspector', width: 20 },
-    { key: 'inspectionDate', label: 'Insp. Date', width: 16, format: 'date' as const },
-    { key: 'passCount', label: 'Pass', width: 10 },
-    { key: 'failCount', label: 'Fail', width: 10 },
-    { key: 'ppmNumber', label: 'PPM #', width: 16 },
-    { key: 'typeName', label: 'PPM Type', width: 16 },
-    { key: 'scheduledDate', label: 'Scheduled', width: 16, format: 'date' as const },
-    { key: 'completedDate', label: 'Completed', width: 16, format: 'date' as const },
-    { key: 'performedByName', label: 'Performed By', width: 20 },
-    { key: 'status', label: 'PPM Status', width: 14 },
-    { key: 'calibrationNumber', label: 'Cal. #', width: 16 },
-    { key: 'calibrationDate', label: 'Cal. Date', width: 16, format: 'date' as const },
-    { key: 'nextCalibrationDate', label: 'Next Cal.', width: 16, format: 'date' as const },
-    { key: 'performedBy', label: 'Performed By', width: 20 },
-    { key: 'certificateNumber', label: 'Certificate', width: 20 },
-    { key: 'fileName', label: 'File Name', width: 22 },
-    { key: 'fileType', label: 'File Type', width: 14 },
-    { key: 'uploadedBy', label: 'Uploaded By', width: 20 },
-    { key: 'uploadedAt', label: 'Uploaded At', width: 18, format: 'date' as const }
-  ]
-
   return (
+    <>
     <EquipmentDetailProvider
       equipment={equipment}
       inspections={inspections}
@@ -291,14 +223,7 @@ return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
             icon={<Wrench size={24} style={{ color: 'white' }} />}
             actions={
               <Stack direction='row' spacing={2} alignItems='center'>
-                <ExportButton
-                  fetcher={fetchEquipmentExport}
-                  columns={equipmentExportDetailColumns}
-                  filename={`Equipment_${equipment.equipmentNumber || equipment.id}`}
-                  sheetName='Equipment'
-                  title='Equipment Detail Report'
-                  langValue={langValue}
-                />
+                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!equipment} label={'Print'} />
               </Stack>
             }
           />
@@ -908,6 +833,8 @@ return (
         </Alert>
       </Snackbar>
     </EquipmentDetailProvider>
+      {mounted && createPortal(renderPrintableContent(), document.body)}
+    </>
   )
 }
 

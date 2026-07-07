@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 
 import { useParams, useSearchParams } from 'next/navigation'
 
@@ -54,11 +54,14 @@ import type {
   TeamAssignmentDto
 } from '../types/evacuation-contracts'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
+import { createPortal } from 'react-dom'
 import { DetailPageHeader } from '@/components/detail'
 
 import type { ThemeColor } from '@/@core/types'
-import ExportButton from '@/components/shared/ExportButton'
-import type { ListExportColumn } from '@/utils/listExcelColumns'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import EvacuationPrintContent from './EvacuationPrintContent'
 
 // --- Timeline -----------------------------------------------------------------
 
@@ -310,6 +313,13 @@ const EvacuationDetail = ({
     severity: 'success'
   })
 
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `evacuation-${evacuation?.evacuationNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+  useEffect(() => { setMounted(true) }, [])
+
   const showSnackbar = (message: string, severity: 'success' | 'error') =>
     setSnackbar({ open: true, message, severity })
 
@@ -467,64 +477,20 @@ return
   const completedMembers = evacuation.teamMembers?.filter(m => m.proceduresCompleted).length ?? 0
   const totalMembers = evacuation.teamMembers?.length ?? 0
 
-  const fetchEvacuationExport = async () => {
-    const detail: any = evacuation
-    const rows: any[] = []
-
-    if (detail) {
-      rows.push({
-        _section: 'Overview',
-        evacuationNumber: detail.evacuationNumber,
-        typeName: detail.typeName,
-        location: detail.location || detail.locationAr,
-        triggeredBy: detail.triggeredBy,
-        triggeredAt: detail.triggeredAt,
-        statusName: detail.statusName
-      })
-    }
-
-    ;((detail as any)?.teamMembers ?? []).forEach((m: any) => {
-      rows.push({
-        _section: 'Team Members',
-        memberName: m.memberName ?? m.name,
-        role: m.role,
-        assignedArea: m.assignedArea,
-        completionStatus: m.completionStatus ?? m.status
-      })
-    })
-
-    ;((detail as any)?.timeline ?? []).forEach((t: any) => {
-      rows.push({
-        _section: 'Timeline',
-        eventType: t.eventType,
-        eventDate: t.eventDate,
-        userName: t.userName,
-        notes: t.notes
-      })
-    })
-
-    return rows
+  const renderPrintableContent = () => {
+    return (
+      <EvacuationPrintContent
+        ref={printRef}
+        data={evacuation}
+        isAr={langValue === 'ar'}
+        base64Logo={base64Logo}
+        evacuationStatusLabelMap={evacuationStatusLabelMap}
+      />
+    )
   }
 
-  const evacuationExportDetailColumns: ListExportColumn<any>[] = [
-    { key: '_section', label: 'Section', width: 16 },
-    { key: 'evacuationNumber', label: 'Evacuation #', width: 18 },
-    { key: 'typeName', label: 'Type', width: 18 },
-    { key: 'location', label: 'Location', width: 20 },
-    { key: 'triggeredBy', label: 'Triggered By', width: 20 },
-    { key: 'triggeredAt', label: 'Triggered At', width: 18, format: 'date' as const },
-    { key: 'statusName', label: 'Status', width: 14 },
-    { key: 'memberName', label: 'Member', width: 20 },
-    { key: 'role', label: 'Role', width: 18 },
-    { key: 'assignedArea', label: 'Area', width: 20 },
-    { key: 'completionStatus', label: 'Status', width: 14 },
-    { key: 'eventType', label: 'Event', width: 18 },
-    { key: 'eventDate', label: 'Date', width: 18, format: 'date' as const },
-    { key: 'userName', label: 'User', width: 20 },
-    { key: 'notes', label: 'Notes', width: 25 }
-  ]
-
   return (
+    <>
     <EvacuationDetailProvider evacuation={evacuation} refreshEvacuation={refreshEvacuation}>
       <Grid container spacing={3}>
         {/* Header */}
@@ -536,14 +502,7 @@ return
             icon={<i className='ri-run-line' style={{ fontSize: 24, color: 'white' }} />}
             actions={
               <Stack direction='row' spacing={2} alignItems='center' flexWrap='wrap'>
-                <ExportButton
-                  fetcher={fetchEvacuationExport}
-                  columns={evacuationExportDetailColumns}
-                  filename={`Evacuation_${evacuation.evacuationNumber || evacuation.id}`}
-                  sheetName="Evacuation"
-                  title="Evacuation Detail Report"
-                  langValue={langValue}
-                />
+                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!evacuation} label={'Print'} />
                 {isPlanned && (
                   <PermissionGate permission={PERMISSIONS.EVACUATION.EDIT}>
                     <Button
@@ -883,6 +842,8 @@ return
         </Alert>
       </Snackbar>
     </EvacuationDetailProvider>
+      {mounted && createPortal(renderPrintableContent(), document.body)}
+    </>
   )
 }
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
@@ -21,7 +21,8 @@ import {
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { licenseService } from '@/services/(companyDataModule)/licenseService'
-import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTableModal'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
 
 import type { LicenseDataType } from '@/types/smss/companyDataModule/licensesTypes'
@@ -49,7 +50,10 @@ const LicenseViewPage = ({ licenseId }: LicenseViewPageProps) => {
   const [mounted, setMounted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [license, setLicense] = useState<LicenseDataType | null>(null)
-  const printRef = useRef<HTMLDivElement | null>(null)
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () =>
+      `license-${license?.licenseNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
 
   useEffect(() => {
     setMounted(true)
@@ -84,13 +88,6 @@ const LicenseViewPage = ({ licenseId }: LicenseViewPageProps) => {
       document.title = 'SSMS'
     }
   }, [license])
-
-  const handlePrint = async () => {
-    if (!license) return
-    const fileName = `license-${license.licenseNumber}-${new Date().toISOString().split('T')[0]}.pdf`
-
-    await exportToPdfWithFileName(printRef.current, fileName)
-  }
 
   const DetailContent = ({ isPrint = false }) => {
     if (!license) return null
@@ -316,18 +313,14 @@ const LicenseViewPage = ({ licenseId }: LicenseViewPageProps) => {
                   </Typography>
                 </Box>
                 <Box className='flex gap-4'>
-                  {license && (
-                    <PermissionGate permission={PERMISSIONS.LICENSES.VIEW}>
-                      <Button
-                        onClick={handlePrint}
-                        variant='contained'
-                        color='secondary'
-                        startIcon={<i className='ri-printer-line' />}
-                      >
-                        {dictionary.shared?.Print || 'Print'}
-                      </Button>
-                    </PermissionGate>
-                  )}
+                  <PermissionGate permission={PERMISSIONS.LICENSES.VIEW}>
+                    <DetailPrintButton
+                      onClick={handlePrint}
+                      loading={isPrinting}
+                      disabled={!license || loading}
+                      label={dictionary.shared?.Print || 'Print'}
+                    />
+                  </PermissionGate>
                 </Box>
               </Box>
             </Box>

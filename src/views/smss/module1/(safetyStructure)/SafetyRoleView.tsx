@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -26,8 +26,9 @@ import {
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { safetyRolesService, employeeSafetyService } from '@/services/(companyDataModule)/safetyStructureService'
-import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTableModal'
 import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 
 // Types
 import type { SafetyRole, AssignedEmployee } from '@/types/smss/companyDataModule/safetyStructureTypes'
@@ -57,11 +58,14 @@ const SafetyRoleView = ({ open, setOpen, roleId, autoPrint = false }: SafetyRole
   const [employees, setEmployees] = useState<AssignedEmployee[]>([])
   const [loading, setLoading] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const printRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `safety-role-${role?.id || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
 
   useEffect(() => {
     if (open && roleId) {
@@ -94,13 +98,6 @@ const SafetyRoleView = ({ open, setOpen, roleId, autoPrint = false }: SafetyRole
     } finally {
       setLoading(false)
     }
-  }
-
-  const handlePrint = async () => {
-    if (!role) return
-    const fileName = `role-details-${role.id}-${new Date().toISOString().split('T')[0]}.pdf`
-
-    await exportToPdfWithFileName(printRef.current, fileName)
   }
 
   const DetailContent = ({ isPrint = false }) => {
@@ -286,16 +283,12 @@ const SafetyRoleView = ({ open, setOpen, roleId, autoPrint = false }: SafetyRole
           <span>{isRtl ? 'تفاصيل دور السلامة' : 'Safety Role Details'}</span>
           {role && (
             <PermissionGate permission={PERMISSIONS.SAFETY_ROLES.VIEW}>
-              <Button
-                variant='contained'
-                color='primary'
-                size='small'
+              <DetailPrintButton
                 onClick={handlePrint}
-                startIcon={<i className='ri-printer-line' />}
-                disabled={loading}
-              >
-                {dictionary.shared?.Print || 'Print'}
-              </Button>
+                loading={isPrinting}
+                disabled={loading || !role}
+                label={dictionary.shared?.Print || 'Print'}
+              />
             </PermissionGate>
           )}
         </DialogTitle>

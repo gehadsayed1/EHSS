@@ -87,8 +87,11 @@ import {
   fetchInspectionTemplateData
 } from './services/inspection-details.service'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
-import ExportButton from '@/components/shared/ExportButton'
-import { inspectionExportColumns } from '@/utils/exportColumns'
+import { createPortal } from 'react-dom'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import InspectionPrintContent from './InspectionPrintContent'
 import type { ThemeColor } from '@/@core/types'
 import Inspector from './inspection-corrective-actions/Inspector'
 import Corrector from './inspection-corrective-actions/Corrector'
@@ -195,6 +198,13 @@ const InspectionDetails = ({
 
     return []
   })
+
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `inspection-${data?.inspectionNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+  useEffect(() => { setMounted(true) }, [])
 
   // Debounced localStorage save to prevent excessive updates
   const debouncedSaveToLocalStorage = useCallback(
@@ -356,6 +366,17 @@ const InspectionDetails = ({
     }
   }
 
+  const renderPrintableContent = () => {
+    return (
+      <InspectionPrintContent
+        ref={printRef}
+        data={data}
+        isAr={langValue === 'ar'}
+        base64Logo={base64Logo}
+      />
+    )
+  }
+
   if (loading)
     return (
       <Box className='flex justify-center items-center min-h-[400px]'>
@@ -369,6 +390,7 @@ const InspectionDetails = ({
   }
 
   return (
+    <>
     <InspectionDetailProvider
       inspection={data}
       refreshInspection={handleRefreshInspection}
@@ -384,14 +406,7 @@ const InspectionDetails = ({
           resolveTemplateName={resolveTemplateName}
           actions={
             <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-              <ExportButton
-                fetcher={() => Promise.resolve([data])}
-                columns={inspectionExportColumns}
-                filename={`Inspection_${data.inspectionNumber || data.id}`}
-                sheetName='Inspection'
-                title='Inspection Detail Report'
-                langValue={langValue}
-              />
+              <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!data} label={'Print'} />
               <Button
                 variant='outlined'
                 startIcon={isExporting ? <CircularProgress size={16} /> : <DownloadCloud size={16} />}
@@ -499,6 +514,8 @@ const InspectionDetails = ({
       </Grid>
       {ToastElement}
     </InspectionDetailProvider>
+      {mounted && createPortal(renderPrintableContent(), document.body)}
+    </>
   )
 }
 

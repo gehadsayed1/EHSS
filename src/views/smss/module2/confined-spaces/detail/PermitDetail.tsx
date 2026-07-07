@@ -34,9 +34,12 @@ import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 import type { ThemeColor } from '@/@core/types'
 
+import { createPortal } from 'react-dom'
 import { DetailPageHeader } from '@/components/detail'
-import ExportButton from '@/components/shared/ExportButton'
-import type { ListExportColumn } from '@/utils/listExcelColumns'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
+import PermitPrintContent from './PermitPrintContent'
 import { useGasReadings } from '@/hooks/useGasReadings'
 
 interface Props {
@@ -106,6 +109,13 @@ return n >= 0 && n <= 3 ? n : 0
     workCompletedSignature: null,
     closeSignature: null
   })
+
+  const [mounted, setMounted] = useState(false)
+  const { base64: base64Logo } = useBase64Img()
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `confinedspace-${permit?.permitNumber || 'details'}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
+  useEffect(() => { setMounted(true) }, [])
 
   useEffect(() => {
     if (initialPermit) {
@@ -276,111 +286,17 @@ return {
         }[dialogMode])
     : ''
 
-  const confinedSpaceExportDetailColumns: ListExportColumn<any>[] = [
-    { key: '_section', label: 'Section', width: 16 },
-    { key: 'permitNumber', label: 'Permit #', width: 16 },
-    { key: 'templateName', label: 'Template', width: 20 },
-    { key: 'location', label: 'Location', width: 20 },
-    { key: 'supervisorName', label: 'Supervisor', width: 20 },
-    { key: 'startDate', label: 'Start Date', width: 18 },
-    { key: 'endDate', label: 'End Date', width: 18 },
-    { key: 'statusName', label: 'Status', width: 14 },
-    { key: 'workerName', label: 'Worker', width: 20 },
-    { key: 'workerRole', label: 'Role', width: 16 },
-    { key: 'workerStatus', label: 'Worker Status', width: 16 },
-    { key: 'gasType', label: 'Gas Type', width: 16 },
-    { key: 'readingValue', label: 'Reading', width: 14 },
-    { key: 'readingTime', label: 'Reading Time', width: 18 },
-    { key: 'result', label: 'Result', width: 12 },
-    { key: 'eventType', label: 'Event', width: 18 },
-    { key: 'eventDate', label: 'Date', width: 18 },
-    { key: 'userName', label: 'User', width: 20 },
-    { key: 'notes', label: 'Notes', width: 25 }
-  ]
-
-  const fetchConfinedSpaceExport = async () => {
-    if (!permitIdRef.current) return []
-    const [d, gasReadings] = await Promise.all([
-      getPermitById(permitIdRef.current),
-      getGasReadings(permitIdRef.current)
-    ])
-    const detail: any = d
-    const rows: any[] = []
-
-    if (detail) {
-      rows.push({
-        _section: 'Overview',
-        permitNumber: detail.permitNumber,
-        templateName: detail.templateName,
-        location: detail.location || detail.locationAr,
-        supervisorName: detail.supervisorName,
-        startDate: detail.startDate,
-        endDate: detail.endDate,
-        statusName: detail.statusName
-      })
-    }
-
-    ;(detail?.workers ?? []).forEach((w: any) => {
-      rows.push({
-        _section: 'Workers',
-        workerName: w.workerName,
-        workerRole: w.role ?? '-',
-        workerStatus: w.hasAcknowledged ? 'Acknowledged' : w.hasCompleted ? 'Completed' : 'Pending'
-      })
-    })
-
-    ;(Array.isArray(gasReadings) ? gasReadings : []).forEach((g: any) => {
-      rows.push({
-        _section: 'Gas Readings',
-        gasType: 'Oxygen',
-        readingValue: g.oxygenLevel,
-        readingTime: g.readingTime,
-        result: g.oxygenLevel != null ? (g.oxygenLevel >= 19.5 && g.oxygenLevel <= 23.5 ? 'Safe' : 'Unsafe') : '-'
-      })
-      rows.push({
-        _section: 'Gas Readings',
-        gasType: 'Flammable Gas',
-        readingValue: g.flammableGas,
-        readingTime: g.readingTime,
-        result: g.flammableGas != null ? (g.flammableGas < 10 ? 'Safe' : 'Unsafe') : '-'
-      })
-      rows.push({
-        _section: 'Gas Readings',
-        gasType: 'CO',
-        readingValue: g.carbonMonoxide,
-        readingTime: g.readingTime,
-        result: g.carbonMonoxide != null ? (g.carbonMonoxide < 50 ? 'Safe' : 'Unsafe') : '-'
-      })
-      rows.push({
-        _section: 'Gas Readings',
-        gasType: 'H2S',
-        readingValue: g.hydrogenSulfide,
-        readingTime: g.readingTime,
-        result: g.hydrogenSulfide != null ? (g.hydrogenSulfide < 10 ? 'Safe' : 'Unsafe') : '-'
-      })
-    })
-
-    const timelineEvents: Array<{ eventType: string; eventDate: string | null; userName: string; notes: string }> = []
-    if (detail.createdAt) {
-      timelineEvents.push({ eventType: 'Permit Created', eventDate: detail.createdAt, userName: detail.createdByName ?? '-', notes: '' })
-    }
-    if (detail.safetySupervisorSignedAt) {
-      timelineEvents.push({ eventType: 'Safety Supervisor Signed', eventDate: detail.safetySupervisorSignedAt, userName: '', notes: '' })
-    }
-    if (detail.workStartedAt) {
-      timelineEvents.push({ eventType: 'Work Started', eventDate: detail.workStartedAt, userName: '', notes: '' })
-    }
-    if (detail.workCompletedAt) {
-      timelineEvents.push({ eventType: 'Work Completed', eventDate: detail.workCompletedAt, userName: '', notes: '' })
-    }
-    if (detail.closedAt) {
-      timelineEvents.push({ eventType: 'Permit Closed', eventDate: detail.closedAt, userName: detail.closedByName ?? '-', notes: '' })
-    }
-    timelineEvents.forEach((ev) => {
-      rows.push({ _section: 'Timeline', ...ev })
-    })
-
-    return rows
+  const renderPrintableContent = () => {
+    return (
+      <PermitPrintContent
+        ref={printRef}
+        data={permit ?? null}
+        gasReadings={gasReadings}
+        isAr={lang === 'ar'}
+        base64Logo={base64Logo}
+        permitStatusLabelMap={permitStatusLabelMap}
+      />
+    )
   }
 
   if (!permit) {
@@ -395,6 +311,7 @@ return {
   }
 
   return (
+    <>
     <PermitDetailProvider permit={permit} refreshPermit={refreshPermit}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
         <DetailPageHeader
@@ -407,14 +324,7 @@ return {
           }
           icon={<DoorOpen size={26} style={{ color: 'white' }} />}
           actions={
-            <ExportButton
-              fetcher={fetchConfinedSpaceExport}
-              columns={confinedSpaceExportDetailColumns}
-              filename={`ConfinedSpace_${permit.permitNumber || permit.id}`}
-                  sheetName='Confined Space Permit'
-                  title='Confined Space Permit Detail Report'
-                  langValue={lang as string}
-                />
+            <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!permit} label={'Print'} />
           }
         />
 
@@ -544,6 +454,8 @@ return {
         </Alert>
       </Snackbar>
     </PermitDetailProvider>
+      {mounted && createPortal(renderPrintableContent(), document.body)}
+    </>
   )
 }
 
