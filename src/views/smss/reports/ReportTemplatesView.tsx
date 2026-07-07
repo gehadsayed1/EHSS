@@ -229,6 +229,7 @@ return
             filename="Report_Templates"
             sheetName="Templates"
             title="Report Templates"
+            langValue={document.documentElement.lang}
           />
         </Box>
       </Box>

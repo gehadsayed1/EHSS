@@ -28,6 +28,7 @@ interface ExportButtonProps<T = any> {
   iconOnly?: boolean
   loading?: boolean
   requiredRoles?: string[]
+  dataReady?: boolean
 }
 
 export default function ExportButton<T = any>({
@@ -44,7 +45,8 @@ export default function ExportButton<T = any>({
   onError,
   iconOnly,
   loading,
-  requiredRoles
+  requiredRoles,
+  dataReady = true
 }: ExportButtonProps<T>) {
   const { hasAnyRole } = useAppPermission()
   const effectiveRoles = requiredRoles ?? ['Admin', 'SafetyManager', 'CEO']
@@ -55,6 +57,7 @@ export default function ExportButton<T = any>({
   const { data: session } = useSession()
   const { base64: logoBase64, isLoading: logoLoading } = useBase64Img()
   const dictionary = useDictionary()
+  const defaultLabel = dictionary?.shared?.ExportExcel ?? 'Export Excel'
 
   const resolveLabel = (col: ListExportColumn): string => {
     if (!col.labelKey) return col.label
@@ -130,23 +133,23 @@ export default function ExportButton<T = any>({
       <Box
         component='button'
         onClick={handleClick}
-        disabled={loading || exporting || logoLoading}
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: 40,
-          height: 40,
-          borderRadius: '10px',
-          border: 'none',
-          bgcolor: loading || exporting || logoLoading ? 'action.disabled' : 'success.main',
-          color: '#fff',
-          cursor: loading || exporting || logoLoading ? 'default' : 'pointer',
-          '&:hover': { bgcolor: loading || exporting || logoLoading ? 'action.disabled' : 'success.dark' },
+      disabled={loading || exporting || logoLoading || !dataReady}
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 40,
+        height: 40,
+        borderRadius: '10px',
+        border: 'none',
+        bgcolor: loading || exporting || logoLoading || !dataReady ? 'action.disabled' : 'success.main',
+        color: '#fff',
+        cursor: loading || exporting || logoLoading || !dataReady ? 'default' : 'pointer',
+        '&:hover': { bgcolor: loading || exporting || logoLoading || !dataReady ? 'action.disabled' : 'success.dark' },
           transition: 'background-color 0.2s'
         }}
       >
-        {loading || exporting || logoLoading ? (
+        {loading || exporting || logoLoading || !dataReady ? (
           <CircularProgress size={18} sx={{ color: '#fff' }} />
         ) : (
           <i className='ri-file-excel-2-line' style={{ fontSize: 20 }} />
@@ -169,7 +172,7 @@ export default function ExportButton<T = any>({
         )
       }
       onClick={handleClick}
-      disabled={loading || exporting || logoLoading}
+      disabled={loading || exporting || logoLoading || !dataReady}
       sx={{
         borderRadius: 0.5,
         fontWeight: 600,
@@ -179,7 +182,7 @@ export default function ExportButton<T = any>({
         '&:hover': { borderColor: 'success.dark', bgcolor: 'success.lighter' }
       }}
     >
-      {buttonLabel || 'Export Excel'}
+      {buttonLabel || defaultLabel}
     </Button>
   )
 }

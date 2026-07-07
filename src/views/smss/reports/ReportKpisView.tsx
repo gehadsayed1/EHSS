@@ -227,6 +227,7 @@ return
             filename="KPIs"
             sheetName="KPIs"
             title="KPI Management"
+            langValue={document.documentElement.lang}
           />
         </Box>
       </Box>

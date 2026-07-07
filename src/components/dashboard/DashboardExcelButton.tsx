@@ -241,12 +241,42 @@ export async function buildWorkbook(
 
     ws.properties.defaultRowHeight = 22
 
+    // ── Logo row (logo on left, metadata on right in same row) ──
+    const metaText = buildMetadataLine(companyName, userInfo, locale)
+
     if (logoImageId != null) {
-      ws.mergeCells(rowIdx, 1, rowIdx, Math.min(colCount, 2))
       ws.getRow(rowIdx).height = 130
       ws.addImage(logoImageId, {
         tl: { col: 0, row: rowIdx - 1 },
         ext: { width: 134, height: 125 }
+      })
+
+      if (metaText && colCount > 1) {
+        ws.mergeCells(rowIdx, 2, rowIdx, colCount)
+        const metaR = ws.getRow(rowIdx)
+        const metaCell = metaR.getCell(2)
+
+        metaCell.value = metaText
+        applyCellStyle(metaCell, {
+          fontSize: 9,
+          align: sheet.rtl ? 'left' : 'right',
+          color: 'FF666666',
+          wrap: true
+        })
+      }
+      rowIdx++
+    } else if (metaText) {
+      ws.mergeCells(rowIdx, 1, rowIdx, colCount)
+      const metaR = ws.getRow(rowIdx)
+
+      metaR.height = 22
+      const metaCell = metaR.getCell(1)
+
+      metaCell.value = metaText
+      applyCellStyle(metaCell, {
+        fontSize: 9,
+        align: sheet.rtl ? 'right' : 'left',
+        color: 'FF666666'
       })
       rowIdx++
     }
@@ -272,25 +302,6 @@ export async function buildWorkbook(
 
     if (rowIdx > 1 && augmented.length > 0) {
       ws.getRow(rowIdx).height = 6
-      rowIdx++
-    }
-
-    // ── Metadata row (company, user, date) ──
-    const metaText = buildMetadataLine(companyName, userInfo, locale)
-
-    if (metaText) {
-      ws.mergeCells(rowIdx, 1, rowIdx, colCount)
-      const metaR = ws.getRow(rowIdx)
-
-      metaR.height = 22
-      const metaCell = metaR.getCell(1)
-
-      metaCell.value = metaText
-      applyCellStyle(metaCell, {
-        fontSize: 9,
-        align: sheet.rtl ? 'right' : 'left',
-        color: 'FF666666'
-      })
       rowIdx++
     }
 

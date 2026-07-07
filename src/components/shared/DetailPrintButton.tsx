@@ -2,6 +2,8 @@
 
 import { Button, CircularProgress } from '@mui/material'
 
+import { useDictionary } from '@/contexts/DictionaryContext'
+
 interface DetailPrintButtonProps {
   onClick: () => void
   loading?: boolean
@@ -13,8 +15,12 @@ export default function DetailPrintButton({
   onClick,
   loading = false,
   disabled = false,
-  label = 'Print'
+  label
 }: DetailPrintButtonProps) {
+  const dictionary = useDictionary()
+  const defaultLabel = dictionary?.shared?.Print ?? 'Print'
+  const loadingLabel = dictionary?.shared?.GeneratingPDF ?? 'Generating PDF...'
+
   return (
     <Button
       onClick={onClick}
@@ -30,7 +36,7 @@ export default function DetailPrintButton({
       }
       sx={{ borderRadius: 1, fontWeight: 600, textTransform: 'none' }}
     >
-      {loading ? 'Generating PDF...' : label}
+      {loading ? loadingLabel : (label || defaultLabel)}
     </Button>
   )
 }

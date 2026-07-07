@@ -444,6 +444,7 @@
     "ExportError": "Failed to export",
     "FullReport": "Full Incident Report",
     "Print": "Print",
+    "GeneratingPDF": "Generating PDF...",
     "Close": "Close",
     "BodyAreas": "Body Areas",
     "Title": "Title",

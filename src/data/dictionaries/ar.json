@@ -444,6 +444,7 @@
     "ExportError": "فشل التصدير",
     "FullReport": "تقرير الحادث الكامل",
     "Print": "طباعة",
+    "GeneratingPDF": "جاري إنشاء PDF...",
     "BodyAreas": "اجزاء الجسم",
     "Title": "العنوان",
     "Attachments": "المرفقات",

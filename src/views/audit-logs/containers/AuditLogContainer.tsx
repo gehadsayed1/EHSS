@@ -287,6 +287,7 @@ return () => clearInterval(id)
               filename="Audit_Logs"
               sheetName="Audit Logs"
               title="Audit Logs"
+              langValue={document.documentElement.lang}
             />
           </PermissionGate>
         </Box>

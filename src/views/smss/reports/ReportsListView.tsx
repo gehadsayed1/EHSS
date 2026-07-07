@@ -282,15 +282,15 @@ return
           </Box>
           <ExportButton
             fetcher={async () => {
-              const { default: axiosInstance } = await import('@/libs/axios')
-              const { ENDPOINT_PATHS } = await import('@/configs/endpointPaths')
-              const res = await axiosInstance.get(`${ENDPOINT_PATHS.reports.list}?Page=1&PageSize=10000`)
-              return res.data?.items ?? []
+              const res = await getReports({ Page: 1, PageSize: 10000 })
+              return res.items ?? []
             }}
             columns={reportExportColumns}
             filename="Generated_Reports"
             sheetName="Reports"
             title="Generated Reports"
+            loading={loading}
+            dataReady={data.length > 0}
           />
         </Box>
       </Box>

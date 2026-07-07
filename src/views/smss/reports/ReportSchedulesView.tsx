@@ -233,6 +233,7 @@ return
             filename="Report_Schedules"
             sheetName="Schedules"
             title="Report Schedules"
+            langValue={document.documentElement.lang}
           />
         </Box>
       </Box>
