@@ -11,7 +11,8 @@ export { getTypeStyle, parseNotificationData, TYPE_STYLES, DEFAULT_TYPE_STYLE } 
 export type { LinkTargetOption } from './constants/notificationLinks'
 export { LINK_TARGET_OPTIONS } from './constants/notificationLinks'
 
-export { playNotificationSound } from './utils/playNotificationSound'
+export { playNotificationSound, stopEvacuationSound, warmUpAudio } from './utils/playNotificationSound'
+export { showEvacuationOverlay, hideEvacuationOverlay } from './utils/evacuationOverlayState'
 
 export { useNotificationsRealtime } from './hooks/useNotificationsRealtime'
 

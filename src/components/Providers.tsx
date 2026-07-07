@@ -21,6 +21,9 @@ import ReduxProvider from '@/redux-store/ReduxProvider'
 import { NotificationInitializer } from '@/modules/notifications/components/NotificationInitializer'
 import { PermissionSync } from '@/components/layout/shared/PermissionSync'
 
+// Evacuation overlay — full-screen alert on emergency notifications
+import EvacuationOverlay from '@/components/ssmsComponents/EvacuationOverlay'
+
 type Props = ChildrenType & {
   direction: Direction
 }
@@ -43,6 +46,7 @@ const Providers = async (props: Props) => {
             <ReduxProvider session={session}>
               {/* Single SignalR connection + initial data fetch for notifications — only when authenticated */}
               {session && <NotificationInitializer />}
+              <EvacuationOverlay />
               <PermissionSync />
               {children}
             </ReduxProvider>

@@ -19,6 +19,7 @@ import { useTheme, alpha } from '@mui/material/styles'
 import { useParams, useRouter } from 'next/navigation'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
+import { playNotificationSound, showEvacuationOverlay } from '@/modules/notifications'
 import type { EvacuationTemplateDto } from '../types/evacuation-contracts'
 
 const fieldSx = {
@@ -125,6 +126,14 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
       })
 
       const evacuationId: string = res.data?.evacuationId
+
+      playNotificationSound('evacuation')
+      showEvacuationOverlay(
+        isAr ? 'إخلاء طارئ' : 'EMERGENCY EVACUATION',
+        isAr
+          ? `إخلاء في ${location.trim()} — ${selectedTemplate.emergencyTypeAr || selectedTemplate.emergencyType}`
+          : `Evacuation at ${location.trim()} — ${selectedTemplate.emergencyType}`
+      )
 
       setOpen(false)
 
