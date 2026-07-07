@@ -28,6 +28,7 @@ import { setNotifications, setUnreadCount } from '@/redux-store/slices/notificat
 import { FEATURE_FLAGS } from '@/constants/featureFlags'
 
 import { useNotificationsRealtime } from '../hooks/useNotificationsRealtime'
+import { warmUpAudio } from '../utils/playNotificationSound'
 import { handleIncomingNotification } from '../utils/handleIncomingNotification'
 import { registerNotificationTestHelper } from '../utils/testNotification'
 import { getMyNotifications, getUnreadCount } from '../services/notificationService'
@@ -51,6 +52,11 @@ export const NotificationInitializer = () => {
     },
     [router, locale, isAr]
   )
+
+  // ── Warm up AudioContext on mount (bypass browser autoplay policy) ───────
+  useEffect(() => {
+    warmUpAudio()
+  }, [])
 
   // ── Dev-only test helper — exposes window.__triggerTestNotification() ────
   useEffect(() => {

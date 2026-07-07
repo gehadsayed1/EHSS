@@ -296,6 +296,7 @@ const EvacuationDetail = ({
   const [endFiles, setEndFiles] = useState<File[]>([])
   const [endCorrectiveActionDesc, setEndCorrectiveActionDesc] = useState('')
   const [endCorrectiveActionUserId, setEndCorrectiveActionUserId] = useState('')
+  const [endCorrectiveActionUserName, setEndCorrectiveActionUserName] = useState('')
   const [ending, setEnding] = useState(false)
   const [endError, setEndError] = useState('')
 
@@ -762,8 +763,11 @@ return
             </Typography>
             <UserPicker
               label={t.lifecycle.end.assignTo}
-              value={endCorrectiveActionUserId}
-              onChange={(_name, _jobTitle, userId) => setEndCorrectiveActionUserId(userId ?? _name)}
+              value={endCorrectiveActionUserName}
+              onChange={(name, _jobTitle, userId) => {
+                setEndCorrectiveActionUserName(name)
+                setEndCorrectiveActionUserId(userId ?? name)
+              }}
               locale={langValue}
             />
           </Box>

@@ -27,6 +27,7 @@ import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.
 import { toast } from 'react-toastify'
 
 import { playNotificationSound } from './playNotificationSound'
+import { showEvacuationOverlay } from './evacuationOverlayState'
 import type { NotificationItem, NotificationData } from '../types/notification.types'
 
 // ─── Burst limiter state ──────────────────────────────────────────────────────
@@ -168,6 +169,14 @@ export function handleIncomingNotification(
 
   // ── 1. Sound — per-type ────────────────────────────────────────────────────
   playNotificationSound(notification.notificationType)
+
+  // ── 1b. Show full-screen overlay for evacuation/emergency ──────────────────
+  const lowerType = (notification.notificationType ?? '').toLowerCase()
+  if (lowerType.includes('evacuation') || lowerType.includes('fire') || lowerType.includes('emergency')) {
+    const displayTitle = isAr ? notification.titleAr : notification.title
+    const displayMessage = isAr ? notification.messageAr : notification.message
+    showEvacuationOverlay(displayTitle, displayMessage)
+  }
 
   // ── 2. Skip toast if already on notifications page ────────────────────────
   if (isOnNotificationsPage()) return

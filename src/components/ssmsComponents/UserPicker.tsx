@@ -156,8 +156,14 @@ const UserPicker = ({ label, value, onChange, error, helperText, locale, disable
           onOpen={() => setOpen(true)}
           onClose={() => setOpen(false)}
           getOptionKey={option => (typeof option === 'string' ? option : option.id)}
-          isOptionEqualToValue={(option, val) => option.fullName === val}
-          getOptionLabel={option => (typeof option === 'string' ? option : option.fullName)}
+          isOptionEqualToValue={(option, val) =>
+            option.fullName === val || option.fullNameAr === val
+          }
+          getOptionLabel={option => {
+            if (typeof option === 'string') return option
+            if (locale === 'ar') return option.fullNameAr || option.fullName
+            return option.fullName || option.fullNameAr
+          }}
           options={options}
           loading={loading}
           value={value || ''}
@@ -169,8 +175,7 @@ const UserPicker = ({ label, value, onChange, error, helperText, locale, disable
             }
           }}
           onInputChange={(_, newInputValue) => {
-            // Allow manual typing if not found
-            if (!options.find(o => o.fullName === newInputValue)) {
+            if (!options.find(o => o.fullName === newInputValue || o.fullNameAr === newInputValue)) {
               onChange(newInputValue)
             }
           }}
