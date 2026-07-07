@@ -212,3 +212,40 @@ Add translation-key-based column header localization (`labelKey`), fill all miss
 - `src/views/smss/module2/evacuations/detail/EvacuationDetail.tsx` — ExportButton with 3-section fetcher
 - `src/views/smss/module2/audits/AuditDetailsHeader.tsx` — ExportButton with 4-section fetcher
 - `docs/detailPrintExportTracker.md` — updated Phase 3 status, role gate notes
+
+## Session Summary — Phases 6+7 Complete (Training + Other Modules PDF Print)
+
+### Goal
+Implement the blueprint DetailPrintButton + PrintContent pattern for all 8 remaining detail/view pages across Training (3 files) and Other modules (5 files: Observation, Task, First-aid, Niosh, Admin-tasks).
+
+### Done
+- **Phase 6 (Training) — 3 files:**
+  - Created `SessionPrintContent.tsx` — session overview + attendance records table
+  - Created `CertificatePrintContent.tsx` — certificate details + employee info + program info
+  - Created `ProgramPrintContent.tsx` — program overview + assessment metrics + objectives
+  - Updated `SessionDetailsView.tsx`, `CertificateDetailsView.tsx`, `ProgramDetailsView.tsx` — replaced ExportButton with DetailPrintButton, added `useDetailPrint` hook, `printReady` state, portal with PrintContent
+- **Phase 7 (Other modules) — 5 files:**
+  - Created `ObservationPrintContent.tsx` — overview + workflow + attachments + timeline
+  - Created `TaskPrintContent.tsx` — overview + workflow + performance rating + attachments + timeline
+  - Created `BoxPrintContent.tsx` (first-aid) — box info + items table + usage history + alerts
+  - Created `NioshPrintContent.tsx` — identity + task parameters + multipliers + results (LI/RWL/risk level)
+  - Created `TaskPreviewPrintContent.tsx` (admin-tasks) — task info + assignment + dates/location
+  - Updated all 5 corresponding detail pages — replaced ExportButton (and BoxExportDialog) with DetailPrintButton, removed export columns/fetch functions, added `useDetailPrint` hook + `printReady` state + portal
+- **Phase 9 (Cleanup):**
+  - `npx tsc --noEmit`: 0 errors (clean)
+  - All 8 print content files verified present
+  - `docs/printPatternTracker.md` fully updated to mark all phases complete
+
+### Verification
+- `npx tsc --noEmit`: exit code 0 — zero TypeScript errors
+- All 8 print content files exist and are syntactically valid
+
+### Relevant Files
+- `src/views/modules/training/sessions/SessionPrintContent.tsx` + `SessionDetailsView.tsx`
+- `src/views/modules/training/certificates/CertificatePrintContent.tsx` + `CertificateDetailsView.tsx`
+- `src/views/modules/training/programs/ProgramPrintContent.tsx` + `ProgramDetailsView.tsx`
+- `src/views/smss/observation/detail/ObservationPrintContent.tsx` + `ObservationDetail.tsx`
+- `src/views/smss/task/detail/TaskPrintContent.tsx` + `TaskDetail.tsx`
+- `src/views/smss/first-aid/BoxPrintContent.tsx` + `BoxDetails.tsx`
+- `src/views/smss/niosh/NioshPrintContent.tsx` + `ViewNioshModal.tsx`
+- `src/views/smss/admin-tasks/components/TaskPreviewPrintContent.tsx` + `TaskPreviewDialog.tsx`

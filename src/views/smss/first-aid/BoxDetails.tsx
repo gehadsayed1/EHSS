@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 import { useRouter, useParams } from 'next/navigation'
 
@@ -32,8 +33,9 @@ import Autocomplete from '@mui/material/Autocomplete'
 import type { FilterOptionsState } from '@mui/material'
 
 import { useSettings } from '@/@core/hooks/useSettings'
-import ExportButton from '@/components/shared/ExportButton'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import { useAppPermission } from '@/hooks/usePermissions'
 import OpenDialogOnElementClick from '@/components/dialogs/OpenDialogOnElementClick'
 import ConfirmDialog from '@/components/ssmsComponents/ConfirmDialog'
@@ -56,8 +58,8 @@ import {
 
 import { getUsers, type User } from '@/services/usersService'
 import EditBoxDialog from './EditBoxDialog'
-import BoxExportDialog from './BoxExportDialog'
 import SearchableSelect from './SearchableSelect'
+import BoxPrintContent from './BoxPrintContent'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
@@ -778,8 +780,12 @@ const BoxDetails = ({ id }: Props) => {
   // Edit box dialog state
   const [editDialogOpen, setEditDialogOpen] = useState(false)
 
-  // Export dialog state
-  const [exportDialogOpen, setExportDialogOpen] = useState(false)
+  const { printRef, isPrinting, isReady, handlePrint } = useDetailPrint({ fileName: `first-aid-box-${box?.boxNumber ?? id}-details` })
+  const [printReady, setPrintReady] = useState(false)
+
+  useEffect(() => {
+    if (box) setPrintReady(true)
+  }, [box])
 
   const reloadBox = useCallback(() => {
     getBox(id)
@@ -886,68 +892,6 @@ const BoxDetails = ({ id }: Props) => {
 
   const activeTabId = availableTabs[activeTab]?.id
 
-  const boxExportColumns = [
-    { key: '_section', label: 'Section', width: 15 },
-    { key: 'boxNumber', label: 'Box #', width: 18 },
-    { key: 'locationName', label: 'Location', width: 22 },
-    { key: 'responsibleUserName', label: 'Responsible', width: 20 },
-    { key: 'lastInspectionDate', label: 'Last Inspection', width: 18, format: 'date' as const },
-    { key: (row: any) => row.isActive ? 'Active' : 'Inactive', label: 'Status', width: 12 }
-  ]
-
-  const boxItemExportColumns = [
-    { key: '_section', label: 'Section', width: 15 },
-    { key: 'itemName', label: 'Item Name', width: 25 },
-    { key: 'itemNameAr', label: 'Item Name (AR)', width: 25 },
-    { key: 'requiredQuantity', label: 'Required', width: 10 },
-    { key: 'availableQuantity', label: 'Available', width: 10 },
-    { key: 'expiryDate', label: 'Expiry Date', width: 16, format: 'date' as const }
-  ]
-
-  const boxUsageExportColumns = [
-    { key: '_section', label: 'Section', width: 15 },
-    { key: 'itemName', label: 'Item', width: 22 },
-    { key: 'quantity', label: 'Qty', width: 8 },
-    { key: 'usedByName', label: 'Used By', width: 20 },
-    { key: 'usedAt', label: 'Used At', width: 18, format: 'date' as const }
-  ]
-
-  const boxAlertExportColumns = [
-    { key: '_section', label: 'Section', width: 15 },
-    { key: 'itemName', label: 'Item', width: 22 },
-    { key: 'alertType', label: 'Type', width: 16 },
-    { key: 'message', label: 'Message', width: 30 },
-    { key: 'createdAt', label: 'Created', width: 18, format: 'date' as const }
-  ]
-
-  const fetchBoxExport = async () => {
-    if (!box) return []
-    const rows: any[] = []
-
-    rows.push({ _section: 'Overview', ...box })
-
-    ;(box.items ?? []).forEach((item: any) => {
-      rows.push({ _section: 'Items', ...item })
-    })
-
-    ;(usages ?? []).forEach((u: any) => {
-      rows.push({ _section: 'Usages', ...u })
-    })
-
-    ;(alerts ?? []).forEach((a: any) => {
-      rows.push({ _section: 'Alerts', ...a })
-    })
-
-    return rows
-  }
-
-  const boxDetailMergedColumns = [
-    ...boxExportColumns,
-    ...boxItemExportColumns,
-    ...boxUsageExportColumns,
-    ...boxAlertExportColumns
-  ]
-
   return (
     <div className='flex bs-full justify-center'>
       <div
@@ -968,23 +912,11 @@ const BoxDetails = ({ id }: Props) => {
               backHref={`/${locale}/first-aid/boxes`}
               actions={
                 <Box sx={{ display: 'flex', gap: 2 }}>
-                  <ExportButton
-                    fetcher={fetchBoxExport}
-                    columns={boxDetailMergedColumns}
-                    filename={`first-aid-box-${box?.boxNumber ?? id}-details`}
-                    sheetName='Box Details'
-                    title={`First Aid Box ${box?.boxNumber ?? id} - Full Details`}
-                    langValue={locale as string}
-                    buttonLabel='Excel'
+                  <DetailPrintButton
+                    loading={isPrinting}
+                    disabled={!printReady || !isReady}
+                    onClick={handlePrint}
                   />
-                  <Button
-                    variant='outlined'
-                    color='secondary'
-                    startIcon={<i className='ri-printer-line' />}
-                    onClick={() => setExportDialogOpen(true)}
-                  >
-                    {(dictionary['shared'] as any).Export ?? 'Export'}
-                  </Button>
                   <PermissionGate permission={PERMISSIONS.FIRST_AID.MANAGE}>
                     <Button
                       variant='outlined'
@@ -1323,12 +1255,6 @@ const BoxDetails = ({ id }: Props) => {
       </div>
 
       {/* Dialogs */}
-      <BoxExportDialog
-        open={exportDialogOpen}
-        box={box}
-        onClose={() => setExportDialogOpen(false)}
-      />
-
       <EditBoxDialog
         open={editDialogOpen}
         id={id}
@@ -1379,6 +1305,13 @@ const BoxDetails = ({ id }: Props) => {
         onConfirm={handleResolve}
         t={t}
       />
+
+      {createPortal(
+        <div style={{ display: 'none' }}>
+          <BoxPrintContent ref={printRef} box={box} usages={usages} alerts={alerts} isAr={String(locale) === 'ar'} />
+        </div>,
+        document.body
+      )}
     </div>
   )
 }

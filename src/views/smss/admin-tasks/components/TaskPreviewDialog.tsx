@@ -1,5 +1,8 @@
 'use client'
 
+import { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
+
 import { useRouter } from 'next/navigation'
 
 import Box from '@mui/material/Box'
@@ -13,11 +16,13 @@ import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 
-import ExportButton from '@/components/shared/ExportButton'
 import type { UnifiedTaskItemDTO } from '@/types/unified-task.types'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import { getSourceTypeColor, getSourceTypeIcon, getSourceTypeLabel, getSourceTypeLabelAr, getStatusColor, getStatusLabel } from '@/views/smss/admin-tasks/constants/unifiedTaskConstants'
 import { resolveTaskUrl } from '@/views/smss/admin-tasks/utils/resolveTaskUrl'
 import { useSSRSafeDate } from '@/utils/dateFormat'
+import TaskPreviewPrintContent from './TaskPreviewPrintContent'
 
 interface Props {
   open: boolean
@@ -29,6 +34,13 @@ interface Props {
 const TaskPreviewDialog = ({ open, onClose, row, isAr }: Props) => {
   const router = useRouter()
   const { formatDate } = useSSRSafeDate()
+
+  const { printRef, isPrinting, isReady, handlePrint } = useDetailPrint({ fileName: `AdminTask_${row.taskNumber || row.taskId}` })
+  const [printReady, setPrintReady] = useState(false)
+
+  useEffect(() => {
+    if (row) setPrintReady(true)
+  }, [row])
 
   const sourceLabel = isAr ? getSourceTypeLabelAr(row.sourceType) : getSourceTypeLabel(row.sourceType)
   const sourceIcon = getSourceTypeIcon(row.sourceType)
@@ -51,24 +63,6 @@ const TaskPreviewDialog = ({ open, onClose, row, isAr }: Props) => {
       onClose()
       router.push(url)
     }
-  }
-
-  const unifiedTaskExportColumns = [
-    { key: 'title', label: 'Title', width: 25 },
-    { key: 'taskNumber', label: 'Task #', width: 15 },
-    { key: 'sourceNumber', label: 'Source #', width: 18 },
-    { key: 'sourceTypeNameAr', label: 'Source Type', width: 16 },
-    { key: 'assignedToUserName', label: 'Assigned To', width: 20 },
-    { key: 'assignedToDepartmentName', label: 'Department', width: 18 },
-    { key: 'statusAr', label: 'Status', width: 14 },
-    { key: 'myRole', label: 'My Role', width: 14 },
-    { key: 'createdAt', label: 'Created At', width: 18, format: 'date' as const },
-    { key: 'dueDate', label: 'Due Date', width: 16, format: 'date' as const },
-    { key: 'location', label: 'Location', width: 20 }
-  ]
-
-  const fetchUnifiedTaskExport = async () => {
-    return [{ ...row }]
   }
 
   const FieldRow = ({ label, value }: { label: string; value: React.ReactNode }) => (
@@ -110,13 +104,10 @@ const TaskPreviewDialog = ({ open, onClose, row, isAr }: Props) => {
             {row.sourceNumber}
           </Typography>
         </Box>
-        <ExportButton
-          columns={unifiedTaskExportColumns}
-          fetcher={fetchUnifiedTaskExport}
-          filename={`AdminTask_${row.taskNumber || row.taskId}`}
-          iconOnly
-          buttonLabel='Excel'
-          langValue={isAr ? 'ar' : 'en'}
+        <DetailPrintButton
+          loading={isPrinting}
+          disabled={!printReady || !isReady}
+          onClick={handlePrint}
         />
         <IconButton onClick={onClose} size='small' sx={{ color: 'text.secondary' }}>
           <i className='ri-close-line' style={{ fontSize: 18 }} />
@@ -227,6 +218,13 @@ const TaskPreviewDialog = ({ open, onClose, row, isAr }: Props) => {
           {isAr ? 'عرض في التطبيق' : 'View in App'}
         </Button>
       </DialogActions>
+
+      {createPortal(
+        <div style={{ display: 'none' }}>
+          <TaskPreviewPrintContent ref={printRef} row={row} isAr={isAr} />
+        </div>,
+        document.body
+      )}
     </Dialog>
   )
 }

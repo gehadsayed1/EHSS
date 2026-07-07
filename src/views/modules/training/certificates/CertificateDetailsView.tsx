@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
+import { createPortal } from 'react-dom'
+
 import {
   Box,
   Button,
@@ -19,8 +21,9 @@ import {
 import { toast } from 'react-hot-toast'
 
 import Link from '@/components/Link'
-import ExportButton from '@/components/shared/ExportButton'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import {
   deleteCertificate,
@@ -28,6 +31,7 @@ import {
   getCertificateById,
   type TrainingCertificate
 } from '@/services/training/certificates'
+import CertificatePrintContent from './CertificatePrintContent'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
@@ -45,6 +49,14 @@ const CertificateDetailsView = () => {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [downloading, setDownloading] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [printReady, setPrintReady] = useState(false)
+
+  useEffect(() => { setMounted(true) }, [])
+
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `training-certificate-${cert?.certificateNumber || id}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
 
   const load = useCallback(async () => {
     try {
@@ -52,6 +64,7 @@ const CertificateDetailsView = () => {
       const data = await getCertificateById(id)
 
       setCert(data)
+      setPrintReady(true)
     } catch (e) {
       console.error(e)
       toast.error(shared.messages?.error || 'Failed to load')
@@ -153,21 +166,6 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined, {
     </Grid>
   )
 
-  const certificateExportColumns = [
-    { key: '_section', label: 'Section', width: 15 },
-    { key: 'certificateNumber', label: 'Certificate #', width: 18 },
-    { key: 'employeeName', label: 'Employee', width: 22 },
-    { key: 'programName', label: 'Program', width: 22 },
-    { key: 'issueDate', label: 'Issue Date', width: 16, format: 'date' as const },
-    { key: 'expiryDate', label: 'Expiry Date', width: 16, format: 'date' as const },
-    { key: (row: any) => row.isExpired ? 'Expired' : 'Valid', label: 'Status', width: 12 }
-  ]
-
-  const fetchCertificateExport = async () => {
-    if (!cert) return []
-    return [{ _section: 'Overview', ...cert }]
-  }
-
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* Back + Header */}
@@ -198,15 +196,11 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined, {
 
       {/* Actions */}
       <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
-        <ExportButton
-          fetcher={fetchCertificateExport}
-          columns={certificateExportColumns}
-          filename={`training-certificate-${cert?.certificateNumber ?? id}-details`}
-          sheetName='Certificate Details'
-          title={`Training Certificate ${cert?.certificateNumber ?? ''} - Details`}
-          langValue={locale as string}
-          iconOnly
-          buttonLabel='Excel'
+        <DetailPrintButton
+          onClick={handlePrint}
+          loading={isPrinting}
+          disabled={!printReady || !cert}
+          label={locale === 'ar' ? 'طباعة' : 'Print'}
         />
         <PermissionGate permission={PERMISSIONS.TRAINING_CERTIFICATES.VIEW}>
           <Button
@@ -284,6 +278,16 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined, {
         onClose={() => setDeleteOpen(false)}
         onConfirm={handleDelete}
       />
+
+      {/* Hidden Print Content */}
+      {mounted && createPortal(
+        <CertificatePrintContent
+          ref={printRef}
+          certificate={cert}
+          isAr={locale === 'ar'}
+        />,
+        document.body
+      )}
     </Box>
   )
 }

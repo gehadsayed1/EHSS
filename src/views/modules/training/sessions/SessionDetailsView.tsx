@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback, type ReactNode } from 'react'
 
 import { useParams, useRouter } from 'next/navigation'
 
+import { createPortal } from 'react-dom'
+
 import {
   Box,
   Typography,
@@ -20,8 +22,9 @@ import { alpha } from '@mui/material/styles'
 import { toast } from 'react-hot-toast'
 
 import Link from '@/components/Link'
-import ExportButton from '@/components/shared/ExportButton'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import { getSessionById, startSession, endSession, deleteSession } from '@/services/training/sessions'
 import { getSessionTrainerDisplayName, type TrainingSession } from '@/types/training'
@@ -29,6 +32,7 @@ import SessionFormDrawer from './SessionFormDrawer'
 import SessionAttendanceView from './SessionAttendanceView'
 import SessionEvaluationView from './SessionEvaluationView'
 import SessionAttachmentsView from './SessionAttachmentsView'
+import SessionPrintContent from './SessionPrintContent'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
@@ -163,6 +167,14 @@ const SessionDetailsView = () => {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [printReady, setPrintReady] = useState(false)
+
+  useEffect(() => { setMounted(true) }, [])
+
+  const { printRef, isPrinting, handlePrint } = useDetailPrint({
+    fileName: () => `training-session-${session?.sessionNumber || id}-${new Date().toISOString().split('T')[0]}.pdf`
+  })
 
   const load = useCallback(async () => {
     if (!id) return
@@ -172,6 +184,7 @@ const SessionDetailsView = () => {
       const data = await getSessionById(id)
 
       setSession(data)
+      setPrintReady(true)
     } catch (error) {
       console.error(error)
       toast.error(t.loadFailed || 'Failed to load session')
@@ -289,22 +302,6 @@ const SessionDetailsView = () => {
   const startDateTimeStr = formatDateTime(session.startTime || session.startDate)
   const endDateTimeStr = formatDateTime(session.endTime || session.endDate)
 
-  const sessionExportColumns = [
-    { key: '_section', label: 'Section', width: 15 },
-    { key: 'sessionNumber', label: 'Session #', width: 18 },
-    { key: 'programName', label: 'Program', width: 22 },
-    { key: 'trainerName', label: 'Trainer', width: 20 },
-    { key: 'locationName', label: 'Location', width: 20 },
-    { key: 'startTime', label: 'Start', width: 18, format: 'date' as const },
-    { key: 'endTime', label: 'End', width: 18, format: 'date' as const },
-    { key: 'statusName', label: 'Status', width: 15 }
-  ]
-
-  const fetchSessionExport = async () => {
-    if (!session) return []
-    return [{ _section: 'Overview', ...session }]
-  }
-
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 3, flexWrap: 'wrap' }}>
@@ -416,15 +413,11 @@ const SessionDetailsView = () => {
       </Card>
 
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'flex-end' }}>
-        <ExportButton
-          fetcher={fetchSessionExport}
-          columns={sessionExportColumns}
-          filename={`training-session-${session.sessionNumber}-details`}
-          sheetName='Session Details'
-          title={`Training Session ${session.sessionNumber} - Details`}
-          langValue={locale as string}
-          iconOnly
-          buttonLabel='Excel'
+        <DetailPrintButton
+          onClick={handlePrint}
+          loading={isPrinting}
+          disabled={!printReady || !session}
+          label={locale === 'ar' ? 'طباعة' : 'Print'}
         />
         {planned && (
           <PermissionGate permission={PERMISSIONS.TRAINING_SESSIONS.START}>
@@ -530,6 +523,17 @@ const SessionDetailsView = () => {
         onClose={() => setDeleteOpen(false)}
         onConfirm={handleConfirmDelete}
       />
+
+      {/* Hidden Print Content */}
+      {mounted && createPortal(
+        <SessionPrintContent
+          ref={printRef}
+          session={session}
+          attendances={session.attendances}
+          isAr={locale === 'ar'}
+        />,
+        document.body
+      )}
     </Box>
   )
 }

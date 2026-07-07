@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 
 import { useParams, useRouter } from 'next/navigation'
 
@@ -13,6 +14,9 @@ import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { ArrowLeft, ArrowRight, Eye } from 'lucide-react'
 
 import ExportButton from '@/components/shared/ExportButton'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import ObservationPrintContent from './ObservationPrintContent'
 import ObservationOverviewContent from './ObservationOverviewContent'
 import ObservationTimeline from './ObservationTimeline'
 import ObservationAttachments from './ObservationAttachments'
@@ -48,6 +52,15 @@ const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUse
     : session?.user?.fullName || session?.user?.name || ''
 
   const [activeTab, setActiveTab] = useState('0')
+
+  const { printRef, isPrinting, isReady, handlePrint } = useDetailPrint({
+    fileName: `observation-${initialObservation?.observationNumber || 'details'}`
+  })
+  const [printReady, setPrintReady] = useState(false)
+
+  useEffect(() => {
+    if (initialObservation) setPrintReady(true)
+  }, [initialObservation])
 
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false, message: '', severity: 'success'
@@ -167,6 +180,11 @@ const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUse
           </Box>
 
           <Box sx={{ display: 'flex', gap: 1 }}>
+            <DetailPrintButton
+              loading={isPrinting}
+              disabled={!printReady || !isReady}
+              onClick={handlePrint}
+            />
             <ExportButton
               fetcher={fetchObservationExport}
               columns={observationDetailMergedColumns}
@@ -275,6 +293,18 @@ const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUse
           {snackbar.message}
         </Alert>
       </Snackbar>
+
+      {typeof document !== 'undefined' && createPortal(
+        <div style={{ display: 'none' }}>
+          <ObservationPrintContent
+            ref={printRef}
+            observation={initialObservation}
+            attachments={initialAttachments}
+            isAr={isAr}
+          />
+        </div>,
+        document.body
+      )}
     </Box>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 
@@ -11,6 +12,9 @@ import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { ArrowLeft, ArrowRight, ListTodo } from 'lucide-react'
 
 import ExportButton from '@/components/shared/ExportButton'
+import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import { useDetailPrint } from '@/hooks/useDetailPrint'
+import TaskPrintContent from './TaskPrintContent'
 import TaskOverviewContent from './TaskOverviewContent'
 import TaskTimeline from './TaskTimeline'
 import TaskAttachments from './TaskAttachments'
@@ -43,6 +47,15 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
 
   const [task, setTask] = useState<TaskListItemDTO | undefined>(initialTask)
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') ?? '0')
+
+  const { printRef, isPrinting, isReady, handlePrint } = useDetailPrint({
+    fileName: `task-${task?.taskNumber || 'details'}`
+  })
+  const [printReady, setPrintReady] = useState(false)
+
+  useEffect(() => {
+    if (task) setPrintReady(true)
+  }, [task])
 
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false, message: '', severity: 'success'
@@ -171,6 +184,11 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
           </Box>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <DetailPrintButton
+              loading={isPrinting}
+              disabled={!printReady || !isReady}
+              onClick={handlePrint}
+            />
             <ExportButton
               fetcher={fetchTaskExport}
               columns={taskDetailMergedColumns}
@@ -257,6 +275,18 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
           {snackbar.message}
         </Alert>
       </Snackbar>
+
+      {typeof document !== 'undefined' && createPortal(
+        <div style={{ display: 'none' }}>
+          <TaskPrintContent
+            ref={printRef}
+            task={task}
+            attachments={initialAttachments}
+            isAr={isAr}
+          />
+        </div>,
+        document.body
+      )}
     </Box>
   )
 }
