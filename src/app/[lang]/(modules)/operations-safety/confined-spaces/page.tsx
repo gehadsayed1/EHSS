@@ -6,8 +6,7 @@ import { fetchUsers } from '@/server/queries/lookupQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
 import type { ConfinedSpacePermitParams } from '@/server/queries/confinedSpacesQueries'
-import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
-import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -18,7 +17,7 @@ export default async function ConfinedSpacesPage({ searchParams, params }: Props
   const sp = await searchParams
   const { lang } = await params
 
-  await checkPagePermission(PERMISSIONS.CONFINED_SPACES.VIEW)
+  await redirectActionOnlyUser('ConfinedSpaces', [8], lang)
 
   const queryParams: ConfinedSpacePermitParams = {
     Page: parsePage(sp),

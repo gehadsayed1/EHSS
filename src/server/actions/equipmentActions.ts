@@ -397,7 +397,7 @@ return { success: false, error: error instanceof Error ? error.message : 'Unknow
  */
 export async function uploadAttachmentAction(equipmentId: string, formData: FormData) {
   try {
-    await requirePermission('Equipment.View')
+    await requirePermission('Equipment.Edit')
     const { getServerSession } = await import('next-auth')
     const session = await getServerSession(authOptions)
     const API_BASE = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL

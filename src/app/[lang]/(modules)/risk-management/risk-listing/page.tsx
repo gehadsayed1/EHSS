@@ -16,8 +16,7 @@
  *   → subsequent filter/page changes run client-side as before
  */
 
-import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
-import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 import RiskList from '@/views/smss/module6/list'
 import { fetchRisks } from '@/server/queries/riskQueries'
@@ -37,7 +36,7 @@ type Props = {
 }
 
 const RiskRegisterPage = async ({ searchParams }: Props) => {
-  await checkPagePermission(PERMISSIONS.RISKS.VIEW)
+  await redirectActionOnlyUser('Risks', [18])
   const params = await searchParams
 
   const serverParams: RiskParams = {

@@ -19,8 +19,7 @@ import { fetchEnvironmentalCases, fetchEnvironmentalTemplates } from '@/server/q
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
 import type { EnvironmentalCasesParams } from '@/server/queries/environmentalQueries'
-import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
-import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -28,6 +27,8 @@ type Props = {
 }
 
 export default async function EnvironmentalCasesPage({ searchParams, params }: Props) {
+  await redirectActionOnlyUser('Environmental', [7, 19], (await params).lang)
+  
   const sp = await searchParams
   const { lang } = await params
 

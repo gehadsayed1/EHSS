@@ -19,7 +19,7 @@ export interface ActionResult<T = void> {
 
 export async function createCityAction(payload: Partial<CityDataType>): Promise<ActionResult<CityDataType>> {
   try {
-    await requirePermission('Users.ManagePermissions')
+    await requirePermission('Lookups.Create')
 
     const data = await serverFetch<CityDataType>('/Lookup/cities', {
       method: 'POST',
@@ -44,7 +44,7 @@ export async function updateCityAction(
   payload: Partial<CityDataType>
 ): Promise<ActionResult<CityDataType>> {
   try {
-    await requirePermission('Users.ManagePermissions')
+    await requirePermission('Lookups.Edit')
 
     const data = await serverFetch<CityDataType>(`/Lookup/cities/${id}`, {
       method: 'PUT',
@@ -66,7 +66,7 @@ return { success: false, error: message }
 
 export async function deleteCityAction(id: number): Promise<ActionResult> {
   try {
-    await requirePermission('Users.ManagePermissions')
+    await requirePermission('Lookups.Delete')
     await serverFetch(`/Lookup/cities/${id}`, { method: 'DELETE' })
     updateTag(CACHE_TAGS.cities)
     updateTag(CACHE_TAGS.lookupStatistics)
@@ -83,7 +83,7 @@ return { success: false, error: message }
 
 export async function toggleCityAction(id: number, isActive: boolean): Promise<ActionResult> {
   try {
-    await requirePermission('Users.ManagePermissions')
+    await requirePermission('Lookups.Edit')
     await serverFetch(`/Lookup/cities/${id}/toggle?isActive=${isActive}`, { method: 'PATCH' })
     updateTag(CACHE_TAGS.cityById(String(id)))
     updateTag(CACHE_TAGS.cities)

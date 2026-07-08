@@ -6,8 +6,7 @@ import { fetchUsers, fetchSites, fetchDepartments, fetchSafetyOfficerUsers, fetc
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
 import type { WorkPermitParams } from '@/server/queries/workPermitsQueries'
-import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
-import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -18,7 +17,7 @@ export default async function WorkPermitsPage({ searchParams, params }: Props) {
   const sp = await searchParams
   const { lang } = await params
 
-  await checkPagePermission(PERMISSIONS.PERMITS.VIEW)
+  await redirectActionOnlyUser('Permits', [9], lang)
 
   const queryParams: WorkPermitParams = {
     Page: parsePage(sp),

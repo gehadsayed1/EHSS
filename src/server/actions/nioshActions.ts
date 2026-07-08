@@ -15,6 +15,7 @@ import { updateTag } from 'next/cache'
 
 import { serverFetch } from '@/server/fetchWithAuth'
 import { CACHE_TAGS } from '@/server/cacheTags'
+import { requirePermission } from '@/features/permissions/utils/requirePermission'
 import type { NioshCalculatePayload, NioshCalculateResult } from '@/services/nioshService'
 
 // ─── Shared result shape ──────────────────────────────────────────────────────
@@ -37,7 +38,7 @@ export async function calculateNioshAction(
   payload: NioshCalculatePayload
 ): Promise<ActionResult<NioshCalculateResult>> {
   try {
-    console.log('[calculateNioshAction] payload →', JSON.stringify(payload))
+    await requirePermission('Niosh.Create')
 
     const data = await serverFetch<NioshCalculateResult>('/Niosh/calculate', {
       method: 'POST',
@@ -69,6 +70,8 @@ export async function calculateAndSaveNioshAction(
   payload: NioshCalculatePayload
 ): Promise<ActionResult<NioshCalculateResult>> {
   try {
+    await requirePermission('Niosh.Create')
+
     console.log('[calculateAndSaveNioshAction] payload →', JSON.stringify(payload))
 
     const data = await serverFetch<NioshCalculateResult>('/Niosh/calculate-and-save', {
@@ -100,6 +103,8 @@ return { success: false, error: message }
  */
 export async function deleteNioshAction(id: string): Promise<ActionResult> {
   try {
+    await requirePermission('Niosh.Delete')
+
     await serverFetch(`/Niosh/analysis/${id}`, { method: 'DELETE' })
 
     updateTag(CACHE_TAGS.niosh)

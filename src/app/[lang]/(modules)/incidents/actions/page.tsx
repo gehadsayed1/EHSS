@@ -1,12 +1,11 @@
 import CorrectiveActionsListView from '@/views/incidents/actions/CorrectiveActionsListView'
 
-import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
-import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 const CorrectiveActionsPage = async ({ params }: { params: Promise<{ lang: string }> }) => {
   const { lang } = await params
 
-  await checkPagePermission(PERMISSIONS.CORRECTIVE_ACTIONS.VIEW)
+  await redirectActionOnlyUser('CorrectiveActions', [3, 4], lang)
   
 return (
     <div className='p-6'>

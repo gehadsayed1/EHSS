@@ -212,12 +212,16 @@ const TaskPreviewDialog = ({ open, onClose, row, isAr }: Props) => {
         )}
       </DialogContent>
       <Divider />
-      <DialogActions sx={{ px: 3, py: 1.5, justifyContent: 'space-between' }}>
+      <DialogActions sx={{ px: 3, py: 1.5, gap: 1 }}>
         <Button variant='outlined' color='secondary' onClick={onClose} size='small'>
           {isAr ? 'إغلاق' : 'Close'}
         </Button>
-        <Button variant='contained' onClick={handleNavigate} size='small' startIcon={<i className='ri-external-link-line' style={{ fontSize: 14 }} />}>
+        <Box sx={{ flex: 1 }} />
+        <Button variant='outlined' onClick={handleNavigate} size='small' startIcon={<i className='ri-external-link-line' style={{ fontSize: 14 }} />}>
           {isAr ? 'عرض في التطبيق' : 'View in App'}
+        </Button>
+        <Button variant='contained' color='primary' onClick={handleNavigate} size='small' startIcon={<i className='ri-flashlight-line' style={{ fontSize: 14 }} />}>
+          {isAr ? 'تنفيذ الإجراء' : 'Execute Action'}
         </Button>
       </DialogActions>
 

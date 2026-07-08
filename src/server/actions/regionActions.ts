@@ -19,7 +19,7 @@ export interface ActionResult<T = void> {
 
 export async function createRegionAction(payload: Partial<RegionDataType>): Promise<ActionResult<RegionDataType>> {
   try {
-    await requirePermission('Users.ManagePermissions')
+    await requirePermission('Lookups.Create')
 
     const data = await serverFetch<RegionDataType>('/Lookup/regions', {
       method: 'POST',
@@ -44,7 +44,7 @@ export async function updateRegionAction(
   payload: Partial<RegionDataType>
 ): Promise<ActionResult<RegionDataType>> {
   try {
-    await requirePermission('Users.ManagePermissions')
+    await requirePermission('Lookups.Edit')
 
     const data = await serverFetch<RegionDataType>(`/Lookup/regions/${id}`, {
       method: 'PUT',
@@ -66,7 +66,7 @@ return { success: false, error: message }
 
 export async function deleteRegionAction(id: number): Promise<ActionResult> {
   try {
-    await requirePermission('Users.ManagePermissions')
+    await requirePermission('Lookups.Delete')
     await serverFetch(`/Lookup/regions/${id}`, { method: 'DELETE' })
     updateTag(CACHE_TAGS.regions)
     updateTag(CACHE_TAGS.lookupStatistics)
@@ -83,7 +83,7 @@ return { success: false, error: message }
 
 export async function toggleRegionAction(id: number, isActive: boolean): Promise<ActionResult> {
   try {
-    await requirePermission('Users.ManagePermissions')
+    await requirePermission('Lookups.Edit')
     await serverFetch(`/Lookup/regions/${id}/toggle?isActive=${isActive}`, { method: 'PATCH' })
     updateTag(CACHE_TAGS.regionById(String(id)))
     updateTag(CACHE_TAGS.regions)
