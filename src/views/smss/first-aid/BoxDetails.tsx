@@ -266,9 +266,11 @@ const ItemDialog = ({
           <Button onClick={onClose} variant='outlined' color='secondary'>
             {t.items.actions.cancel}
           </Button>
-          <Button type='submit' variant='contained' disabled={isSubmitting}>
-            {t.items.actions.save}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.FIRST_AID.MANAGE}>
+            <Button type='submit' variant='contained' disabled={isSubmitting}>
+              {t.items.actions.save}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </form>
     </Dialog>
@@ -662,9 +664,11 @@ const RecordUsageDialog = ({
           <Button onClick={onClose} variant='outlined' color='secondary'>
             {t.usage.actions.cancel}
           </Button>
-          <Button type='submit' variant='contained' disabled={isSubmitting}>
-            {t.usage.actions.submit}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.FIRST_AID.USE}>
+            <Button type='submit' variant='contained' disabled={isSubmitting}>
+              {t.usage.actions.submit}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </form>
     </Dialog>
@@ -916,6 +920,7 @@ const BoxDetails = ({ id }: Props) => {
                     loading={isPrinting}
                     disabled={!printReady || !isReady}
                     onClick={handlePrint}
+                    permission={PERMISSIONS.PRINT.ANY}
                   />
                   <PermissionGate permission={PERMISSIONS.FIRST_AID.MANAGE}>
                     <Button
@@ -1112,22 +1117,24 @@ const BoxDetails = ({ id }: Props) => {
                                 >
                                   <i className='ri-edit-box-line text-[18px]' />
                                 </IconButton>
-                                <OpenDialogOnElementClick
-                                  element={IconButton}
-                                  elementProps={{
-                                    size: 'small',
-                                    className: 'text-error',
-                                    children: <Trash2 size={16} />
-                                  }}
-                                  dialog={ConfirmDialog}
-                                  dialogProps={{
-                                    title: t.items.actions.deleteTitle,
-                                    description: t.items.actions.deleteDescription,
-                                    onConfirm: () => handleDeleteItem(item.id),
-                                    icon: Trash2,
-                                    btnColor: 'error'
-                                  }}
-                                />
+                                <PermissionGate permission={PERMISSIONS.FIRST_AID.DELETE}>
+                                  <OpenDialogOnElementClick
+                                    element={IconButton}
+                                    elementProps={{
+                                      size: 'small',
+                                      className: 'text-error',
+                                      children: <Trash2 size={16} />
+                                    }}
+                                    dialog={ConfirmDialog}
+                                    dialogProps={{
+                                      title: t.items.actions.deleteTitle,
+                                      description: t.items.actions.deleteDescription,
+                                      onConfirm: () => handleDeleteItem(item.id),
+                                      icon: Trash2,
+                                      btnColor: 'error'
+                                    }}
+                                  />
+                                </PermissionGate>
                               </div>
                             </div>
                           </div>

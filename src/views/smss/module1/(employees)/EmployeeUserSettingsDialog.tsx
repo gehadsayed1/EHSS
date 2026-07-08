@@ -516,7 +516,7 @@ export default function EmployeeUserSettingsDialog({ open, setOpen, employeeData
               {shared?.Cancel || 'Cancel'}
             </Button>
 
-            <PermissionGate permission={PERMISSIONS.EMPLOYEES.EDIT}>
+            <PermissionGate permission={PERMISSIONS.USERS.EDIT}>
               <Button
                 variant='contained'
                 color='primary'

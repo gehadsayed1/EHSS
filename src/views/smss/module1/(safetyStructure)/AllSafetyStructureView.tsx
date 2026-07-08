@@ -333,6 +333,7 @@ const AllSafetyStructureView = ({ open, onClose }: { open: boolean; onClose: () 
               loading={isPrinting}
               disabled={loading}
               label={dictionary.shared?.Print || 'Print'}
+              permission={PERMISSIONS.PRINT.ANY}
             />
           </PermissionGate>
         </DialogTitle>

@@ -12,7 +12,7 @@ export default async function InspectionDetailsPage({
 }) {
   const { lang, id } = await params
 
-  await checkPagePermission(PERMISSIONS.INSPECTIONS.VIEW)
+  await checkPagePermission([PERMISSIONS.INSPECTIONS.VIEW, PERMISSIONS.INSPECTIONS.CREATE, PERMISSIONS.INSPECTIONS.EDIT, PERMISSIONS.INSPECTIONS.APPROVE])
   
   // Server-side fetch dictionary for proper SSR
   const dictionary = await getDictionary(lang as 'ar' | 'en')

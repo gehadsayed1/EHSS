@@ -16,7 +16,7 @@ type Props = {
 export default async function ObservationDetailPage({ params }: Props) {
   const { lang, id } = await params
 
-  await checkPagePermission(PERMISSIONS.OBSERVATIONS.VIEW)
+  await checkPagePermission([PERMISSIONS.OBSERVATIONS.VIEW, PERMISSIONS.OBSERVATIONS.CREATE, PERMISSIONS.OBSERVATIONS.EDIT, PERMISSIONS.OBSERVATIONS.REVIEW, PERMISSIONS.OBSERVATIONS.CLOSE])
 
   const [dictionary, observationData, attachmentsResult, usersResult, departmentsResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),

@@ -98,6 +98,7 @@ return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
           filename='ppm'
           sheetName='PPMs'
           langValue={isAr ? 'ar' : 'en'}
+          permission={PERMISSIONS.EXPORT.ANY}
         />
       </Box>
 

@@ -27,6 +27,8 @@ import type { ActivityListItemDTO, ActivityListResponse, ActivityParams } from '
 import { deleteActivityAction, toggleActivityAction } from '@/server/actions/activityActions'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import ExportButton from '@/components/shared/ExportButton'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { activityExportColumns } from '@/utils/exportColumns'
 import ActivitiesTable from './ActivitiesTable'
 import ActivitiesFilters from './ActivitiesFilters'
@@ -217,24 +219,27 @@ const ActivitiesListTable = ({ initialData }: Props) => {
             filename='activities'
             sheetName='Activities'
             langValue={lang as string}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setSelectedItem(null)
-              setCreateOpen(true)
-            }}
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              borderRadius: '10px',
-              height: 40,
-              px: 2.5
-            }}
-          >
-            {t?.activities?.addNew ?? 'Add Activity'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.LOOKUPS.CREATE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setSelectedItem(null)
+                setCreateOpen(true)
+              }}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: '10px',
+                height: 40,
+                px: 2.5
+              }}
+            >
+              {t?.activities?.addNew ?? 'Add Activity'}
+            </Button>
+          </PermissionGate>
         </Box>
       </Box>
 
@@ -285,16 +290,18 @@ const ActivitiesListTable = ({ initialData }: Props) => {
             {hasFilters ? t?.common?.noResultsHint : t?.activities?.noItemsHint}
           </Typography>
           {!hasFilters && (
-            <Button
-              variant='contained'
-              startIcon={<i className='ri-add-line' />}
-              onClick={() => {
-                setSelectedItem(null)
-                setCreateOpen(true)
-              }}
-            >
-              {t?.activities?.addNew ?? 'Add Activity'}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.LOOKUPS.CREATE}>
+              <Button
+                variant='contained'
+                startIcon={<i className='ri-add-line' />}
+                onClick={() => {
+                  setSelectedItem(null)
+                  setCreateOpen(true)
+                }}
+              >
+                {t?.activities?.addNew ?? 'Add Activity'}
+              </Button>
+            </PermissionGate>
           )}
         </Card>
       ) : (

@@ -23,6 +23,8 @@ import type { AuditFinding, CompleteAuditFindingModel } from '@/services/operati
 import { completeAuditFinding, uploadAuditFile } from '@/services/operations-safety-services/audits'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface MyFindingActionDrawerProps {
   open: boolean
@@ -233,17 +235,19 @@ const MyFindingActionDrawer = ({
           >
             {t?.common?.cancel || 'Cancel'}
           </Button>
-          <Button
-            fullWidth
-            variant='contained'
-            color='success'
-            onClick={handleSubmit}
-            disabled={loading}
-            startIcon={loading ? <CircularProgress size={20} color='inherit' /> : <i className='ri-check-line' />}
-            sx={{ borderRadius: '10px' }}
-          >
-            {t?.corrector?.confirmCompletion || 'Submit'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.AUDITS.EDIT}>
+            <Button
+              fullWidth
+              variant='contained'
+              color='success'
+              onClick={handleSubmit}
+              disabled={loading}
+              startIcon={loading ? <CircularProgress size={20} color='inherit' /> : <i className='ri-check-line' />}
+              sx={{ borderRadius: '10px' }}
+            >
+              {t?.corrector?.confirmCompletion || 'Submit'}
+            </Button>
+          </PermissionGate>
         </Box>
       </Box>
     </Drawer>

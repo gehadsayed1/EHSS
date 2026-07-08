@@ -120,6 +120,7 @@ const ChecklistListTable = ({ initialChecklists }: Props) => {
             filename='equipment-checklists'
             sheetName='Checklists'
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           {/* Admin shortcut: Equipment */}
           <Tooltip title={t?.list?.title ?? 'Equipment'}>

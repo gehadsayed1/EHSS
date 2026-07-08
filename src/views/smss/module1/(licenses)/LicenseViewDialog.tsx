@@ -290,6 +290,7 @@ const LicenseViewDialog = ({ open, setOpen, licenseData }: LicenseViewDialogProp
                 loading={isPrinting}
                 disabled={!licenseData}
                 label={dictionary.shared?.Print || 'Print'}
+                permission={PERMISSIONS.PRINT.ANY}
               />
             </PermissionGate>
           )}

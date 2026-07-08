@@ -35,6 +35,7 @@ import {
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
 import { useToast } from '../../useToast'
 import ExportButton from '@/components/shared/ExportButton'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { correctiveActionExportColumns } from '@/utils/exportColumns'
 
 // Severity value → translation key mapping (backend stores Arabic strings)
@@ -209,6 +210,7 @@ const Corrector = () => {
             filename='corrective-actions'
             sheetName='Corrective Actions'
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
         </Box>
 

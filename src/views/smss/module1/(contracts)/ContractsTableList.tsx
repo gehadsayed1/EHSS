@@ -462,6 +462,7 @@ const ContractssTableList = () => {
                         filename='contracts'
                         sheetName='Contracts'
                         rtl={locale === 'ar'}
+                        permission={PERMISSIONS.EXPORT.ANY}
                       />
                       <PermissionGate permission={PERMISSIONS.CONTRACTS.VIEW}>
                         <OpenDialogOnElementClick

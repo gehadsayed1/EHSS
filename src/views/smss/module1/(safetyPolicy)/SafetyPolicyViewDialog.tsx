@@ -842,6 +842,7 @@ const SafetyPolicyViewDialog = ({ open, setOpen, policyId }: SafetyPolicyViewDia
               loading={isPrinting}
               disabled={!policy || loading}
               label={dictionary.shared.Print}
+              permission={PERMISSIONS.PRINT.ANY}
             />
           </PermissionGate>
 

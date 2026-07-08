@@ -349,6 +349,7 @@ return
             sheetName='JSA'
             title='Job Safety Analysis Report'
             rtl={isAr}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           <PermissionGate permission={PERMISSIONS.JSA.CREATE}>
             <Button

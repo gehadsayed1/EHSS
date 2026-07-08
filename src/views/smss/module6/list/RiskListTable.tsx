@@ -402,6 +402,7 @@ return
             sheetName='Risk Register'
             title='Risk Register Report'
             rtl={locale === 'ar'}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           <PermissionGate permission={PERMISSIONS.RISKS.CREATE}>
             <Button

@@ -110,6 +110,7 @@ export const PERMISSIONS = {
   CONFINED_SPACES: {
     CREATE: 'ConfinedSpaces.Create' as const,
     VIEW: 'ConfinedSpaces.View' as const,
+    EDIT: 'ConfinedSpaces.Edit' as const,
     APPROVE: 'ConfinedSpaces.Approve' as const,
     CLOSE: 'ConfinedSpaces.Close' as const,
     TEMPLATES_MANAGE: 'ConfinedSpaces.Templates.Manage' as const,
@@ -303,5 +304,62 @@ export const PERMISSIONS = {
   AUDIT_LOG: {
     VIEW: 'AuditLog.View' as const,
     EXPORT: 'AuditLog.Export' as const,
+  },
+
+  // ── New: Cross-cutting permissions (backend Permissions.cs) ──
+  NOTIFICATIONS: {
+    VIEW: 'Notifications.View' as const,
+    CREATE: 'Notifications.Create' as const,
+    SEND: 'Notifications.Send' as const,
+    MANAGE: 'Notifications.Manage' as const,
+  },
+  INTEGRATIONS: {
+    VIEW: 'Integrations.View' as const,
+    CONFIGURE: 'Integrations.Configure' as const,
+    MANAGE: 'Integrations.Manage' as const,
+  },
+  API_KEYS: {
+    MANAGE: 'ApiKeys.Manage' as const,
+  },
+  WEBHOOKS: {
+    MANAGE: 'Webhooks.Manage' as const,
+  },
+  DOCUMENT_LIBRARY_EXT: {
+    DOWNLOAD: 'DocumentLibrary.Download' as const,
+    SHARE: 'DocumentLibrary.Share' as const,
+    VERSIONS_VIEW: 'DocumentLibrary.Versions.View' as const,
+  },
+  PROFILE: {
+    VIEW_OWN: 'Profile.ViewOwn' as const,
+    EDIT_OWN: 'Profile.EditOwn' as const,
+    IMPERSONATE: 'Profile.Impersonate' as const,
+  },
+  IMPORT: {
+    BULK_CREATE: 'Import.Bulk.Create' as const,
+    BULK_VIEW: 'Import.Bulk.View' as const,
+    BULK_MANAGE: 'Import.Bulk.Manage' as const,
+  },
+  EXPORT: {
+    ANY: 'Export.Any' as const,
+  },
+  PRINT: {
+    ANY: 'Print.Any' as const,
+  },
+
+  // ── New: Unprotected modules ──
+  NIOSH: {
+    VIEW: 'Niosh.View' as const,
+    CREATE: 'Niosh.Create' as const,
+    EDIT: 'Niosh.Edit' as const,
+    DELETE: 'Niosh.Delete' as const,
+  },
+  SPI: {
+    VIEW: 'Spi.View' as const,
+  },
+  LOOKUPS: {
+    VIEW: 'Lookups.View' as const,
+    CREATE: 'Lookups.Create' as const,
+    EDIT: 'Lookups.Edit' as const,
+    DELETE: 'Lookups.Delete' as const,
   },
 } as const

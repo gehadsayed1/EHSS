@@ -34,7 +34,7 @@ import { getLocalizedUrl } from '@/utils/i18n'
 export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataType[] }) => {
   // Hooks
   const { lang: locale } = useParams()
-  const { hasPermission, hasAnyRole, isReady } = useAppPermission()
+  const { hasPermission, hasAnyPermission, hasAnyRole, isReady } = useAppPermission()
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
@@ -44,9 +44,18 @@ export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataT
   if (!hydrated || !isReady) return null
 
   const isVisible = (item: any): boolean => {
-    const permKey = item.permissionKey as string | undefined
+    // Admin bypass — always see every nav item
+    if (hasAnyRole('Admin')) return true
 
-    if (permKey && !hasPermission(permKey)) return false
+    const anyPerms = item.anyOfPermissions as string[] | undefined
+
+    if (anyPerms?.length) {
+      if (!hasAnyPermission(anyPerms)) return false
+    } else {
+      const permKey = item.permissionKey as string | undefined
+
+      if (permKey && !hasPermission(permKey)) return false
+    }
 
     const reqRoles = item.requiredRoles as string[] | undefined
 
@@ -153,7 +162,7 @@ export const GenerateVerticalMenu = ({ menuData }: { menuData: VerticalMenuDataT
 export const GenerateHorizontalMenu = ({ menuData }: { menuData: HorizontalMenuDataType[] }) => {
   // Hooks
   const { lang: locale } = useParams()
-  const { hasPermission, hasAnyRole, isReady } = useAppPermission()
+  const { hasPermission, hasAnyPermission, hasAnyRole, isReady } = useAppPermission()
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
@@ -163,9 +172,18 @@ export const GenerateHorizontalMenu = ({ menuData }: { menuData: HorizontalMenuD
   if (!hydrated || !isReady) return null
 
   const isVisible = (item: any): boolean => {
-    const permKey = item.permissionKey as string | undefined
+    // Admin bypass — always see every nav item
+    if (hasAnyRole('Admin')) return true
 
-    if (permKey && !hasPermission(permKey)) return false
+    const anyPerms = item.anyOfPermissions as string[] | undefined
+
+    if (anyPerms?.length) {
+      if (!hasAnyPermission(anyPerms)) return false
+    } else {
+      const permKey = item.permissionKey as string | undefined
+
+      if (permKey && !hasPermission(permKey)) return false
+    }
 
     const reqRoles = item.requiredRoles as string[] | undefined
 

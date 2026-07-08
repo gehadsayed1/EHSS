@@ -30,7 +30,7 @@ type Props = {
 export default async function EnvironmentalCaseDetailPage({ params }: Props) {
   const { lang, id } = await params
 
-  await checkPagePermission(PERMISSIONS.ENVIRONMENTAL.VIEW)
+  await checkPagePermission([PERMISSIONS.ENVIRONMENTAL.VIEW, PERMISSIONS.ENVIRONMENTAL.CREATE, PERMISSIONS.ENVIRONMENTAL.EDIT, PERMISSIONS.ENVIRONMENTAL.CLOSE])
 
   const [dictionary, caseData, usersResult, departmentsResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),

@@ -379,6 +379,7 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
               loading={isPrinting}
               disabled={!printReady}
               label={shared.FullReport || 'Print Full Report'}
+              permission={PERMISSIONS.PRINT.ANY}
             />
             {hasPermission(PERMISSIONS.INCIDENTS.CLOSE) && incident.statusName !== 'مغلق' && incident.statusName !== 'Closed' && (
               <Tooltip
@@ -453,13 +454,15 @@ const IncidentDetailsView = ({ id, inModal = false, onClose }: IncidentDetailsVi
         <Box sx={{ p: 4 }}>{availableTabs[activeTab]?.component}</Box>
       </Box>
 
-      <AssignOfficerModal
-        open={assignModalOpen}
-        setOpen={setAssignModalOpen}
-        incidentId={incident.id}
-        incidentNumber={incident.incidentNumber}
-        onSuccess={() => fetchIncident(false)}
-      />
+      <PermissionGate permission={PERMISSIONS.INCIDENTS.ASSIGN}>
+        <AssignOfficerModal
+          open={assignModalOpen}
+          setOpen={setAssignModalOpen}
+          incidentId={incident.id}
+          incidentNumber={incident.incidentNumber}
+          onSuccess={() => fetchIncident(false)}
+        />
+      </PermissionGate>
 
       <CloseIncidentModal
         open={closeModalOpen}

@@ -43,6 +43,7 @@ import ViewWorkPermitTemplateDialog from './ViewWorkPermitTemplateDialog'
 import WorkPermitsTemplatesForm from './WorkPermitsTemplatesForm'
 import type { ShowToastFn } from './WorkPermitsTemplatesForm'
 import ExportButton from '@/components/shared/ExportButton'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { wpTemplateExportColumns } from '@/utils/exportColumns'
 
 const DEFAULT_PAGE_SIZE = 10
@@ -273,6 +274,7 @@ const WorkPermitsTemplatesListTable = ({ initialData }: Props) => {
             sheetName="Templates"
             title="Work Permit Templates"
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
         </Box>
       </Box>

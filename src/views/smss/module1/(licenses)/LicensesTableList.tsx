@@ -461,6 +461,7 @@ const LicensesTableList = () => {
                         filename='licenses'
                         sheetName='Licenses'
                         rtl={locale === 'ar'}
+                        permission={PERMISSIONS.EXPORT.ANY}
                       />
                       <PermissionGate permission={PERMISSIONS.LICENSES.VIEW}>
                         <OpenDialogOnElementClick

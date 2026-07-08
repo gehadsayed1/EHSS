@@ -408,16 +408,18 @@ const InspectionDetails = ({
           resolveTemplateName={resolveTemplateName}
           actions={
             <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-              <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !data} label={'Print'} />
-              <Button
-                variant='outlined'
-                startIcon={isExporting ? <CircularProgress size={16} /> : <DownloadCloud size={16} />}
-                onClick={handleExportPDF}
-                disabled={isExporting}
-                sx={{ borderRadius: 1, fontWeight: 600, textTransform: 'none' }}
-              >
-                {isExporting ? 'Exporting...' : 'Export PDF'}
-              </Button>
+              <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !data} label={'Print'} permission={PERMISSIONS.PRINT.ANY} />
+              <PermissionGate permission={PERMISSIONS.REPORTS.EXPORT}>
+                <Button
+                  variant='outlined'
+                  startIcon={isExporting ? <CircularProgress size={16} /> : <DownloadCloud size={16} />}
+                  onClick={handleExportPDF}
+                  disabled={isExporting}
+                  sx={{ borderRadius: 1, fontWeight: 600, textTransform: 'none' }}
+                >
+                  {isExporting ? 'Exporting...' : 'Export PDF'}
+                </Button>
+              </PermissionGate>
             </Box>
           }
         />
@@ -434,7 +436,7 @@ const InspectionDetails = ({
                     label={t?.detail?.tabs?.overview || 'Overview'}
                     value='overview'
                   />
-                  {(isAdmin || isSafetyManager || isInspector) && (
+                  {(isAdmin || hasPermission(PERMISSIONS.INSPECTIONS.EDIT)) && (
                     <Tab
                       icon={<PlayCircle />}
                       iconPosition='start'
@@ -442,7 +444,7 @@ const InspectionDetails = ({
                       value='execution'
                     />
                   )}
-                  {(isAdmin || isSafetyManager || isInspector) && (
+                  {(isAdmin || hasPermission(PERMISSIONS.INSPECTIONS.EDIT)) && (
                     <Tab
                       icon={<Settings2 />}
                       iconPosition='start'
@@ -450,7 +452,7 @@ const InspectionDetails = ({
                       value='results-findings'
                     />
                   )}
-                  {(isAdmin || isSafetyManager) && (
+                  {(isAdmin || hasPermission(PERMISSIONS.INSPECTIONS.EDIT)) && (
                     <Tab
                       icon={<i className='ri-check-double-line' />}
                       iconPosition='start'
@@ -470,7 +472,7 @@ const InspectionDetails = ({
                   <InspectionDetailContent />
                 </TabPanel>
 
-                {(isAdmin || isSafetyManager || isInspector) && (
+                {(isAdmin || hasPermission(PERMISSIONS.INSPECTIONS.EDIT)) && (
                   <TabPanel value='execution'>
                     <InspectionExecution
                       data={data}
@@ -490,13 +492,13 @@ const InspectionDetails = ({
                   </TabPanel>
                 )}
 
-                {(isAdmin || isSafetyManager || isInspector) && (
+                {(isAdmin || hasPermission(PERMISSIONS.INSPECTIONS.EDIT)) && (
                   <TabPanel value='results-findings'>
                     <InspectionResultsFindings data={data} inspectionId={inspectionId} t={t} />
                   </TabPanel>
                 )}
 
-                {(isAdmin || isSafetyManager) && (
+                {(isAdmin || hasPermission(PERMISSIONS.INSPECTIONS.EDIT)) && (
                   <TabPanel value='findings'>
                     <SafetyManager
                       inspectionId={inspectionId}

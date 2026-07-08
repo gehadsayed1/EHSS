@@ -24,6 +24,8 @@ import {
   Divider,
   Switch
 } from '@mui/material'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useLookupsTranslations } from '@/hooks/useLookupsTranslations'
 import { useLocale } from '@/app/[lang]/(modules)/risk-management/_context/LocaleContext'
 import { useDictionary } from '@/contexts/DictionaryContext'
@@ -238,25 +240,29 @@ const ActivitiesTable = ({
                   onClick={e => e.stopPropagation()}
                 >
                   <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-                    <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
-                      <IconButton
-                        size='small'
-                        onClick={() => onEdit(item)}
-                        disabled={editLoadingId === item.id}
-                        sx={{ color: 'warning.main' }}
-                      >
-                        {editLoadingId === item.id ? (
-                          <CircularProgress size={14} color='inherit' />
-                        ) : (
-                          <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                        )}
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
-                      <IconButton size='small' onClick={() => onDelete(item)} sx={{ color: 'error.main' }}>
-                        <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-                      </IconButton>
-                    </Tooltip>
+                    <PermissionGate permission={PERMISSIONS.LOOKUPS.EDIT}>
+                      <Tooltip title={t?.common?.edit ?? 'Edit'} arrow>
+                        <IconButton
+                          size='small'
+                          onClick={() => onEdit(item)}
+                          disabled={editLoadingId === item.id}
+                          sx={{ color: 'warning.main' }}
+                        >
+                          {editLoadingId === item.id ? (
+                            <CircularProgress size={14} color='inherit' />
+                          ) : (
+                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                          )}
+                        </IconButton>
+                      </Tooltip>
+                    </PermissionGate>
+                    <PermissionGate permission={PERMISSIONS.LOOKUPS.DELETE}>
+                      <Tooltip title={t?.common?.delete ?? 'Delete'} arrow>
+                        <IconButton size='small' onClick={() => onDelete(item)} sx={{ color: 'error.main' }}>
+                          <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                        </IconButton>
+                      </Tooltip>
+                    </PermissionGate>
                   </Box>
                 </TableCell>
               </TableRow>

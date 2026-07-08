@@ -27,6 +27,8 @@ import { deleteRegionAction, toggleRegionAction } from '@/server/actions/regionA
 import { getLookupAllCached } from '@/services/sharedCacheUtils'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import ExportButton from '@/components/shared/ExportButton'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { regionExportColumns } from '@/utils/exportColumns'
 import RegionsTable from './RegionsTable'
 import RegionsFilters from './RegionsFilters'
@@ -229,24 +231,27 @@ const RegionsListTable = ({ initialData, allCities: ssrCities = [] }: Props) => 
             filename='regions'
             sheetName='Regions'
             langValue={lang as string}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => {
-              setSelectedItem(null)
-              setCreateOpen(true)
-            }}
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              borderRadius: '10px',
-              height: 40,
-              px: 2.5
-            }}
-          >
-            {t?.regions?.addNew ?? 'Add Region'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.LOOKUPS.CREATE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => {
+                setSelectedItem(null)
+                setCreateOpen(true)
+              }}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: '10px',
+                height: 40,
+                px: 2.5
+              }}
+            >
+              {t?.regions?.addNew ?? 'Add Region'}
+            </Button>
+          </PermissionGate>
         </Box>
       </Box>
 
@@ -297,16 +302,18 @@ const RegionsListTable = ({ initialData, allCities: ssrCities = [] }: Props) => 
             {hasFilters ? t?.common?.noResultsHint : t?.regions?.noItemsHint}
           </Typography>
           {!hasFilters && (
-            <Button
-              variant='contained'
-              startIcon={<i className='ri-add-line' />}
-              onClick={() => {
-                setSelectedItem(null)
-                setCreateOpen(true)
-              }}
-            >
-              {t?.regions?.addNew ?? 'Add Region'}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.LOOKUPS.CREATE}>
+              <Button
+                variant='contained'
+                startIcon={<i className='ri-add-line' />}
+                onClick={() => {
+                  setSelectedItem(null)
+                  setCreateOpen(true)
+                }}
+              >
+                {t?.regions?.addNew ?? 'Add Region'}
+              </Button>
+            </PermissionGate>
           )}
         </Card>
       ) : (

@@ -468,6 +468,7 @@ const IncidentList = () => {
             title='Incidents Report'
             rtl={localeValue === 'ar'}
             buttonLabel={dictionary['shared']?.ExportExcel || (locale === 'ar' ? 'تصدير Excel' : 'Export Excel')}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
 
           <PermissionGate permission={PERMISSIONS.INCIDENTS.CREATE}>

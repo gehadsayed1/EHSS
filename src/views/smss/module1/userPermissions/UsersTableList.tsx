@@ -512,6 +512,7 @@ const UsersTableList = () => {
                         filename='users'
                         sheetName='Users'
                         rtl={locale === 'ar'}
+                        permission={PERMISSIONS.EXPORT.ANY}
                       />
                       {isMounted && isAdmin && (
                         <PermissionGate permission={PERMISSIONS.USERS.CREATE}>

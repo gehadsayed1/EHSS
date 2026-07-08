@@ -278,6 +278,7 @@ return
             sheetName="Templates"
             title="Evacuation Templates"
             langValue={lang as string}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
         </Box>
       </Box>

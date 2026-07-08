@@ -18,6 +18,8 @@ import {
 import { useTheme, alpha } from '@mui/material/styles'
 import { useParams, useRouter } from 'next/navigation'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
 import { playNotificationSound, showEvacuationOverlay } from '@/modules/notifications'
 import type { EvacuationTemplateDto } from '../types/evacuation-contracts'
@@ -155,28 +157,30 @@ const TriggerEmergencyButton = ({ onSuccess }: TriggerEmergencyButtonProps) => {
   return (
     <>
       {/* Trigger button — prominent red */}
-      <Button
-        variant='contained'
-        color='error'
-        size='small'
-        startIcon={<i className='ri-alarm-warning-line' style={{ fontSize: 15 }} />}
-        onClick={handleOpen}
-        sx={{
-          textTransform: 'none',
-          fontWeight: 700,
-          borderRadius: '10px',
-          height: 38,
-          px: 1.75,
-          fontSize: '0.82rem',
-          whiteSpace: 'nowrap',
-          boxShadow: `0 2px 8px ${alpha(theme.palette.error.main, 0.35)}`,
-          '&:hover': {
-            boxShadow: `0 4px 14px ${alpha(theme.palette.error.main, 0.45)}`
-          }
-        }}
-      >
-        {t.lifecycle.emergency.button}
-      </Button>
+      <PermissionGate permission={PERMISSIONS.EVACUATION.START}>
+        <Button
+          variant='contained'
+          color='error'
+          size='small'
+          startIcon={<i className='ri-alarm-warning-line' style={{ fontSize: 15 }} />}
+          onClick={handleOpen}
+          sx={{
+            textTransform: 'none',
+            fontWeight: 700,
+            borderRadius: '10px',
+            height: 38,
+            px: 1.75,
+            fontSize: '0.82rem',
+            whiteSpace: 'nowrap',
+            boxShadow: `0 2px 8px ${alpha(theme.palette.error.main, 0.35)}`,
+            '&:hover': {
+              boxShadow: `0 4px 14px ${alpha(theme.palette.error.main, 0.45)}`
+            }
+          }}
+        >
+          {t.lifecycle.emergency.button}
+        </Button>
+      </PermissionGate>
 
       {/* Emergency dialog */}
       <Dialog

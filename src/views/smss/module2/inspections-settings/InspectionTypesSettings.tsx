@@ -7,6 +7,8 @@ import { useParams, useRouter } from 'next/navigation'
 import { Box, Button, Typography } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 import InspectionTypesListTable from './InspectionTypesListTable'
 import type { InspectionTypesTableHandle } from './InspectionTypesListTable'
@@ -48,23 +50,25 @@ export default function InspectionTypesSettings() {
           >
             {dictionary?.['module_2']?.settings?.['inspection-checklists']?.['inspection-checklists-title'] || 'Checklists'}
           </Button>
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => tableRef.current?.openAddForm()}
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              borderRadius: '12px',
-              height: 40,
-              px: 2.5,
-              background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
-              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
-              '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
-            }}
-          >
-            {dictionary['module_2'].settings['inspection-types']['add-new-inspection-type']}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => tableRef.current?.openAddForm()}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: '12px',
+                height: 40,
+                px: 2.5,
+                background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+                boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
+                '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
+              }}
+            >
+              {dictionary['module_2'].settings['inspection-types']['add-new-inspection-type']}
+            </Button>
+          </PermissionGate>
           <ExportButton
             fetcher={() => getInspectionTypes({ Page: 1, PageSize: 10000 }).then(r => r.items)}
             columns={inspTypeExportColumns}
@@ -72,6 +76,7 @@ export default function InspectionTypesSettings() {
             sheetName="Types"
             title="Inspection Types"
             langValue={lang}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
         </Box>
       </Box>

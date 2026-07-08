@@ -178,6 +178,7 @@ const DepartmentViewDialog = ({ open, setOpen, departmentData }: DepartmentViewD
               loading={isPrinting}
               disabled={!departmentData}
               label={dictionary.shared?.Print || 'Print'}
+              permission={PERMISSIONS.PRINT.ANY}
             />
           </PermissionGate>
         </DialogTitle>

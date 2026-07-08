@@ -3,23 +3,30 @@
 import { Button, CircularProgress } from '@mui/material'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAppPermission } from '@/hooks/usePermissions'
+import type { AppPermission } from '@/types/smss/permissionsTypes'
 
 interface DetailPrintButtonProps {
   onClick: () => void
   loading?: boolean
   disabled?: boolean
   label?: string
+  permission?: AppPermission
 }
 
 export default function DetailPrintButton({
   onClick,
   loading = false,
   disabled = false,
-  label
+  label,
+  permission
 }: DetailPrintButtonProps) {
+  const { hasPermission } = useAppPermission()
   const dictionary = useDictionary()
   const defaultLabel = dictionary?.shared?.Print ?? 'Print'
   const loadingLabel = dictionary?.shared?.GeneratingPDF ?? 'Generating PDF...'
+
+  if (permission && !hasPermission(permission)) return null
 
   return (
     <Button

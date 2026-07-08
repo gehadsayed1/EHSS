@@ -16,7 +16,7 @@ type Props = {
 export default async function WorkPermitDetailPage({ params }: Props) {
   const { lang, id } = await params
 
-  await checkPagePermission(PERMISSIONS.PERMITS.VIEW)
+  await checkPagePermission([PERMISSIONS.PERMITS.VIEW, PERMISSIONS.PERMITS.CREATE, PERMISSIONS.PERMITS.EDIT, PERMISSIONS.PERMITS.APPROVE, PERMISSIONS.PERMITS.CLOSE])
 
   const [dictionary, permitData, usersResult, departmentsResult, sitesResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),

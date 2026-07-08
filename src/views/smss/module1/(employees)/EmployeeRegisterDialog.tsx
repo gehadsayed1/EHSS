@@ -924,7 +924,7 @@ export default function EmployeeRegisterDialog({ open, setOpen, employeeData, re
                 </Button>
               </PermissionGate>
             ) : (
-              <PermissionGate permission={PERMISSIONS.EMPLOYEES.EDIT}>
+              <PermissionGate permission={PERMISSIONS.EMPLOYEES.CREATE}>
                 <Button
                   variant='contained'
                   color='primary'

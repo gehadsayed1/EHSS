@@ -33,6 +33,8 @@ import type { CreateAuditFindingModel, TemplateFindingItemModel } from '@/servic
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useToast } from '../../useToast'
 import { getApiErrorMessage } from '../utils/getApiErrorMessage'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type AddMode = 'template' | 'custom'
 
@@ -289,9 +291,11 @@ const AddAuditFindingDialog: React.FC<AddAuditFindingDialogProps> = ({
             <Button onClick={onClose} disabled={submitting}>
               {addT.cancel || (isAr ? 'إلغاء' : 'Cancel')}
             </Button>
-            <Button type='submit' variant='contained' disabled={submitting} sx={{ minWidth: 120 }}>
-              {submitting ? <CircularProgress size={22} /> : addT.submit || (isAr ? 'إضافة' : 'Add')}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.AUDITS.CREATE}>
+              <Button type='submit' variant='contained' disabled={submitting} sx={{ minWidth: 120 }}>
+                {submitting ? <CircularProgress size={22} /> : addT.submit || (isAr ? 'إضافة' : 'Add')}
+              </Button>
+            </PermissionGate>
           </DialogActions>
         </form>
       </Dialog>

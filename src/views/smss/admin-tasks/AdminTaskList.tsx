@@ -184,6 +184,7 @@ const AdminTaskList = ({ initialData, sessionUserId, isAdminUser: isAdminUserPro
             filename='admin-tasks'
             sheetName='Tasks'
             langValue={lang as string}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
         </Box>
       </Box>

@@ -7,6 +7,7 @@ import { ListChecks } from 'lucide-react'
 
 import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import ExportButton from '@/components/shared/ExportButton'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { findingExportColumns } from '@/utils/exportColumns'
 import { getRuntimeAuditFindingsPaged } from '@/services/operations-safety-services/audits'
 import { useAuditFindings } from '@/hooks/useAuditFindings'
@@ -127,6 +128,7 @@ const FindingsPageView = () => {
           sheetName='Audit Findings'
           langValue={isAr ? 'ar' : 'en'}
           iconOnly
+          permission={PERMISSIONS.EXPORT.ANY}
         />
       </Box>
 

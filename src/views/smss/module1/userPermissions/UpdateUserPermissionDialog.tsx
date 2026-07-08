@@ -19,6 +19,8 @@ import { toast } from 'react-toastify'
 import { userPermissionService } from '@/services/(companyDataModule)/usrePermissionsService'
 import type { User } from '@/types/smss/companyDataModule/userPermissionsTypes'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 // --- Types Definitions ---
 
@@ -365,9 +367,11 @@ const UpdateUserPermissionDialog: React.FC<Props> = ({
         <Button onClick={handleClose} color='inherit'>
           {tUserPerm.cancelBtn}
         </Button>
-        <Button onClick={handleSubmit} variant='contained' color='primary' disableElevation>
-          {tUserPerm.saveBtn}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.USERS.MANAGE_PERMISSIONS}>
+          <Button onClick={handleSubmit} variant='contained' color='primary' disableElevation>
+            {tUserPerm.saveBtn}
+          </Button>
+        </PermissionGate>
       </DialogActions>
     </Dialog>
   )

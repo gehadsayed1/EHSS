@@ -369,6 +369,7 @@ const ExternalEntitiesTableList = () => {
                         filename='external-entities'
                         sheetName='External Entities'
                         rtl={locale === 'ar'}
+                        permission={PERMISSIONS.EXPORT.ANY}
                       />
                       <PermissionGate permission={PERMISSIONS.EXTERNAL.VIEW_ONLY}>
                         <OpenDialogOnElementClick

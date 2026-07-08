@@ -504,7 +504,7 @@ return
             icon={<i className='ri-run-line' style={{ fontSize: 24, color: 'white' }} />}
             actions={
               <Stack direction='row' spacing={2} alignItems='center' flexWrap='wrap'>
-                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !evacuation} label={'Print'} />
+                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !evacuation} label={'Print'} permission={PERMISSIONS.PRINT.ANY} />
                 {isPlanned && (
                   <PermissionGate permission={PERMISSIONS.EVACUATION.EDIT}>
                     <Button

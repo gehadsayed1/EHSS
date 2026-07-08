@@ -143,6 +143,7 @@ return }
             sheetName="Templates"
             title="Confined Space Templates"
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
         </Box>
       </Box>

@@ -26,6 +26,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { useAppDispatch } from '@/libs/redux/hooks'
 import { setNotifications, setUnreadCount } from '@/redux-store/slices/notification'
 import { FEATURE_FLAGS } from '@/constants/featureFlags'
+import { useAppPermission } from '@/hooks/usePermissions'
 
 import { useNotificationsRealtime } from '../hooks/useNotificationsRealtime'
 import { warmUpAudio } from '../utils/playNotificationSound'
@@ -43,14 +44,15 @@ export const NotificationInitializer = () => {
   const locale = (params?.lang as string) ?? 'en'
   const isAr = locale === 'ar'
   const hasAccess = FEATURE_FLAGS.NOTIFICATIONS
+  const { hasPermission } = useAppPermission()
 
   // ── UX callback — stable ref, injected into the SignalR hook ─────────────
   // Called ONLY on live SignalR pushes, never on initial fetch.
   const onIncomingNotification = useCallback(
     (notification: NotificationItem) => {
-      handleIncomingNotification(notification, { router, locale, isAr })
+      handleIncomingNotification(notification, { router, locale, isAr, hasPermission })
     },
-    [router, locale, isAr]
+    [router, locale, isAr, hasPermission]
   )
 
   // ── Warm up AudioContext on mount (bypass browser autoplay policy) ───────

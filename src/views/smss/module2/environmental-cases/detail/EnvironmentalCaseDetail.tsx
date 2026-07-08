@@ -477,7 +477,7 @@ return
             icon={<Leaf size={24} style={{ color: 'white' }} />}
             actions={
               <Stack direction='row' spacing={2} alignItems='center'>
-                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !caseData} label={'Print'} />
+                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !caseData} label={'Print'} permission={PERMISSIONS.PRINT.ANY} />
                 {caseData.status === 0 && (
                   <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CLOSE}>
                     <Button

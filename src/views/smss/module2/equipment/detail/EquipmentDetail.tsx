@@ -224,7 +224,7 @@ return new Date(dateStr).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
             icon={<Wrench size={24} style={{ color: 'white' }} />}
             actions={
               <Stack direction='row' spacing={2} alignItems='center'>
-                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !equipment} label={'Print'} />
+                <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !equipment} label={'Print'} permission={PERMISSIONS.PRINT.ANY} />
               </Stack>
             }
           />

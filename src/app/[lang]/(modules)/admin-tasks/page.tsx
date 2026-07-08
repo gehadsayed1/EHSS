@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 
 import { authOptions } from '@/libs/auth'
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
 import DictionaryProvider from '@/contexts/DictionaryContext'
 import AdminTaskList from '@/views/smss/admin-tasks/AdminTaskList'
 import { getDictionary } from '@/utils/getDictionary'
@@ -36,6 +37,8 @@ const AdminTasksPage = async ({ params, searchParams }: Props) => {
   if (!session?.user?.id) {
     redirect('/login')
   }
+
+  await checkPagePermission(['Tasks.View', 'Tasks.Create', 'Tasks.Edit', 'Tasks.Complete', 'Tasks.Approve', 'Tasks.Reassign'])
 
   const userRoles = (session.user.roles ?? []) as string[]
   const isAdminUser = userRoles.includes('Admin')

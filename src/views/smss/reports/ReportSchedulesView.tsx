@@ -234,6 +234,7 @@ return
             sheetName="Schedules"
             title="Report Schedules"
             langValue={document.documentElement.lang}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
         </Box>
       </Box>

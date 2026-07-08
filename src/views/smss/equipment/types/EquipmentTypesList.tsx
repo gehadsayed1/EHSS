@@ -141,6 +141,7 @@ const EquipmentTypesList = ({ initialTypes }: Props) => {
             filename='equipment-types'
             sheetName='Equipment Types'
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           {/* Admin shortcut: Equipment */}
           <Tooltip title={t?.list?.title ?? 'Equipment'}>

@@ -291,6 +291,7 @@ return
             title="Generated Reports"
             loading={loading}
             dataReady={data.length > 0}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
         </Box>
       </Box>

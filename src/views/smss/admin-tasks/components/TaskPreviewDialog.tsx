@@ -19,6 +19,7 @@ import Typography from '@mui/material/Typography'
 import type { UnifiedTaskItemDTO } from '@/types/unified-task.types'
 import { useDetailPrint } from '@/hooks/useDetailPrint'
 import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { getSourceTypeColor, getSourceTypeIcon, getSourceTypeLabel, getSourceTypeLabelAr, getStatusColor, getStatusLabel } from '@/views/smss/admin-tasks/constants/unifiedTaskConstants'
 import { resolveTaskUrl } from '@/views/smss/admin-tasks/utils/resolveTaskUrl'
 import { useSSRSafeDate } from '@/utils/dateFormat'
@@ -108,6 +109,7 @@ const TaskPreviewDialog = ({ open, onClose, row, isAr }: Props) => {
           loading={isPrinting}
           disabled={!printReady || !isReady}
           onClick={handlePrint}
+          permission={PERMISSIONS.PRINT.ANY}
         />
         <IconButton onClick={onClose} size='small' sx={{ color: 'text.secondary' }}>
           <i className='ri-close-line' style={{ fontSize: 18 }} />

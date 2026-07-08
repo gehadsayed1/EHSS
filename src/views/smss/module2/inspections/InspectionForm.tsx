@@ -24,6 +24,8 @@ import * as v from 'valibot'
 import { CalendarRange, InspectionPanel, ListCheck } from 'lucide-react'
 
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { 
   InspectionDataType, 
   InspectionTemplateType
@@ -637,22 +639,24 @@ const InspectionForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }:
                 >
                   {t?.common?.cancel || 'Cancel'}
                 </Button>
-                <Button 
-                  type='submit' 
-                  variant='contained' 
-                  disabled={isSubmitting}
-                  sx={{
-                    borderRadius: '10px',
-                    px: 4,
-                    py: 1.5,
-                    fontWeight: 600,
-                    boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)'
-                  }}
-                >
-                  {isSubmitting
-                    ? t?.common?.saving || 'Saving...'
-                    : t?.common?.save || 'Save'}
-                </Button>
+                <PermissionGate permission={isEdit ? PERMISSIONS.INSPECTIONS.EDIT : PERMISSIONS.INSPECTIONS.CREATE}>
+                  <Button 
+                    type='submit' 
+                    variant='contained' 
+                    disabled={isSubmitting}
+                    sx={{
+                      borderRadius: '10px',
+                      px: 4,
+                      py: 1.5,
+                      fontWeight: 600,
+                      boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)'
+                    }}
+                  >
+                    {isSubmitting
+                      ? t?.common?.saving || 'Saving...'
+                      : t?.common?.save || 'Save'}
+                  </Button>
+                </PermissionGate>
               </Box>
             </Box>
           </form>

@@ -34,6 +34,8 @@ import {
 import type { RequirementType } from '@/services/operations-safety-services/environmental'
 import { useToast } from '../../useToast'
 import { useEnvironmentalTranslations } from '@/hooks/useEnvironmentalTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useSession } from 'next-auth/react'
 import type { User as UserType } from '@/services/usersService'
 import type { Department } from '@/server/queries/lookupQueries'
@@ -440,69 +442,79 @@ const RequirementWorkflow = ({
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 120, flexShrink: 0 }}>
               {/* Assign button — visible when open/overdue/rejected */}
               {canAssign && (
-                <Button
-                  variant='outlined'
-                  color='primary'
-                  size='small'
-                  startIcon={<UserPlus size={14} />}
-                  onClick={() => openDialog('assign')}
-                  sx={{ borderRadius: '8px', fontWeight: 600, fontSize: '0.75rem', textTransform: 'none' }}
-                >
-                  {isAr ? 'إسناد' : 'Assign'}
-                </Button>
+                <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.EDIT}>
+                  <Button
+                    variant='outlined'
+                    color='primary'
+                    size='small'
+                    startIcon={<UserPlus size={14} />}
+                    onClick={() => openDialog('assign')}
+                    sx={{ borderRadius: '8px', fontWeight: 600, fontSize: '0.75rem', textTransform: 'none' }}
+                  >
+                    {isAr ? 'إسناد' : 'Assign'}
+                  </Button>
+                </PermissionGate>
               )}
 
               {/* Force Approve — admin override for rejected requirements */}
               {canForceApprove && (
-                <Button
-                  variant='contained'
-                  color='success'
-                  size='small'
-                  startIcon={<ShieldCheck size={14} />}
-                  onClick={() => openDialog('forceApprove')}
-                  sx={{ borderRadius: '8px', fontWeight: 600, fontSize: '0.75rem', textTransform: 'none' }}
-                >
-                  {isAr ? 'اعتماد إداري' : 'Force Approve'}
-                </Button>
-              )}
-
-              {/* Complete button — only for assigned user */}
-              {canComplete && (
-                <Button
-                  variant='contained'
-                  color='info'
-                  size='small'
-                  startIcon={<CheckCircle size={14} />}
-                  onClick={() => openDialog('complete')}
-                  sx={{ borderRadius: '8px', fontWeight: 600, fontSize: '0.75rem', textTransform: 'none' }}
-                >
-                  {t.requirements.actions.complete}
-                </Button>
-              )}
-
-              {/* Approve / Reject — only when completed */}
-              {canApproveReject && (
-                <>
+                <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.EDIT}>
                   <Button
                     variant='contained'
                     color='success'
                     size='small'
                     startIcon={<ShieldCheck size={14} />}
-                    onClick={() => openDialog('approve')}
+                    onClick={() => openDialog('forceApprove')}
                     sx={{ borderRadius: '8px', fontWeight: 600, fontSize: '0.75rem', textTransform: 'none' }}
                   >
-                    {t.requirements.actions.approve}
+                    {isAr ? 'اعتماد إداري' : 'Force Approve'}
                   </Button>
+                </PermissionGate>
+              )}
+
+              {/* Complete button — only for assigned user */}
+              {canComplete && (
+                <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.EDIT}>
                   <Button
-                    variant='outlined'
-                    color='error'
+                    variant='contained'
+                    color='info'
                     size='small'
-                    startIcon={<XCircle size={14} />}
-                    onClick={() => openDialog('reject')}
+                    startIcon={<CheckCircle size={14} />}
+                    onClick={() => openDialog('complete')}
                     sx={{ borderRadius: '8px', fontWeight: 600, fontSize: '0.75rem', textTransform: 'none' }}
                   >
-                    {t.requirements.actions.reject}
+                    {t.requirements.actions.complete}
                   </Button>
+                </PermissionGate>
+              )}
+
+              {/* Approve / Reject — only when completed */}
+              {canApproveReject && (
+                <>
+                  <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.EDIT}>
+                    <Button
+                      variant='contained'
+                      color='success'
+                      size='small'
+                      startIcon={<ShieldCheck size={14} />}
+                      onClick={() => openDialog('approve')}
+                      sx={{ borderRadius: '8px', fontWeight: 600, fontSize: '0.75rem', textTransform: 'none' }}
+                    >
+                      {t.requirements.actions.approve}
+                    </Button>
+                  </PermissionGate>
+                  <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.EDIT}>
+                    <Button
+                      variant='outlined'
+                      color='error'
+                      size='small'
+                      startIcon={<XCircle size={14} />}
+                      onClick={() => openDialog('reject')}
+                      sx={{ borderRadius: '8px', fontWeight: 600, fontSize: '0.75rem', textTransform: 'none' }}
+                    >
+                      {t.requirements.actions.reject}
+                    </Button>
+                  </PermissionGate>
                 </>
               )}
 

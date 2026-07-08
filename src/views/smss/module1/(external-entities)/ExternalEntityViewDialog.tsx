@@ -272,6 +272,7 @@ const ExternalEntityViewDialog = ({ open, setOpen, externalEntityData }: Externa
                 loading={isPrinting}
                 disabled={!externalEntityData}
                 label={dictionary.shared?.Print || 'Print'}
+                permission={PERMISSIONS.PRINT.ANY}
               />
             </PermissionGate>
           )}

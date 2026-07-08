@@ -98,6 +98,7 @@ const ActionButton = ({
 
 const ACTION_PERMISSION: Partial<Record<WorkflowAction, AppPermission>> = {
   signSafetySupervisor: PERMISSIONS.CONFINED_SPACES.APPROVE,
+  startWork: PERMISSIONS.CONFINED_SPACES.EDIT,
   completeWork: PERMISSIONS.CONFINED_SPACES.CLOSE,
   closePermit: PERMISSIONS.CONFINED_SPACES.CLOSE,
 }

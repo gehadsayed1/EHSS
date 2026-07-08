@@ -18,6 +18,8 @@ import {
 } from '@/types/smss/companyDataModule/contractsTypes'
 
 import { contractsService } from '@/services/(companyDataModule)/contractService'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface RenewDialogProps {
   open: boolean
@@ -152,9 +154,11 @@ const RenewContractDialog = ({ open, setOpen, contractData, refreshData }: Renew
           <Button onClick={handleClose} color='secondary'>
             {t.renew.cancel}
           </Button>
-          <Button type='submit' variant='contained' disabled={loading}>
-            {loading ? t.renew.loading : t.renew.confirm}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.CONTRACTS.RENEW}>
+            <Button type='submit' variant='contained' disabled={loading}>
+              {loading ? t.renew.loading : t.renew.confirm}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </form>
     </Dialog>

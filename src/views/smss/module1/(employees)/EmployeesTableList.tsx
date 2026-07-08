@@ -621,6 +621,7 @@ const EmployeeTableList = () => {
                         filename='employees'
                         sheetName='Employees'
                         rtl={locale === 'ar'}
+                        permission={PERMISSIONS.EXPORT.ANY}
                       />
                       {/* زر التصدير / الطباعة */}
                       <PermissionGate permission={PERMISSIONS.EMPLOYEES.VIEW}>

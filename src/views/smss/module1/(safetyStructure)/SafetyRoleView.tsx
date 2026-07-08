@@ -288,6 +288,7 @@ const SafetyRoleView = ({ open, setOpen, roleId, autoPrint = false }: SafetyRole
                 loading={isPrinting}
                 disabled={loading || !role}
                 label={dictionary.shared?.Print || 'Print'}
+                permission={PERMISSIONS.PRINT.ANY}
               />
             </PermissionGate>
           )}

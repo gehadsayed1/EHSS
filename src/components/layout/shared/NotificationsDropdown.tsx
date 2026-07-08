@@ -26,7 +26,8 @@ import { formatDistanceToNow, isToday, isYesterday, isThisWeek } from 'date-fns'
 import { ar, enUS } from 'date-fns/locale'
 
 import type { NotificationItem } from '@/modules/notifications/types/notification.types'
-import { getTypeStyle, parseNotificationData } from '@/modules/notifications/constants/notificationStyles'
+import { getTypeStyle } from '@/modules/notifications/constants/notificationStyles'
+import { getNotificationRedirect, getViewPermissionForType, parseNotificationData } from '@/modules/notifications/utils/notificationRouter'
 import type { Locale } from '@configs/i18n'
 
 import CustomAvatar from '@core/components/mui/Avatar'
@@ -45,6 +46,8 @@ import {
 } from '@/modules/notifications/services/notificationService'
 
 import { getLocalizedUrl } from '@/utils/i18n'
+import { useAppPermission } from '@/hooks/usePermissions'
+import type { AppPermission } from '@/types/smss/permissionsTypes'
 
 const ScrollWrapper = ({ children, hidden }: { children: ReactNode; hidden: boolean }) => {
   if (hidden) {
@@ -130,6 +133,8 @@ const NotificationDropdown = () => {
   const handleClose = () => setOpen(false)
   const handleToggle = () => setOpen(prev => !prev)
 
+  const { hasPermission } = useAppPermission()
+
   const handleReadNotification = async (event: MouseEvent<HTMLElement>, id: string, clickUrl?: string) => {
     event.stopPropagation()
 
@@ -142,9 +147,27 @@ const NotificationDropdown = () => {
     })
 
     if (clickUrl) {
-      const safeUrl = clickUrl.startsWith('/') ? clickUrl : `/${clickUrl}`
+      router.push(getLocalizedUrl(clickUrl.startsWith('/') ? clickUrl : `/${clickUrl}`, locale as Locale))
+      handleClose()
+    }
+  }
 
-      router.push(getLocalizedUrl(safeUrl, locale as Locale))
+  const handleNotificationRowClick = (notification: NotificationItem) => {
+    const parsedData = parseNotificationData(notification.data)
+    dispatch(markAsRead(notification.id))
+    apiMarkAsRead(notification.id).catch(() => {})
+
+    const viewPerm = getViewPermissionForType(notification.notificationType)
+    const hasView = viewPerm ? hasPermission(viewPerm) : false
+    const redirectUrl = getNotificationRedirect(
+      notification.notificationType,
+      notification.sourceId,
+      parsedData.ClickUrl,
+      hasView
+    )
+
+    if (redirectUrl) {
+      router.push(getLocalizedUrl(redirectUrl.startsWith('/') ? redirectUrl : `/${redirectUrl}`, locale as Locale))
       handleClose()
     }
   }
@@ -284,7 +307,7 @@ const NotificationDropdown = () => {
                                   ...(!isRead ? { bgcolor: 'action.selected' } : {}),
                                   '&:hover': { bgcolor: 'action.hover' }
                                 }}
-                                onClick={e => handleReadNotification(e, id, parsedData.ClickUrl)}
+                                onClick={() => handleNotificationRowClick(notification)}
                               >
                                 <Box
                                   sx={{

@@ -483,6 +483,7 @@ const ProgramsList = () => {
           sheetName='Programs'
           rtl={locale === 'ar'}
           buttonLabel={dictionary['shared']?.ExportExcel || (locale === 'ar' ? 'تصدير Excel' : 'Export Excel')}
+          permission={PERMISSIONS.EXPORT.ANY}
         />
         <PermissionGate permission={PERMISSIONS.TRAINING_PROGRAMS.CREATE}>
           <Button

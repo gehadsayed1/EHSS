@@ -39,7 +39,7 @@ type Props = {
 export default async function EquipmentDetailPage({ params }: Props) {
   const { lang, id } = await params
 
-  await checkPagePermission(PERMISSIONS.EQUIPMENT.VIEW)
+  await checkPagePermission([PERMISSIONS.EQUIPMENT.VIEW, PERMISSIONS.EQUIPMENT.CREATE, PERMISSIONS.EQUIPMENT.EDIT, PERMISSIONS.EQUIPMENT.INSPECT, PERMISSIONS.EQUIPMENT.PPM_MANAGE])
 
   const [
     dictionaryResult,

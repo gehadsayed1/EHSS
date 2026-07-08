@@ -13,6 +13,8 @@ import type { AuditFinding } from '@/services/operations-safety-services/audits/
 import { useSSRSafeDate } from '@/utils/dateFormat'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import SharedTable from '@/components/table/SharedTable'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 interface MyFindingsTableProps {
   data: AuditFinding[]
@@ -144,11 +146,13 @@ const MyFindingsTable = ({
             </Tooltip>
 
             {canPerform && (
-              <Tooltip title={t?.audit?.actions?.perform || 'Perform Action'} arrow>
-                <IconButton size='small' color='success' onClick={() => onAction(finding)}>
-                  <i className='ri-play-circle-line' style={{ fontSize: 18 }} />
-                </IconButton>
-              </Tooltip>
+              <PermissionGate permission={PERMISSIONS.AUDITS.EDIT}>
+                <Tooltip title={t?.audit?.actions?.perform || 'Perform Action'} arrow>
+                  <IconButton size='small' color='success' onClick={() => onAction(finding)}>
+                    <i className='ri-play-circle-line' style={{ fontSize: 18 }} />
+                  </IconButton>
+                </Tooltip>
+              </PermissionGate>
             )}
 
             <Tooltip title={t?.audit?.common?.view || 'View Audit'} arrow>

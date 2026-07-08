@@ -324,6 +324,7 @@ const HazardDetailView = ({ id }: Props) => {
               langValue={locale as string}
               buttonLabel='Excel'
               iconOnly
+              permission={PERMISSIONS.EXPORT.ANY}
             />
             <Button
               variant='outlined'

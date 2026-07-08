@@ -201,6 +201,7 @@ return new Date(iso).toLocaleDateString(locale === 'ar' ? 'ar-EG' : undefined, {
           loading={isPrinting}
           disabled={!printReady || !cert}
           label={locale === 'ar' ? 'طباعة' : 'Print'}
+          permission={PERMISSIONS.PRINT.ANY}
         />
         <PermissionGate permission={PERMISSIONS.TRAINING_CERTIFICATES.VIEW}>
           <Button

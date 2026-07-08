@@ -323,6 +323,7 @@ const ContractViewPage = ({ contractId }: ContractViewPageProps) => {
                       loading={isPrinting}
                       disabled={!contract || loading}
                       label={dictionary.shared?.Print || 'Print'}
+                      permission={PERMISSIONS.PRINT.ANY}
                     />
                   </PermissionGate>
                 </Box>

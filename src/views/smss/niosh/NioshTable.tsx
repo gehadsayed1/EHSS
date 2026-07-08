@@ -23,6 +23,8 @@ import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import CircularProgress from '@mui/material/CircularProgress'
 import TablePagination from '@mui/material/TablePagination'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import Chip from '@mui/material/Chip'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
@@ -328,11 +330,13 @@ const NioshTable = ({
                           <i className='ri-eye-line' style={{ fontSize: 16 }} />
                         </IconButton>
                       </Tooltip>
-                      <Tooltip title={t?.table?.actions?.delete ?? 'Delete'} arrow>
-                        <IconButton size='small' onClick={() => onDelete(analysis)} disabled={deleteLoadingId === String(analysis.id)} sx={{ color: 'error.main' }}>
-                          {deleteLoadingId === String(analysis.id) ? <CircularProgress size={14} color='inherit' /> : <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />}
-                        </IconButton>
-                      </Tooltip>
+                      <PermissionGate permission={PERMISSIONS.NIOSH.DELETE}>
+                        <Tooltip title={t?.table?.actions?.delete ?? 'Delete'} arrow>
+                          <IconButton size='small' onClick={() => onDelete(analysis)} disabled={deleteLoadingId === String(analysis.id)} sx={{ color: 'error.main' }}>
+                            {deleteLoadingId === String(analysis.id) ? <CircularProgress size={14} color='inherit' /> : <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />}
+                          </IconButton>
+                        </Tooltip>
+                      </PermissionGate>
                     </Box>
                   </TableCell>
                 </TableRow>

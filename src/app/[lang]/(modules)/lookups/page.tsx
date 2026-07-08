@@ -25,7 +25,7 @@ const LookupsPage = async ({ searchParams }: Props) => {
   // ✅ REQUIRED: await searchParams (Next.js 16 async searchParams)
   const params = await searchParams
 
-  await checkPagePermission(PERMISSIONS.USERS.MANAGE_PERMISSIONS)
+  await checkPagePermission(PERMISSIONS.LOOKUPS.VIEW)
 
   // Determine active tab from URL (default: activities)
   const activeTab = typeof params.tab === 'string' ? params.tab : 'activities'

@@ -505,6 +505,7 @@ const SafetyPolicyViewPage = ({ policyId }: SafetyPolicyViewPageProps) => {
                       loading={isPrinting}
                       disabled={!policy || loading}
                       label={dictionary.shared?.Print || 'Print'}
+                      permission={PERMISSIONS.PRINT.ANY}
                     />
                   </PermissionGate>
                 </Box>
