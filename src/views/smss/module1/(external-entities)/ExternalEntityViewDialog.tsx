@@ -26,7 +26,7 @@ import {
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useDetailPrint } from '@/hooks/useDetailPrint'
 import DetailPrintButton from '@/components/shared/DetailPrintButton'
-import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
+import PrintContentWrapper from '@/components/shared/PrintContentWrapper'
 
 import type { ExternalEntity } from '@/types/smss/companyDataModule/externalEntitiesTypes'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
@@ -233,13 +233,13 @@ const ExternalEntityViewDialog = ({ open, setOpen, externalEntityData }: Externa
     if (!externalEntityData) return null
 
     return (
-      <GlobalPrintWithHeader
+      <PrintContentWrapper
         ref={printRef}
         isRtl={isRtl}
         title={isRtl ? `تقرير الجهة: ${externalEntityData.nameAr}` : `Entity Report: ${externalEntityData.name}`}
       >
         <DetailContent isPrint={true} />
-      </GlobalPrintWithHeader>
+      </PrintContentWrapper>
     )
   }
 

@@ -10044,7 +10044,8 @@
     "fromDate": "من تاريخ",
     "toDate": "إلى تاريخ",
     "hoursPerDay": "ساعة/يوم",
-    "calculated": "محسوب"
+    "calculated": "محسوب",
+    "retry": "إعادة المحاولة"
   },
   "taskModule": {
     "common": {

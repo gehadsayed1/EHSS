@@ -62,7 +62,9 @@ export type IncidentDetails = {
   description: string
   descriptionAr: string
   reportedByName: string
+  reportedAt?: string
   directOfficerName: string
+  workStartTime?: string
   causes: string | number[] // Backend JSON string or frontend array
   causesName: string[]
   initialCauses: string | number[] // Backend JSON string or frontend array
@@ -70,10 +72,17 @@ export type IncidentDetails = {
   recoveryAction: string
   recoveryActionAr: string
   equipmentRepaired: boolean
+  equipmentRepairedDetails?: string
   hazardsRemoved: boolean
+  hazardsRemovedDetails?: string
   financialLoss: number | null
   requiresInvestigation: boolean
   decisionJustification?: string
+  decisionDate?: string
+  closedAt?: string
+  closedByName?: string
+  coordinates?: string
+  siteSketch?: string
   injuries: InjuryDetails[]
   investigations: InvestigationDetails[]
 }

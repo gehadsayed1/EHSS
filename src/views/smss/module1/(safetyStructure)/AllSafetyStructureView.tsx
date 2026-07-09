@@ -31,7 +31,7 @@ import { safetyRolesService, employeeSafetyService } from '@/services/(companyDa
 import { useDetailPrint } from '@/hooks/useDetailPrint'
 import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
-import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
+import PrintContentWrapper from '@/components/shared/PrintContentWrapper'
 
 // Types
 import type { SafetyRole, AssignedEmployee } from '@/types/smss/companyDataModule/safetyStructureTypes'
@@ -296,13 +296,13 @@ const AllSafetyStructureView = ({ open, onClose }: { open: boolean; onClose: () 
   )
 
   const renderPrintableContent = () => (
-    <GlobalPrintWithHeader
+    <PrintContentWrapper
       ref={printRef}
       isRtl={isRtl}
       title={isRtl ? 'هيكل السلامة التنظيمي' : 'Safety Organizational Structure'}
     >
       <TreeStructure isPrint={true} />
-    </GlobalPrintWithHeader>
+    </PrintContentWrapper>
   )
 
   return (
