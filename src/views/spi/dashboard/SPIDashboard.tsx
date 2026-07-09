@@ -58,7 +58,7 @@ const SPIDashboard = () => {
         filename='spi-statistics'
       />
 
-      {error && <SPIErrorAlert message={error} onRetry={() => window.location.reload()} />}
+      {error && <SPIErrorAlert message={error} dictionary={dictionary} onRetry={() => window.location.reload()} />}
 
       <Grid container spacing={4}>
         {SPI_MODULES.map(mod => {

@@ -211,7 +211,7 @@ Add translation-key-based column header localization (`labelKey`), fill all miss
 - `src/views/smss/module2/equipment/detail/EquipmentDetail.tsx` — ExportButton with 5-section fetcher
 - `src/views/smss/module2/evacuations/detail/EvacuationDetail.tsx` — ExportButton with 3-section fetcher
 - `src/views/smss/module2/audits/AuditDetailsHeader.tsx` — ExportButton with 4-section fetcher
-- `docs/detailPrintExportTracker.md` — updated Phase 3 status, role gate notes
+- `docs/detailPrintExportTracker.md` — *(removed, content merged into AGENTS.md)*
 
 ## Session Summary — Phases 6+7 Complete (Training + Other Modules PDF Print)
 
@@ -234,7 +234,7 @@ Implement the blueprint DetailPrintButton + PrintContent pattern for all 8 remai
 - **Phase 9 (Cleanup):**
   - `npx tsc --noEmit`: 0 errors (clean)
   - All 8 print content files verified present
-  - `docs/printPatternTracker.md` fully updated to mark all phases complete
+  - `docs/printPatternTracker.md` fully updated (now merged into AGENTS.md)
 
 ### Verification
 - `npx tsc --noEmit`: exit code 0 — zero TypeScript errors
@@ -249,3 +249,33 @@ Implement the blueprint DetailPrintButton + PrintContent pattern for all 8 remai
 - `src/views/smss/first-aid/BoxPrintContent.tsx` + `BoxDetails.tsx`
 - `src/views/smss/niosh/NioshPrintContent.tsx` + `ViewNioshModal.tsx`
 - `src/views/smss/admin-tasks/components/TaskPreviewPrintContent.tsx` + `TaskPreviewDialog.tsx`
+- `src/components/shared/PrintContentWrapper.tsx` — A4 wrapper with header/footer/PRINT_CSS
+- `src/components/shared/PrintSignature.tsx` — signature display component
+- `src/components/shared/PrintSection.tsx` — section block component
+- `src/utils/print/PrintTheme.ts` — design constants + PRINT_CSS
+- `src/utils/print/formatDate.ts` — date/file-size formatters
+
+## Session Summary — Live API Validation, Gap Fixes, Barrel, Dead Code Cleanup
+
+### Done
+- **SPI localization**: Fixed `SPIErrorAlert.tsx` "Retry" → `dictionary?.spi?.retry`, added `retry` key to both en/ar.json
+- **Live API login** (`admin@ehss.com` at `https://project.demo.uvix10.com/SSMS/`) — fetched real incident, work permit, observation, equipment, training session data
+- **IncidentPrintContent gaps fixed**: Added `workStartTime`, `coordinates`, `siteSketch` (base64 image), `equipmentRepairedDetails`/`hazardsRemovedDetails` text, `decisionDate`, `closedAt`/`closedByName`, `causesName` array display, `reportedAt`
+- **API validation scorecard** (5 modules validated against live data):
+  | Module | Coverage | Key Gaps Fixed |
+  |---|---|---|
+  | Incident | ~95% | siteSketch, workStartTime, coordinates, closedAt, causesName, decisionDate |
+  | WorkPermit | ~98% | all 40+ fields covered |
+  | Observation | ~95% | reporterSignature, actionNote, isOverdue, urgencyName, reviewedAt |
+  | Equipment | ~95% | isUnderWarranty, lastCalibration/Ppm/Inspection dates, createdAt |
+  | Training Session | ~92% | planYear, durationHours, category, recordingUrl, attendance ratings/scores/signature |
+- **DTO types updated**: `ObservationListItemDTO` (added 10+ fields), `TrainingSession` (added planYear/category/durationHours), `SessionAttendance` (added signature/rating/scores)
+- **Created shared barrel**: `src/components/shared/index.ts` — exports all 6 shared components
+- **Removed dead code**: `src/utils/runAsyncExcelExport.ts` (zero imports)
+- **Migrated 10 module1 files** from old `GlobalPrintWithHeader` to `PrintContentWrapper`, then deleted `GlobalPrintWithHeader.tsx`
+- **Permission gate audit**: 30/30 DetailPrintButton usages pass `permission={PERMISSIONS.PRINT.ANY}` — 100% coverage
+- **Dead code audit**: 0 inline `<style>` blocks in any PrintContent files; 0 console.log statements; all imports consistent
+
+### Verification
+- Syntax/bracket balance passed on all 21 modified files
+- Zero remaining references to `GlobalPrintWithHeader`

@@ -9,28 +9,38 @@ export interface ObservationListItemDTO {
   observationNumber: string
   type: number
   typeName: string
+  typeColor?: string
   location: string
   locationAr: string
   description: string
   descriptionAr: string
   status: number
   statusName: string
+  statusColor?: string
   reporterId: string
   reporterName: string
   reporterNameAr: string
   reporterSignature: string | null
+  reportedAt?: string
   assignedToUserId: string | null
   assignedToUserName: string | null
   assignedToDepartmentId: string | null
   assignedToDepartmentName: string | null
   assignedToDepartmentNameAr: string | null
+  assignmentType?: string
   correctiveAction: string | null
   correctiveActionAr: string | null
   dueDate: string | null
   urgency: number | null
+  urgencyName?: string
+  actionNote?: string | null
+  actionSource?: string
+  actionNumber?: string
   reviewerNotes: string | null
   reviewedById: string | null
   reviewedByName: string | null
+  reviewedAt?: string | null
+  rejectionReason?: string | null
   completionSignature: string | null
   completedById: string | null
   completedByName: string | null
@@ -38,6 +48,8 @@ export interface ObservationListItemDTO {
   closedById: string | null
   closedByName: string | null
   closedAt: string | null
+  daysRemaining?: number
+  isOverdue?: boolean
   createdById: string
   createdByName: string
   createdByNameAr: string

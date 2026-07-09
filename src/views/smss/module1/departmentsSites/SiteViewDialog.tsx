@@ -10,7 +10,7 @@ import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Box, Typogra
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useDetailPrint } from '@/hooks/useDetailPrint'
 import DetailPrintButton from '@/components/shared/DetailPrintButton'
-import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
+import PrintContentWrapper from '@/components/shared/PrintContentWrapper'
 
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
@@ -132,13 +132,13 @@ const SiteViewDialog = ({ open, setOpen, siteData }: SiteViewDialogProps) => {
     if (!siteData) return null
 
     return (
-      <GlobalPrintWithHeader
+      <PrintContentWrapper
         ref={printRef}
         isRtl={isRtl}
         title={isRtl ? `تقرير الموقع: ${siteData.nameAr}` : `Site Report: ${siteData.name}`}
       >
         <DetailContent isPrint={true} />
-      </GlobalPrintWithHeader>
+      </PrintContentWrapper>
     )
   }
 

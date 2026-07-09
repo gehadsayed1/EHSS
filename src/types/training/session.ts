@@ -12,6 +12,11 @@ export interface SessionAttendance {
   status?: number | string
   statusName?: string | null
   notes?: string | null
+  signature?: string | null
+  rating?: number | null
+  ratingStars?: number | null
+  preTestScore?: number | null
+  postTestScore?: number | null
 }
 
 /** List/detail session from API (fields optional where backend may omit). */
@@ -44,6 +49,9 @@ export interface TrainingSession {
   actualParticipants?: number
   employeeIds?: string[]
   recordingUrl?: string
+  planYear?: number
+  category?: number
+  durationHours?: number
   /** Detail endpoint returns attendees as nested attendance records. */
   attendances?: SessionAttendance[]
 }

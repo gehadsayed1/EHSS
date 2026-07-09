@@ -10056,7 +10056,8 @@
     "fromDate": "From Date",
     "toDate": "To Date",
     "hoursPerDay": "Hours/Day",
-    "calculated": "Calculated"
+    "calculated": "Calculated",
+    "retry": "Retry"
   },
   "taskModule": {
     "common": {

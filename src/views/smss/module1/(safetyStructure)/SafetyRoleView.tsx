@@ -26,7 +26,7 @@ import {
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { safetyRolesService, employeeSafetyService } from '@/services/(companyDataModule)/safetyStructureService'
-import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
+import PrintContentWrapper from '@/components/shared/PrintContentWrapper'
 import { useDetailPrint } from '@/hooks/useDetailPrint'
 import DetailPrintButton from '@/components/shared/DetailPrintButton'
 
@@ -249,13 +249,13 @@ const SafetyRoleView = ({ open, setOpen, roleId, autoPrint = false }: SafetyRole
     if (!role) return null
 
     return (
-      <GlobalPrintWithHeader
+      <PrintContentWrapper
         ref={printRef}
         isRtl={isRtl}
         title={isRtl ? `تقرير تفاصيل دور: ${role.nameAr}` : `Report Details of Role: ${role.name}`}
       >
         <DetailContent isPrint={true} />
-      </GlobalPrintWithHeader>
+      </PrintContentWrapper>
     )
   }
 

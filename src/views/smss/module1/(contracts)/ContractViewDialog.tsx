@@ -26,7 +26,7 @@ import {
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useDetailPrint } from '@/hooks/useDetailPrint'
 import DetailPrintButton from '@/components/shared/DetailPrintButton'
-import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
+import PrintContentWrapper from '@/components/shared/PrintContentWrapper'
 
 import type { Contract } from '@/types/smss/companyDataModule/contractsTypes'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
@@ -255,13 +255,13 @@ const ContractViewDialog = ({ open, setOpen, contractData }: ContractViewDialogP
     if (!contractData) return null
 
     return (
-      <GlobalPrintWithHeader
+      <PrintContentWrapper
         ref={printRef}
         isRtl={isRtl}
         title={isRtl ? `تقرير العقد: ${contractData.contractNumber}` : `Contract Report: ${contractData.contractNumber}`}
       >
         <DetailContent isPrint={true} />
-      </GlobalPrintWithHeader>
+      </PrintContentWrapper>
     )
   }
 

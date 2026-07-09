@@ -22,7 +22,7 @@ import {
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useDetailPrint } from '@/hooks/useDetailPrint'
 import DetailPrintButton from '@/components/shared/DetailPrintButton'
-import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
+import PrintContentWrapper from '@/components/shared/PrintContentWrapper'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
 
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
@@ -642,13 +642,13 @@ const EmployeeViewDialog = ({ open, setOpen, employeeData }: EmployeeViewDialogP
     if (!employeeData) return null
 
     return (
-      <GlobalPrintWithHeader
+      <PrintContentWrapper
         ref={printRef}
         isRtl={isRtl}
         title={isRtl ? `تقرير الموظف: ${employeeData.fullName}` : `Employee Report: ${employeeData.fullName}`}
       >
         <DetailContent isPrint={true} />
-      </GlobalPrintWithHeader>
+      </PrintContentWrapper>
     )
   }
 

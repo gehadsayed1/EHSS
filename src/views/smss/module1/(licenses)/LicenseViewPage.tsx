@@ -23,7 +23,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { licenseService } from '@/services/(companyDataModule)/licenseService'
 import { useDetailPrint } from '@/hooks/useDetailPrint'
 import DetailPrintButton from '@/components/shared/DetailPrintButton'
-import GlobalPrintWithHeader from '@/views/smss/module1/GlobalPrintWithHeader'
+import PrintContentWrapper from '@/components/shared/PrintContentWrapper'
 
 import type { LicenseDataType } from '@/types/smss/companyDataModule/licensesTypes'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
@@ -279,13 +279,13 @@ const LicenseViewPage = ({ licenseId }: LicenseViewPageProps) => {
     if (!license) return null
 
     return (
-      <GlobalPrintWithHeader
+      <PrintContentWrapper
         ref={printRef}
         isRtl={isRtl}
         title={isRtl ? `تقرير الترخيص: ${license.licenseNumber}` : `License Report: ${license.licenseNumber}`}
       >
         <DetailContent isPrint={true} />
-      </GlobalPrintWithHeader>
+      </PrintContentWrapper>
     )
   }
 
