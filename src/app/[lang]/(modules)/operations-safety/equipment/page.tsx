@@ -20,6 +20,8 @@ import { fetchDepartments } from '@/server/queries/lookupQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
 import type { EquipmentPagedParams } from '@/types/equipment'
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 type Props = {

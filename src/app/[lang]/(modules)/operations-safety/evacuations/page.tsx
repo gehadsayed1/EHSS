@@ -24,6 +24,8 @@ import { fetchUsers, fetchSites, fetchDepartments } from '@/server/queries/looku
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { getDictionary } from '@/utils/getDictionary'
 import type { EvacuationQueryParams } from '@/server/queries/evacuationQueries'
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 type Props = {

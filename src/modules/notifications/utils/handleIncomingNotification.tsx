@@ -28,7 +28,7 @@ import { toast } from 'react-toastify'
 
 import { playNotificationSound } from './playNotificationSound'
 import { showEvacuationOverlay } from './evacuationOverlayState'
-import { getNotificationRedirect, getViewPermissionForType } from './notificationRouter'
+import { getNotificationRedirect, getViewPermissionForType, parseNotificationData } from './notificationRouter'
 import type { NotificationItem, NotificationData } from '../types/notification.types'
 
 // ─── Burst limiter state ──────────────────────────────────────────────────────

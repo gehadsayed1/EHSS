@@ -80,6 +80,7 @@ export type AppPermission =
   | 'Environmental.Templates.Manage'
   | 'ConfinedSpaces.Create'
   | 'ConfinedSpaces.View'
+  | 'ConfinedSpaces.Edit'
   | 'ConfinedSpaces.Approve'
   | 'ConfinedSpaces.Close'
   | 'ConfinedSpaces.Templates.Manage'

@@ -205,8 +205,8 @@ return
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
           <ExportButton
             fetcher={async () => {
-              const { getObservationsPaged } = await import('@/services/observationService')
-              const result = await getObservationsPaged({ Page: 1, PageSize: 10000 })
+              const { fetchObservationsPagedClient } = await import('@/services/observationService')
+              const result = await fetchObservationsPagedClient({ Page: 1, PageSize: 10000 })
               return result.items || []
             }}
             columns={observationExportColumns}

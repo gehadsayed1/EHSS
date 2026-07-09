@@ -22,8 +22,8 @@ export function PermissionAction({
 
   if (!hasPermission(permission)) {
     if (mode === 'hide') return <>{fallback}</>
-    if (mode === 'disable') return cloneElement(children, { disabled: true })
-    if (mode === 'readonly') return cloneElement(children, { readOnly: true })
+    if (mode === 'disable') return cloneElement(children as ReactElement<{ disabled?: boolean }>, { disabled: true })
+    if (mode === 'readonly') return cloneElement(children as ReactElement<{ readOnly?: boolean }>, { readOnly: true })
   }
 
   return children

@@ -48,6 +48,7 @@ import DetailPrintButton from '@/components/shared/DetailPrintButton'
 import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import InvestigationsSection from './components/InvestigationsSection'
 import AssignOfficerModal from '@/components/ssmsComponents/incidents/AssignOfficerModal'
 import DecisionSection from './components/DecisionSection'

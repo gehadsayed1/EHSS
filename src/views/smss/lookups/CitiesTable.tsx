@@ -25,7 +25,8 @@ import {
   TableRow,
   Paper,
   Card,
-  Divider
+  Divider,
+  Switch
 } from '@mui/material'
 import { PermissionGate } from '@/features/permissions/components/PermissionGate'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
