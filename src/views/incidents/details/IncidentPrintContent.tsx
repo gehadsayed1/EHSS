@@ -357,7 +357,7 @@ const IncidentPrintContent = forwardRef<HTMLDivElement, Props>(
                         <td>
                           <PrintSignature
                             role={isAr ? 'موقّع الإجراء' : 'Action Signer'}
-                            name={ca.assignedToUserName}
+                            name={ca.assignedToUserName ?? undefined}
                             biometricData={ca.completionSignature}
                             date={ca.completedAt ? printFormatDate(ca.completedAt, locale) : undefined}
                             isRtl={isAr}
