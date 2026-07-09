@@ -3,7 +3,13 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { alpha } from '@mui/material/styles'
-import type { Threshold } from '@/types/spi'
+interface Threshold {
+  excellent: number
+  accepted: number
+  medium: number
+  high: number
+  dangerous: number
+}
 
 interface SPIThresholdLegendProps {
   thresholds: Threshold

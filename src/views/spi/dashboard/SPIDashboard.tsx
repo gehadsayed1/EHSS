@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Grid from '@mui/material/Grid'
 import Card from '@mui/material/Card'
@@ -12,6 +12,8 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { getColorForLevel } from '@/utils/spi'
 import SPIHistoryTable from '@/components/spi/SPIHistoryTable'
 import SPIStatusBadge from '@/components/spi/SPIStatusBadge'
+import SPIErrorAlert from '@/components/spi/SPIErrorAlert'
+import { useSPIDashboardData } from '@/hooks/spi'
 import type { SPIRecord, KPILevel, SPIType } from '@/types/spi'
 import DashboardToolbar from '@/components/shared/DashboardToolbar'
 import { buildSPIStatisticsExcelSheets } from '@/utils/dashboardExcelSheets'
@@ -23,49 +25,48 @@ const SPI_MODULES: { type: SPIType; icon: string; route: string }[] = [
   { type: 'accident-cost-rate', icon: 'ri-money-dollar-circle-line', route: '/spi/accident-cost-rate' }
 ]
 
-const getStoredHistory = (): SPIRecord[] => {
-  if (typeof window === 'undefined') return []
-  try {
-    const stored = localStorage.getItem('spiHistory')
-    return stored ? JSON.parse(stored) : []
-  } catch {
-    return []
-  }
+const typeToBackendKey: Record<SPIType, string> = {
+  'accident-rate': 'AccidentRate',
+  ltir: 'LTIR',
+  ltifr: 'LTIFR',
+  'accident-cost-rate': 'AccidentCostRate'
 }
 
 const SPIDashboard = () => {
   const dictionary = useDictionary()
   const router = useRouter()
   const { lang: locale } = useParams()
-  const [history, setHistory] = useState<SPIRecord[]>([])
-  const [loading, setLoading] = useState(true)
+  const { history, statistics, loading, error } = useSPIDashboardData()
+
+  const recentCalculations = useMemo(() =>
+    [...history]
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 5),
+    [history]
+  )
+
   const excelSheets = useMemo(() => buildSPIStatisticsExcelSheets(history), [history])
-
-  useEffect(() => {
-    setHistory(getStoredHistory())
-    setLoading(false)
-  }, [])
-
-  const recentCalculations = [...history]
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 5)
 
   const t = (dictionary as any)?.spi || {}
 
   return (
-      <Box>
-        <DashboardToolbar
-          title={t.title || 'Service Performance Indicators'}
-          subtitle={t.dashboard || 'SPI Dashboard'}
-          excelSheets={excelSheets}
-          filename='spi-statistics'
-        />
+    <Box>
+      <DashboardToolbar
+        title={t.title || 'Service Performance Indicators'}
+        subtitle={t.dashboard || 'SPI Dashboard'}
+        excelSheets={excelSheets}
+        filename='spi-statistics'
+      />
+
+      {error && <SPIErrorAlert message={error} onRetry={() => window.location.reload()} />}
 
       <Grid container spacing={4}>
         {SPI_MODULES.map(mod => {
-          const lastRecord = history
-            .filter(r => r.type === mod.type)
-            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0]
+          const bk = typeToBackendKey[mod.type]
+          const latest = statistics?.latestByType?.[bk]
+          const lastRecord: SPIRecord | null = latest
+            ? { id: 0, name: '', date: '', value: latest.value, level: latest.level as KPILevel, type: mod.type }
+            : null
 
           return (
             <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={mod.type}>

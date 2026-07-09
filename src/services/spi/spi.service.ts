@@ -1,6 +1,6 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
-import type { SPIResponse } from './spi.types'
+import type { SPIResponse, SPIStatisticsResponse } from './spi.types'
 
 const EP = ENDPOINT_PATHS.spi
 
@@ -54,8 +54,8 @@ export async function deleteSPIHistory(id: string): Promise<void> {
   await axiosInstance.delete(EP.deleteHistory(id))
 }
 
-export async function fetchSPIStatistics(): Promise<Record<string, number>> {
-  const response = await axiosInstance.get<Record<string, number>>(EP.statistics)
+export async function fetchSPIStatistics(): Promise<SPIStatisticsResponse> {
+  const response = await axiosInstance.get<SPIStatisticsResponse>(EP.statistics)
 
   return response.data
 }

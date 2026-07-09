@@ -38,3 +38,10 @@ export interface SPIListResponse {
   page: number
   pageSize: number
 }
+
+export interface SPIStatisticsResponse {
+  totalRecords: number
+  byType: Record<string, number>
+  latestByType: Record<string, { value: number; level: string }>
+  averageByType: Record<string, number>
+}
