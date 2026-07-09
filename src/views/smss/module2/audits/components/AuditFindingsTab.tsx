@@ -19,6 +19,8 @@ import { getApiErrorMessage } from '../utils/getApiErrorMessage'
 import { useToast } from '../../useToast'
 import FindingWorkflowDialog from './FindingWorkflowDialog'
 import AddAuditFindingDialog from './AddAuditFindingDialog'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const AuditFindingsTab = () => {
   const theme = useTheme()
@@ -285,41 +287,47 @@ const AuditFindingsTab = () => {
           <Box sx={{ display: 'flex', gap: 1 }}>
             {!isAuditActionsDisabled && (
               <>
-                <Tooltip title={isAr ? 'اعتماد' : 'Approve'}>
-                  <IconButton
-                    size='small'
-                    color='info'
-                    disabled={materializing}
-                    onClick={() => handleOpenDialog(info.row.original, 'approval', 'approve')}
-                    sx={{ bgcolor: alpha(theme.palette.info.main, 0.05) }}
-                  >
-                    <CheckCircle2 size={18} />
-                  </IconButton>
-                </Tooltip>
+                <PermissionGate permission={PERMISSIONS.AUDITS.APPROVE}>
+                  <Tooltip title={isAr ? 'اعتماد' : 'Approve'}>
+                    <IconButton
+                      size='small'
+                      color='info'
+                      disabled={materializing}
+                      onClick={() => handleOpenDialog(info.row.original, 'approval', 'approve')}
+                      sx={{ bgcolor: alpha(theme.palette.info.main, 0.05) }}
+                    >
+                      <CheckCircle2 size={18} />
+                    </IconButton>
+                  </Tooltip>
+                </PermissionGate>
 
-                <Tooltip title={isAr ? 'رفض' : 'Reject'}>
-                  <IconButton
-                    size='small'
-                    color='error'
-                    disabled={materializing}
-                    onClick={() => handleOpenDialog(info.row.original, 'approval', 'reject')}
-                    sx={{ bgcolor: alpha(theme.palette.error.main, 0.05) }}
-                  >
-                    <Ban size={18} />
-                  </IconButton>
-                </Tooltip>
+                <PermissionGate permission={PERMISSIONS.AUDITS.APPROVE}>
+                  <Tooltip title={isAr ? 'رفض' : 'Reject'}>
+                    <IconButton
+                      size='small'
+                      color='error'
+                      disabled={materializing}
+                      onClick={() => handleOpenDialog(info.row.original, 'approval', 'reject')}
+                      sx={{ bgcolor: alpha(theme.palette.error.main, 0.05) }}
+                    >
+                      <Ban size={18} />
+                    </IconButton>
+                  </Tooltip>
+                </PermissionGate>
 
-                <Tooltip title={isAr ? 'إكمال' : 'Complete'}>
-                  <IconButton
-                    size='small'
-                    color='success'
-                    disabled={materializing}
-                    onClick={() => handleOpenDialog(info.row.original, 'completion')}
-                    sx={{ bgcolor: alpha(theme.palette.success.main, 0.05) }}
-                  >
-                    <Check size={18} />
-                  </IconButton>
-                </Tooltip>
+                <PermissionGate permission={PERMISSIONS.AUDITS.EDIT}>
+                  <Tooltip title={isAr ? 'إكمال' : 'Complete'}>
+                    <IconButton
+                      size='small'
+                      color='success'
+                      disabled={materializing}
+                      onClick={() => handleOpenDialog(info.row.original, 'completion')}
+                      sx={{ bgcolor: alpha(theme.palette.success.main, 0.05) }}
+                    >
+                      <Check size={18} />
+                    </IconButton>
+                  </Tooltip>
+                </PermissionGate>
               </>
             )}
 
@@ -388,15 +396,17 @@ const AuditFindingsTab = () => {
           </Box>
         </Box>
 
-        <Button
-          variant='contained'
-          startIcon={<Plus size={18} />}
-          onClick={() => setIsAddOpen(true)}
-          disabled={isAuditActionsDisabled}
-          sx={{ borderRadius: '8px' }}
-        >
-          {addT.button || (isAr ? 'إضافة ملاحظة' : 'Add Finding')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.AUDITS.CREATE}>
+          <Button
+            variant='contained'
+            startIcon={<Plus size={18} />}
+            onClick={() => setIsAddOpen(true)}
+            disabled={isAuditActionsDisabled}
+            sx={{ borderRadius: '8px' }}
+          >
+            {addT.button || (isAr ? 'إضافة ملاحظة' : 'Add Finding')}
+          </Button>
+        </PermissionGate>
       </Box>
 
       <SharedTable

@@ -24,6 +24,8 @@ import safetyPolicyService from '@/services/(companyDataModule)/safetyPolicyServ
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { getRoles } from '@/services/rolesService'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 export const getApprovalSchema = (dict: any) =>
   v.object({
@@ -245,14 +247,16 @@ export const SafetyApprovalsDialog = ({ open, setOpen, policyId, refetch, Roles 
           <Button onClick={handleClose} disabled={isSubmitting}>
             {dictionary.policyApproval.cancel}
           </Button>
-          <Button
-            type='submit'
-            variant='contained'
-            disabled={isSubmitting}
-            startIcon={isSubmitting && <CircularProgress size={20} />}
-          >
-            {isSubmitting ? dictionary.policyApproval.saving : dictionary.policyApproval.save}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.SAFETY_POLICY.APPROVE}>
+            <Button
+              type='submit'
+              variant='contained'
+              disabled={isSubmitting}
+              startIcon={isSubmitting && <CircularProgress size={20} />}
+            >
+              {isSubmitting ? dictionary.policyApproval.saving : dictionary.policyApproval.save}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </form>
     </Dialog>

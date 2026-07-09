@@ -8,7 +8,7 @@ type Props = {
 }
 
 const HazardDetailRedirect = async ({ params }: Props) => {
-  await checkPagePermission(PERMISSIONS.HAZARDS.VIEW)
+  await checkPagePermission([PERMISSIONS.HAZARDS.VIEW, PERMISSIONS.HAZARDS.CREATE, PERMISSIONS.HAZARDS.EDIT, PERMISSIONS.HAZARDS.LINK])
   const { id } = await params
 
   redirect(`./${id}/overview`)

@@ -24,6 +24,8 @@ import { Form, Settings } from 'lucide-react'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useInspectionTranslations } from '@/hooks/useInspectionTranslations'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import {
   addInspectionTemplate,
   updateInspectionTemplate,
@@ -435,21 +437,23 @@ const InspectionTemplateForm = ({ open, setOpen, mode = 'add', initialData = nul
             <Box sx={{ mt: 6 }}>
               <Divider />
               <CardActions sx={{ justifyContent: 'end', pt: 4, px: 0, gap: 2 }}>
-                <Button
-                  type='submit'
-                  variant='contained'
-                  disabled={isSubmitting}
-                  sx={{
-                    borderRadius: '10px',
-                    textTransform: 'none',
-                    fontWeight: 600,
-                    px: 4
-                  }}
-                >
-                  {isSubmitting
-                    ? t?.common?.saving || 'Saving...'
-                    : t?.common?.save || 'Save'}
-                </Button>
+                <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+                  <Button
+                    type='submit'
+                    variant='contained'
+                    disabled={isSubmitting}
+                    sx={{
+                      borderRadius: '10px',
+                      textTransform: 'none',
+                      fontWeight: 600,
+                      px: 4
+                    }}
+                  >
+                    {isSubmitting
+                      ? t?.common?.saving || 'Saving...'
+                      : t?.common?.save || 'Save'}
+                  </Button>
+                </PermissionGate>
                 <Button
                   type='button'
                   variant='outlined'

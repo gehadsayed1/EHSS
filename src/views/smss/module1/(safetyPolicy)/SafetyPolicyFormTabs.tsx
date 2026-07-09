@@ -1237,7 +1237,7 @@ const AddSafetyPolicy = ({
 
               <Divider />
               <CardActions sx={{ justifyContent: 'end' }}>
-                <PermissionGate permission={PERMISSIONS.SAFETY_POLICY.EDIT}>
+                <PermissionGate permission={policyId ? PERMISSIONS.SAFETY_POLICY.EDIT : PERMISSIONS.SAFETY_POLICY.CREATE}>
                   <Button
                     type='button'
                     variant='contained'

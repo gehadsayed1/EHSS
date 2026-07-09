@@ -27,7 +27,7 @@ type Props = {
 export default async function EvacuationDetailPage({ params }: Props) {
   const { lang, id } = await params
 
-  await checkPagePermission(PERMISSIONS.EVACUATION.VIEW)
+  await checkPagePermission([PERMISSIONS.EVACUATION.VIEW, PERMISSIONS.EVACUATION.CREATE, PERMISSIONS.EVACUATION.EDIT, PERMISSIONS.EVACUATION.START, PERMISSIONS.EVACUATION.END, PERMISSIONS.EVACUATION.CANCEL])
 
   const [dictionaryResult, evacuationResult, teamAssignmentsResult, usersResult, sitesResult, departmentsResult] =
     await Promise.allSettled([

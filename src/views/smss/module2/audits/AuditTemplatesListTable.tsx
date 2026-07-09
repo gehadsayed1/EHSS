@@ -446,6 +446,7 @@ const AuditTemplatesListTable = () => {
             filename='audit-templates'
             sheetName='Audit Templates'
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           <PermissionGate permission={PERMISSIONS.AUDITS.TEMPLATES_MANAGE}>
             <Button

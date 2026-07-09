@@ -19,6 +19,7 @@ import Typography from '@mui/material/Typography'
 import type { UnifiedTaskItemDTO } from '@/types/unified-task.types'
 import { useDetailPrint } from '@/hooks/useDetailPrint'
 import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { getSourceTypeColor, getSourceTypeIcon, getSourceTypeLabel, getSourceTypeLabelAr, getStatusColor, getStatusLabel } from '@/views/smss/admin-tasks/constants/unifiedTaskConstants'
 import { resolveTaskUrl } from '@/views/smss/admin-tasks/utils/resolveTaskUrl'
 import { useSSRSafeDate } from '@/utils/dateFormat'
@@ -108,6 +109,7 @@ const TaskPreviewDialog = ({ open, onClose, row, isAr }: Props) => {
           loading={isPrinting}
           disabled={!printReady || !isReady}
           onClick={handlePrint}
+          permission={PERMISSIONS.PRINT.ANY}
         />
         <IconButton onClick={onClose} size='small' sx={{ color: 'text.secondary' }}>
           <i className='ri-close-line' style={{ fontSize: 18 }} />
@@ -210,12 +212,16 @@ const TaskPreviewDialog = ({ open, onClose, row, isAr }: Props) => {
         )}
       </DialogContent>
       <Divider />
-      <DialogActions sx={{ px: 3, py: 1.5, justifyContent: 'space-between' }}>
+      <DialogActions sx={{ px: 3, py: 1.5, gap: 1 }}>
         <Button variant='outlined' color='secondary' onClick={onClose} size='small'>
           {isAr ? 'إغلاق' : 'Close'}
         </Button>
-        <Button variant='contained' onClick={handleNavigate} size='small' startIcon={<i className='ri-external-link-line' style={{ fontSize: 14 }} />}>
+        <Box sx={{ flex: 1 }} />
+        <Button variant='outlined' onClick={handleNavigate} size='small' startIcon={<i className='ri-external-link-line' style={{ fontSize: 14 }} />}>
           {isAr ? 'عرض في التطبيق' : 'View in App'}
+        </Button>
+        <Button variant='contained' color='primary' onClick={handleNavigate} size='small' startIcon={<i className='ri-flashlight-line' style={{ fontSize: 14 }} />}>
+          {isAr ? 'تنفيذ الإجراء' : 'Execute Action'}
         </Button>
       </DialogActions>
 

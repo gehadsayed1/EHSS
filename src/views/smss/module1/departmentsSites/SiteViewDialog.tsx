@@ -170,6 +170,7 @@ const SiteViewDialog = ({ open, setOpen, siteData }: SiteViewDialogProps) => {
               loading={isPrinting}
               disabled={!siteData}
               label={dictionary.shared?.Print || 'Print'}
+              permission={PERMISSIONS.PRINT.ANY}
             />
           </PermissionGate>
         </DialogTitle>

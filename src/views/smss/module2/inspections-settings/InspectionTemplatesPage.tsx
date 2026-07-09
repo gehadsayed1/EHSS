@@ -48,6 +48,8 @@ import FilterContainer from '@/components/ssmsComponents/FilterContainer'
 import InspectionTemplateForm from '@/views/smss/module2/inspections/InspectionTemplateForm'
 import ExportButton from '@/components/shared/ExportButton'
 import { inspTemplateExportColumns } from '@/utils/exportColumns'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const DEFAULT_PAGE_SIZE = 10
 
@@ -243,23 +245,25 @@ export default function InspectionTemplatesPage() {
           >
             {t?.template?.checklists || 'Checklists'}
           </Button>
-          <Button
-            variant='contained'
-            startIcon={<Plus size={18} />}
-            onClick={() => setFormOpen(true)}
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              borderRadius: '12px',
-              height: 40,
-              px: 2.5,
-              background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
-              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
-              '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
-            }}
-          >
-            {t?.template?.addNew || 'Add New Template'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+            <Button
+              variant='contained'
+              startIcon={<Plus size={18} />}
+              onClick={() => setFormOpen(true)}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: '12px',
+                height: 40,
+                px: 2.5,
+                background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+                boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
+                '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
+              }}
+            >
+              {t?.template?.addNew || 'Add New Template'}
+            </Button>
+          </PermissionGate>
           <ExportButton
             fetcher={() => getInspectionTemplatesPaged({ Page: 1, PageSize: 10000, SortBy: 'createdAt', SortOrder: 'desc' }).then(r => r.items)}
             columns={inspTemplateExportColumns}
@@ -267,6 +271,7 @@ export default function InspectionTemplatesPage() {
             sheetName="Templates"
             title="Inspection Templates"
             langValue={lang}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
         </Box>
       </Box>
@@ -453,16 +458,20 @@ export default function InspectionTemplatesPage() {
                             <Eye size={16} />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title={t?.common?.edit || 'Edit'} arrow>
-                          <IconButton size='small' color='primary' onClick={() => setEditTarget(tmpl)}>
-                            <i className='ri-edit-line' style={{ fontSize: 16 }} />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title={t?.common?.delete || 'Delete'}>
-                          <IconButton size='small' color='error' onClick={() => setDeleteTarget(tmpl)}>
-                            <Trash2 size={16} />
-                          </IconButton>
-                        </Tooltip>
+                        <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+                          <Tooltip title={t?.common?.edit || 'Edit'} arrow>
+                            <IconButton size='small' color='primary' onClick={() => setEditTarget(tmpl)}>
+                              <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
+                        <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+                          <Tooltip title={t?.common?.delete || 'Delete'}>
+                            <IconButton size='small' color='error' onClick={() => setDeleteTarget(tmpl)}>
+                              <Trash2 size={16} />
+                            </IconButton>
+                          </Tooltip>
+                        </PermissionGate>
                       </Box>
                     </TableCell>
                   </TableRow>

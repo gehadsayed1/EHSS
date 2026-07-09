@@ -230,6 +230,7 @@ return
             sheetName="Templates"
             title="Report Templates"
             langValue={document.documentElement.lang}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
         </Box>
       </Box>

@@ -294,6 +294,7 @@ const ContractViewDialog = ({ open, setOpen, contractData }: ContractViewDialogP
                 loading={isPrinting}
                 disabled={!contractData}
                 label={dictionary.shared?.Print || 'Print'}
+                permission={PERMISSIONS.PRINT.ANY}
               />
             </PermissionGate>
           )}

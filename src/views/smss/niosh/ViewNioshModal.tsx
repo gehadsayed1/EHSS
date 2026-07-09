@@ -23,6 +23,7 @@ import Divider from '@mui/material/Divider'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useDetailPrint } from '@/hooks/useDetailPrint'
 import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { getNioshById } from '@/services/nioshService'
 import type { NioshAnalysisDTO } from '@/services/nioshService'
 import type { User } from '@/services/usersService'
@@ -250,6 +251,7 @@ const ViewNioshModal = ({ open, analysisId, onClose, users = [] }: ViewNioshModa
               loading={isPrinting}
               disabled={!printReady || !isReady}
               onClick={handlePrint}
+              permission={PERMISSIONS.PRINT.ANY}
             />
             <IconButton onClick={handleClose} size='small' sx={{ flexShrink: 0, mt: 0.5 }}>
               <i className='ri-close-line' style={{ fontSize: 20 }} />

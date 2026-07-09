@@ -8,8 +8,7 @@
  * Falls back gracefully if the server fetch fails.
  */
 
-import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
-import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 import RiskReviewMonitoringView from '@/views/smss/module6/reviews/RiskReviewMonitoringView'
 import { fetchAllReviewsPaged } from '@/server/queries/reviewQueries'
@@ -20,7 +19,7 @@ type Props = {
 }
 
 const RiskReviewMonitoringPage = async ({ searchParams }: Props) => {
-  await checkPagePermission(PERMISSIONS.RISK_REVIEWS.VIEW)
+  await redirectActionOnlyUser('RiskReviews', [10])
   const params = await searchParams
 
   const initialData = await fetchAllReviewsPaged({

@@ -197,6 +197,7 @@ const RiskDetailLayout = ({ id, children, initialRisk }: Props) => {
                 loading={isPrinting}
                 disabled={!printReady || !risk || loading}
                 label={t?.detail?.print ?? 'Print'}
+                permission={PERMISSIONS.PRINT.ANY}
               />
             </PermissionGate>
           }

@@ -167,6 +167,7 @@ const ProgramDetailsView = ({ programId, programData, onClose, onStatusChange }:
             loading={isPrinting}
             disabled={!printReady || !program}
             label={locale === 'ar' ? 'طباعة' : 'Print'}
+            permission={PERMISSIONS.PRINT.ANY}
           />
           <PermissionGate permission={PERMISSIONS.TRAINING_PROGRAMS.EDIT}>
             <Button

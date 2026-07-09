@@ -183,6 +183,7 @@ const AuditsListTable = () => {
             filename='audits'
             sheetName='Audits'
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           <PermissionGate permission={PERMISSIONS.AUDITS.CREATE}>
             <Button

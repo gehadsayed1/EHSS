@@ -11,7 +11,7 @@ import { checkPagePermission } from '@/features/permissions/utils/checkPagePermi
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const LookupStatisticsPage = async () => {
-  await checkPagePermission(PERMISSIONS.USERS.MANAGE_PERMISSIONS)
+  await checkPagePermission(PERMISSIONS.LOOKUPS.VIEW)
 
   const [summaryResult, lookupAllResult] = await Promise.allSettled([fetchLookupSummary(), fetchLookupAll()])
 

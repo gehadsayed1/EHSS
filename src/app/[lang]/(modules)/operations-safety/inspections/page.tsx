@@ -14,8 +14,7 @@ import { fetchInspections, fetchInspectors } from '@/server/queries/inspectionQu
 import type { InspectionListResponse, InspectionsParams } from '@/server/queries/inspectionQueries'
 import { parsePage, parsePageSize } from '@/lib/pagination'
 import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
-import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
-import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -26,7 +25,7 @@ const InspectionsPage = async ({ searchParams, params }: Props) => {
   const searchParamsResolved = await searchParams
   const { lang } = await params
 
-  await checkPagePermission(PERMISSIONS.INSPECTIONS.VIEW)
+  await redirectActionOnlyUser('Inspections', [1], lang)
 
   const serverParams: InspectionsParams = {
     Page: parsePage(searchParamsResolved),

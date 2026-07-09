@@ -228,6 +228,7 @@ return
             sheetName="KPIs"
             title="KPI Management"
             langValue={document.documentElement.lang}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
         </Box>
       </Box>

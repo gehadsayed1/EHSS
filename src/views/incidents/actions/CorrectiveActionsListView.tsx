@@ -22,6 +22,7 @@ import {
 import type { CorrectiveAction } from '@/types/incidents'
 import { useAppPermission } from '@/hooks/usePermissions'
 import { ARABIC_REGEX, ENGLISH_REGEX } from '@/utils/validation'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import ExportButton from '@/components/shared/ExportButton'
 import type { ListExportColumn } from '@/utils/listExcelColumns'
 
@@ -463,6 +464,7 @@ const CorrectiveActionsListView = ({ locale }: { locale: string }) => {
             title='Corrective Actions Report'
             iconOnly
             langValue={locale}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           <Tooltip title={shared.AddAction || 'Add Action'}>
             <IconButton

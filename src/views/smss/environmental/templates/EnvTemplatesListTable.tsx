@@ -268,6 +268,7 @@ return
             sheetName="Templates"
             title="Environmental Templates"
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
         </Box>
       </Box>

@@ -681,6 +681,7 @@ const EmployeeViewDialog = ({ open, setOpen, employeeData }: EmployeeViewDialogP
                 loading={isPrinting}
                 disabled={!employeeData}
                 label={dictionary.shared?.Print || 'Print'}
+                permission={PERMISSIONS.PRINT.ANY}
               />
             </PermissionGate>
           )}

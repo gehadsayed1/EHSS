@@ -20,6 +20,7 @@ import type { CalibrationDTO, PagedResult, EquipmentTypeDTO } from '@/types/equi
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 import { DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import ExportButton from '@/components/shared/ExportButton'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { calibrationExportColumns } from '@/utils/exportColumns'
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
@@ -71,6 +72,7 @@ const CalibrationList = ({ initialCalibrations }: Props) => {
           filename='calibrations'
           sheetName='Calibrations'
           langValue={isAr ? 'ar' : 'en'}
+          permission={PERMISSIONS.EXPORT.ANY}
         />
       </Box>
 

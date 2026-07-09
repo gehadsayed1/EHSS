@@ -6,6 +6,8 @@
  * via RiskDetailLayout using the browser's axios instance.
  */
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import RiskDetailLayout from '@/views/smss/module6/details/RiskDetailLayout'
 
 type Props = {
@@ -15,6 +17,8 @@ type Props = {
 
 const RiskLayout = async ({ children, params }: Props) => {
   const { id } = await params
+
+  await checkPagePermission([PERMISSIONS.RISKS.VIEW, PERMISSIONS.RISKS.CREATE, PERMISSIONS.RISKS.EDIT, PERMISSIONS.RISKS.CLOSE, PERMISSIONS.RISKS.ASSESS])
 
   return <RiskDetailLayout id={id}>{children}</RiskDetailLayout>
 }

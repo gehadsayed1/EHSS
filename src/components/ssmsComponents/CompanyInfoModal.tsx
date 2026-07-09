@@ -37,6 +37,7 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import type { CompanyInfo } from '@/server/queries/companyQueries'
 import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { exportToPdfWithFileName } from '@/components/ssmsComponents/ExportTableModal'
 
 const API_BASE = process.env.NEXT_PUBLIC_DATABASE_URL || ''
@@ -418,6 +419,7 @@ export default function CompanyInfoModal({ open, setOpen, data, lang }: Props) {
           loading={isPrinting}
           disabled={!company}
           label={dictionary?.shared?.Print ?? 'Print'}
+          permission={PERMISSIONS.PRINT.ANY}
         />
         <Button onClick={() => setOpen(false)} color='inherit'>
           {dictionary?.shared?.Close ?? 'Close'}

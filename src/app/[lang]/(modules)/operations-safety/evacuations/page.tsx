@@ -26,6 +26,7 @@ import { getDictionary } from '@/utils/getDictionary'
 import type { EvacuationQueryParams } from '@/server/queries/evacuationQueries'
 import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -33,6 +34,8 @@ type Props = {
 }
 
 export default async function EvacuationsPage({ searchParams, params }: Props) {
+  await redirectActionOnlyUser('Evacuation', [13], (await params).lang)
+  
   const sp = await searchParams
   const { lang } = await params
 

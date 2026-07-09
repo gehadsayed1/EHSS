@@ -36,6 +36,8 @@ import { X } from 'lucide-react'
 // Context & Services Imports
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { useParams } from 'next/navigation'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import {
   addInspectionChecklistItem,
   deleteInspectionChecklistItem,
@@ -216,9 +218,11 @@ const ItemForm = ({ formMethods, onSubmit, onCancel, isEdit = false }: ItemFormP
         </Grid>
         <Grid size={{ xs: 12 }}>
           <Stack direction='row' spacing={2} justifyContent='flex-end' sx={{ mt: 2 }}>
-            <Button type='submit' variant='contained' disabled={isSubmitting}>
-              {isSubmitting ? dictionary['module_2'].critical[63] : dictionary['module_2'].critical[62]}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+              <Button type='submit' variant='contained' disabled={isSubmitting}>
+                {isSubmitting ? dictionary['module_2'].critical[63] : dictionary['module_2'].critical[62]}
+              </Button>
+            </PermissionGate>
             <Button type='button' variant='outlined' color='secondary' onClick={onCancel}>
               {dictionary['module_2'].critical[46]}
             </Button>
@@ -563,21 +567,24 @@ const InspectionChecklistItemsSettings = ({ open, setOpen, checklistId, checklis
                         </Stack>
 
                         <Stack direction='row' spacing={1}>
-                          <IconButton
-                            size='small'
-                            onClick={() => (isEditingThis ? setExpandedAccordion(false) : handleEditClick(item))}
-                          >
-                            <i className='ri-edit-line' style={{ fontSize: 17, color: 'var(--mui-palette-primary-main)' }} />
-                          </IconButton>
-
-                          <IconButton
-                            size='small'
-                            color='error'
-                            onClick={() => setItemToDelete({ id: item.id, text: itemText })}
-                            disabled={isEditingThis}
-                          >
-                            <i className='ri-delete-bin-line' style={{ fontSize: 17 }} />
-                          </IconButton>
+                          <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+                            <IconButton
+                              size='small'
+                              onClick={() => (isEditingThis ? setExpandedAccordion(false) : handleEditClick(item))}
+                            >
+                              <i className='ri-edit-line' style={{ fontSize: 17, color: 'var(--mui-palette-primary-main)' }} />
+                            </IconButton>
+                          </PermissionGate>
+                          <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+                            <IconButton
+                              size='small'
+                              color='error'
+                              onClick={() => setItemToDelete({ id: item.id, text: itemText })}
+                              disabled={isEditingThis}
+                            >
+                              <i className='ri-delete-bin-line' style={{ fontSize: 17 }} />
+                            </IconButton>
+                          </PermissionGate>
                         </Stack>
                       </>
                     </Stack>

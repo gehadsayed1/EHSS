@@ -320,6 +320,7 @@ return
             filename='work-permits'
             sheetName='Work Permits'
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           <PermissionGate permission={PERMISSIONS.PERMITS.CREATE}>
             <OpenDialogOnElementClick

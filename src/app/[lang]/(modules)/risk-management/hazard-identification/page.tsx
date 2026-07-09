@@ -5,8 +5,7 @@
  * table renders with data on first load and the modal opens instantly.
  */
 
-import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
-import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 import HazardListTable from '@/views/smss/module6/hazards/HazardListTable'
 import { fetchHazardsPaged } from '@/server/queries/hazardQueries'
@@ -18,7 +17,7 @@ type Props = {
 }
 
 const HazardIdentificationPage = async ({ searchParams }: Props) => {
-  await checkPagePermission(PERMISSIONS.HAZARDS.VIEW)
+  await redirectActionOnlyUser('Hazards', [17])
   const params = await searchParams
 
   const [initialData, sites] = await Promise.all([

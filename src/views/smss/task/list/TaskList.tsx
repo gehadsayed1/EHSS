@@ -210,6 +210,7 @@ return
             filename='safety-tasks'
             sheetName='Tasks'
             rtl={isAr}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           <PermissionGate permission={PERMISSIONS.TASKS.CREATE}>
             <OpenDialogOnElementClick

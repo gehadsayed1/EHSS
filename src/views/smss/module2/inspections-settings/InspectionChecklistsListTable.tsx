@@ -50,6 +50,8 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 import { useParams } from 'next/navigation'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 import InspectionChecklistForm from './InspectionChecklistForm'
 import FilterContainer from '@/components/ssmsComponents/FilterContainer'
@@ -266,34 +268,38 @@ const InspectionChecklistsListTable = forwardRef<InspectionChecklistsTableHandle
                 <i className='ri-eye-line' style={{ fontSize: 16 }} />
               </IconButton>
             </Tooltip>
-            <Tooltip title={t('edit', 'Edit')}>
-              <IconButton
-                size='small'
-                color='primary'
-                onClick={() => {
-                  setFormMode('edit')
-                  setFormInitialData(row.original)
-                  setFormOpen(true)
-                }}
-              >
-                <i className='ri-edit-line' style={{ fontSize: 16 }} />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={t('delete', 'Delete')}>
-              <IconButton
-                size='small'
-                color='error'
-                onClick={() =>
-                  setDeleteDialog({
-                    open: true,
-                    item: { id: row.original.id, name: langValue === 'ar' ? row.original.nameAr : row.original.name },
-                    deleting: false
-                  })
-                }
-              >
-                <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-              </IconButton>
-            </Tooltip>
+            <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+              <Tooltip title={t('edit', 'Edit')}>
+                <IconButton
+                  size='small'
+                  color='primary'
+                  onClick={() => {
+                    setFormMode('edit')
+                    setFormInitialData(row.original)
+                    setFormOpen(true)
+                  }}
+                >
+                  <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                </IconButton>
+              </Tooltip>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+              <Tooltip title={t('delete', 'Delete')}>
+                <IconButton
+                  size='small'
+                  color='error'
+                  onClick={() =>
+                    setDeleteDialog({
+                      open: true,
+                      item: { id: row.original.id, name: langValue === 'ar' ? row.original.nameAr : row.original.name },
+                      deleting: false
+                    })
+                  }
+                >
+                  <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                </IconButton>
+              </Tooltip>
+            </PermissionGate>
           </Box>
         ),
         enableSorting: false

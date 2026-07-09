@@ -12,6 +12,8 @@
  *   → subsequent filter/page changes run client-side
  */
 
+import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import NioshListTable from '@/views/smss/niosh/NioshListTable'
 import { fetchNioshAnalyses } from '@/server/queries/nioshQueries'
 import { fetchDepartments, fetchUsers, fetchSites } from '@/server/queries/lookupQueries'
@@ -23,6 +25,7 @@ type Props = {
 }
 
 const NioshPage = async ({ searchParams }: Props) => {
+  await checkPagePermission(PERMISSIONS.NIOSH.VIEW)
   // ✅ REQUIRED: await searchParams (Next.js 16 async searchParams)
   const params = await searchParams
 

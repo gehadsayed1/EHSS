@@ -8,7 +8,7 @@ import { useAppPermission } from '@/hooks/usePermissions'
 import type { AppPermission } from '@/types/smss/permissionsTypes'
 
 interface RouteGuardProps {
-  permission: AppPermission
+  permission: AppPermission | AppPermission[]
   requiredRoles?: string[]
   redirectTo?: string
   fallback?: ReactNode
@@ -22,7 +22,7 @@ export function RouteGuard({
   fallback = null,
   children
 }: RouteGuardProps) {
-  const { hasPermission, hasAnyRole, isReady } = useAppPermission()
+  const { hasPermission, hasAnyPermission, hasAnyRole, isReady } = useAppPermission()
   const [hydrated, setHydrated] = useState(false)
   const router = useRouter()
 
@@ -30,7 +30,8 @@ export function RouteGuard({
     setHydrated(true)
   }, [])
 
-  const isAuthorized = isReady && hasPermission(permission) && (!requiredRoles?.length || hasAnyRole(...requiredRoles))
+  const perms = Array.isArray(permission) ? permission : [permission]
+  const isAuthorized = isReady && hasAnyPermission(perms) && (!requiredRoles?.length || hasAnyRole(...requiredRoles))
 
   useEffect(() => {
     if (isReady && !isAuthorized) {

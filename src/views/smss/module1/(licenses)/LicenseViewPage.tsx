@@ -319,6 +319,7 @@ const LicenseViewPage = ({ licenseId }: LicenseViewPageProps) => {
                       loading={isPrinting}
                       disabled={!license || loading}
                       label={dictionary.shared?.Print || 'Print'}
+                      permission={PERMISSIONS.PRINT.ANY}
                     />
                   </PermissionGate>
                 </Box>

@@ -29,7 +29,8 @@ import { formatDistanceToNow, isToday, isYesterday, isThisWeek } from 'date-fns'
 import { ar, enUS } from 'date-fns/locale'
 
 import type { NotificationItem } from '@/modules/notifications/types/notification.types'
-import { getTypeStyle, getTypeStyleUnread, parseNotificationData } from '@/modules/notifications/constants/notificationStyles'
+import { getTypeStyle, getTypeStyleUnread } from '@/modules/notifications/constants/notificationStyles'
+import { getNotificationRedirect, getViewPermissionForType, parseNotificationData } from '@/modules/notifications/utils/notificationRouter'
 import type { Locale } from '@configs/i18n'
 
 import { useAppDispatch } from '@/libs/redux/hooks'
@@ -37,6 +38,8 @@ import { setUnreadCount } from '@/redux-store/slices/notification'
 
 import { getLocalizedUrl } from '@/utils/i18n'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { useAppPermission } from '@/hooks/usePermissions'
+import type { AppPermission } from '@/types/smss/permissionsTypes'
 
 import { notificationKeys } from '@/modules/notifications/lib/queryKeys'
 import { getNotificationQueryClient } from '@/modules/notifications/lib/queryClient'
@@ -95,6 +98,7 @@ const NotificationsListInner = () => {
   const router = useRouter()
   const isAr = locale === 'ar'
   const dict = useDictionary()
+  const { hasPermission } = useAppPermission()
   const t = (dict as any)?.notifications?.list ?? {}
 
   const filterParam = filter === 'all' ? undefined : filter === 'unread' ? false : true
@@ -159,9 +163,25 @@ const NotificationsListInner = () => {
     markAsReadMutation.mutate({ id, clickUrl })
 
     if (clickUrl) {
-      const safeUrl = clickUrl.startsWith('/') ? clickUrl : `/${clickUrl}`
+      router.push(getLocalizedUrl(clickUrl.startsWith('/') ? clickUrl : `/${clickUrl}`, locale as Locale))
+    }
+  }
 
-      router.push(getLocalizedUrl(safeUrl, locale as Locale))
+  const handleNotificationRowClick = (notification: NotificationItem) => {
+    const parsedData = parseNotificationData(notification.data)
+    markAsReadMutation.mutate({ id: notification.id, clickUrl: parsedData.ClickUrl })
+
+    const viewPerm = getViewPermissionForType(notification.notificationType)
+    const hasView = viewPerm ? hasPermission(viewPerm) : false
+    const redirectUrl = getNotificationRedirect(
+      notification.notificationType,
+      notification.sourceId,
+      parsedData.ClickUrl,
+      hasView
+    )
+
+    if (redirectUrl) {
+      router.push(getLocalizedUrl(redirectUrl.startsWith('/') ? redirectUrl : `/${redirectUrl}`, locale as Locale))
     }
   }
 
@@ -337,14 +357,14 @@ const NotificationsListInner = () => {
                           <Box
                             className={`flex items-center justify-center rounded-full min-w-9 h-9 shrink-0`}
                             sx={{ bgcolor: `${color}20` }}
-                            onClick={() => handleMarkAsRead(id, parsedData.ClickUrl)}
+                            onClick={() => handleNotificationRowClick(notification)}
                           >
                             <i className={`${icon} text-lg`} style={{ color }} />
                           </Box>
                           <Box
                             className='flex-1 min-w-0'
                             sx={{ cursor: hasClickUrl ? 'pointer' : undefined }}
-                            onClick={() => handleMarkAsRead(id, parsedData.ClickUrl)}
+                            onClick={() => handleNotificationRowClick(notification)}
                           >
                             <Box className='flex items-start justify-between gap-2'>
                               <Typography

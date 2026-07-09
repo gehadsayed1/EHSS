@@ -401,6 +401,7 @@ return
             sheetName='Hazards'
             title='Hazard Identification Report'
             rtl={locale === 'ar'}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           <PermissionGate permission={PERMISSIONS.HAZARDS.CREATE}>
             <Button

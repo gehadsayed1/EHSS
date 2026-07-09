@@ -7,6 +7,8 @@ import { toast } from 'react-hot-toast'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 
 import { licenseService } from '@/services/(companyDataModule)/licenseService'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import {
   type LicenseDataType,
   type LicenseRenewRequest,
@@ -178,9 +180,11 @@ const RenewLicenseDialog = ({ open, setOpen, licenseData, refreshData }: RenewDi
           <Button onClick={handleClose} color='secondary'>
             {t.renew.cancel}
           </Button>
-          <Button type='submit' variant='contained' disabled={loading}>
-            {loading ? t.renew.loading : t.renew.confirm}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.LICENSES.RENEW}>
+            <Button type='submit' variant='contained' disabled={loading}>
+              {loading ? t.renew.loading : t.renew.confirm}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </form>
     </Dialog>

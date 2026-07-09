@@ -41,6 +41,7 @@ import { deleteWorkPermitTypeAction } from '@/server/actions/workPermitTemplateA
 import WorkPermitsTypesForm from './WorkPermitsTypesForm'
 import type { ShowToastFn } from './WorkPermitsTypesForm'
 import ExportButton from '@/components/shared/ExportButton'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { wpTypeExportColumns } from '@/utils/exportColumns'
 
 const DEFAULT_PAGE_SIZE = 10
@@ -263,6 +264,7 @@ const WorkPermitsTypesListTable = ({ initialData }: Props) => {
             sheetName="Types"
             title="Work Permit Types"
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
         </Box>
       </Box>

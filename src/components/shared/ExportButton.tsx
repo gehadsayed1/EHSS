@@ -12,6 +12,7 @@ import { buildListExcelSheet } from '@/utils/buildListExcelSheet'
 import { buildWorkbook } from '@/components/dashboard/DashboardExcelButton'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import type { ListExportColumn } from '@/utils/listExcelColumns'
+import type { AppPermission } from '@/types/smss/permissionsTypes'
 
 interface ExportButtonProps<T = any> {
   fetcher: () => Promise<T[]>
@@ -28,6 +29,7 @@ interface ExportButtonProps<T = any> {
   iconOnly?: boolean
   loading?: boolean
   requiredRoles?: string[]
+  permission?: AppPermission
   dataReady?: boolean
 }
 
@@ -46,10 +48,13 @@ export default function ExportButton<T = any>({
   iconOnly,
   loading,
   requiredRoles,
+  permission,
   dataReady = true
 }: ExportButtonProps<T>) {
-  const { hasAnyRole } = useAppPermission()
+  const { hasAnyRole, hasPermission } = useAppPermission()
   const effectiveRoles = requiredRoles ?? ['Admin', 'SafetyManager', 'CEO']
+
+  if (permission && !hasPermission(permission)) return null
   if (!hasAnyRole(...effectiveRoles)) return null
 
   const resolvedRtl = rtl ?? (langValue ? langValue === 'ar' : undefined)

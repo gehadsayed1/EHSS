@@ -17,6 +17,8 @@ import {
 import { useParams } from 'next/navigation'
 import type { TeamMemberDto } from '../types/evacuation-contracts'
 import { completeTeamMemberAction } from '@/server/actions/evacuationActions'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useEvacuationTranslations } from '@/hooks/useEvacuationTranslations'
 
 interface TeamMembersPanelProps {
@@ -229,25 +231,27 @@ const TeamMembersPanel = ({ teamMembers, evacuationId, evacuationStatus, onSucce
                     }}
                   />
                   {canComplete && !member.proceduresCompleted && (
-                    <Tooltip title={t.detail.teamMembers.markCompleted} arrow>
-                      <Button
-                        size='small'
-                        variant='outlined'
-                        color='success'
-                        disabled={completing === member.memberId}
-                        onClick={() => handleComplete(member.memberId)}
-                        startIcon={
-                          completing === member.memberId ? (
-                            <CircularProgress size={12} color='inherit' />
-                          ) : (
-                            <i className='ri-check-line' style={{ fontSize: 14 }} />
-                          )
-                        }
-                        sx={{ borderRadius: '8px', fontSize: '0.75rem', py: 0.5, px: 1.5 }}
-                      >
-                        {t.detail.teamMembers.complete}
-                      </Button>
-                    </Tooltip>
+                    <PermissionGate permission={PERMISSIONS.EVACUATION.TEAM_ASSIGN}>
+                      <Tooltip title={t.detail.teamMembers.markCompleted} arrow>
+                        <Button
+                          size='small'
+                          variant='outlined'
+                          color='success'
+                          disabled={completing === member.memberId}
+                          onClick={() => handleComplete(member.memberId)}
+                          startIcon={
+                            completing === member.memberId ? (
+                              <CircularProgress size={12} color='inherit' />
+                            ) : (
+                              <i className='ri-check-line' style={{ fontSize: 14 }} />
+                            )
+                          }
+                          sx={{ borderRadius: '8px', fontSize: '0.75rem', py: 0.5, px: 1.5 }}
+                        >
+                          {t.detail.teamMembers.complete}
+                        </Button>
+                      </Tooltip>
+                    </PermissionGate>
                   )}
                 </Box>
               </Box>

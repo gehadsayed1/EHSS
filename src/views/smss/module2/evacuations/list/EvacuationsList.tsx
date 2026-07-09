@@ -332,6 +332,7 @@ const EvacuationsList = ({
             filename='evacuations'
             sheetName='Evacuations'
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           {/* Add Evacuation */}
           <PermissionGate permission={PERMISSIONS.EVACUATION.CREATE}>

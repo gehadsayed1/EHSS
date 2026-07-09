@@ -581,6 +581,7 @@ return
             filename='inspections'
             sheetName='Inspections'
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
       </Box>
     </Box>

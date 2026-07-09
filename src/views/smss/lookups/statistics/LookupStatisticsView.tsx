@@ -46,6 +46,7 @@ import { deleteActivityAction } from '@/server/actions/activityActions'
 import { deleteRegionAction } from '@/server/actions/regionActions'
 import { deleteCityAction } from '@/server/actions/cityActions'
 import ExportButton from '@/components/shared/ExportButton'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { regionExportColumns } from '@/utils/exportColumns'
 
 // ─── KPI Card ─────────────────────────────────────────────────────────────────
@@ -273,6 +274,7 @@ const LookupStatisticsView = ({
           title="Regions"
           langValue={locale}
           dataReady={regions.length > 0}
+          permission={PERMISSIONS.EXPORT.ANY}
         />
       </Box>
 

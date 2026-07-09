@@ -16,7 +16,7 @@ type Props = {
 export default async function ConfinedSpaceDetailPage({ params }: Props) {
   const { lang, id } = await params
 
-  await checkPagePermission(PERMISSIONS.CONFINED_SPACES.VIEW)
+  await checkPagePermission([PERMISSIONS.CONFINED_SPACES.VIEW, PERMISSIONS.CONFINED_SPACES.CREATE, PERMISSIONS.CONFINED_SPACES.APPROVE, PERMISSIONS.CONFINED_SPACES.CLOSE])
 
   const [dictionary, permitData, usersResult, departmentsResult] = await Promise.allSettled([
     getDictionary(lang as 'ar' | 'en'),

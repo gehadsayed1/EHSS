@@ -22,6 +22,7 @@ import { InspectionResult } from '@/types/equipment'
 import { useEquipmentTranslations } from '@/hooks/useEquipmentTranslations'
 import { DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import ExportButton from '@/components/shared/ExportButton'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { eqInspExportColumns } from '@/utils/exportColumns'
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
@@ -72,6 +73,7 @@ const EquipmentInspectionsList = ({ initialInspections }: Props) => {
           filename='equipment-inspections'
           sheetName='Inspections'
           langValue={isAr ? 'ar' : 'en'}
+          permission={PERMISSIONS.EXPORT.ANY}
         />
       </Box>
 

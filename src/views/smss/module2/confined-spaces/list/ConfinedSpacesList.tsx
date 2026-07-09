@@ -306,6 +306,7 @@ return
             filename='confined-spaces'
             sheetName='Confined Spaces'
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           <PermissionGate permission={PERMISSIONS.CONFINED_SPACES.CREATE}>
             <OpenDialogOnElementClick

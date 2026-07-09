@@ -255,6 +255,7 @@ return
             sheetName="Case Types"
             title="Case Types"
             langValue={lang as string}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
         </Box>
       </Box>

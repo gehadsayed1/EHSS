@@ -1,5 +1,4 @@
-import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
-import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 import ControlsListTable from '@/views/smss/module6/controls/ControlsListTable'
 import { fetchControls } from '@/server/queries/controlQueries'
@@ -19,7 +18,7 @@ export default async function ControlsManagementPage({
   // SSR pages independently compute same normalized value for server logic consistency
   const { lang } = await params
 
-  await checkPagePermission(PERMISSIONS.CONTROLS.VIEW)
+  await redirectActionOnlyUser('Controls', [5], lang)
 
   const locale = normalizeLocale(lang)
 

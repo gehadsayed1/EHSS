@@ -15,6 +15,8 @@ import { getDepartments } from '@/services/departmentService'
 import { getEmployees } from '@/services/employeesService'
 import { getExternalEntities } from '@/services/externalEntitesServices'
 import { employeesService } from '@/services/(companyDataModule)/EmployeeService'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 // Distribution Schema
 export const getDistributionSchema = (t: any) =>
@@ -160,9 +162,11 @@ export const SafetyDistributeDialog = ({ open, setOpen, policyId, deps, employee
 
         <DialogActions>
           <Button onClick={() => setOpen(false)}>{dictionary.policyDistribution.cancel}</Button>
-          <Button type='submit' variant='contained'>
-            {dictionary.policyDistribution.sendNotifications}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.SAFETY_POLICY.DISTRIBUTE}>
+            <Button type='submit' variant='contained'>
+              {dictionary.policyDistribution.sendNotifications}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </form>
     </Dialog>

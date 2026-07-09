@@ -14,6 +14,8 @@ import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import ExportButton from '@/components/shared/ExportButton'
 import { auditTypeExportColumns } from '@/utils/exportColumns'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import type { AuditType } from '@/services/operations-safety-services/audits/types'
 import { deleteAuditType, getAuditTypes } from '@/services/operations-safety-services/audits'
 import { useToast } from '../../useToast'
@@ -146,31 +148,35 @@ const AuditTypesListTable = () => {
 
           return (
             <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-              <Tooltip title={settingsT.edit || (isAr ? 'تعديل' : 'Edit')} arrow>
-                <IconButton
-                  size='small'
-                  sx={{ color: 'warning.main' }}
-                  onClick={e => {
-                    e.stopPropagation()
-                    openTypeDetails(row)
-                  }}
-                >
-                  <i className='ri-edit-line' style={{ fontSize: 18 }} />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title={settingsT.delete || (isAr ? 'حذف' : 'Delete')} arrow>
-                <IconButton
-                  size='small'
-                  sx={{ color: 'error.main' }}
-                  onClick={e => {
-                    e.stopPropagation()
-                    setTypeToDelete(row)
-                    setOpenDelete(true)
-                  }}
-                >
-                  <i className='ri-delete-bin-line' style={{ fontSize: 18 }} />
-                </IconButton>
-              </Tooltip>
+              <PermissionGate permission={PERMISSIONS.AUDITS.TEMPLATES_MANAGE}>
+                <Tooltip title={settingsT.edit || (isAr ? 'تعديل' : 'Edit')} arrow>
+                  <IconButton
+                    size='small'
+                    sx={{ color: 'warning.main' }}
+                    onClick={e => {
+                      e.stopPropagation()
+                      openTypeDetails(row)
+                    }}
+                  >
+                    <i className='ri-edit-line' style={{ fontSize: 18 }} />
+                  </IconButton>
+                </Tooltip>
+              </PermissionGate>
+              <PermissionGate permission={PERMISSIONS.AUDITS.TEMPLATES_MANAGE}>
+                <Tooltip title={settingsT.delete || (isAr ? 'حذف' : 'Delete')} arrow>
+                  <IconButton
+                    size='small'
+                    sx={{ color: 'error.main' }}
+                    onClick={e => {
+                      e.stopPropagation()
+                      setTypeToDelete(row)
+                      setOpenDelete(true)
+                    }}
+                  >
+                    <i className='ri-delete-bin-line' style={{ fontSize: 18 }} />
+                  </IconButton>
+                </Tooltip>
+              </PermissionGate>
             </Box>
           )
         },
@@ -251,20 +257,23 @@ const AuditTypesListTable = () => {
             filename='audit-types'
             sheetName='Audit Types'
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            sx={{ borderRadius: '10px', px: 3, py: 1.25, fontSize: '0.9375rem', fontWeight: 600 }}
-            onClick={() => {
-              setSelectedType(null)
-              setFormMode('add')
-              setOpenForm(true)
-            }}
-            suppressHydrationWarning
-          >
-            {settingsT.addTitle || (isAr ? 'إضافة نوع مراجعة' : 'Add Audit Type')}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.AUDITS.TEMPLATES_MANAGE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              sx={{ borderRadius: '10px', px: 3, py: 1.25, fontSize: '0.9375rem', fontWeight: 600 }}
+              onClick={() => {
+                setSelectedType(null)
+                setFormMode('add')
+                setOpenForm(true)
+              }}
+              suppressHydrationWarning
+            >
+              {settingsT.addTitle || (isAr ? 'إضافة نوع مراجعة' : 'Add Audit Type')}
+            </Button>
+          </PermissionGate>
         </Box>
       </Box>
 

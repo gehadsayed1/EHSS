@@ -94,7 +94,7 @@ export interface CompleteObservationPayload {
 
 export async function completeObservationAction(id: string, payload: CompleteObservationPayload) {
   try {
-    await requirePermission('Observations.Create')
+    await requirePermission('Observations.Edit')
 
     const result = await serverFetch<ObservationListItemDTO>(EP.complete(id), {
       method: 'POST',

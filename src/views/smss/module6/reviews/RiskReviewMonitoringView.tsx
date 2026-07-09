@@ -156,6 +156,7 @@ return
           sheetName='Risk Reviews'
           title='Risk Review & Monitoring Report'
           rtl={document.documentElement.lang === 'ar'}
+          permission={PERMISSIONS.EXPORT.ANY}
         />
         <IconButton onClick={fetchData} size='small' sx={{ color: 'text.secondary' }}>
           <i className='ri-refresh-line' />

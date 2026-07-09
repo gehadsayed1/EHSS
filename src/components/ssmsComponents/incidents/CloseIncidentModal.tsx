@@ -17,6 +17,8 @@ import { toast } from 'react-hot-toast'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { closeIncident } from '@/services/incident'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 type Props = {
   open: boolean
@@ -149,15 +151,17 @@ return
         <Button variant='outlined' color='secondary' onClick={handleClose} disabled={loading}>
           {shared.Cancel || 'Cancel'}
         </Button>
-        <Button
-          variant='contained'
-          color='error'
-          onClick={handleSubmit}
-          disabled={loading}
-          startIcon={loading ? <CircularProgress size={18} color='inherit' /> : null}
-        >
-          {shared.CloseIncident || 'Close Incident'}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.INCIDENTS.CLOSE}>
+          <Button
+            variant='contained'
+            color='error'
+            onClick={handleSubmit}
+            disabled={loading}
+            startIcon={loading ? <CircularProgress size={18} color='inherit' /> : null}
+          >
+            {shared.CloseIncident || 'Close Incident'}
+          </Button>
+        </PermissionGate>
       </DialogActions>
     </Dialog>
   )

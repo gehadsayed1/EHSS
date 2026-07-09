@@ -29,6 +29,8 @@ import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useDictionary } from '@/contexts/DictionaryContext'
 import { createAuditType, updateAuditType } from '@/services/operations-safety-services/audits'
 import type { AuditType } from '@/services/operations-safety-services/audits/types'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 const ENGLISH_TEXT_REGEX = /^[A-Za-z0-9\s.,'()\-&/:]+$/
 const ARABIC_TEXT_REGEX = /^[\u0600-\u06FF0-9\s.,،'()\-&/:]+$/
@@ -338,11 +340,13 @@ const AuditTypeForm = ({ open, setOpen, mode = 'add', initialData, onSuccess }: 
               <Button type='button' variant='outlined' color='secondary' onClick={handleClose}>
                 {shared.Cancel || (isAr ? 'إلغاء' : 'Cancel')}
               </Button>
-              <Button type='submit' variant='contained' disabled={isSubmitting}>
-                {isSubmitting
-                  ? shared.Saving || (isAr ? 'جاري الحفظ...' : 'Saving...')
-                  : shared.Save || (isAr ? 'حفظ' : 'Save')}
-              </Button>
+              <PermissionGate permission={PERMISSIONS.AUDITS.TEMPLATES_MANAGE}>
+                <Button type='submit' variant='contained' disabled={isSubmitting}>
+                  {isSubmitting
+                    ? shared.Saving || (isAr ? 'جاري الحفظ...' : 'Saving...')
+                    : shared.Save || (isAr ? 'حفظ' : 'Save')}
+                </Button>
+              </PermissionGate>
             </CardActions>
           </Box>
         </form>

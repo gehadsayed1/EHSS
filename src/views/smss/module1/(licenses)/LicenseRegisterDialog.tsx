@@ -380,7 +380,7 @@ export default function LicenseRegisterDialog({ open, setOpen, refetch, licenseD
                 <Button variant='outlined' onClick={handleClose} color='secondary'>
                   {t.actions.cancel}
                 </Button>
-                <PermissionGate permission={PERMISSIONS.LICENSES.EDIT}>
+                <PermissionGate permission={PERMISSIONS.LICENSES.CREATE}>
                   <Button variant='contained' type='submit' disabled={isSubmitting}>
                     {isSubmitting ? t.actions.saving : t.actions.save}
                   </Button>

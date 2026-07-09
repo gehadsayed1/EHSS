@@ -47,6 +47,8 @@ import type { Site } from '@/services/sitesService'
 import { toUiPage, toUrlPage, parsePage, parsePageSize, DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import { getDepartmentsCached } from '@/services/sharedCacheUtils'
 import ExportButton from '@/components/shared/ExportButton'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { nioshExportColumns } from '@/utils/exportColumns'
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
@@ -106,9 +108,11 @@ const EmptyState = ({
         : (t?.table?.noAnalysesHint ?? 'Create your first NIOSH lifting analysis')}
     </Typography>
     {!hasFilters && (
-      <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={onCreateClick}>
-        {t?.table?.addNew ?? 'New Analysis'}
-      </Button>
+      <PermissionGate permission={PERMISSIONS.NIOSH.CREATE}>
+        <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={onCreateClick}>
+          {t?.table?.addNew ?? 'New Analysis'}
+        </Button>
+      </PermissionGate>
     )}
   </Card>
 )
@@ -346,15 +350,18 @@ return
             filename='niosh-analyses'
             sheetName='NIOSH'
             langValue={lang as string}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
-          <Button
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-            onClick={() => setAddModalOpen(true)}
-            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
-          >
-            {t?.table?.addNew ?? 'New Analysis'}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.NIOSH.CREATE}>
+            <Button
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => setAddModalOpen(true)}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', height: 40, px: 2.5 }}
+            >
+              {t?.table?.addNew ?? 'New Analysis'}
+            </Button>
+          </PermissionGate>
         </Box>
       </Box>
 
@@ -461,21 +468,23 @@ return
           >
             {t?.common?.cancel ?? 'Cancel'}
           </Button>
-          <Button
-            variant='contained'
-            color='error'
-            onClick={handleDeleteConfirm}
-            disabled={deleteDialog.deleting}
-            startIcon={
-              deleteDialog.deleting ? (
-                <CircularProgress size={14} color='inherit' />
-              ) : (
-                <i className='ri-delete-bin-line' />
-              )
-            }
-          >
-            {deleteDialog.deleting ? (t?.common?.deleting ?? 'Deleting...') : (t?.common?.delete ?? 'Delete')}
-          </Button>
+          <PermissionGate permission={PERMISSIONS.NIOSH.DELETE}>
+            <Button
+              variant='contained'
+              color='error'
+              onClick={handleDeleteConfirm}
+              disabled={deleteDialog.deleting}
+              startIcon={
+                deleteDialog.deleting ? (
+                  <CircularProgress size={14} color='inherit' />
+                ) : (
+                  <i className='ri-delete-bin-line' />
+                )
+              }
+            >
+              {deleteDialog.deleting ? (t?.common?.deleting ?? 'Deleting...') : (t?.common?.delete ?? 'Delete')}
+            </Button>
+          </PermissionGate>
         </DialogActions>
       </Dialog>
     </Box>

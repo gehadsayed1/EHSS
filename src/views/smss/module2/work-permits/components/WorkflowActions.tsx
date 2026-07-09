@@ -92,8 +92,10 @@ const ActionButton = ({
 }
 
 const ACTION_PERMISSION: Partial<Record<WorkflowAction, AppPermission>> = {
+  signGroupSupervisor: PERMISSIONS.PERMITS.EDIT,
   approveSupervisor: PERMISSIONS.PERMITS.APPROVE,
   approveSafetyManager: PERMISSIONS.PERMITS.APPROVE,
+  startWork: PERMISSIONS.PERMITS.EDIT,
   completeWork: PERMISSIONS.PERMITS.CLOSE,
   closePermit: PERMISSIONS.PERMITS.CLOSE,
 }

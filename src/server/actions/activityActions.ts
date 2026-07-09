@@ -22,7 +22,7 @@ export async function createActivityAction(
   payload: Partial<ActivityDataType>
 ): Promise<ActionResult<ActivityDataType>> {
   try {
-    await requirePermission('Users.ManagePermissions')
+    await requirePermission('Lookups.Create')
 
     const data = await serverFetch<ActivityDataType>('/Lookup/activities', {
       method: 'POST',
@@ -47,7 +47,7 @@ export async function updateActivityAction(
   payload: Partial<ActivityDataType>
 ): Promise<ActionResult<ActivityDataType>> {
   try {
-    await requirePermission('Users.ManagePermissions')
+    await requirePermission('Lookups.Edit')
 
     const data = await serverFetch<ActivityDataType>(`/Lookup/activities/${id}`, {
       method: 'PUT',
@@ -69,7 +69,7 @@ return { success: false, error: message }
 
 export async function deleteActivityAction(id: number): Promise<ActionResult> {
   try {
-    await requirePermission('Users.ManagePermissions')
+    await requirePermission('Lookups.Delete')
     await serverFetch(`/Lookup/activities/${id}`, { method: 'DELETE' })
     updateTag(CACHE_TAGS.activities)
     updateTag(CACHE_TAGS.lookupStatistics)
@@ -86,7 +86,7 @@ return { success: false, error: message }
 
 export async function toggleActivityAction(id: number, isActive: boolean): Promise<ActionResult> {
   try {
-    await requirePermission('Users.ManagePermissions')
+    await requirePermission('Lookups.Edit')
     await serverFetch(`/Lookup/activities/${id}/toggle?isActive=${isActive}`, { method: 'PATCH' })
     updateTag(CACHE_TAGS.activityById(String(id)))
     updateTag(CACHE_TAGS.activities)

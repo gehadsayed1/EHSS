@@ -23,6 +23,8 @@ import { valibotResolver } from '@hookform/resolvers/valibot'
 import * as v from 'valibot'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import {
   addInspectionChecklist,
   updateInspectionChecklist
@@ -395,20 +397,22 @@ const InspectionChecklistForm = ({ open, setOpen, mode = 'add', initialData, onS
         <Button variant='outlined' onClick={handleClose} disabled={isSubmitting} sx={{ borderRadius: '10px' }}>
           {t.cancel}
         </Button>
-        <Button
-          variant='contained'
-          onClick={handleSubmit(onSubmit)}
-          disabled={isSubmitting}
-          startIcon={isSubmitting ? <CircularProgress size={14} color='inherit' /> : undefined}
-          sx={{
-            borderRadius: '10px',
-            background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
-            boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
-            '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
-          }}
-        >
-          {isSubmitting ? t.saving : t.save}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+          <Button
+            variant='contained'
+            onClick={handleSubmit(onSubmit)}
+            disabled={isSubmitting}
+            startIcon={isSubmitting ? <CircularProgress size={14} color='inherit' /> : undefined}
+            sx={{
+              borderRadius: '10px',
+              background: 'linear-gradient(135deg, var(--mui-palette-primary-light), var(--mui-palette-primary-dark))',
+              boxShadow: '0 4px 12px rgba(var(--mui-palette-primary-mainChannel) / 0.35)',
+              '&:hover': { boxShadow: '0 6px 16px rgba(var(--mui-palette-primary-mainChannel) / 0.45)' }
+            }}
+          >
+            {isSubmitting ? t.saving : t.save}
+          </Button>
+        </PermissionGate>
       </DialogActions>
     </Dialog>
   )

@@ -5,8 +5,7 @@
  * server-side so the table and edit modal open instantly with no loading.
  */
 
-import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
-import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 import JSAListTable from '@/views/smss/module6/jsa/JSAListTable'
 import { fetchJSAPaged } from '@/server/queries/jsaQueries'
@@ -18,7 +17,7 @@ type Props = {
 }
 
 const JobRiskAnalysisPage = async ({ searchParams }: Props) => {
-  await checkPagePermission(PERMISSIONS.JSA.VIEW)
+  await redirectActionOnlyUser('JSA', [12])
   const params = await searchParams
 
   const [initialData, departments, sites] = await Promise.all([

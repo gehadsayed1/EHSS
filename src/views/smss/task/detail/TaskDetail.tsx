@@ -13,6 +13,7 @@ import { ArrowLeft, ArrowRight, ListTodo } from 'lucide-react'
 
 import ExportButton from '@/components/shared/ExportButton'
 import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useDetailPrint } from '@/hooks/useDetailPrint'
 import TaskPrintContent from './TaskPrintContent'
 import TaskOverviewContent from './TaskOverviewContent'
@@ -188,6 +189,7 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
               loading={isPrinting}
               disabled={!printReady || !isReady}
               onClick={handlePrint}
+              permission={PERMISSIONS.PRINT.ANY}
             />
             <ExportButton
               fetcher={fetchTaskExport}
@@ -198,6 +200,7 @@ const TaskDetail = ({ initialTask, initialAttachments = [], ssrUsers = [], ssrDe
               langValue={lang as string}
               iconOnly
               buttonLabel='Excel'
+              permission={PERMISSIONS.EXPORT.ANY}
             />
             <WorkflowActions
               task={task}

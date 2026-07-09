@@ -281,6 +281,7 @@ return {
             filename='environmental-cases'
             sheetName='Environmental Cases'
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           {/* Create case */}
           <PermissionGate permission={PERMISSIONS.ENVIRONMENTAL.CREATE}>

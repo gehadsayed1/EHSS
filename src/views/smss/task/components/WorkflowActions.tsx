@@ -83,7 +83,7 @@ const WorkflowActions = ({ task, onReassign, onAction }: Props) => {
           const state = getActionState(action, task, isAdmin)
           const label = t?.workflow?.[action] ?? action
           const permMap: Record<string, (typeof PERMISSIONS.TASKS)[keyof typeof PERMISSIONS.TASKS]> = {
-            review: PERMISSIONS.TASKS.REASSIGN,
+            review: PERMISSIONS.TASKS.EDIT,
             complete: PERMISSIONS.TASKS.COMPLETE,
             approve: PERMISSIONS.TASKS.APPROVE
           }

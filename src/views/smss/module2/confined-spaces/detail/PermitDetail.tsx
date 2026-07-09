@@ -29,8 +29,6 @@ import {
   completeWorkAction,
   closePermitAction
 } from '@/server/actions/confinedSpaceActions'
-import { PermissionGate } from '@/features/permissions/components/PermissionGate'
-import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { useConfinedSpaceTranslations } from '@/hooks/useConfinedSpaceTranslations'
 import type { ThemeColor } from '@/@core/types'
 
@@ -38,6 +36,7 @@ import { createPortal } from 'react-dom'
 import { DetailPageHeader } from '@/components/detail'
 import { useDetailPrint } from '@/hooks/useDetailPrint'
 import DetailPrintButton from '@/components/shared/DetailPrintButton'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import useBase64Img from '@/hooks/companyDataModule/useBase64Img'
 import PermitPrintContent from './PermitPrintContent'
 import { useGasReadings } from '@/hooks/useGasReadings'
@@ -326,14 +325,12 @@ return {
           }
           icon={<DoorOpen size={26} style={{ color: 'white' }} />}
           actions={
-            <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !permit} label={'Print'} />
+            <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !permit} label={'Print'} permission={PERMISSIONS.PRINT.ANY} />
           }
         />
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <PermissionGate permission={PERMISSIONS.CONFINED_SPACES.VIEW}>
-            <WorkflowActions permit={permit} onAction={handleWorkflowAction} />
-          </PermissionGate>
+          <WorkflowActions permit={permit} onAction={handleWorkflowAction} />
         </Box>
 
         <Paper sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider' }}>

@@ -184,6 +184,7 @@ const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUse
               loading={isPrinting}
               disabled={!printReady || !isReady}
               onClick={handlePrint}
+              permission={PERMISSIONS.PRINT.ANY}
             />
             <ExportButton
               fetcher={fetchObservationExport}
@@ -194,6 +195,7 @@ const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUse
               langValue={lang as string}
               iconOnly
               buttonLabel='Excel'
+              permission={PERMISSIONS.EXPORT.ANY}
             />
             {canReview && (
               <PermissionGate permission={PERMISSIONS.OBSERVATIONS.REVIEW}>
@@ -208,7 +210,7 @@ const ObservationDetail = ({ initialObservation, initialAttachments = [], ssrUse
               </PermissionGate>
             )}
             {canComplete && (
-              <PermissionGate permission={PERMISSIONS.OBSERVATIONS.REVIEW}>
+              <PermissionGate permission={PERMISSIONS.OBSERVATIONS.EDIT}>
                 <Tooltip title={t?.workflow?.complete ?? 'Complete'} arrow>
                   <Button variant='contained' color='success' size='small'
                     startIcon={<i className='ri-check-double-line' />}

@@ -33,6 +33,8 @@ import DepartmentPicker from '@/components/ssmsComponents/DepartmentPicker'
 import SignaturePadField from '@/components/ssmsComponents/SignaturePadField'
 import FileUploader from '@/components/ssmsComponents/FileUploader'
 import BilingualField from '@/components/form/BilingualField'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 
 // Services & Types
 import type { AuditFinding } from '@/services/operations-safety-services/audits/types'
@@ -479,15 +481,17 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({
               )}
 
               <Box sx={{ mt: 6, display: 'flex', justifyContent: 'flex-end' }}>
-                <Button
-                  variant='contained'
-                  size='large'
-                  disabled={loading || !selectedAssignee}
-                  onClick={handleAssign}
-                  sx={{ px: 6, borderRadius: '8px' }}
-                >
-                  {loading ? <CircularProgress size={24} /> : isAr ? 'تأكيد الإسناد' : 'Confirm Assignment'}
-                </Button>
+                <PermissionGate permission={PERMISSIONS.AUDITS.EDIT}>
+                  <Button
+                    variant='contained'
+                    size='large'
+                    disabled={loading || !selectedAssignee}
+                    onClick={handleAssign}
+                    sx={{ px: 6, borderRadius: '8px' }}
+                  >
+                    {loading ? <CircularProgress size={24} /> : isAr ? 'تأكيد الإسناد' : 'Confirm Assignment'}
+                  </Button>
+                </PermissionGate>
               </Box>
             </TabPanel>
 
@@ -644,16 +648,18 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({
               </Grid>
 
               <Box sx={{ mt: 6, display: 'flex', justifyContent: 'flex-end' }}>
-                <Button
-                  variant='contained'
-                  size='large'
-                  color='success'
-                  disabled={loading || !signature || uploadingFile}
-                  onClick={handleComplete}
-                  sx={{ px: 6, borderRadius: '8px' }}
-                >
-                  {loading ? <CircularProgress size={24} /> : isAr ? 'إرسال للإكمال' : 'Submit Completion'}
-                </Button>
+                <PermissionGate permission={PERMISSIONS.AUDITS.EDIT}>
+                  <Button
+                    variant='contained'
+                    size='large'
+                    color='success'
+                    disabled={loading || !signature || uploadingFile}
+                    onClick={handleComplete}
+                    sx={{ px: 6, borderRadius: '8px' }}
+                  >
+                    {loading ? <CircularProgress size={24} /> : isAr ? 'إرسال للإكمال' : 'Submit Completion'}
+                  </Button>
+                </PermissionGate>
               </Box>
             </TabPanel>
 
@@ -715,30 +721,34 @@ const FindingWorkflowDialog: React.FC<FindingWorkflowDialogProps> = ({
 
               <Box sx={{ mt: 6, display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
                 {(initialSubMode === 'reject' || !initialSubMode) && (
-                  <Button
-                    variant='outlined'
-                    size='large'
-                    color='error'
-                    disabled={loading || !rejectionReason}
-                    onClick={handleReject}
-                    startIcon={<Ban size={18} />}
-                    sx={{ px: 6, borderRadius: '8px' }}
-                  >
-                    {isAr ? 'رفض' : 'Reject'}
-                  </Button>
+                  <PermissionGate permission={PERMISSIONS.AUDITS.APPROVE}>
+                    <Button
+                      variant='outlined'
+                      size='large'
+                      color='error'
+                      disabled={loading || !rejectionReason}
+                      onClick={handleReject}
+                      startIcon={<Ban size={18} />}
+                      sx={{ px: 6, borderRadius: '8px' }}
+                    >
+                      {isAr ? 'رفض' : 'Reject'}
+                    </Button>
+                  </PermissionGate>
                 )}
                 {(initialSubMode === 'approve' || !initialSubMode) && (
-                  <Button
-                    variant='contained'
-                    size='large'
-                    color='success'
-                    disabled={loading || !signature}
-                    onClick={handleApprove}
-                    startIcon={<Check size={18} />}
-                    sx={{ px: 6, borderRadius: '8px' }}
-                  >
-                    {loading ? <CircularProgress size={24} /> : isAr ? 'اعتماد' : 'Approve'}
-                  </Button>
+                  <PermissionGate permission={PERMISSIONS.AUDITS.APPROVE}>
+                    <Button
+                      variant='contained'
+                      size='large'
+                      color='success'
+                      disabled={loading || !signature}
+                      onClick={handleApprove}
+                      startIcon={<Check size={18} />}
+                      sx={{ px: 6, borderRadius: '8px' }}
+                    >
+                      {loading ? <CircularProgress size={24} /> : isAr ? 'اعتماد' : 'Approve'}
+                    </Button>
+                  </PermissionGate>
                 )}
               </Box>
             </TabPanel>

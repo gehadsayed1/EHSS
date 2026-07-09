@@ -8,7 +8,7 @@ type Props = {
 }
 
 const JSADetailPage = async ({ params }: Props) => {
-  await checkPagePermission(PERMISSIONS.JSA.VIEW)
+  await checkPagePermission([PERMISSIONS.JSA.VIEW, PERMISSIONS.JSA.CREATE, PERMISSIONS.JSA.EDIT, PERMISSIONS.JSA.APPROVE])
   const { id } = await params
 
   return <JSADetailView id={id} />

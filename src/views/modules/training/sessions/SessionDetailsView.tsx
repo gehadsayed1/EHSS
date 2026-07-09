@@ -418,6 +418,7 @@ const SessionDetailsView = () => {
           loading={isPrinting}
           disabled={!printReady || !session}
           label={locale === 'ar' ? 'طباعة' : 'Print'}
+          permission={PERMISSIONS.PRINT.ANY}
         />
         {planned && (
           <PermissionGate permission={PERMISSIONS.TRAINING_SESSIONS.START}>

@@ -344,6 +344,7 @@ return {
             filename='equipment'
             sheetName='Equipment'
             langValue={langValue}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           {/* Create equipment */}
           <PermissionGate permission={PERMISSIONS.EQUIPMENT.CREATE}>

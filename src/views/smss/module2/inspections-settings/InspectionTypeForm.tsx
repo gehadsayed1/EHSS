@@ -22,6 +22,8 @@ import * as v from 'valibot'
 import { CalendarRange, Info } from 'lucide-react'
 
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { addInspectionType, updateInspectionType } from '@/services/operations-safety-services/inspections'
 import { useParams } from 'next/navigation'
 
@@ -417,9 +419,11 @@ const InspectionTypeForm = ({ open, setOpen, mode = 'add', initialData, onSucces
         <Button variant='outlined' color='secondary' onClick={handleClose}>
           {t.cancel || 'Cancel'}
         </Button>
-        <Button type='submit' variant='contained' disabled={isSubmitting} onClick={handleSubmit(onSubmit)}>
-          {isSubmitting ? (t.saving || 'Saving...') : (t.save || 'Save')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+          <Button type='submit' variant='contained' disabled={isSubmitting} onClick={handleSubmit(onSubmit)}>
+            {isSubmitting ? (t.saving || 'Saving...') : (t.save || 'Save')}
+          </Button>
+        </PermissionGate>
       </CardActions>
     </Dialog>
   )

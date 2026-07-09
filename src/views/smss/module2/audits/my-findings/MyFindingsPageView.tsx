@@ -10,6 +10,7 @@ import { useAuditTranslations } from '@/hooks/useAuditTranslations'
 import { useMyFindings } from '@/hooks/useMyFindings'
 import type { AuditFinding } from '@/services/operations-safety-services/audits/types'
 import ExportButton from '@/components/shared/ExportButton'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import { myFindingExportColumns } from '@/utils/exportColumns'
 import { getMyAuditFindingsPaged } from '@/services/operations-safety-services/audits'
 import MyFindingsFilters from './MyFindingsFilters'
@@ -102,6 +103,7 @@ const MyFindingsPageView = () => {
           sheetName='My Findings'
           langValue={langValue}
           iconOnly
+          permission={PERMISSIONS.EXPORT.ANY}
         />
         <Button
           variant='outlined'

@@ -24,6 +24,8 @@ import { useDictionary } from '@/contexts/DictionaryContext'
 import { getBox, updateBox } from '@/services/firstAidService'
 import { getSites, type Site } from '@/services/sitesService'
 import { getUsers, type User } from '@/services/usersService'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import SearchableSelect from './SearchableSelect'
 
 type Props = {
@@ -193,9 +195,11 @@ const EditBoxDialog = ({ open, id, onClose, onSuccess }: Props) => {
             <Button variant='outlined' color='secondary' onClick={handleClose} disabled={isSubmitting}>
               {t.boxes.actions.cancel}
             </Button>
-            <Button variant='contained' type='submit' disabled={isSubmitting}>
-              {t.boxes.actions.save}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.FIRST_AID.EDIT}>
+              <Button variant='contained' type='submit' disabled={isSubmitting}>
+                {t.boxes.actions.save}
+              </Button>
+            </PermissionGate>
           </DialogActions>
         </form>
       )}

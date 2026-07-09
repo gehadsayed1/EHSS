@@ -8,7 +8,7 @@ type Props = {
 }
 
 const HazardDetailPage = async ({ params }: Props) => {
-  await checkPagePermission(PERMISSIONS.HAZARDS.VIEW)
+  await checkPagePermission([PERMISSIONS.HAZARDS.VIEW, PERMISSIONS.HAZARDS.CREATE, PERMISSIONS.HAZARDS.EDIT, PERMISSIONS.HAZARDS.LINK])
   const { id } = await params
 
   return <HazardDetailView id={id} />

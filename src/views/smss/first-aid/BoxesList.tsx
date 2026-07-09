@@ -330,6 +330,7 @@ const BoxesList = () => {
                         sheetName='Boxes'
                         rtl={locale === 'ar'}
                         iconOnly
+                        permission={PERMISSIONS.EXPORT.ANY}
                       />
                       <OpenDialogOnElementClick
                         element={Button}

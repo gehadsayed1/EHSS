@@ -1,7 +1,6 @@
 import { LocaleProvider } from '@/app/[lang]/(modules)/operations-safety/_context/LocaleContext'
 import AuditsListTable from '@/views/smss/module2/audits/AuditsListTable'
-import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
-import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 type Props = {
   params: Promise<{ lang: string }>
@@ -10,7 +9,7 @@ type Props = {
 const AuditsPage = async ({ params }: Props) => {
   const { lang } = await params
 
-  await checkPagePermission(PERMISSIONS.AUDITS.VIEW)
+  await redirectActionOnlyUser('Audits', [2], lang)
 
   return (
     <LocaleProvider locale={lang as 'ar' | 'en'}>

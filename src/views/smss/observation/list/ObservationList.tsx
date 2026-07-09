@@ -206,13 +206,14 @@ return
           <ExportButton
             fetcher={async () => {
               const { fetchObservationsPagedClient } = await import('@/services/observationService')
-              const result = await fetchObservationsPagedClient({ PageSize: 10000 })
+              const result = await fetchObservationsPagedClient({ Page: 1, PageSize: 10000 })
               return result.items || []
             }}
             columns={observationExportColumns}
             filename='observations'
             sheetName='Observations'
             rtl={isAr}
+            permission={PERMISSIONS.EXPORT.ANY}
           />
           <PermissionGate permission={PERMISSIONS.OBSERVATIONS.CREATE}>
             <OpenDialogOnElementClick

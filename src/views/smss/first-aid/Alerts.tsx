@@ -359,6 +359,7 @@ const Alerts = () => {
                       sheetName='Alerts'
                       rtl={locale === 'ar'}
                       iconOnly
+                      permission={PERMISSIONS.EXPORT.ANY}
                     />
                     <OpenDialogOnElementClick
                       element={Button}

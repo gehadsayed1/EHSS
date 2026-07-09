@@ -39,6 +39,8 @@ import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import FilterContainer from '@/components/ssmsComponents/FilterContainer'
 import InspectionTypeForm from './InspectionTypeForm'
 import { useDictionary } from '@/contexts/DictionaryContext'
+import { PermissionGate } from '@/features/permissions/components/PermissionGate'
+import { PERMISSIONS } from '@/features/permissions/constants/permissions'
 import DeleteConfirmDialog from '@/components/dialogs/DeleteConfirmDialog'
 import type { InspectionTypesDataType } from '@/services/operations-safety-services/inspections'
 import { deleteInspectionType, getInspectionTypes } from '@/services/operations-safety-services/inspections'
@@ -236,30 +238,34 @@ const InspectionTypesListTable = forwardRef<InspectionTypesTableHandle, object>(
         header: `${dictionary['navigation'].actions}`,
         cell: ({ row }) => (
           <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center' }}>
-            <Tooltip title={dictionary['module_2'].settings['inspection-types']['edit-inspection-type'] || 'Edit'}>
-              <IconButton
-                size='small'
-                color='primary'
-                onClick={() => {
-                  setFormMode('edit')
-                  setFormInitialData(row.original)
-                  setFormOpen(true)
-                }}
-              >
-                <i className='ri-edit-line' style={{ fontSize: 16 }} />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={dictionary['shared']?.Delete || 'Delete'}>
-              <IconButton
-                size='small'
-                color='error'
-                onClick={() =>
-                  confirmDelete(row.original.id, langValue === 'ar' ? row.original.nameAr : row.original.name)
-                }
-              >
-                <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
-              </IconButton>
-            </Tooltip>
+            <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+              <Tooltip title={dictionary['module_2'].settings['inspection-types']['edit-inspection-type'] || 'Edit'}>
+                <IconButton
+                  size='small'
+                  color='primary'
+                  onClick={() => {
+                    setFormMode('edit')
+                    setFormInitialData(row.original)
+                    setFormOpen(true)
+                  }}
+                >
+                  <i className='ri-edit-line' style={{ fontSize: 16 }} />
+                </IconButton>
+              </Tooltip>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.INSPECTIONS.CHECKLISTS_MANAGE}>
+              <Tooltip title={dictionary['shared']?.Delete || 'Delete'}>
+                <IconButton
+                  size='small'
+                  color='error'
+                  onClick={() =>
+                    confirmDelete(row.original.id, langValue === 'ar' ? row.original.nameAr : row.original.name)
+                  }
+                >
+                  <i className='ri-delete-bin-line' style={{ fontSize: 16 }} />
+                </IconButton>
+              </Tooltip>
+            </PermissionGate>
           </Box>
         ),
         enableSorting: false

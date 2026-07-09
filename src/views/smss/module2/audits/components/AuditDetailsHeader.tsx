@@ -205,7 +205,7 @@ const AuditDetailsHeader: React.FC<AuditDetailsHeaderProps> = ({
           }
           actions={
             <Stack direction='row' spacing={2} alignItems='center'>
-              <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !audit} label={isAr ? 'طباعة' : 'Print'} />
+              <DetailPrintButton onClick={handlePrint} loading={isPrinting} disabled={!printReady || !audit} label={isAr ? 'طباعة' : 'Print'} permission={PERMISSIONS.PRINT.ANY} />
               {renderActions()}
             </Stack>
           }

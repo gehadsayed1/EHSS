@@ -497,7 +497,7 @@ export default function ContractRegisterDialog({ open, setOpen, refetch, contrac
                 <Button variant='outlined' onClick={handleClose} color='secondary'>
                   {t.actions.cancel}
                 </Button>
-                <PermissionGate permission={PERMISSIONS.CONTRACTS.EDIT}>
+                <PermissionGate permission={PERMISSIONS.CONTRACTS.CREATE}>
                   <Button variant='contained' type='submit' disabled={isSubmitting}>
                     {isSubmitting ? dictionary['shared'].Saving : t.actions.save}
                   </Button>

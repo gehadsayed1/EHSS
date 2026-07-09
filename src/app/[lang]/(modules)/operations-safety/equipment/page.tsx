@@ -22,6 +22,7 @@ import { getDictionary } from '@/utils/getDictionary'
 import type { EquipmentPagedParams } from '@/types/equipment'
 import { checkPagePermission } from '@/features/permissions/utils/checkPagePermission'
 import { PERMISSIONS } from '@/features/permissions/constants/permissions'
+import { redirectActionOnlyUser } from '@/features/permissions/utils/redirectActionOnlyUser'
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -29,6 +30,8 @@ type Props = {
 }
 
 export default async function EquipmentPage({ searchParams, params }: Props) {
+  await redirectActionOnlyUser('Equipment', [14, 15, 16], (await params).lang)
+  
   const sp = await searchParams
   const { lang } = await params
 

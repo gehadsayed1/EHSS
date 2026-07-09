@@ -28,6 +28,7 @@ export type VerticalMenuItemDataType = Omit<
     prefix?: ReactNode | ChipProps
     suffix?: ReactNode | ChipProps
     permissionKey?: string
+    anyOfPermissions?: string[]
     requiredRoles?: string[]
     color?: string
   }
@@ -37,6 +38,7 @@ export type VerticalSubMenuDataType = Omit<VerticalSubMenuProps, 'children' | 'i
   prefix?: ReactNode | ChipProps
   suffix?: ReactNode | ChipProps
   permissionKey?: string
+  anyOfPermissions?: string[]
   requiredRoles?: string[]
   color?: string
 }
@@ -58,6 +60,7 @@ export type HorizontalMenuItemDataType = Omit<
     prefix?: ReactNode | ChipProps
     suffix?: ReactNode | ChipProps
     permissionKey?: string
+    anyOfPermissions?: string[]
     requiredRoles?: string[]
   }
 export type HorizontalSubMenuDataType = Omit<HorizontalSubMenuProps, 'children' | 'icon' | 'prefix' | 'suffix'> & {
@@ -66,6 +69,7 @@ export type HorizontalSubMenuDataType = Omit<HorizontalSubMenuProps, 'children' 
   prefix?: ReactNode | ChipProps
   suffix?: ReactNode | ChipProps
   permissionKey?: string
+  anyOfPermissions?: string[]
   requiredRoles?: string[]
 }
 export type HorizontalMenuDataType = HorizontalMenuItemDataType | HorizontalSubMenuDataType

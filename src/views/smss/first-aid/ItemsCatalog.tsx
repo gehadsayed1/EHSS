@@ -330,6 +330,7 @@ const ItemsCatalog = () => {
                       sheetName='Item Catalog'
                       rtl={locale === 'ar'}
                       iconOnly
+                      permission={PERMISSIONS.EXPORT.ANY}
                     />
                     <DebouncedInput
                       value={searchTerm}

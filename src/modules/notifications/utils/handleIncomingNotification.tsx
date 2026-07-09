@@ -28,6 +28,7 @@ import { toast } from 'react-toastify'
 
 import { playNotificationSound } from './playNotificationSound'
 import { showEvacuationOverlay } from './evacuationOverlayState'
+import { getNotificationRedirect, getViewPermissionForType, parseNotificationData } from './notificationRouter'
 import type { NotificationItem, NotificationData } from '../types/notification.types'
 
 // ─── Burst limiter state ──────────────────────────────────────────────────────
@@ -54,14 +55,6 @@ function scheduleBurstReset(): void {
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function parseNotificationData(dataStr: string): NotificationData {
-  try {
-    return JSON.parse(dataStr)
-  } catch {
-    return {}
-  }
-}
 
 function isOnNotificationsPage(): boolean {
   if (typeof window === 'undefined') return false
@@ -159,13 +152,14 @@ export interface HandleIncomingNotificationOptions {
   router: AppRouterInstance
   locale: string
   isAr: boolean
+  hasPermission?: (perm: string) => boolean
 }
 
 export function handleIncomingNotification(
   notification: NotificationItem,
   options: HandleIncomingNotificationOptions
 ): void {
-  const { router, locale, isAr } = options
+  const { router, locale, isAr, hasPermission } = options
 
   // ── 1. Sound — per-type ────────────────────────────────────────────────────
   playNotificationSound(notification.notificationType)
@@ -183,10 +177,19 @@ export function handleIncomingNotification(
 
   const parsedData = parseNotificationData(notification.data)
 
-  const clickUrl = parsedData.ClickUrl
-    ? parsedData.ClickUrl.startsWith('/')
-      ? parsedData.ClickUrl
-      : `/${parsedData.ClickUrl}`
+  const viewPerm = getViewPermissionForType(notification.notificationType)
+  const hasView = viewPerm && hasPermission ? hasPermission(viewPerm) : true
+  const redirectUrl = getNotificationRedirect(
+    notification.notificationType,
+    notification.sourceId,
+    parsedData.ClickUrl,
+    hasView
+  )
+
+  const clickUrl = redirectUrl
+    ? redirectUrl.startsWith('/')
+      ? redirectUrl
+      : `/${redirectUrl}`
     : `/${locale}/notifications`
 
   const displayTitle = isAr ? notification.titleAr : notification.title
