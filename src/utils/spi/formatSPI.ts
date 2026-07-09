@@ -50,3 +50,25 @@ export const LEVEL_ICONS: Record<KPILevel, string> = {
   HIGH: 'ri-error-warning-line',
   DANGEROUS: 'ri-close-circle-line'
 }
+
+export function getStatusColor(level: KPILevel): string {
+  const colors: Record<KPILevel, string> = {
+    EXCELLENT: '#56CA00',
+    ACCEPTED: '#16B1FF',
+    MEDIUM: '#FFB400',
+    HIGH: '#FF8C00',
+    DANGEROUS: '#FF4C51'
+  }
+  return colors[level]
+}
+
+export function getStatusBgColor(level: KPILevel): string {
+  const colors: Record<KPILevel, string> = {
+    EXCELLENT: '#E8F5E9',
+    ACCEPTED: '#E3F2FD',
+    MEDIUM: '#FFF8E1',
+    HIGH: '#FFF3E0',
+    DANGEROUS: '#FFEBEE'
+  }
+  return colors[level]
+}
