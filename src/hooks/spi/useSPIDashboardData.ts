@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { fetchSPIHistory, fetchSPIStatistics } from '@/services/spi'
+import { mapAPILevel } from '@/utils/spi'
 import type { SPIRecord } from '@/types/spi'
 import type { SPIStatisticsResponse } from '@/services/spi'
 
@@ -19,8 +20,15 @@ export function useSPIDashboardData() {
         fetchSPIHistory(),
         fetchSPIStatistics()
       ])
-      setHistory(records)
-      setStatistics(stats)
+      setHistory(Array.isArray(records) ? records.map(r => ({ ...r, level: mapAPILevel(r.level) })) : [])
+      if (stats?.latestByType) {
+        const mapped = { ...stats, latestByType: Object.fromEntries(
+          Object.entries(stats.latestByType).map(([k, v]) => [k, { ...v, level: mapAPILevel(v.level) }])
+        )}
+        setStatistics(mapped)
+      } else {
+        setStatistics(stats)
+      }
     } catch (err: any) {
       setError(err?.message || 'Failed to load dashboard data')
     } finally {

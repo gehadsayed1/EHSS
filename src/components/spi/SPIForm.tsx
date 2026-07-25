@@ -130,6 +130,7 @@ const SPIForm = ({ dictionary, formulaDescription, fields, dateRangeField, dateR
                     control={control}
                     render={({ field: controllerField }) => (
                       <TextField
+                        id={field.name}
                         {...controllerField}
                         fullWidth
                         label={field.label}
@@ -151,11 +152,11 @@ const SPIForm = ({ dictionary, formulaDescription, fields, dateRangeField, dateR
                 ) : (
                   <Box className='flex flex-col gap-1.5'>
                     <Box className='flex gap-1.5'>
-                      <TextField fullWidth type='date' label={dictionary?.spi?.fromDate || 'From'} value={fromDate} onChange={e => setFromDate(e.target.value)} size='small' slotProps={{ inputLabel: { shrink: true } }} />
-                      <TextField fullWidth type='date' label={dictionary?.spi?.toDate || 'To'} value={toDate} onChange={e => setToDate(e.target.value)} size='small' slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: fromDate || undefined } }} />
+                      <TextField id='fromDate' fullWidth type='date' label={dictionary?.spi?.fromDate || 'From'} value={fromDate} onChange={e => setFromDate(e.target.value)} size='small' slotProps={{ inputLabel: { shrink: true } }} />
+                      <TextField id='toDate' fullWidth type='date' label={dictionary?.spi?.toDate || 'To'} value={toDate} onChange={e => setToDate(e.target.value)} size='small' slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: fromDate || undefined } }} />
                     </Box>
                     <Box className='flex gap-1.5 items-center'>
-                      <TextField type='number' label={dictionary?.spi?.hoursPerDay || 'Hrs/Day'} value={hoursPerDay} onChange={e => { const val = parseFloat(e.target.value); if (e.target.value === '' || (val >= 0.5 && val <= 24)) setHoursPerDay(e.target.value) }} size='small' sx={{ width: 110 }} slotProps={{ htmlInput: { min: 0.5, max: 24, step: 0.5 } }} />
+                      <TextField id='hoursPerDay' type='number' label={dictionary?.spi?.hoursPerDay || 'Hrs/Day'} value={hoursPerDay} onChange={e => { const val = parseFloat(e.target.value); if (e.target.value === '' || (val >= 0.5 && val <= 24)) setHoursPerDay(e.target.value) }} size='small' sx={{ width: 110 }} slotProps={{ htmlInput: { min: 0.5, max: 24, step: 0.5 } }} />
                       {fromDate && toDate && calculatedValue !== null && (
                         <Alert severity='info' icon={<i className='ri-information-line' />} sx={{ py: 0, px: 1.5, flex: 1 }}>
                           <Typography variant='caption' sx={{ fontSize: '0.7rem' }}>{calculatedValue.toFixed(0)}</Typography>
@@ -171,6 +172,7 @@ const SPIForm = ({ dictionary, formulaDescription, fields, dateRangeField, dateR
                 control={control}
                 render={({ field: controllerField }) => (
                   <TextField
+                    id={field.name}
                     {...controllerField}
                     fullWidth
                     label={field.label}

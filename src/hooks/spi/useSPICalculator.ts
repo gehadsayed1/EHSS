@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { calculateSPIAPI } from '@/services/spi'
+import { mapAPILevel } from '@/utils/spi'
 import type { KPILevel } from '@/types/spi'
 
 export function useSPICalculator(type: string) {
@@ -32,7 +33,7 @@ export function useSPICalculator(type: string) {
     setError(null)
     try {
       const response = await calculateSPIAPI(type, inputs)
-      setResult({ value: response.value, level: response.level as KPILevel })
+      setResult({ value: response.value, level: mapAPILevel(response.level) })
     } catch (err: any) {
       setError(err?.message || 'Calculation failed')
     } finally {

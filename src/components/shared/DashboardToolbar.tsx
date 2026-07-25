@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { Box, Typography } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
@@ -26,13 +27,16 @@ export default function DashboardToolbar({
   loading,
   primaryColor = '#008FFB'
 }: DashboardToolbarProps) {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true) }, [])
+
   const params = useParams()
   const locale = (params?.lang as string) ?? 'en'
   const { data: session } = useSession()
   const { base64: logoBase64, isLoading: logoLoading } = useBase64Img()
 
-  const { hasAnyRole } = useAppPermission()
-  const canExecuteReports = hasAnyRole('Admin', 'SafetyManager', 'CEO')
+  const { hasAnyRole, isReady } = useAppPermission()
+  const canExecuteReports = mounted && isReady && hasAnyRole('Admin', 'SafetyManager', 'CEO')
 
   const userName =
     locale === 'ar'
