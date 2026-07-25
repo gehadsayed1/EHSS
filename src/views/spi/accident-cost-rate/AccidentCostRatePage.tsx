@@ -81,17 +81,17 @@ const AccidentCostRatePage = () => {
                     >
                       {formatSPIValue(displayValue, 'accident-cost-rate')}
                     </Typography>
-                    <Typography variant='h3' sx={{ fontSize: { xs: '2rem', md: '2.5rem' } }}>{LEVEL_EMOJIS[result.level]}</Typography>
+                    <Typography variant='h3' sx={{ fontSize: { xs: '2rem', md: '2.5rem' } }}>{LEVEL_EMOJIS[result!.level]}</Typography>
                   </Box>
-                  <Box className='mb-2'><SPIStatusBadge level={result.level} dictionary={dictionary} size='medium' /></Box>
+                  <Box className='mb-2'><SPIStatusBadge level={result!.level} dictionary={dictionary} size='medium' /></Box>
                   <Box className='flex items-center justify-center gap-2 px-4 py-1.5 rounded-full' sx={{ bgcolor: alpha(resultColor, 0.1) }}>
-                    <i className={LEVEL_ICONS[result.level]} style={{ color: resultColor }} />
+                    <i className={LEVEL_ICONS[result!.level]} style={{ color: resultColor }} />
                     <Typography variant='caption' className='font-medium' sx={{ color: resultColor }}>
                       {t.accidentCostRateFormula || 'Total Cost / Accidents'}
                     </Typography>
                   </Box>
                   <Box className='flex justify-center gap-3 mt-4'>
-                    <Button variant='contained' color='primary' onClick={() => saveRecord(result.value, result.level)} disabled={saving} startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-save-line' />} sx={{ minWidth: 130 }}>
+                    <Button variant='contained' color='primary' onClick={() => saveRecord(result!.value, result!.level)} disabled={saving} startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-save-line' />} sx={{ minWidth: 130 }}>
                       {saving ? (t.loading || '...') : (t.save || 'Save')}
                     </Button>
                     <Button variant='outlined' onClick={reset} startIcon={<i className='ri-refresh-line' />} sx={{ minWidth: 130 }}>
