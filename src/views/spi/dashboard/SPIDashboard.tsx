@@ -9,7 +9,7 @@ import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
 import Skeleton from '@mui/material/Skeleton'
 import { useDictionary } from '@/contexts/DictionaryContext'
-import { getColorForLevel } from '@/utils/spi'
+import { getColorForLevel, mapAPILevel } from '@/utils/spi'
 import SPIHistoryTable from '@/components/spi/SPIHistoryTable'
 import SPIStatusBadge from '@/components/spi/SPIStatusBadge'
 import SPIErrorAlert from '@/components/spi/SPIErrorAlert'
@@ -38,14 +38,15 @@ const SPIDashboard = () => {
   const { lang: locale } = useParams()
   const { history, statistics, loading, error } = useSPIDashboardData()
 
-  const recentCalculations = useMemo(() =>
-    [...history]
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-      .slice(0, 5),
-    [history]
-  )
+  const recentCalculations = useMemo(() => {
+    const arr = Array.isArray(history) ? history : []
 
-  const excelSheets = useMemo(() => buildSPIStatisticsExcelSheets(history), [history])
+    return [...arr]
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 5)
+  }, [history])
+
+  const excelSheets = useMemo(() => buildSPIStatisticsExcelSheets(Array.isArray(history) ? history : []), [history])
 
   const t = (dictionary as any)?.spi || {}
 
@@ -65,7 +66,7 @@ const SPIDashboard = () => {
           const bk = typeToBackendKey[mod.type]
           const latest = statistics?.latestByType?.[bk]
           const lastRecord: SPIRecord | null = latest
-            ? { id: 0, name: '', date: '', value: latest.value, level: latest.level as KPILevel, type: mod.type }
+            ? { id: 0, name: '', date: '', value: latest.value, level: mapAPILevel(latest.level), type: mod.type }
             : null
 
           return (

@@ -24,6 +24,7 @@ const LTIRPage = () => {
   const { history, loading, saving, error: historyError, saveRecord, deleteRecord } = useSPIHistoryManager('ltir')
 
   const t = (dictionary as any)?.spi || {}
+  const resultColor = result?.level ? getColorForLevel(result.level) : null
 
   return (
     <Box>
@@ -61,12 +62,12 @@ const LTIRPage = () => {
         </Grid>
 
         <Grid size={{ xs: 12, md: 7 }}>
-          {result ? (
+          {resultColor ? (
             <Card
               sx={{
                 height: '100%',
-                border: theme => `2px solid ${getColorForLevel(result.level)}`,
-                bgcolor: theme => alpha(getColorForLevel(result.level), 0.06)
+                border: `2px solid ${resultColor}`,
+                bgcolor: alpha(resultColor, 0.06)
               }}
             >
               <CardContent sx={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', py: 3 }}>
@@ -78,21 +79,21 @@ const LTIRPage = () => {
                     <Typography
                       variant='h2'
                       className='font-bold'
-                      sx={{ color: getColorForLevel(result.level), fontSize: { xs: '2.5rem', md: '3rem' } }}
+                      sx={{ color: resultColor, fontSize: { xs: '2.5rem', md: '3rem' } }}
                     >
                       {formatSPIValue(displayValue, 'ltir')}
                     </Typography>
-                    <Typography variant='h3' sx={{ fontSize: { xs: '2rem', md: '2.5rem' } }}>{LEVEL_EMOJIS[result.level]}</Typography>
+                    <Typography variant='h3' sx={{ fontSize: { xs: '2rem', md: '2.5rem' } }}>{LEVEL_EMOJIS[result!.level]}</Typography>
                   </Box>
-                  <Box className='mb-2'><SPIStatusBadge level={result.level} dictionary={dictionary} size='medium' /></Box>
-                  <Box className='flex items-center justify-center gap-2 px-4 py-1.5 rounded-full' sx={{ bgcolor: theme => alpha(getColorForLevel(result.level), 0.1) }}>
-                    <i className={LEVEL_ICONS[result.level]} style={{ color: getColorForLevel(result.level) }} />
-                    <Typography variant='caption' className='font-medium' sx={{ color: getColorForLevel(result.level) }}>
+                  <Box className='mb-2'><SPIStatusBadge level={result!.level} dictionary={dictionary} size='medium' /></Box>
+                  <Box className='flex items-center justify-center gap-2 px-4 py-1.5 rounded-full' sx={{ bgcolor: alpha(resultColor, 0.1) }}>
+                    <i className={LEVEL_ICONS[result!.level]} style={{ color: resultColor }} />
+                    <Typography variant='caption' className='font-medium' sx={{ color: resultColor }}>
                       {t.ltirFormula || '(LTI × 200000) / Hours'}
                     </Typography>
                   </Box>
                   <Box className='flex justify-center gap-3 mt-4'>
-                    <Button variant='contained' color='primary' onClick={() => saveRecord(result.value, result.level)} disabled={saving} startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-save-line' />} sx={{ minWidth: 130 }}>
+                    <Button variant='contained' color='primary' onClick={() => saveRecord(result!.value, result!.level)} disabled={saving} startIcon={saving ? <CircularProgress size={16} color='inherit' /> : <i className='ri-save-line' />} sx={{ minWidth: 130 }}>
                       {saving ? (t.loading || '...') : (t.save || 'Save')}
                     </Button>
                     <Button variant='outlined' onClick={reset} startIcon={<i className='ri-refresh-line' />} sx={{ minWidth: 130 }}>

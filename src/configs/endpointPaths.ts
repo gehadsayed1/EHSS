@@ -683,8 +683,8 @@ export const ENDPOINT_PATHS = {
     /** GET /SPI/history */
     history: '/SPI/history',
 
-    /** GET /SPI/history/{type} */
-    historyByType: (type: string) => `/SPI/history/${type}`,
+    /** GET /SPI/history?type={type} */
+    historyByType: (type: string) => `/SPI/history?type=${type}`,
 
     /** POST /SPI/history */
     saveHistory: '/SPI/history',

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { fetchSPIHistory, saveSPIHistory, deleteSPIHistory } from '@/services/spi'
+import { mapAPILevel } from '@/utils/spi'
 import type { SPIRecord, KPILevel } from '@/types/spi'
 
 export function useSPIHistoryManager(type: string) {
@@ -15,7 +16,8 @@ export function useSPIHistoryManager(type: string) {
     setError(null)
     try {
       const records = await fetchSPIHistory(type)
-      setHistory(records)
+      const mapped = Array.isArray(records) ? records.map(r => ({ ...r, level: mapAPILevel(r.level) })) : []
+      setHistory(mapped)
     } catch (err: any) {
       setError(err?.message || 'Failed to load history')
     } finally {
@@ -35,7 +37,7 @@ export function useSPIHistoryManager(type: string) {
         level,
         name: `${type} - ${new Date().toLocaleDateString()}`
       })
-      setHistory(prev => [saved, ...prev])
+      setHistory(prev => [{ ...saved, level: mapAPILevel(saved.level) }, ...prev])
       return saved
     } catch (err: any) {
       setError(err?.message || 'Save failed')

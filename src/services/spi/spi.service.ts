@@ -1,5 +1,7 @@
 import axiosInstance from '@/libs/axios'
 import { ENDPOINT_PATHS } from '@/configs/endpointPaths'
+import { reverseMapAPILevel, reverseMapSPIType } from '@/utils/spi'
+import type { KPILevel, SPIType } from '@/types/spi'
 import type { SPIResponse, SPIStatisticsResponse } from './spi.types'
 
 const EP = ENDPOINT_PATHS.spi
@@ -33,7 +35,7 @@ export async function fetchSPIHistory(type?: string): Promise<SPIResponse[]> {
   const url = type ? EP.historyByType(type) : EP.history
   const response = await axiosInstance.get<SPIResponse[]>(url)
 
-  return response.data
+  return Array.isArray(response.data) ? response.data : []
 }
 
 export async function saveSPIHistory(data: {
@@ -45,7 +47,11 @@ export async function saveSPIHistory(data: {
   department?: string
   currency?: string
 }): Promise<SPIResponse> {
-  const response = await axiosInstance.post<SPIResponse>(EP.saveHistory, data)
+  const response = await axiosInstance.post<SPIResponse>(EP.saveHistory, {
+    ...data,
+    type: reverseMapSPIType(data.type as SPIType),
+    level: reverseMapAPILevel(data.level as KPILevel)
+  })
 
   return response.data
 }
